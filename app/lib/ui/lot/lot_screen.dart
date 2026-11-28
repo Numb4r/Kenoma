@@ -26,6 +26,8 @@ import '../colors.dart';
 import '../craft/bench_screen.dart';
 import '../craft/craft_context.dart';
 import '../craft/ui_art.dart';
+import '../kit.dart' show onButtonFace;
+import '../pressable.dart';
 import '../game/creature_anim.dart';
 import '../game/creature_art.dart';
 import '../menu/home_screen.dart';
@@ -270,9 +272,19 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
       return;
     }
     final item = _piece;
+    final hit = g.topAt(cx, cy);
     if (item != null) {
       final d = _d.home.pieces[item]!;
       final r = placePiece(_s, _d, item, cx, cy, _rot, now);
+      // 0.29.1: a peça da paleta não cabe porque já tem peça ali: o toque seleciona a que está colocada.
+      if (r == LotResult.occupied && hit != null) {
+        setState(() {
+          _piece = null;
+          _ghost = null;
+          _selected = hit.uid;
+        });
+        return;
+      }
       _lotResult(r, item);
       setState(() {
         _ghost = footprint(d, cx, cy, d.turns ? _rot : 0).toList();
@@ -280,9 +292,10 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
       });
       return;
     }
-    final hit = g.topAt(cx, cy);
+    // Tocar numa peça seleciona (contorno e a barra perto dela); no chão vazio, desfaz.
     setState(() {
       _selected = hit?.uid;
+      _moving = false;
       _ghost = null;
     });
   }
@@ -447,15 +460,13 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
         ),
         ),
         if (_build) Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(top: false, child: _palette())),
+        ?_selectionBar(g),
       ]),
     );
   }
 
   Widget _palette() {
     final pieces = [for (final p in _d.home.pieces.values) if (p.tab == _tab) p];
-    final sel = _selected;
-    final selPiece = sel == null ? null : _s.home.lot.placed.where((p) => p.uid == sel).firstOrNull;
-    final selDef = selPiece == null ? null : _d.home.pieces[selPiece.item];
     return Container(
       key: const Key('lot-palette'),
       color: kOutline.withValues(alpha: 0.92),
@@ -512,35 +523,60 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
         Wrap(spacing: 6, runSpacing: 6, children: [
           if (_piece != null && (_d.home.pieces[_piece]?.turns ?? false))
             PixelButton(key: const Key('lot-turn'), label: _t('lot_turn'), color: kVeil, onTap: () => setState(() => _rot = (_rot + 1) % 4)),
-          if (selPiece != null && selDef != null) ...[
-            if (selDef.turns)
-              PixelButton(
-                key: const Key('lot-turn-selected'),
-                label: _t('lot_turn'),
-                color: kVeil,
-                onTap: () {
-                  final r = movePiece(_s, _d, selPiece.uid, selPiece.x, selPiece.y, selPiece.rot + 1);
-                  _lotResult(r, selPiece.item);
-                  setState(() {});
-                },
-              ),
-            PixelButton(key: const Key('lot-move'), label: _t('lot_move'), color: _moving ? kSignal : kVeil, onTap: () => setState(() => _moving = !_moving)),
-            PixelButton(
-              key: const Key('lot-store'),
-              label: _t('lot_store'),
-              color: kEssence,
-              onTap: () {
-                final r = removePiece(_s, _d, selPiece.uid, widget.ctx.nowUtc());
-                _lotResult(r.result, selPiece.item);
-                if (r.result == LotResult.ok) {
-                  _say(r.back.length > 1 ? _t('lot_wall_removed').replaceAll('{peca}', _piece_(r.back.last)) : _t('lot_returned').replaceAll('{peca}', _piece_(selPiece.item)));
-                }
-                setState(() => _selected = null);
-              },
-            ),
-          ],
         ]),
       ]),
+    );
+  }
+
+  /// 0.29.1: a barra da peça selecionada, logo acima dela (abaixo, se não couber em cima): Mover, Girar (se gira) e Retirar.
+  Widget? _selectionBar(LotGrid g) {
+    final sel = _selected, view = _view;
+    final p = sel == null ? null : _s.home.lot.placed.where((q) => q.uid == sel).firstOrNull;
+    final d = p == null ? null : _d.home.pieces[p.item];
+    if (!_build || p == null || d == null || view == null) return null;
+    final (w, h) = d.layer == PieceLayer.object || d.layer == PieceLayer.flat ? d.size(p.rot) : (1, 1);
+    final cell = kLotCellDp * _zoom;
+    final left = (p.x - _camX) * cell + view.width / 2, top = (p.y - _camY) * cell + view.height / 2;
+    const barH = 52.0;
+    final above = top - barH - 8 - (d.layer == PieceLayer.object || d.layer == PieceLayer.wall ? 0.75 * cell : 0); // o que fica de pé sobe acima da casa
+    final y = above > 72 ? above : top + h * cell + 8;
+    return Positioned.fill(
+      child: CustomSingleChildLayout(
+        delegate: _BarAt(Offset(left + w * cell / 2, y)),
+        child: Container(
+        key: const Key('lot-selection-bar'),
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(color: kOutline.withValues(alpha: 0.92), border: Border.all(color: kSignal, width: 2)),
+        child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+          _Tool(key: const Key('lot-move'), label: _t('lot_move'), color: _moving ? kSignal : kVeil, onTap: () => setState(() => _moving = !_moving)),
+          if (d.turns)
+            _Tool(
+              key: const Key('lot-turn-selected'),
+              label: _t('lot_turn'),
+              color: kVeil,
+              onTap: () {
+                _lotResult(movePiece(_s, _d, p.uid, p.x, p.y, p.rot + 1), p.item);
+                setState(() {});
+              },
+            ),
+          _Tool(
+            key: const Key('lot-store'),
+            label: _t('lot_store'),
+            color: kEssence,
+            onTap: () {
+              final r = removePiece(_s, _d, p.uid, widget.ctx.nowUtc());
+              _lotResult(r.result, p.item); // sem espaço: o aviso, e a peça fica selecionada onde está
+              if (r.result != LotResult.ok) return;
+              _say(r.back.length > 1 ? _t('lot_wall_removed').replaceAll('{peca}', _piece_(r.back.last)) : _t('lot_returned').replaceAll('{peca}', _piece_(p.item)));
+              setState(() {
+                _selected = null;
+                _moving = false;
+              });
+            },
+          ),
+        ]),
+      ),
+      ),
     );
   }
 
@@ -549,4 +585,44 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
     if (img == null) return SizedBox(width: size, height: size, child: Container(color: dim ? kPanelLine : kVeil));
     return Opacity(opacity: dim ? 0.5 : 1, child: SizedBox(width: size, height: size, child: RawImage(image: img, filterQuality: FilterQuality.none, fit: BoxFit.contain)));
   }
+}
+
+/// A barra da seleção com o meio em `at.dx` e o topo em `at.dy`, presa na tela com 4 dp de folga.
+class _BarAt extends SingleChildLayoutDelegate {
+  const _BarAt(this.at);
+  final Offset at;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints c) => c.loosen().deflate(const EdgeInsets.all(4));
+
+  @override
+  Offset getPositionForChild(Size size, Size child) =>
+      Offset((at.dx - child.width / 2).clamp(4.0, math.max(4.0, size.width - child.width - 4)), at.dy.clamp(4.0, math.max(4.0, size.height - child.height - 4)));
+
+  @override
+  bool shouldRelayout(_BarAt old) => old.at != at;
+}
+
+/// Um botão pequeno da barra da seleção: a moldura do kit, rótulo de 10 px, 44 dp de toque.
+class _Tool extends StatelessWidget {
+  const _Tool({required this.label, required this.color, required this.onTap, super.key});
+
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
+          child: UiFrame(
+            name: 'button',
+            fallbackLine: color,
+            fallbackFill: Colors.transparent,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Center(widthFactor: 1, heightFactor: 1, child: Text(label.toUpperCase(), style: TextStyle(fontSize: 10, color: onButtonFace(color)))),
+          ),
+        ),
+      );
 }

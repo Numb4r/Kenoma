@@ -17,6 +17,7 @@ Ajustes do lote. Os itens da 0.29.0 continuam abaixo.
 - [ ] `0291-paredes` **Paredes em toda direção.** Paredes verticais aparecem e se ligam nas quinas e nos T; a casa de exemplo fica fechada dos quatro lados. A porta aparece aberta quando o Conjurador passa por ela.
 - [ ] `0291-hud` **Clima no HUD.** Em 360 dp, nenhum "…" na barra: sem espaço, só o ícone do clima.
 - [ ] `0291-porta` **Porta na calçada.** A porta do Véu fica na calçada ou no caminho de pedestre perto da casa, nunca no meio da rua.
+- [ ] `0291-retirar` **Selecionar e retirar.** No Construir, tocar numa peça colocada destaca o contorno e abre uma barra pequena perto dela com Mover, Girar (se gira) e Retirar. Retirar devolve ao Armazém; sem espaço no Armazém nem na Bolsa, aparece o aviso e a peça fica. Tocar no chão vazio desfaz a seleção. Fora do Construir, tocar na peça abre o painel dela.
 - [ ] `0291-arte` **Arte retocada.** Adega de costas, santuário, estante, mesa e arquivo de lado, porta na parede vertical e o ícone do lampião.
 
 ## 0.29.0

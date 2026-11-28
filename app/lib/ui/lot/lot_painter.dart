@@ -339,10 +339,11 @@ class LotPainter extends CustomPainter {
       if (p != null && d != null) {
         final (w, h) = d.layer == PieceLayer.object || d.layer == PieceLayer.flat ? d.size(p.rot) : (1, 1);
         final r = Rect.fromPoints(_screen(view, p.x.toDouble(), p.y.toDouble()), _screen(view, p.x + w.toDouble(), p.y + h.toDouble()));
-        c.drawRect(r, Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = kLotArtDp
-          ..color = const Color(0xFF9B7BFF));
+        // 0.29.1: o contorno destacado: o sinal por cima de uma linha escura, para ler em qualquer chão; pulsa de leve.
+        final a = 0.75 + 0.25 * math.sin(f.time * 2 * math.pi / 1.2);
+        c.drawRect(r.inflate(kLotArtDp), Paint()..style = PaintingStyle.stroke..strokeWidth = 3 * kLotArtDp..color = const Color(0xFF1A1424));
+        c.drawRect(r.inflate(kLotArtDp), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5 * kLotArtDp..color = const Color(0xFF5FD3C6).withValues(alpha: a));
+        c.drawRect(r, Paint()..color = const Color(0xFF5FD3C6).withValues(alpha: 0.18));
       }
     }
   }

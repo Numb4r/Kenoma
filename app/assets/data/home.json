@@ -63,7 +63,7 @@
     "lot_needs_front_wall": "Quadro só entra em parede virada para a frente.",
     "lot_returned": "{peca} voltou para o Armazém.",
     "lot_wall_removed": "A parede saiu, e {peca} voltou para o Armazém.",
-    "lot_storage_full": "Armazém cheio. A peça fica onde está.",
+    "lot_storage_full": "Sem espaço no Armazém nem na Bolsa. A peça fica onde está.",
     "lot_none_left": "Acabou. Fabrique mais na Bancada.",
     "lot_door_far": "Longe demais. Chegue a 40 m da porta.",
     "lot_exit": "Sair do lote",
@@ -71,7 +71,7 @@
     "lot_done": "Pronto",
     "lot_turn": "Girar",
     "lot_move": "Mover",
-    "lot_store": "Guardar",
+    "lot_store": "Retirar",
     "lot_enter": "Entrar no lote",
     "not_placed": "Não está no lote: coloque a estação para ela produzir."
   }

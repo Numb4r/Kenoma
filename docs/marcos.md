@@ -1609,4 +1609,8 @@ Versão 0.29.1+63, mesma chave e save (schema 17). Ajustes pedidos sobre as capt
 - **Achados nas capturas:** de noite, o tom cobria a costura de cima com uma faixa (o `multiply` pintava o vazio da camada;
   agora `modulate`); quem parava no vão da porta sumia atrás dela (a porta agora desenha meia casa antes). Debug "Entrar
   no lote" ganhou `zoom=map` (a pinça não sai pelo adb).
+- **Retirar peça, mais claro:** no Construir, tocar numa peça colocada a seleciona (contorno no sinal, pulsando) e abre
+  uma barra pequena logo acima dela com Mover, Girar (se gira) e Retirar (antes "Guardar", na barra de baixo). Com uma peça
+  da paleta na mão, tocar numa casa ocupada também seleciona. Sem espaço no Armazém nem na Bolsa, o aviso diz isso e a
+  peça fica. O chão vazio desfaz a seleção; fora do Construir, o toque continua abrindo o painel da peça.
 
