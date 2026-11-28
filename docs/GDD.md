@@ -1256,6 +1256,15 @@ Regras:
 
 Fase 2, junto com a casa, começando por horta, mina, forja e observatório.
 
+**Primeiro recorte das obras (decidido em 28/nov/2026).**
+
+- As obras abrem no nível 15. O limite é de 1 obra no nível 15, 2 no 20, 3 no 25 e 4 no 30.
+- Construção: kit de obra fabricado na Bancada e plantado no local, estando lá, em lugar público e caminhável, a pelo menos 200 m de outra obra do jogador. A obra leva 24 h reais para se firmar antes de produzir e mudar o entorno.
+- Quatro obras: horta (Frond, 80 m), mina (Clod, 50 m), forja (Soot, 100 m) e observatório (Glare, 150 m). A mina abre o trabalho do Clod.
+- Produção: como nas estações da casa, 50% mais rápida, com depósito de 24 h, recolhido indo até a obra.
+- Manutenção em material, paga no local. Sem pagamento, a obra pausa e o efeito no mapa esmaece aos poucos; pagou, volta como estava. Nada se perde.
+- Tudo fica na camada pessoal, com as posições só no save local. O compartilhamento com amigos por código vem depois, como opção.
+
 ### Mecânicas de outros jogos
 
 Só entram as que servem a um jogo de andar na rua sem batalha.
