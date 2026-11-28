@@ -11,6 +11,7 @@ import '../player/game_state.dart';
 import '../player/home.dart';
 import '../player/lot.dart';
 import '../player/research.dart' show researchLevel;
+import '../player/works.dart' show WorksData;
 import 'grimoire.dart' show isKnown;
 import 'quality.dart';
 
@@ -53,7 +54,7 @@ class StationDef {
 
 /// `home.json`: as estações e os textos do app.
 class HomeData {
-  const HomeData({this.stations = const [], this.texts = const {}, this.pieces = const {}, this.tabs = const [], this.starter = const {}});
+  const HomeData({this.stations = const [], this.texts = const {}, this.pieces = const {}, this.tabs = const [], this.starter = const {}, this.works = const WorksData()});
 
   factory HomeData.fromJson(Map<String, dynamic>? j) => j == null
       ? const HomeData()
@@ -63,6 +64,7 @@ class HomeData {
           pieces: {for (final p in (j['pieces'] as List<dynamic>?) ?? const []) (p as Map<String, dynamic>)['item'] as String: PieceDef.fromJson(p)},
           tabs: [for (final t in (j['lot_tabs'] as List<dynamic>?) ?? const []) ((t as List<dynamic>)[0] as String, t[1] as String)],
           starter: (j['lot_starter'] as Map<String, dynamic>?) ?? const {},
+          works: WorksData.fromJson(j['works'] as Map<String, dynamic>?),
         );
 
   final List<StationDef> stations;
@@ -72,6 +74,9 @@ class HomeData {
   final Map<String, PieceDef> pieces;
   final List<(String, String)> tabs;
   final Map<String, dynamic> starter;
+
+  /// 0.30.0: as obras no mundo.
+  final WorksData works;
 
   /// A peça que é a estação [stationId].
   PieceDef? pieceOfStation(String stationId) => pieces.values.where((p) => p.station == stationId).firstOrNull;

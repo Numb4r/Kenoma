@@ -3,6 +3,8 @@ import '../../crafting/crafting_state.dart';
 import '../../crafting/loadout.dart' show avatarGear, RideBand, vehicleLook;
 import '../../crafting/quality.dart' show Quality, parseStack;
 import '../../world/city_scene.dart' show CityRoad, CityTile, sidewalkSpot;
+import '../../world/work_site.dart';
+import 'works_painter.dart';
 import '../../world/sim/birds.dart' show BirdFlocks;
 import '../craft/ui_art.dart';
 import 'touch_fx.dart';
@@ -543,8 +545,11 @@ class GameMapGame extends FlameGame {
       fx.observe(worldView!.spawns);
     }
     final piece = followPiece() ? _movingPiece() : null;
+    final peekNow = _time < _peekUntil ? peek : null;
     if (piece != null) {
       follow.setTarget(piece.$1, piece.$2);
+    } else if (peekNow != null) {
+      follow.setTarget(peekNow.$1, peekNow.$2);
     } else if (avatar.hasPosition) {
       follow.setTarget(avatar.x, avatar.y);
     }
@@ -607,6 +612,11 @@ class GameMapGame extends FlameGame {
           _art.paint(canvas, view, cam, dpr: dpr, metersPerCell: mpc, coarse: coarse, hideRoads: {for (final c in RoadClass.values) if (hide.contains(roadClassKey(c))) c});
         }
         _paintCycleways(canvas, view, cam);
+        _works = worksDraw();
+        if (_works.isNotEmpty) {
+          // O tom da noite do estilo simples vem logo depois, por cima do chão inteiro.
+          worksPainter.paintGround(canvas, view, cam, _works, px: playerSizePx / mapPlayerPx, night: full ? light.night : 0, revision: cityTiles.revision, okAt: _worksOkAt);
+        }
         if (!full) _paintLight(canvas, view);
         travelLayer?.paintGround(canvas, view, cam, mpc, utc: _exactUtc(), avatar: avatar);
         if (streetNames()) _labels.paint(canvas, view, cam);
@@ -640,6 +650,9 @@ class GameMapGame extends FlameGame {
           _paintSpawns(canvas, view, cam, wv, center, (s) => !s.isEco && !s.isSpark);
           _paintHome(canvas, view, cam, wv);
           _paintCollectors(canvas, view, cam, wv);
+          if (_works.isNotEmpty) {
+            worksPainter.paintUpright(canvas, view, cam, _works, px: playerSizePx / mapPlayerPx, night: light.night, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, revision: cityTiles.revision, okAt: _worksOkAt);
+          }
         },
       },
       if (traffic) ...{
@@ -668,6 +681,9 @@ class GameMapGame extends FlameGame {
         }
         if (_hasFix) rainbow.paint(canvas, view, cam, metersPerCell21: mpc, exactUtc: _exactUtc());
         climateGround.paintAir();
+        if (_works.isNotEmpty) {
+          worksPainter.paintAir(canvas, view, cam, _works, px: playerSizePx / mapPlayerPx, night: light.night, t: _time, windRad: worldView?.climate.windHeadingRad ?? math.pi / 2, revision: cityTiles.revision, okAt: _worksOkAt);
+        }
         // A neblina presa ao mapa, mais densa nas baixadas (a camada leve da tela vem depois).
         final cw = wv?.field.climate;
         if (cw != null && _hasFix && rainFx()) {
@@ -837,6 +853,45 @@ class GameMapGame extends FlameGame {
         sway: treeSways.isEmpty ? null : (x, y) => switch (treeSways[(x, y)]) { final t0? => treeSwayPx(_time - t0), null => 0.0 });
   }
 
+  /// 0.30.0: as obras do jogador para o quadro (o mapa preenche a partir do save) e quem as desenha.
+  List<WorkDraw> Function() worksDraw = () => const [];
+  final worksPainter = WorksPainter();
+  List<WorkDraw> _works = const [];
+
+  /// O chão em ([x], [y]) serve para o entorno de uma obra (o tile do ponto, do desenho do mapa).
+  bool _worksOkAt(double x, double y) {
+    final per = cityTiles.cellsPerTile;
+    final t = cityTiles.tileAt((x / per).floor(), (y / per).floor());
+    return openGround(roads: t.roads, waters: [for (final w in t.waters) w], buildings: [for (final b in t.buildings) b.xy], x: x, y: y, mpc: metersPerCell(_lat));
+  }
+
+  /// 0.30.0: "Ver no mapa" do app Obras: a câmera vai até o ponto (células z21) por alguns segundos e volta ao Conjurador.
+  (double, double)? peek;
+  double _peekUntil = 0;
+
+  void peekAt(double x, double y, {double seconds = 6}) {
+    peek = (x, y);
+    _peekUntil = _time + seconds;
+  }
+
+  /// 0.30.0: o lugar para uma obra em ([x], [y]) (células z21), lido do desenho do mapa em volta (`workSite`).
+  ({SiteMiss miss, double x, double y}) workSiteAt(double x, double y) {
+    final per = cityTiles.cellsPerTile;
+    final tx = (x / per).floor(), ty = (y / per).floor();
+    final tiles = [for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) cityTiles.tileAt(tx + dx, ty + dy)];
+    return workSite(
+      roads: [for (final t in tiles) ...t.roads],
+      greens: [for (final t in tiles) ...t.greens],
+      waters: [for (final t in tiles) ...t.waters],
+      buildings: [for (final t in tiles) for (final b in t.buildings) b.xy],
+      areas: [for (final t in tiles) ...t.areas],
+      x: x,
+      y: y,
+      mpc: metersPerCell(tileFractionToLatLon(x, y, biomeZoom).$1),
+      snapM: worldView?.state.balance.home.works.snapM ?? 12,
+    );
+  }
+
   /// As árvores tocadas (0.24.3): o pé (células z21, o do prop) e quando, para a copa balançar. Só desenho.
   final treeSways = <(double, double), double>{};
 
@@ -897,7 +952,12 @@ class GameMapGame extends FlameGame {
   }
 
   /// A camada do mapa do clima (ver `climate_ground.dart`), entre as ruas e os spawns.
-  void _paintClimateGround(Canvas canvas, Size view, MapCamera cam, WorldView wv) => climateGround.paint(
+  void _paintClimateGround(Canvas canvas, Size view, MapCamera cam, WorldView wv) {
+    climateGround.melt = [for (final w in _works) if (w.kind == 'forge' && w.state != 'site' && w.strength > 0) (x: w.x, y: w.y, r: w.r * w.strength)];
+    _paintClimateGroundNow(canvas, view, cam, wv);
+  }
+
+  void _paintClimateGroundNow(Canvas canvas, Size view, MapCamera cam, WorldView wv) => climateGround.paint(
         canvas,
         view,
         cam,

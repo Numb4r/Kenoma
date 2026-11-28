@@ -88,7 +88,11 @@
     { "id": "recipe.lot.vase", "out": ["item.lot.vase", 1], "in": [["item.chalk", 2], ["item.herbs", 1]], "station": "bench", "discovery": "page", "page": "page.home" },
     { "id": "recipe.lot.picture", "out": ["item.lot.picture", 1], "in": [["item.ref.braided_fiber", 1], ["item.chalk", 1], ["item.scrap", 1]], "station": "bench", "discovery": "page", "page": "page.home" },
     { "id": "recipe.lot.table", "out": ["item.lot.table", 1], "in": [["item.ref.braided_fiber", 3], ["item.ref.cold_iron", 1]], "station": "bench", "discovery": "page", "page": "page.home" },
-    { "id": "recipe.furniture.chest", "out": ["item.furniture.chest", 1], "in": [["item.ref.braided_fiber", 2], ["item.ref.cold_iron", 2]], "station": "bench", "discovery": "page", "page": "page.home" }
+    { "id": "recipe.furniture.chest", "out": ["item.furniture.chest", 1], "in": [["item.ref.braided_fiber", 2], ["item.ref.cold_iron", 2]], "station": "bench", "discovery": "page", "page": "page.home" },
+    { "id": "recipe.work.garden", "out": ["item.work.garden", 1], "in": [["item.ref.braided_fiber", 6], ["item.ref.dried_herbs", 4], ["item.ref.green_infusion", 2], ["item.pure_water", 6]], "station": "bench", "discovery": "page", "page": "page.works" },
+    { "id": "recipe.work.mine", "out": ["item.work.mine", 1], "in": [["item.ref.cold_iron", 6], ["item.ref.quicklime", 4], ["item.ref.braided_fiber", 4], ["item.chalk", 8]], "station": "bench", "discovery": "page", "page": "page.works" },
+    { "id": "recipe.work.forge", "out": ["item.work.forge", 1], "in": [["item.ref.cold_iron", 6], ["item.ref.quicklime", 4], ["item.ref.tin_mirror", 3], ["item.scrap", 10]], "station": "bench", "discovery": "page", "page": "page.works" },
+    { "id": "recipe.work.observatory", "out": ["item.work.observatory", 1], "in": [["item.ref.tin_mirror", 4], ["item.comp.sun_lens", 2], ["item.ref.cold_iron", 4], ["item.prism_shard", 2], ["item.meteorite", 1]], "station": "bench", "discovery": "page", "page": "page.works" }
   ],
   "pages": [
     { "id": "page.components", "name": "Página dos componentes", "desc": "Receitas que se montam na Bancada de casa, com o que já se refinou e um pouco de Essência." },
@@ -97,6 +101,7 @@
     { "id": "page.gear", "name": "Página dos equipamentos", "desc": "Bolsas, cinto, grimório e joias para carregar mais da cidade." },
     { "id": "page.vehicle_light", "name": "Página das duas rodas", "desc": "Bicicleta e skate do Véu, para aparecer bem quando a rua passa depressa." },
     { "id": "page.vehicle_cart", "name": "Página da carroça", "desc": "Uma carroça do Véu que nada puxa, para as ruas que passam por você." },
-    { "id": "page.home", "name": "Página dos móveis", "desc": "Pisos, paredes, portas, luzes e móveis para o lote no Véu, e onde a casa guarda mais do que a bolsa aguenta." }
+    { "id": "page.home", "name": "Página dos móveis", "desc": "Pisos, paredes, portas, luzes e móveis para o lote no Véu, e onde a casa guarda mais do que a bolsa aguenta." },
+    { "id": "page.works", "name": "Página das obras", "desc": "Os kits das quatro obras no mundo: horta, mina, forja e observatório. Planta-se no lugar, em calçada, praça ou caminho." }
   ]
 }

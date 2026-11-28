@@ -9,6 +9,19 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## 0.30.0
+
+Obras no mundo. Use o nível forçado (15 a 30) e o debug da aba Jogador ("Plantar uma obra aqui", "Firmar as obras agora", "Avançar o tempo das obras", "Cortar a manutenção das obras").
+
+- [ ] `0300-abre` **Abertura.** No nível 15 o mentor manda a página das obras e o app Obras aparece no celular (16 apps, todos visíveis sem rolar). Os quatro kits aparecem na Bancada, página das obras.
+- [ ] `0300-plantar` **Plantar na rua.** Com um kit na Bolsa, "Plantar aqui" numa calçada ou praça: a obra aparece em canteiro (tapume e andaime) no ponto da calçada. No meio da rua, dentro de um prédio ou a menos de 200 m de outra obra sua, o app diz por quê e nada muda. Acima do limite do nível, também.
+- [ ] `0300-firmar` **Firmar e o entorno.** Firmada (24 h, ou o debug), a obra troca de carimbo e o entorno aparece do centro para fora nos dias seguintes (avance o tempo): canteiros, árvores e o verde da Horta; terra revirada e entulho da Mina; fuligem e a fumaça da Forja, vista de longe; as cintilações do Observatório à noite. De noite, as luzes das obras acendem.
+- [ ] `0300-rotina` **Rotina.** A menos de 40 m: pôr alguém para trabalhar, recolher para a Bolsa, pagar a manutenção, carregar e escolher o refino da Forja. Longe, o app só mostra o estado e a distância. "Ver no mapa" leva a câmera até a obra e volta.
+- [ ] `0300-pausa` **Pausa.** "Cortar a manutenção": a obra fica com o X de tábuas, para de produzir e o entorno some aos poucos (avance o tempo). Pagar de novo volta tudo como estava.
+- [ ] `0300-ceu` **Observatório no Céu.** Com o Observatório firmado e alguém trabalhando, o app Céu mostra a seção Observatório com as chuvas de meteoros e os eclipses dos próximos 60 dias.
+- [ ] `0300-neve` **Neve.** Com clima de neve forçado, o chão no raio da Forja firmada fica sem neve.
+- [ ] `0300-fluidez` **Fluidez.** O mapa com as quatro obras firmadas na tela, de dia e de noite, sem engasgo.
+
 ## 0.29.1
 
 Ajustes do lote. Os itens da 0.29.0 continuam abaixo.

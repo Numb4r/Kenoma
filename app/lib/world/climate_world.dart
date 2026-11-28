@@ -195,6 +195,11 @@ class ClimateWorld {
 
   /// Efeitos disparados pelo debug num ponto tocado: só neste aparelho.
   final debugDrops = <ClimateDrop>[];
+
+  /// 0.30.0: os meteoros a mais perto do Observatório do jogador (camada pessoal: só deste aparelho). Enquanto a peça
+  /// [DropBoost.piece] do clima cai na célula z17 da obra, à noite, ela ganha [DropBoost.perHour] quedas por hora no raio,
+  /// cada uma com a chance do tamanho do efeito.
+  List<DropBoost> Function() dropBoosts = () => const [];
   final debugZones = <ClimateZone>[];
   final debugArcs = <RainbowArc>[];
 
@@ -608,6 +613,33 @@ class ClimateWorld {
     }
     for (final drop in debugDrops) {
       if (drop.tUtc >= tFrom && drop.tUtc <= tTo) out.add(drop);
+    }
+    for (final b in dropBoosts()) {
+      final dx = b.x - x21, dy = b.y - y21;
+      if (dx * dx + dy * dy > (b.r + radius21) * (b.r + radius21)) continue;
+      out.addAll(boostedDrops(b, tFrom, tTo));
+    }
+    return out;
+  }
+
+  /// As quedas a mais de [b] com tempo em `[tFrom, tTo]`: por hora, [DropBoost.perHour] vagas sorteadas pela chave da obra
+  /// (o instante, o ponto no disco e a chance), que só caem com a peça do clima caindo ali, à noite, e com o efeito.
+  List<ClimateDrop> boostedDrops(DropBoost b, int tFrom, int tTo) {
+    final out = <ClimateDrop>[];
+    final (lat, lon) = tileFractionToLatLon(b.x, b.y, biomeZoom);
+    for (var hour = tFrom ~/ 3600; hour <= tTo ~/ 3600; hour++) {
+      final rng = Pcg32(fnv1a64([seed, b.key, hour, _saltBoost]), saltKenoma);
+      for (var k = 0; k < b.perHour; k++) {
+        final at = rng.nextFloat(), rr = rng.nextFloat(), ang = rng.nextFloat(), keep = rng.nextFloat();
+        final spawnRoll = rng.nextFloat(), itemRoll = rng.nextFloat(), pick = rng.nextFloat();
+        final t = hour * 3600 + (at * 3600).floor();
+        if (t < tFrom || t > tTo || keep >= b.strength(t) || sunAltitudeDeg(lat, lon, t) >= -6) continue;
+        final d = _defAt17((b.x / 16).floor(), (b.y / 16).floor(), t);
+        final p = d?.def.pieces.whereType<DropPiece>().where((p) => p.name == b.piece).firstOrNull;
+        if (p == null) continue;
+        final r = b.r * math.sqrt(rr), a = ang * 2 * math.pi;
+        out.add(ClimateDrop(piece: p, pieceIndex: -1, index: k, tUtc: t, x: b.x + math.cos(a) * r, y: b.y + math.sin(a) * r, spawnRoll: spawnRoll, itemRoll: itemRoll, pick: pick, uid: fnv1a64([b.key, hour, k, _saltBoost])));
+      }
     }
     return out;
   }
@@ -1108,4 +1140,18 @@ String climateIdOfCell(EpochSchedule schedule, int seed, int cx20, int cy20, int
 extension on String {
   /// Chave estável do id do clima para os caches (FNV dos bytes, estável entre execuções).
   int get hashOfId => fnv1a64Bytes(codeUnits);
+}
+
+final int _saltBoost = salt('WRKMET');
+
+/// 0.30.0: uma obra que puxa quedas de uma peça do clima (o Observatório, os meteoros): o centro e o raio (células z21),
+/// a chave dos sorteios (a do jogador e da obra), quantas por hora e o tamanho do efeito no tempo.
+class DropBoost {
+  const DropBoost({required this.key, required this.x, required this.y, required this.r, required this.piece, required this.perHour, required this.strength});
+
+  final int key;
+  final double x, y, r;
+  final String piece;
+  final int perHour;
+  final double Function(int t) strength;
 }

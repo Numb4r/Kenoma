@@ -55,6 +55,7 @@ String propKindName(String kind) => switch (kind) {
       'lamp' => 'poste',
       'bus_stop' => 'ponto de ônibus',
       'veil_door' => 'porta do Véu',
+      _ when kind.startsWith('work_') => 'obra',
       'street_sign' => 'placa de rua',
       'newsstand' => 'banca',
       'crosswalk' => 'faixa de pedestre',
@@ -69,7 +70,10 @@ const Set<String> uprightStampKinds = {
   'tree', 'tree_a', 'tree_b', 'tree_c', 'ipe_green', 'ipe_purple', 'ipe_yellow', //
   'lamp', 'bus_stop', 'newsstand', 'street_sign', 'veil_door', 'veil_door_open_1', 'veil_door_open_2', 'veil_door_open_3', //
   'roof_tank', 'roof_ac', 'roof_antenna', //
-  'sign_bar', 'sign_blade', 'neon_ring', 'neon_arrow',
+  'sign_bar', 'sign_blade', 'neon_ring', 'neon_arrow', //
+  // 0.30.0: as obras no mundo (só o dono vê) e o monte de entulho da Mina.
+  'work_garden', 'work_garden_site', 'work_garden_paused', 'work_mine', 'work_mine_site', 'work_mine_paused', //
+  'work_forge', 'work_forge_site', 'work_forge_paused', 'work_observatory', 'work_observatory_site', 'work_observatory_paused', 'work_rubble',
 };
 
 /// Os carimbos e módulos que são chão ou textura (giram com o chão ou com o telhado), ou que o mapa não desenha como sprite.
@@ -78,5 +82,6 @@ const Set<String> groundStampKinds = {
   'roof_tile', 'roof_tile_b', 'roof_fibro', 'roof_slab', 'roof_tar', 'roof_metal', 'roof_metal_b', 'roof_slate', //
   'sidewalk_tile', 'sidewalk_mosaic', 'floor_lit', 'parking_bay', //
   'window_off', 'window_on', 'window_shop_off', 'window_shop_on', 'cloud', //
-  'sacred', 'house', 'shop_lit', 'shop', 'block', 'shed', 'bare',
+  'sacred', 'house', 'shop_lit', 'shop', 'block', 'shed', 'bare', //
+  'work_bed', 'work_dirt', // 0.30.0: o canteiro da Horta e a terra revirada da Mina
 };

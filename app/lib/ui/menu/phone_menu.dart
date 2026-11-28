@@ -90,6 +90,7 @@ Future<void> showPhoneMenu(
   Widget Function()? routes,
   Widget Function()? patrol,
   Widget Function()? sky,
+  Widget Function()? works,
   required int Function() epochId,
   ClimateInfo Function()? weather,
   double Function()? lat,
@@ -125,6 +126,7 @@ Future<void> showPhoneMenu(
       PhoneAppId.routes => routes?.call(),
       PhoneAppId.patrol => patrol?.call(),
       PhoneAppId.sky => sky?.call(),
+      PhoneAppId.works => works?.call(),
       _ => null, // vision
     };
     if (screen == null) {

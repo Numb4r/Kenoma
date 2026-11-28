@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import '../core/species_ids.dart';
 import '../core/tiles.dart';
 import 'lot.dart';
+import 'works.dart' show WorksBalance;
 
 /// A célula z21 da casa no save deste aparelho.
 const String kHomeCellKey = 'home_cell';
@@ -31,6 +32,7 @@ class HomeBalance {
     this.lotSizes = const [(1, 16)],
     this.walkCps = 4,
     this.wanderCps = 0.6,
+    this.works = const WorksBalance(),
   });
 
   factory HomeBalance.fromJson(Map<String, dynamic> j) => HomeBalance(
@@ -48,6 +50,7 @@ class HomeBalance {
         lotSizes: [for (final p in (j['lot_sizes'] as List<dynamic>?) ?? const [[1, 16]]) ((p as List<dynamic>)[0] as int, p[1] as int)],
         walkCps: ((j['walk_cps'] as num?) ?? 4).toDouble(),
         wanderCps: ((j['wander_cps'] as num?) ?? 0.6).toDouble(),
+        works: WorksBalance.fromJson(j['works'] as Map<String, dynamic>?),
       );
 
   final int unlockLevel;
@@ -75,6 +78,9 @@ class HomeBalance {
 
   /// Casas por segundo: o Conjurador andando no lote e as criaturas guardadas passeando.
   final double walkCps, wanderCps;
+
+  /// 0.30.0: as obras no mundo.
+  final WorksBalance works;
 
   int slotsAt(int playerLevel) => slotLevels.where((l) => l <= playerLevel).length;
 

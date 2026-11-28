@@ -166,6 +166,11 @@ class ClimateGround {
   }
 
   /// Desenha a camada do mapa. [shown] é o clima que se vê (o mesmo da camada da tela); [c], o do mundo no jogador.
+  /// 0.30.0: o calor das Forjas do jogador: dentro destes discos (células z21) a neve dos climas [meltClimates] não pinta
+  /// o chão. Só deste aparelho.
+  List<({double x, double y, double r})> melt = const [];
+  Set<String> meltClimates = const {};
+
   void paint(
     ui.Canvas canvas,
     ui.Size view,
@@ -199,6 +204,17 @@ class ClimateGround {
     // [decor] falso (o clima no mapa desligado nos Ajustes): só o que é do mundo (poças, zonas, marcas) continua.
     // O clima de antes primeiro (secando, por baixo), depois o de agora (formando).
     for (final (info, start, end) in [if (decor && prev != null) (prev, tm.prevStart, tm.prevEnd), if (decor) (shown, tm.start, null)]) {
+      final melts = melt.isNotEmpty && meltClimates.contains(info.id.split('+').first);
+      if (melts) {
+        // ponytail: borda dura no raio; a spec pede 15 m de transição por hash (fazer se a borda incomodar no celular).
+        final hole = ui.Path()..fillType = ui.PathFillType.evenOdd;
+        hole.addRect(ui.Rect.fromPoints(at(l - 4, top - 4), at(r + 4, b + 4)));
+        for (final d in melt) {
+          hole.addOval(ui.Rect.fromCircle(center: at(d.x, d.y), radius: d.r));
+        }
+        canvas.save();
+        canvas.clipPath(hole, doAntiAlias: false);
+      }
       for (final (i, g) in info.ground.indexed) {
         if (!g.showsAtHour(localHour)) continue;
         final amount = _amount(g, exactUtc - start, end == null ? null : exactUtc - end);
@@ -219,6 +235,7 @@ class ClimateGround {
             _shadowOps.add(() => _twins(canvas, view, cam, g, amount, ecos, sprites, ecoSizePx, mpc));
         }
       }
+      if (melts) canvas.restore();
     }
     // Só o que cai na tela (com folga): o mundo é lido num raio maior, para o pan não mostrar buraco.
     bool inView(double x, double y, double m) => x >= l - m && x <= r + m && y >= top - m && y <= b + m;

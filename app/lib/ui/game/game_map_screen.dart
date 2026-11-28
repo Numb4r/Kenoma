@@ -33,6 +33,7 @@ import '../../world/high_tiers.dart' show archetypeOccurrencesAt, nearestBairro;
 import '../../world/high_tiers_driver.dart';
 import '../../crafting/bag.dart' show acceptable;
 import '../../crafting/home_actions.dart' show canEnterLot;
+import '../../crafting/work_actions.dart' show activeObservatory;
 import '../lot/lot_screen.dart';
 import '../lot/seam_route.dart';
 import '../../crafting/collector_tick.dart';
@@ -100,11 +101,13 @@ import '../menu/profile_screen.dart';
 import '../menu/phone_apps.dart';
 import '../menu/radar_screen.dart';
 import '../menu/sky_screen.dart';
+import '../menu/works_screen.dart';
+import 'works_painter.dart' show WorkDraw;
 import '../patrol/patrol_screen.dart';
 import '../travel/routes_screen.dart';
 import '../../travel/ride.dart' show RideState;
 import '../../world/sky_outlook.dart';
-import '../../world/climate_outlook.dart' show nextCalendarItems, stackLine;
+import '../../world/climate_outlook.dart' show nextCalendarItems, observatoryForecast, stackLine;
 import '../../world/dew_prism.dart';
 import '../../core/climate.dart' show RainbowArc, climateOfStack, eventsOfStack;
 import '../../story/local_notifier.dart';
@@ -1336,6 +1339,17 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
         return '${name('$f.archetype')} a 25 m';
       };
     }
+    // 0.30.0: as obras do save no quadro do mapa (só deste aparelho) e os climas cuja neve a Forja derrete.
+    game.worksDraw = () {
+      final s = session.state, t = tools.clock.nowUtc, b = s.balance.home.works;
+      return [
+        for (final w in s.works.list)
+          if (data.home.works.byId(w.kind) case final def?)
+            if (w.disc(def.radiusM) case final d?)
+              WorkDraw(uid: w.uid, kind: w.kind, x: d.x, y: d.y, r: d.r, strength: w.strength(b, t), state: !w.firm(b, t) ? 'site' : w.paused(b, t) ? 'paused' : 'firm'),
+      ];
+    };
+    game.climateGround.meltClimates = {for (final d in data.home.works.list) ...d.melts};
     tools.enterLot = ({bool build = false, double? zoom}) async {
       final r = _ready;
       if (r == null || r.session.state.home.cell == null) throw StateError('sem casa');
@@ -1594,10 +1608,34 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
             calendar: streetLifeEnabled ? (now) => nextCalendarItems(world: _climate!.world, catalog: r.data.climates, nowUtc: now) : null,
             prisms: () => r.session.state.count(dewPrismId),
             usePrism: streetLifeEnabled ? () => _usePrism(r) : null,
+            observatory: streetLifeEnabled && activeObservatory(r.session.state, r.data, tools.clock.nowUtc) != null ? (now) => _observatory(r, now) : null,
+          ),
+        PhoneAppId.works => WorksScreen(
+            state: r.session.state,
+            data: r.data,
+            nowUtc: () => tools.clock.nowUtc,
+            here: () => latLonToTileFraction(r.game.playerLat, r.game.playerLon, biomeZoom),
+            site: () {
+              final (x, y) = latLonToTileFraction(r.game.playerLat, r.game.playerLon, biomeZoom);
+              final s = r.game.workSiteAt(x, y);
+              final f = r.world.field;
+              return (miss: s.miss, x: s.x, y: s.y, biome: f.map.biomes.spawnKey(f.map.spawnBiomeAtCell((s.x / 2).floor(), (s.y / 2).floor())));
+            },
+            onShowOnMap: (x, y) {
+              _backToMap();
+              r.game.peekAt(x, y);
+            },
           ),
         PhoneAppId.settings => _settings(r),
         _ => null,
       };
+
+  /// 0.30.0: o que o Observatório funcionando adianta (as épocas vistas da célula dele).
+  List<({String name, bool eclipse, int startUtc, int? maxUtc})> _observatory(_Ready r, int now) {
+    final w = activeObservatory(r.session.state, r.data, now);
+    if (w == null || w.at == null) return const [];
+    return observatoryForecast(world: _climate!.world, catalog: r.data.climates, nowUtc: now, cx20: (w.at!.$1 / 2).floor(), cy20: (w.at!.$2 / 2).floor(), days: r.session.state.balance.home.works.forecastDays);
+  }
 
   /// O Prisma de orvalho na posição do Conjurador: só se gasta com um arco-íris ativo.
   PrismReading? _usePrism(_Ready r) {
@@ -1893,6 +1931,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
                 routes: () => _appScreen(r, PhoneAppId.routes)!,
                 patrol: () => _appScreen(r, PhoneAppId.patrol)!,
                 sky: () => _appScreen(r, PhoneAppId.sky)!,
+                works: () => _appScreen(r, PhoneAppId.works)!,
                 nowUtc: () => tools.clock.nowUtc,
                 weather: () => _climate!.info,
                 lat: () => game.playerLat,
@@ -2046,6 +2085,17 @@ GameState? liveGameState() => _live?._ready?.session.state;
   if (w == null || !w.hasPlayer) return null;
   final (lat, lon) = tileFractionToLatLon(w.playerX, w.playerY, biomeZoom);
   return (lat: lat, lon: lon);
+}
+
+/// 0.30.0: o lugar para uma obra onde o jogador está no mapa aberto (o ponto e o motivo, `workSite`) e o bioma dele, ou
+/// `null` sem posição (o debug planta aqui).
+WorkSiteHere? liveWorkSite() {
+  final r = _live?._ready;
+  final w = r?.world;
+  if (r == null || w == null || !w.hasPlayer) return null;
+  final s = r.game.workSiteAt(w.playerX, w.playerY);
+  final f = w.field;
+  return (miss: s.miss, x: s.x, y: s.y, biome: f.map.biomes.spawnKey(f.map.spawnBiomeAtCell((w.playerX / 2).floor(), (w.playerY / 2).floor())));
 }
 
 /// Abre o mapa do jogo pelo debug sem empilhar outro: se já há um mapa na pilha, volta até ele; se um mapa ainda está

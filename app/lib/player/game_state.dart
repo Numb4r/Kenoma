@@ -18,6 +18,7 @@ import 'bestiary.dart';
 import 'conjurer.dart';
 import 'conjurer_balance.dart';
 import 'home.dart';
+import 'works.dart';
 import 'mark.dart';
 import 'personal_build.dart';
 import 'progress_balance.dart';
@@ -26,7 +27,7 @@ import 'progression.dart';
 /// O registro guarda só as últimas 48 horas (docs/fase0-spec.md, seção 3).
 const int registryKeepSeconds = 48 * 3600;
 
-const int saveSchemaVersion = 17;
+const int saveSchemaVersion = 18;
 
 /// 0.26.4: a célula z21 em que o mapa estava da última vez. Só no save deste aparelho: o backup e a exportação tiram a chave
 /// (`exportBackup`), o QR do grupo só leva o código do grupo, e nada a envia. Na abertura, o mapa prepara aquela área.
@@ -133,6 +134,7 @@ class GameState extends ChangeNotifier {
     List<String>? pins,
     List<BuildEntry>? builds,
     HomeState? home,
+    WorksState? works,
     Map<String, dynamic>? extra,
   })  : inventory = {...?inventory},
         collection = [...?collection],
@@ -152,6 +154,7 @@ class GameState extends ChangeNotifier {
         pins = [...?pins],
         builds = [...?builds],
         home = home ?? HomeState(),
+        works = works ?? WorksState(),
         _extra = {...?extra};
 
   /// Jogo novo: seed nova e o inventário inicial do `balance.json`.
@@ -162,7 +165,7 @@ class GameState extends ChangeNotifier {
     const known = {
       'schema_version', 'group_code', 'player', 'level_override', 'inventory', 'collection', 'collected', 'circle', 'bestiary', 'bestiary_pins', 'personal_builds', 'marks', 'saved_utc',
       'founder', 'created_utc', 'last_seen_utc', 'app_version', 'epoch', 'settings', 'story', kVisitedCellsKey, 'radar', 'conjurer', 'crafting', 'touches', 'npcs',
-      kLastMapCellKey, 'home', kHomeCellKey,
+      kLastMapCellKey, 'home', kHomeCellKey, 'works', kWorksAtKey,
     };
     final progress = PlayerProgress.fromJson(j['player'] as Map<String, dynamic>?, balance)..settleBanked();
     final state = GameState(
@@ -195,6 +198,7 @@ class GameState extends ChangeNotifier {
       lastSeenUtc: (j['last_seen_utc'] as int?) ?? 0,
       settings: {...?(j['settings'] as Map<String, dynamic>?)},
       home: HomeState.fromJson(j['home'] as Map<String, dynamic>?, cell: switch (j[kHomeCellKey]) { [final int x, final int y] => (x, y), _ => null }),
+      works: WorksState.fromJson(j['works'] as Map<String, dynamic>?, at: j[kWorksAtKey] as Map<String, dynamic>?),
       // Campos que esta versão não conhece são preservados (spec, seção 10).
       extra: {for (final e in j.entries) if (!known.contains(e.key)) e.key: e.value},
     );
@@ -316,6 +320,12 @@ class GameState extends ChangeNotifier {
 
   /// 0.28.0: a Casa (lugar, Armazém, móveis e estações).
   final HomeState home;
+
+  /// 0.30.0: as obras no mundo (a posição de cada uma vai na chave [kWorksAtKey], fora do backup).
+  final WorksState works;
+
+  /// Em casa ou numa obra: fora do Círculo, da fusão e da destilação.
+  bool busy(String uid) => home.holds(uid) || works.holds(uid);
 
   /// Os números do Conjurador do `balance.json`: desbloqueios, escolas, fusão.
   ConjurerBalance get cb => balance.conjurer;
@@ -648,7 +658,7 @@ class GameState extends ChangeNotifier {
       notifyListeners();
       return true;
     }
-    if (circle.length >= 3 || creature(uid) == null || home.holds(uid)) return false; // 0.28.0: quem está em casa não entra
+    if (circle.length >= 3 || creature(uid) == null || busy(uid)) return false; // 0.28.0: quem está em casa (0.30.0: ou numa obra) não entra
     circle.add(uid);
     notifyListeners();
     return true;
@@ -656,7 +666,7 @@ class GameState extends ChangeNotifier {
 
   /// Tira a criatura da coleção. Criaturas do Círculo e as que estão em casa (0.28.0) não saem.
   bool removeCreature(String uid) {
-    if (inCircle(uid) || creature(uid) == null || home.holds(uid)) return false;
+    if (inCircle(uid) || creature(uid) == null || busy(uid)) return false;
     collection.removeWhere((c) => c.uid == uid);
     notifyListeners();
     return true;
@@ -707,6 +717,8 @@ class GameState extends ChangeNotifier {
         if (lastMapCell case (final x, final y)) kLastMapCellKey: [x, y],
         if (home.cell case (final x, final y)) kHomeCellKey: [x, y],
         'home': home.toJson(),
+        if (!works.isEmpty) 'works': works.toJson(),
+        if (works.atJson().isNotEmpty) kWorksAtKey: works.atJson(),
         'settings': settings,
         'story': story.toJson(),
         kVisitedCellsKey: [for (final c in _visited) [c.$1, c.$2]],

@@ -71,3 +71,11 @@ jogador a definiu (chave `home_cell`). O backup e a exportação tiram a chave (
 estações, mas sem lugar: é preciso definir a casa de novo), o QR e o código do grupo nunca a levam, e as obras
 compartilhadas, quando existirem, também não. Só o próprio jogador vê a casa no mapa. Um teste (`test/crafting/home_test.dart`)
 falha se a célula aparecer no backup ou no QR.
+
+Da 0.30.0 em diante, também as **obras no mundo** (horta, mina, forja, observatório): a posição de cada uma fica só neste
+aparelho, em células z21 com duas casas decimais (uns 20 cm), na chave `works_at`, fora do bloco `works`. O backup e a
+exportação tiram a chave (restauradas, as obras voltam com quem trabalha, o depósito e a manutenção, mas "sem lugar": o
+jogador vai aonde quer e planta de novo pelo app Obras), o QR do grupo nunca a leva e nada a envia pela rede. O que a
+obra muda no mapa (o entorno, a fumaça, os Ecos e os meteoros a mais) é da camada pessoal: amigos do mesmo grupo não veem.
+Os testes `test/crafting/works_test.dart` e `test/world/works_world_test.dart` falham se a posição aparecer no backup ou
+no QR, ou se a obra de um jogador aparecer no mundo de outro.

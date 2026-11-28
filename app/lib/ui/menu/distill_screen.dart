@@ -117,7 +117,7 @@ class _DistillScreenState extends State<DistillScreen> {
                     Text('NV ${c.level}${sp == null ? '' : ' · ${typeLabel(sp.type).toUpperCase()}'}', style: const TextStyle(fontSize: 8, color: kDim)),
                   ]),
                 ),
-                Text(locked ? (s.home.holds(c.uid) ? 'EM CASA' : (s.inCircle(c.uid) ? 'NO CÍRCULO' : 'SÓ ECO')) : '→ ${distillYield(c.level, s.balance)} ESSÊNCIA', style: TextStyle(fontSize: 8, color: locked ? kDim : kEssence)),
+                Text(locked ? (s.home.holds(c.uid) ? 'EM CASA' : s.works.holds(c.uid) ? 'NA OBRA' : (s.inCircle(c.uid) ? 'NO CÍRCULO' : 'SÓ ECO')) : '→ ${distillYield(c.level, s.balance)} ESSÊNCIA', style: TextStyle(fontSize: 8, color: locked ? kDim : kEssence)),
               ]),
             ),
           );

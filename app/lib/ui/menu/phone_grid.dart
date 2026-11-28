@@ -2,6 +2,8 @@
 /// glitch e "???"; o app recém-liberado se forma com a costura violeta e o Familiar comenta num balão.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/features.dart';
@@ -82,14 +84,22 @@ class _PhoneSheetState extends State<PhoneSheet> with SingleTickerProviderStateM
                 builder: (context, _) => Column(children: [
                   PhoneStatusBar(source: widget.status),
                   Expanded(
-                    child: GridView.count(
-                      padding: const EdgeInsets.all(KEspaco.s3),
-                      crossAxisCount: 3,
-                      mainAxisSpacing: KEspaco.s2,
-                      crossAxisSpacing: KEspaco.s2,
-                      childAspectRatio: 0.95,
-                      children: [for (final a in apps) _AppTile(app: a, state: widget.state, forming: _forming.contains(a.id), t: _form.value, onOpen: widget.onOpen)],
-                    ),
+                    // 0.30.0: com o 16º app (Obras) as linhas passam de cinco: o ladrilho achata o bastante para todas caberem
+                    // sem rolar (o conteúdo dele já encolhe sozinho); com folga, fica no 0,95 de antes.
+                    child: LayoutBuilder(builder: (context, box) {
+                      const cols = 3, pad = KEspaco.s3, gap = KEspaco.s2;
+                      final rows = (apps.length / cols).ceil();
+                      final tileW = (box.maxWidth - 2 * pad - (cols - 1) * gap) / cols;
+                      final fitH = (box.maxHeight - 2 * pad - (rows - 1) * gap) / rows;
+                      return GridView.count(
+                        padding: const EdgeInsets.all(pad),
+                        crossAxisCount: cols,
+                        mainAxisSpacing: gap,
+                        crossAxisSpacing: gap,
+                        childAspectRatio: fitH <= 0 ? 0.95 : math.max(0.95, tileW / fitH),
+                        children: [for (final a in apps) _AppTile(app: a, state: widget.state, forming: _forming.contains(a.id), t: _form.value, onOpen: widget.onOpen)],
+                      );
+                    }),
                   ),
                   if (_lines.isNotEmpty) _Balloon(text: _lines.first, more: _lines.length - 1, onTap: () => setState(() => _lines.removeAt(0))),
                 ]),

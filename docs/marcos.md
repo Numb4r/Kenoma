@@ -1615,3 +1615,36 @@ Versão 0.29.1+63, mesma chave e save (schema 17). Ajustes pedidos sobre as capt
   da paleta na mão, tocar numa casa ocupada também seleciona. Sem espaço no Armazém nem na Bolsa, o aviso diz isso e a
   peça fica. O chão vazio desfaz a seleção; fora do Construir, o toque continua abrindo o painel da peça.
 
+## Fase 2 · fatia 3 · Obras no mundo (0.30.0)
+
+Versão 0.30.0+64, mesma chave. Save no schema 18 (as obras; as posições na chave `works_at`, fora do backup). Segue a
+seção "Obras no mundo" do GDD e o "Primeiro recorte das obras" (rev 403).
+
+- **Construir:** abrem no nível 15 (o mentor manda a página das obras com a dica), 1 obra no 15, 2 no 20, 3 no 25 e 4 no
+  30 (`balance.json`, `home.works`). Kit fabricado na Bancada (página das obras) e plantado no lugar pelo app Obras: só em
+  calçada, praça calçada, parque ou caminho de pedestre (`world/work_site.dart`; o GPS erra, então a obra vai para o ponto
+  de calçada mais perto, até 12 m), nunca em prédio, água ou asfalto, a 200 m ou mais de outra obra; recusado, diz por
+  quê. Canteiro por 24 h: não produz nem muda o entorno.
+- **As quatro** (`home.json`, `works`): Horta (Frond, 80 m, 3 ervas por peça), Mina (Clod, 50 m, o material do bioma do
+  lugar em ciclo de 12, com um raro), Forja (Soot, 100 m, refino em lote: o dobro por vez, com a carga trazida na Bolsa) e
+  Observatório (Glare, 150 m, sem depósito: com alguém trabalhando, o app Céu ganha a seção "Observatório" com as chuvas de
+  meteoros e os eclipses dos próximos 60 dias, só os que o mundo vai mostrar ali).
+- **Rotina** (`crafting/work_actions.dart`): a produção das estações da casa (`runUntil`), 50% mais rápida, depósito de
+  24 h, recolhida para a Bolsa. Recolher, trocar quem trabalha, carregar, escolher o refino e pagar só a 40 m. Manutenção
+  diária em material, paga no lugar, até 7 dias adiantados; vencida, a obra pausa (a produção para ali) e o efeito esmaece
+  em 7 dias; paga de novo, volta como estava (a pausa não conta no crescimento). Quem trabalha numa obra sai do Círculo,
+  da fusão e da destilação.
+- **No mapa, só para o dono** (`ui/game/works_painter.dart`): a obra nos três estados (canteiro, firmada, pausada) com
+  sombra, o tom da noite e as luzes; o entorno cresce do centro para fora em 7 dias de tempo ativo (canteiros, árvores e
+  o chão verde da Horta; terra revirada e entulho da Mina; fuligem e a coluna de fumaça da Forja, vista de longe; as
+  cintilações do Observatório à noite) e some de fora para dentro sem manutenção. A Forja derrete a neve no raio (as
+  camadas de chão dos climas de neve não pintam ali). "Ver no mapa" leva a câmera à obra por 6 s.
+- **Spawn, na camada pessoal** (`world/personal_layer.dart`): um Eco a mais por célula z20 e janela no raio, com chance
+  de 12% vezes o efeito, a espécie da tabela do bioma com o bônus da obra (++) somado ao do clima, no teto do clima (+++);
+  o Observatório só à noite. Meteoros a mais (3 por hora no raio) com a chuva de meteoros caindo ali, à noite
+  (`ClimateWorld.dropBoosts`). O mundo base não muda: amigos do grupo não veem nada.
+- **Arte** (criativo → executor, `tools/art/works/build_works.py`): os 12 carimbos das obras, os do entorno, os ícones dos
+  kits e o do app. O celular passou a ter 16 apps: a grade achata os ladrilhos para as seis linhas caberem sem rolar.
+- **Debug** (aba Jogador): plantar uma obra aqui sem regras, firmar agora, avançar o tempo das obras e cortar a
+  manutenção. Custo no quadro (teste de perf `works_painter_test.dart`): as quatro firmadas, 0,3 ms em média.
+

@@ -39,6 +39,29 @@ final int _saltHour = salt('pers_hr');
 const int _hourSlots = 4;
 final int _saltPuddle = salt('pers_pud');
 final int _saltClod = salt('pers_mat');
+final int _saltWork = salt('pers_wrk');
+
+/// 0.30.0: uma obra no mundo para a camada pessoal: o centro e o raio (células z21), o bônus por tipo, a chance de um Eco
+/// por célula z20 e janela com o efeito inteiro e o tamanho do efeito em cada instante (cresce, esmaece). [key] separa os
+/// sorteios de uma obra dos de outra.
+class WorkAura {
+  const WorkAura({required this.key, required this.x, required this.y, required this.r, required this.spawn, required this.chance, required this.strength, this.nightOnly = false});
+
+  final int key;
+  final double x, y, r;
+  final Map<String, double> spawn;
+  final double chance;
+  final double Function(int t) strength;
+  final bool nightOnly;
+
+  bool covers(double px, double py) => (px - x) * (px - x) + (py - y) * (py - y) <= r * r;
+}
+
+/// O multiplicador de um tipo com a obra (GDD: o spawn do clima e o do evento se somam, com teto de +++ por tipo): cada +
+/// conta o quanto passa de 1, e o resultado fica entre o piso e o teto do clima.
+double workTypeMult(double climate, double work, {double floor = 0.3, double cap = 3.0}) => (climate + work - 1).clamp(floor, cap).toDouble();
+
+List<WorkAura> _noWorks() => const [];
 
 /// O bloco `personal_layer` do `balance.json`.
 class PersonalBalance {
@@ -111,7 +134,7 @@ class PersonalBalance {
 int playerKeyOf(String playerId) => fnv1a64Bytes(utf8.encode(playerId));
 
 class PersonalLayer {
-  PersonalLayer({required this.field, required this.playerKey, required this.builds, this.balance = const PersonalBalance(), this.points, this.hidden = _never});
+  PersonalLayer({required this.field, required this.playerKey, required this.builds, this.balance = const PersonalBalance(), this.points, this.hidden = _never, this.works = _noWorks});
 
   /// O mundo base: a seed, as épocas, o mapa, o clima e os caminhos são os dele.
   final SpawnField field;
@@ -126,6 +149,9 @@ class PersonalLayer {
 
   /// O interruptor do debug: esconde a camada pessoal para conferir a base.
   final bool Function() hidden;
+
+  /// 0.30.0: as obras do jogador (só as dele: a camada é pessoal).
+  final List<WorkAura> Function() works;
 
   /// O que a camada acrescentou nesta sessão, para o debug: os Ecos (uids), as poças (por célula z17 e janela de chuva) e
   /// as unidades de material.
@@ -180,6 +206,53 @@ class PersonalLayer {
   /// O Eco da Shade na célula z20 `(cx, cy)` em [t]: à noite, numa célula com beco ou marquise, com a chance da faixa. Os
   /// oito sorteios saem sempre; a build (a do começo da janela da célula) só decide se ele nasce.
   List<WorldSpawn> cell(int cx, int cy, int t, int playerLevel) {
+    final auras = works();
+    if (auras.isEmpty) return _shadeCell(cx, cy, t, playerLevel);
+    final out = [..._shadeCell(cx, cy, t, playerLevel)];
+    for (final a in auras) {
+      if (!a.covers(cx * 2 + 1.0, cy * 2 + 1.0)) continue;
+      final eco = _workEco(cx, cy, t, playerLevel, a);
+      if (eco != null) out.add(eco);
+    }
+    return out;
+  }
+
+  /// 0.30.0: o Eco de uma obra na célula z20 `(cx, cy)` em [t]: no raio, com a chance da obra vezes o tamanho do efeito no
+  /// começo da janela; a espécie sai da tabela do bioma com o bônus da obra somado ao do clima, no teto do clima. Os
+  /// sorteios saem sempre, nasça ou não.
+  WorldSpawn? _workEco(int cx, int cy, int t, int playerLevel, WorkAura a) {
+    final ctx = _context(t);
+    if (ctx == null) return null;
+    final seed = field.seed;
+    final window = windowIndex(seed, cx, cy, t);
+    final ws = _windowStart(cx, cy, window);
+    final h = fnv1a64([seed, playerKey, ctx.epoch.id, cx, cy, window, a.key, _saltWork]);
+    final r = _Rolls(Pcg32(h, saltKenoma));
+    final st = a.strength(ws);
+    if (st <= 0 || r.roll >= a.chance * st) return null;
+    if (a.nightOnly && !_night(cx, cy, ws)) return null;
+    final biome = _biome(cx, cy);
+    final climate = field.weatherAt?.call(cx, cy, ws) ?? 'clear';
+    final model = ctx.epoch.climate;
+    final cm = model?.def(climate)?.spawn ?? const <String, double>{};
+    final cond = ctx.epoch.ecoV2!.conditions;
+    final sc = field.contextOf(ctx.epoch, cx, cy, ws, climate);
+    double mult(String id) {
+      final type = field.typeOf?.call(id) ?? '';
+      final w = a.spawn[type], base = cm[type] ?? 1.0;
+      final m = w == null ? base : workTypeMult(base, w, floor: model?.spawnFloor ?? 0.3, cap: model?.spawnCap ?? 3.0);
+      return m * (sc == null ? 1 : cond?.mult(id, sc) ?? 1);
+    }
+
+    final species = _fromTable(ctx.def.table[biome], r.pick, mult);
+    final w = ctx.epoch.walkable;
+    final sn = w == null ? null : field.snapper?.snap(cx, cy, r.px, r.py, maxOffM: w.ecoOffPathM, maxDistM: w.maxDistM);
+    if (sn != null && !sn.keep) return null;
+    final b = buildAt(builds(), ws) ?? const BuildEntry(fromUtc: 0, values: {});
+    return _eco(fnv1a64([h, 7, saltUid]), species, (cx + (sn?.px ?? r.px)) * 2, (cy + (sn?.py ?? r.py)) * 2, window, r, b, ctx, biome, playerLevel);
+  }
+
+  List<WorldSpawn> _shadeCell(int cx, int cy, int t, int playerLevel) {
     final s = _shade(cx, cy, t);
     if (s == null || !_withinShadeCap(cx, cy, t, s.r.roll, s.h)) return const [];
     final (:window, :ws, :b, :ctx, :h, :r, :anchors) = s;

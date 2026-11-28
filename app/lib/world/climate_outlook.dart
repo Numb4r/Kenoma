@@ -153,6 +153,43 @@ List<({String event, String what, bool isEvent, int startUtc})> nextCalendarItem
   return out;
 }
 
+/// 0.30.0: o que o Observatório adianta no app Céu, nos próximos [days] dias: as chuvas de meteoros do calendário do Véu
+/// (com o nome do evento do calendário) e os eclipses visíveis da região do clima da obra (célula z20 `(cx20, cy20)`), com o
+/// início e o máximo. Tudo das épocas, e só o que o mundo vai mostrar ali de fato (`causeAt`): um eclipse coberto por um
+/// evento do calendário que vem antes na ordem não entra.
+List<({String name, bool eclipse, int startUtc, int? maxUtc})> observatoryForecast({required ClimateWorld world, required ClimateCatalog catalog, required int nowUtc, required int cx20, required int cy20, int days = 60}) {
+  final m = world.schedule.select(nowUtc).epoch.climate ?? world.modelAt(nowUtc)?.$2;
+  if (m == null) return const [];
+  final out = <({String name, bool eclipse, int startUtc, int? maxUtc})>[];
+  final end = nowUtc + days * 86400;
+  int mid(int w) => w * m.windowS + m.windowS ~/ 2;
+  bool shows(String climate, int t) {
+    final c = world.causeAt(cx20, cy20, t);
+    return c.climate == climate || c.events.any((e) => e.id == climate);
+  }
+
+  final w0 = m.windowOf(nowUtc);
+  var running = {for (final h in m.veil.allAt(world.seed, w0, mid(w0))) if (h.climate == 'meteor_shower') h.rule.id};
+  for (var w = w0 + 1; w * m.windowS < end; w++) {
+    final now = {for (final h in m.veil.allAt(world.seed, w, mid(w))) if (h.climate == 'meteor_shower') h.rule.id};
+    for (final id in now.difference(running)) {
+      if (shows('meteor_shower', mid(w))) out.add((name: catalog.events[id]?.name ?? id, eclipse: false, startUtc: w * m.windowS, maxUtc: null));
+    }
+    running = now;
+  }
+  final (rx, ry) = (cx20 ~/ 256, cy20 ~/ 256); // a região do clima (`weatherRegionOfCell`), em z12
+  for (final r in m.eclipses) {
+    for (final ev in r.events) {
+      final (a, b) = ev.span;
+      if (b < nowUtc || a >= end) continue;
+      final v = r.visibleIn(a, b + 1, rx, ry);
+      if (v != null && v.startUtc < end && v.endUtc >= nowUtc && shows(r.climate, v.maxUtc)) out.add((name: catalog.events[r.id]?.name ?? catalog.of(r.climate).name, eclipse: true, startUtc: v.startUtc, maxUtc: v.maxUtc));
+    }
+  }
+  out.sort((a, b) => a.startUtc.compareTo(b.startUtc));
+  return out;
+}
+
 /// `14h05`: a hora local (o fuso fixo do modelo do clima, como o resto do clima) de [utc].
 String _localHm(int utc, int offsetH) {
   final d = DateTime.fromMillisecondsSinceEpoch((utc + offsetH * 3600) * 1000, isUtc: true);

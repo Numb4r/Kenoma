@@ -138,7 +138,7 @@ HomeResult takeItem(GameState s, HerePos? here, String key, int n) {
 HomeResult storeCreature(GameState s, GameData data, HerePos? here, String uid) {
   final g = _gate(s, here);
   if (g != HomeResult.ok) return g;
-  if (s.creature(uid) == null || s.home.holds(uid)) return HomeResult.invalid;
+  if (s.creature(uid) == null || s.busy(uid)) return HomeResult.invalid;
   if (sanctumUsed(s) >= sanctumCap(s, data)) return HomeResult.sanctumFull;
   s.circle.remove(uid);
   s.home.stored.add(uid);
@@ -163,7 +163,7 @@ HomeResult assign(GameState s, GameData data, HerePos? here, String stationId, S
   final g = _gate(s, here);
   if (g != HomeResult.ok) return g;
   final def = data.home.station(stationId), c = s.creature(uid);
-  if (def == null || c == null || !canWork(def, c, s.balance.home) || s.home.stationOf(uid) != null) return HomeResult.invalid;
+  if (def == null || c == null || !canWork(def, c, s.balance.home) || s.home.stationOf(uid) != null || s.works.holds(uid)) return HomeResult.invalid;
   final st = s.home.station(stationId);
   if (st.workers.length >= s.balance.home.slotsAt(s.playerLevel)) return HomeResult.slotsFull;
   final fromStored = s.home.stored.contains(uid);

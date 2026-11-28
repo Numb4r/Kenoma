@@ -30,6 +30,7 @@ import '../../world/walk_paths.dart';
 import '../../world/water_field.dart';
 import '../../crafting/bag.dart';
 import '../../crafting/conditions.dart';
+import '../../crafting/work_actions.dart' show workAuras, workDropBoosts;
 import '../../world/world_view.dart';
 import '../../net/signed_feed.dart';
 import '../../data/block_cache.dart';
@@ -190,8 +191,10 @@ WorldView worldViewFor({
     balance: data.personal,
     points: assets.trafficPoints,
     hidden: personalHidden ?? () => false,
+    works: () => workAuras(state, data),
   );
   cw.personalPuddles = personal.puddlesAt;
+  cw.dropBoosts = () => workDropBoosts(state, data, personal.playerKey);
   return WorldView(
     field: field,
     personal: personal,

@@ -24,7 +24,7 @@ const _body = TextStyle(fontSize: 8, color: kText, height: 1.8);
 const _dim = TextStyle(fontSize: 8, color: kDim, height: 1.8);
 
 class SkyScreen extends StatefulWidget {
-  const SkyScreen({required this.nowUtc, required this.lat, required this.catalog, this.shown, this.outlook, this.windows = 6, this.nextEvent, this.calendar, this.prisms, this.usePrism, super.key});
+  const SkyScreen({required this.nowUtc, required this.lat, required this.catalog, this.shown, this.outlook, this.windows = 6, this.nextEvent, this.calendar, this.prisms, this.usePrism, this.observatory, super.key});
 
   final int Function() nowUtc;
 
@@ -50,6 +50,9 @@ class SkyScreen extends StatefulWidget {
   final int Function()? prisms;
   final PrismReading? Function()? usePrism;
 
+  /// 0.30.0: com um Observatório funcionando, as chuvas de meteoros e os eclipses dos próximos dias (`observatoryForecast`).
+  final List<({String name, bool eclipse, int startUtc, int? maxUtc})> Function(int nowUtc)? observatory;
+
   @override
   State<SkyScreen> createState() => _SkyScreenState();
 }
@@ -61,6 +64,10 @@ class _SkyScreenState extends State<SkyScreen> {
   int? _nextAt;
   ({String event, String climate, int startUtc})? _next;
   List<({String event, String what, bool isEvent, int startUtc})> _items = const [];
+
+  /// 0.30.0: a previsão do Observatório, também uma vez por janela.
+  int? _obsAt;
+  List<({String name, bool eclipse, int startUtc, int? maxUtc})> _obs = const [];
 
   /// A última leitura do prisma, ou a frase de quando não havia arco.
   String? _prism;
@@ -110,6 +117,10 @@ class _SkyScreenState extends State<SkyScreen> {
       _items = widget.calendar?.call(now) ?? const [];
     }
     // Época 12: o clima e os eventos separados. O "Agora" é só o clima; os eventos vêm em "Eventos ativos".
+    if (widget.observatory != null && _obsAt != window) {
+      _obsAt = window;
+      _obs = widget.observatory!(now);
+    }
     final events = list.isEmpty ? const <OutlookEvent>[] : list.first.events;
     final climateNow = shown == null ? null : widget.catalog.of(climateOfStack(shown.id));
     final next = _next;
@@ -208,6 +219,16 @@ class _SkyScreenState extends State<SkyScreen> {
               key: Key('sky-pending-${p.id}'),
               style: _dim,
             ),
+        ],
+        if (widget.observatory != null) ...[
+          const SectionTitle('Observatório'),
+          for (final (i, f) in _obs.indexed)
+            Text(
+              '${f.name.toUpperCase()} · ${f.eclipse ? 'ECLIPSE' : 'CHUVA DE METEOROS'}: ${_when(f.startUtc)}${f.maxUtc == null ? '' : ', MÁXIMO ${_when(f.maxUtc!)}'}.',
+              key: Key('sky-observatory-$i'),
+              style: _body.copyWith(color: kSignal),
+            ),
+          if (_obs.isEmpty) const Text('NADA NO CÉU NOS PRÓXIMOS DIAS.', key: Key('sky-observatory-none'), style: _dim),
         ],
         if (widget.usePrism != null && (prisms > 0 || _prism != null)) ...[
           const SectionTitle('Arco-íris'),

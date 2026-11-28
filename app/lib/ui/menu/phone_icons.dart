@@ -41,6 +41,11 @@ const Map<String, List<String>> phoneIconArt = {
     '.....oo.....', '....oooo....', '...oovvoo...', '..ooovvooo..', '.oooooooooo.', 'oooooooooooo',
     '.llllllllll.', '.lmmllllmml.', '.llllttllll.', '.llllttvlll.', '.llllttllll.', '............',
   ],
+  // 0.30.0, do criativo: a cúpula sobre o andaime, o chão em ciano (o mesmo desenho de apps/works.png).
+  PhoneAppId.works: [
+    '............', '....vvvv....', '..vvllllvv..', '.vllllllllv.', '.vllllllllv.', 'tttttttttttt',
+    '.t..t..t..t.', '.tttttttttt.', '.t..t..t..t.', '.tttttttttt.', '.t..t..t..t.', 'cccccccccccc',
+  ],
   // Do criativo (0.24.1): o amuleto no cordão.
   PhoneAppId.loadout: [
     'l..........l', 'l..........l', '.l........l.', '..l......l..', '...vvvvvv...', '..vvoooovv..',

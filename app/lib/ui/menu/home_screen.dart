@@ -176,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final choices = stationChoices(_s, _d, def);
     final eligible = [
       for (final c in _s.collection)
-        if (canWork(def, c, _s.balance.home) && _s.home.stationOf(c.uid) == null) c,
+        if (canWork(def, c, _s.balance.home) && _s.home.stationOf(c.uid) == null && !_s.works.holds(c.uid)) c,
     ];
     return Container(
       key: Key('home-station-${def.id}'),
@@ -264,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   List<Widget> _sanctum(bool inside) {
-    final candidates = [for (final c in _s.collection) if (!_s.home.holds(c.uid)) c];
+    final candidates = [for (final c in _s.collection) if (!_s.busy(c.uid)) c];
     return [
       SectionTitle('Santuário · ${sanctumUsed(_s)}/${sanctumCap(_s, _d)}'),
       const Text('QUEM TRABALHA TAMBÉM OCUPA UM ESPAÇO.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),

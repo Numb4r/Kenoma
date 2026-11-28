@@ -186,7 +186,7 @@ void main() {
       kHomeCellKey: [cell.$1, cell.$2],
     };
     final out = migrateSave(v16);
-    expect(out['schema_version'], 17);
+    expect(out['schema_version'], saveSchemaVersion);
     expect((out['home'] as Map)['storage'], {'item.chalk': 2, 'item.furniture.shelf': 2, 'item.furniture.sanctum': 1});
     expect((out['home'] as Map).containsKey('furniture'), isFalse);
     final s = GameState.fromJson(out, data.progress);
