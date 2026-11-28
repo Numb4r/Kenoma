@@ -2,7 +2,7 @@ import 'fx.dart';
 import '../../crafting/crafting_state.dart';
 import '../../crafting/loadout.dart' show avatarGear, RideBand, vehicleLook;
 import '../../crafting/quality.dart' show Quality, parseStack;
-import '../../world/city_scene.dart' show CityTile;
+import '../../world/city_scene.dart' show CityRoad, CityTile, sidewalkSpot;
 import '../../world/sim/birds.dart' show BirdFlocks;
 import '../craft/ui_art.dart';
 import 'touch_fx.dart';
@@ -1179,9 +1179,39 @@ class GameMapGame extends FlameGame {
   final _doorImgs = <String, ui.Image>{};
   double? doorOpenAt;
 
+  /// 0.29.1: a porta vai para a calçada ou o caminho de pedestre mais perto do centro da célula da casa (até 25 m; o
+  /// Conjurador na porta fica dentro dos 40 m da casa), nunca para o asfalto. Refeito só quando a casa ou os tiles mudam.
+  (double, double)? _doorSpot;
+  Object? _doorKey;
+
+  (double, double) _doorAt((double, double) c) {
+    final per = cityTiles.cellsPerTile;
+    final tx = (c.$1 / per).floor(), ty = (c.$2 / per).floor();
+    final tiles = [
+      for (var dy = -1; dy <= 1; dy++)
+        for (var dx = -1; dx <= 1; dx++)
+          // Os vizinhos só perto da borda do tile (a 2 células, mais que os 25 m).
+          if ((dx == 0 || (c.$1 - (tx + (dx > 0 ? 1 : 0)) * per).abs() < 2) && (dy == 0 || (c.$2 - (ty + (dy > 0 ? 1 : 0)) * per).abs() < 2)) cityTiles.tileAt(tx + dx, ty + dy),
+    ];
+    final key = [c, ...tiles];
+    final last = _doorKey;
+    if (last is List && last.length == key.length && last.first == c && [for (var i = 1; i < key.length; i++) identical(last[i], key[i])].every((x) => x)) {
+      return _doorSpot ?? c;
+    }
+    _doorKey = key;
+    _doorSpot = sidewalkSpot(<CityRoad>[for (final t in tiles) ...t.roads], c.$1, c.$2, cityTiles.mpc);
+    return _doorSpot ?? c;
+  }
+
   Offset? _doorBase(MapCamera cam, Size view) {
-    final c = worldView?.state.home.center;
-    if (c == null) return null;
+    final home = worldView?.state.home.center;
+    if (home == null) return null;
+    // Longe da tela, nem procura a calçada (os tiles da casa não entram no cache à toa).
+    final (hx, hy) = cam.cellToScreen(home.$1, home.$2, view.width, view.height);
+    final (ex, ey) = cam.cellToScreen(home.$1 + 2, home.$2 + 2, view.width, view.height);
+    final reach = math.max((ex - hx).abs(), (ey - hy).abs()) + 96;
+    if (hx < -reach || hy < -reach || hx > view.width + reach || hy > view.height + reach) return null;
+    final c = _doorAt(home);
     final px = playerSizePx / mapPlayerPx;
     final (sx, sy) = cam.cellToScreen(c.$1, c.$2, view.width, view.height);
     return Offset((sx / px).roundToDouble() * px, (sy / px).roundToDouble() * px);

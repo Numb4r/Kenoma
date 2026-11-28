@@ -336,6 +336,74 @@ List<CityProp> plantTrees(List<List<Float64List>> greens, double x0, double y0, 
   return props;
 }
 
+/// 0.29.1: o lugar da porta do Véu: o ponto de calçada (o meio da faixa ao lado do asfalto) ou de caminho de pedestre
+/// mais perto de `(x, y)` (células z21), a até [maxM] metros, que não caia no asfalto de nenhuma rua. `null`: nada ali.
+(double, double)? sidewalkSpot(List<CityRoad> roads, double x, double y, double mpc, {double maxM = 25}) {
+  double sideOf(CityRoad r) => r.cls == 'pedestrian' ? 0.0 : (roadWidthM(r.cls) / 2 + sidewalkWidthM(r.cls) / 2) / mpc;
+
+  /// A calçada do segmento `i` de [r] no lado de `(px, py)` (sobre a linha, os dois lados).
+  Iterable<(double, double)> beside(CityRoad r, int i, double px, double py) sync* {
+    final (qx, qy) = _closest(r.xy, i, px, py);
+    final side = sideOf(r);
+    if (side == 0) {
+      yield (qx, qy);
+      return;
+    }
+    final dx = r.xy[i + 2] - r.xy[i], dy = r.xy[i + 3] - r.xy[i + 1], l = math.sqrt(dx * dx + dy * dy);
+    if (l < 1e-9) return;
+    final nx = -dy / l, ny = dx / l, s = (px - qx) * nx + (py - qy) * ny;
+    if (s >= 0) yield (qx + nx * side, qy + ny * side);
+    if (s <= 0) yield (qx - nx * side, qy - ny * side);
+  }
+
+  /// O segmento de rua de carro com asfalto em `(px, py)`, se houver.
+  (CityRoad, int)? asphalt(double px, double py) {
+    for (final r in roads) {
+      if (r.cls == 'pedestrian') continue;
+      final half = roadWidthM(r.cls) / 2 / mpc - 1e-6;
+      for (var i = 0; i + 3 < r.xy.length; i += 2) {
+        final (qx, qy) = _closest(r.xy, i, px, py);
+        if ((qx - px) * (qx - px) + (qy - py) * (qy - py) < half * half) return (r, i);
+      }
+    }
+    return null;
+  }
+
+  (double, double)? best;
+  var bd = (maxM / mpc) * (maxM / mpc);
+  // Na esquina, a calçada de uma rua cai no asfalto da outra: empurrada uma vez para a calçada dessa outra, vira a quina.
+  void consider(double px, double py, {bool push = true}) {
+    final d = (px - x) * (px - x) + (py - y) * (py - y);
+    if (d >= bd) return;
+    final hit = asphalt(px, py);
+    if (hit == null) {
+      bd = d;
+      best = (px, py);
+    } else if (push) {
+      for (final (ox, oy) in beside(hit.$1, hit.$2, px, py)) {
+        consider(ox, oy, push: false);
+      }
+    }
+  }
+
+  for (final r in roads) {
+    for (var i = 0; i + 3 < r.xy.length; i += 2) {
+      for (final (px, py) in beside(r, i, x, y)) {
+        consider(px, py);
+      }
+    }
+  }
+  return best;
+}
+
+/// O ponto do segmento `i` de [xy] mais perto de `(x, y)`.
+(double, double) _closest(Float64List xy, int i, double x, double y) {
+  final ax = xy[i], ay = xy[i + 1], dx = xy[i + 2] - ax, dy = xy[i + 3] - ay, l2 = dx * dx + dy * dy;
+  if (l2 < 1e-12) return (ax, ay);
+  final t = (((x - ax) * dx + (y - ay) * dy) / l2).clamp(0.0, 1.0);
+  return (ax + dx * t, ay + dy * t);
+}
+
 /// O ponto mais perto de `(x, y)` nas ruas de carro, a até [maxD] células: `(x, y, ângulo da rua, classe)`.
 (double, double, double, String)? _nearestRoad(List<CityRoad> roads, double x, double y, double maxD) {
   (double, double, double, String)? best;

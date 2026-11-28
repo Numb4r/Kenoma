@@ -85,11 +85,15 @@ List<DebugEntry> homeEntries(DebugEnv env) {
       kind: DebugKind.action,
       keywords: const ['lote', 'casa', 'véu', 'entrar', 'porta'],
       info: 'Entra no lote de qualquer lugar, sem a porta nem os 40 m. Precisa de casa definida. Com o mapa aberto.',
-      params: const [DebugParam('build', 'construir', options: [DebugOption('off', 'não'), DebugOption('on', 'sim')], fallback: 'off')],
+      params: const [
+        DebugParam('build', 'construir', options: [DebugOption('off', 'não'), DebugOption('on', 'sim')], fallback: 'off'),
+        // 0.29.1: a pinça não sai pelo adb; o zoom do mapa direto, para as capturas.
+        DebugParam('zoom', 'zoom', options: [DebugOption('fit', 'enquadrar'), DebugOption('map', 'do mapa')], fallback: 'fit'),
+      ],
       run: (c) async {
         final enter = tools.enterLot ?? (throw const DebugError('abra o mapa antes'));
         try {
-          await enter(build: c['build'] == 'on');
+          await enter(build: c['build'] == 'on', zoom: c['zoom'] == 'map' ? 1 : null);
         } on StateError {
           throw const DebugError('defina a casa antes');
         }

@@ -9,6 +9,16 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## 0.29.1
+
+Ajustes do lote. Os itens da 0.29.0 continuam abaixo.
+
+- [ ] `0291-camera` **Câmera do lote.** Ao entrar, a área construída aparece inteira. Arrastar move a vista; pinça dá zoom do lote inteiro até o zoom do mapa; a vista para na borda do lote. Andando, a câmera vai junto quando o Conjurador se aproxima da beira da tela.
+- [ ] `0291-paredes` **Paredes em toda direção.** Paredes verticais aparecem e se ligam nas quinas e nos T; a casa de exemplo fica fechada dos quatro lados. A porta aparece aberta quando o Conjurador passa por ela.
+- [ ] `0291-hud` **Clima no HUD.** Em 360 dp, nenhum "…" na barra: sem espaço, só o ícone do clima.
+- [ ] `0291-porta` **Porta na calçada.** A porta do Véu fica na calçada ou no caminho de pedestre perto da casa, nunca no meio da rua.
+- [ ] `0291-arte` **Arte retocada.** Adega de costas, santuário, estante, mesa e arquivo de lado, porta na parede vertical e o ícone do lampião.
+
 ## 0.29.0
 
 O lote no Véu. Os itens da 0.28.0 sobre a casinha do mapa e o Armazém continuam abaixo; o que mudou de forma está aqui.

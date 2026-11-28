@@ -96,21 +96,29 @@ class _HudBarState extends State<HudBar> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               // 0.29.0: com o furo da câmera perto do meio (360 dp), o que tem largura fixa passava 1,2 px do espaço. Mede os
-              // textos e, se não cabe tudo, tira primeiro a porcentagem da bateria (o desenho dela fica) e depois o ícone do clima.
+              // textos e, se não cabe tudo, tira primeiro a porcentagem da bateria (o desenho dela fica). 0.29.1: depois o nome
+              // do clima inteiro (fica o ícone; nunca reticências), o desenho da bateria, a lua e por fim o ícone do clima.
               child: LayoutBuilder(builder: (context, box) {
                 final scale = MediaQuery.textScalerOf(context);
                 final style = DefaultTextStyle.of(context).style.merge(_label);
                 double width(String text) => (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, textScaler: scale)..layout()).width;
                 final b = _battery;
-                // Da peça que sai primeiro para a última: porcentagem, ícone do clima, desenho da bateria, lua. A hora fica.
-                final parts = [b == null ? 0.0 : 3 + width('$b%'), w == null ? 0.0 : 8 + 20, b == null ? 0.0 : 6 + 14, 8 + 20.0];
-                var used = width(phoneClock(t)) + (w == null ? 0 : 6) + parts.fold(0.0, (a, x) => a + x); // 6: o espaço antes do nome do clima
-                final keep = [true, true, true, true];
+                // Da peça que sai primeiro para a última: porcentagem, nome do clima, desenho da bateria, lua, ícone do clima.
+                // A hora fica. 6: o espaço antes do nome do clima.
+                final parts = [
+                  b == null ? 0.0 : 3 + width('$b%'),
+                  w == null ? 0.0 : 6 + width(w.name.toUpperCase()),
+                  b == null ? 0.0 : 6 + 14,
+                  8 + 20.0,
+                  w == null ? 0.0 : 8 + 20,
+                ];
+                var used = width(phoneClock(t)) + parts.fold(0.0, (a, x) => a + x);
+                final keep = [true, true, true, true, true];
                 for (var i = 0; i < parts.length && used > box.maxWidth; i++) {
                   keep[i] = false;
                   used -= parts[i];
                 }
-                final [showPercent, showGlyph, showBattery, showMoon] = keep;
+                final [showPercent, showName, showBattery, showMoon, showGlyph] = keep;
                 return Row(children: [
                   Text(phoneClock(t), key: const Key('hud-clock'), style: _label),
                   if (b != null && showBattery) ...[
@@ -131,8 +139,10 @@ class _HudBarState extends State<HudBar> {
                       const SizedBox(width: 8),
                       UiIcon('climate/${w.id}', key: const Key('weather-glyph'), size: 20, fallback: CustomPaint(painter: WeatherGlyphPainter(w))),
                     ],
-                    const SizedBox(width: 6),
-                    Flexible(child: Text(w.name.toUpperCase(), key: const Key('weather-label'), maxLines: 1, overflow: TextOverflow.ellipsis, style: _label)),
+                    if (showName) ...[
+                      const SizedBox(width: 6),
+                      Text(w.name.toUpperCase(), key: const Key('weather-label'), maxLines: 1, softWrap: false, style: _label),
+                    ],
                   ],
                 ]);
               }),

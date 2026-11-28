@@ -32,10 +32,11 @@ import '../menu/home_screen.dart';
 import '../sprites/familiar_sprite.dart';
 import '../sprites/sprite_image.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
+import 'lot_camera.dart';
 import 'lot_painter.dart';
 
 class LotScreen extends StatefulWidget {
-  const LotScreen({required this.state, required this.data, required this.ctx, this.startBuild = false, this.animate = true, super.key});
+  const LotScreen({required this.state, required this.data, required this.ctx, this.startBuild = false, this.startZoom, this.animate = true, super.key});
 
   final GameState state;
   final GameData data;
@@ -43,6 +44,9 @@ class LotScreen extends StatefulWidget {
 
   /// Abre já no modo construir (o debug e as capturas).
   final bool startBuild;
+
+  /// 0.29.1: o zoom de entrada no lugar do enquadramento (o debug: a pinça não sai pelo adb), centrado no Conjurador.
+  final double? startZoom;
 
   /// Sem o relógio de quadros (testes de widget: o ticker sem fim prende o `pumpAndSettle`).
   final bool animate;
@@ -74,6 +78,13 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
   bool _left = false;
   List<(int, int)> _path = [];
   bool get _walking => _path.isNotEmpty;
+
+  // 0.29.1: a câmera (centro em casas e zoom), enquadrada no primeiro quadro; a pinça guarda de onde partiu.
+  double _camX = 0, _camY = 0, _zoom = 1;
+  Size? _view;
+  (double, double)? _pinchCam;
+  double _pinchZoom = 1;
+  Offset _pinchFocal = Offset.zero;
 
   final _wander = <String, _Wander>{};
   List<ui.Image> _playerFrames = const [];
@@ -124,8 +135,15 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
     final dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 0.1);
     _last = now;
     _time += dt;
+    final walking = _walking;
     _stepPlayer(dt);
-    _stepWanderers(dt, lotGrid(_s, _d));
+    final g = lotGrid(_s, _d);
+    _stepWanderers(dt, g);
+    final view = _view;
+    if (walking && view != null) {
+      final (x, y) = followLot(_camX, _camY, _px, _py - 0.5, _zoom, view);
+      _setCam(clampLotCamera(x, y, _zoom, view, g));
+    }
     setState(() {});
   }
 
@@ -228,7 +246,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
   void _open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   void _onTap(Size view, Offset at) {
-    final (cx, cy) = LotPainter.cellAt(view, _px, _py - 1, at);
+    final (cx, cy) = LotPainter.cellAt(view, _camX, _camY, at, zoom: _zoom);
     final g = lotGrid(_s, _d);
     if (!_build) {
       final hit = g.object[(cx, cy)];
@@ -267,6 +285,35 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
       _selected = hit?.uid;
       _ghost = null;
     });
+  }
+
+  /// No primeiro quadro (e se a tela mudar de tamanho), enquadra a área construída; depois só segura a câmera na borda.
+  void _frame(Size view, LotGrid g) {
+    if (_view == view) return;
+    if (_view == null) {
+      final (x, y, zoom) = frameLot(g, view, (_px.floor(), _py.floor()));
+      final z = widget.startZoom;
+      _zoom = z?.clamp(lotMinZoom(view, g), kLotMaxZoom).toDouble() ?? zoom;
+      _setCam(z == null ? (x, y) : clampLotCamera(_px, _py - 0.5, _zoom, view, g));
+    } else {
+      _zoom = _zoom.clamp(lotMinZoom(view, g), kLotMaxZoom).toDouble();
+      _setCam(clampLotCamera(_camX, _camY, _zoom, view, g));
+    }
+    _view = view;
+  }
+
+  void _setCam((double, double) c) {
+    _camX = c.$1;
+    _camY = c.$2;
+  }
+
+  /// As portas na casa do Conjurador ou numa vizinha (as oito em volta) ficam abertas.
+  Set<(int, int)> _doorsNear(LotGrid g) {
+    final x = _px.floor(), y = _py.floor();
+    return {
+      for (final MapEntry(key: k, value: a) in g.attach.entries)
+        if ((_d.home.pieces[a.item]?.walk ?? false) && (k.$1 - x).abs() <= 1 && (k.$2 - y).abs() <= 1) k,
+    };
   }
 
   List<LotBeing> _beings(LotGrid g) {
@@ -329,16 +376,37 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
       body: Stack(children: [
         Positioned.fill(
           child: LayoutBuilder(
-            builder: (context, box) => GestureDetector(
+            builder: (context, box) {
+              _frame(box.biggest, g);
+              return GestureDetector(
               key: const Key('lot-scene'),
               behavior: HitTestBehavior.opaque,
               onTapUp: (d) => _onTap(box.biggest, d.localPosition),
+              onScaleStart: (d) {
+                _pinchCam = (_camX, _camY);
+                _pinchZoom = _zoom;
+                _pinchFocal = d.localFocalPoint;
+              },
+              onScaleUpdate: (d) {
+                final start = _pinchCam;
+                if (start == null) return;
+                final view = box.biggest;
+                final zoom = (_pinchZoom * d.scale).clamp(lotMinZoom(view, g), kLotMaxZoom).toDouble();
+                final (x, y) = pinchLot(start, _pinchZoom, _pinchFocal, d.localFocalPoint, zoom, view);
+                setState(() {
+                  _zoom = zoom;
+                  _setCam(clampLotCamera(x, y, zoom, view, g));
+                });
+              },
+              onScaleEnd: (_) => _pinchCam = null,
               child: CustomPaint(
                 size: box.biggest,
                 painter: LotPainter(LotFrame(
                   grid: g,
-                  camX: _px,
-                  camY: _py - 1,
+                  camX: _camX,
+                  camY: _camY,
+                  zoom: _zoom,
+                  openDoors: _doorsNear(g),
                   time: _time,
                   light: dayLightAt(lat, lon, widget.ctx.nowUtc()),
                   beings: _beings(g),
@@ -349,7 +417,8 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
                   build: _build,
                 )),
               ),
-            ),
+            );
+            },
           ),
         ),
         Positioned(

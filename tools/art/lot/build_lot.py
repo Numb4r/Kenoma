@@ -279,16 +279,24 @@ def door_h(open_=False):
             else: c.p(x, y, 'plank_dark' if x >= 9 else 'plank')
     if open_:
         for y in range(12, 23): c.p(4, y, 'plank'); c.p(5, y, 'plank_dark')
+        c.r(6, 22, 6, 1, 'plank_dark')  # soleira
     else:
         c.p(10, 18, 'pole_head')
     return c
 A['door_h'] = put('door_h', door_h()); A['door_h_open'] = put('door_h_open', door_h(True))
 dv = W[5].copy()
 for y in range(3, 13):
-    for x in range(4, 12):
-        edge = y in (3, 12) or x in (4, 11)
+    for x in range(6, 10):
+        edge = y in (3, 12) or x in (6, 9)
         dv.p(x, y, 'outline' if edge else ('plank_dark' if y >= 9 else 'plank'))
+dv.p(8, 10, 'pole_head')
 A['door_v'] = put('door_v', dv)
+dvo = W[5].copy()
+for x in range(4, 12):
+    dvo.p(x, 3, 'outline'); dvo.p(x, 12, 'outline')
+    for y in range(4, 12): dvo.p(x, y, 'window_off')
+    dvo.p(x, 4, 'plank'); dvo.p(x, 5, 'plank_dark')
+A['door_v_open'] = put('door_v_open', dvo)
 
 def window_h(on):
     c = W[10].copy()
@@ -363,7 +371,9 @@ ts.r(3, 15, 3, 6, 'plank_dark'); ts.r(26, 15, 3, 6, 'plank_dark'); ts.outline()
 A['table_s'] = put('table_s', ts)
 tL = C(16, 38)
 tL.r(1, 1, 14, 30, 'plank'); tL.r(1, 1, 14, 1, 'plank_light'); tL.r(1, 29, 14, 2, 'plank_dark')
-tL.r(2, 31, 3, 6, 'plank_dark'); tL.r(11, 31, 3, 6, 'plank_dark'); tL.outline()
+tL.r(1, 2, 1, 27, 'plank_light')                                    # borda esquerda clara
+for x in (1, 13): tL.r(x, 31, 2, 3, 'plank_dark'); tL.r(x, 1, 2, 3, 'plank_dark')  # pes das quatro quinas (os de tras no topo)
+tL.r(1, 4, 1, 25, 'plank_light'); tL.outline()
 A['table_l'] = put('table_l', tL)
 
 # ---------------------------------------------------------------- 9. Estações
@@ -467,7 +477,7 @@ def still():
 still()
 
 def cellar():
-    def draw(view):
+    def draw(view, n=False):
         c = C(32, 40)
         c.r(1, 30, 30, 4, 'plank_dark'); c.r(1, 30, 30, 1, 'plank'); c.r(3, 34, 4, 6, 'plank_dark'); c.r(25, 34, 4, 6, 'plank_dark')
         c.frame(1, 30, 30, 4, 'outline'); c.frame(3, 34, 4, 6, 'outline'); c.frame(25, 34, 4, 6, 'outline')
@@ -476,8 +486,11 @@ def cellar():
         for k, x in enumerate(xs if view == 's' else (10,)):
             y0 = 2
             c.r(x + 1, y0, 12, 20, 'plank_dark'); c.r(x + 1, y0, 12, 1, 'plank'); c.r(x + 1, y0, 2, 20, 'plank')
-            c.r(x + 1, y0 + 5, 12, 1, 'gate'); c.r(x + 1, y0 + 15, 12, 1, 'gate')
-            c.frame(x + 1, y0, 12, 20, 'outline')
+            h = 28 if n else 20
+            if n: c.r(x + 1, y0, 12, h, 'plank_dark'); c.r(x + 1, y0, 12, 1, 'plank'); c.r(x + 1, y0, 2, h, 'plank')
+            c.r(x + 1, y0 + 5, 12, 1, 'gate'); c.r(x + 1, y0 + (21 if n else 15), 12, 1, 'gate')
+            c.frame(x + 1, y0, 12, h, 'outline')
+            if n: continue
             circle(c, x + 7, 24, 6, 'plank', 'plank_light', 'plank_dark')
             for yy in range(18, 30):
                 for xx in range(x + 1, x + 13):
@@ -490,6 +503,7 @@ def cellar():
             c.r(x + 5, 23, 4, 2, 'plank_dark')
         return c
     finish(None, 'cellar', draw('s'), draw('l'), (3, 31, 26, 2), 'plank_dark')
+    nn = draw('s', True); nn.r(3, 31, 26, 2, 'plank_dark'); A['cellar_n'] = put('cellar_n', nn)
 cellar()
 
 def archive():
@@ -509,7 +523,7 @@ def archive():
             c.r(x, y + 3, 8, 1, 'roof_metal')
             for yy in range(14, 30, 4): c.r(4, yy, 10, 1, 'roof_metal') if False else None
         else:
-            c.r(12, 34, 8, 6, 'roof_metal'); c.frame(12, 34, 8, 6, 'roof_metal_dark'); c.r(14, 36, 4, 2, 'flower_white')
+            c.r(8, 34, 8, 6, 'roof_metal'); c.frame(8, 34, 8, 6, 'roof_metal_dark'); c.r(10, 36, 4, 2, 'flower_white')
             for yy in (14, 18, 22, 26): c.r(2, yy, 28, 1, 'roof_metal')
         c.frame(0, 12, 32, 32, 'outline'); return c
     finish(None, 'archive', draw('s'), draw('l'), (2, 33, 28, 9), 'roof_metal_dark')
@@ -596,9 +610,8 @@ def shelf():
             c.r(19, 19, 3, 5, 'fence'); c.r(24, 22, 5, 2, 'flower_white'); c.r(26, 19, 2, 3, 'grass'); c.r(25, 20, 1, 2, 'grass_light')
             c.r(3, 28, 4, 4, 'flower_white'); c.r(9, 28, 4, 4, 'rug'); c.r(20, 28, 4, 4, 'roof_tile'); c.r(26, 27, 3, 5, 'fence')
         else:
-            for cy in (d, d + 9):
-                c.r(0, cy, 16, 9, 'plank'); c.r(1, cy + 1, 14, 7, 'plank_dark'); c.frame(0, cy, 16, 9, 'outline')
-            c.r(2, d + 3, 3, 5, 'flower_white'); c.r(6, d + 4, 4, 4, 'roof_tile'); c.r(3, d + 12, 4, 4, 'fence'); c.r(9, d + 12, 4, 4, 'rug')
+            c.r(0, d, 16, 18, 'plank'); c.r(1, d + 1, 14, 16, 'plank_dark'); c.frame(0, d, 16, 18, 'outline')
+            for yy in (d + 6, d + 12): c.r(1, yy, 14, 1, 'outline'); c.r(1, yy + 1, 14, 1, 'plank')
         c.frame(0, 0, w, d + 1, 'outline'); return c
     finish(None, 'shelf', draw('s'), draw('l'), (2, 17, 28, 15), 'plank_dark')
 shelf()
@@ -620,6 +633,7 @@ def sanctum():
             c.p(7, 14, 'home_veil_light'); c.p(8, 14, 'home_veil_light')
         else:
             for x in range(3, 14, 3): c.r(x, 8, 1, 15, 'plank_dark')
+            c.r(1, 6, 2, 18, 'home_veil'); c.r(1, 6, 1, 18, 'home_veil_light')  # frente: o lado esquerdo (o_ espelha)
         c.outline(); return c
     s, l = draw('s'), draw('l')
     A['sanctum_s'] = put('sanctum_s', s); A['sanctum_l'] = put('sanctum_l', l); A['sanctum_o'] = put('sanctum_o', l.mirror())
@@ -660,7 +674,7 @@ c = C(16, 16)                                    # janela
 c.r(2, 2, 12, 12, 'lot_wall_face'); c.frame(4, 4, 8, 8, 'lot_wall_top_light'); c.r(5, 5, 6, 6, 'window_on'); c.r(7, 7, 2, 2, 'window_core')
 c.r(7, 5, 2, 6, 'window_on') if False else None; c.frame(2, 2, 12, 12, 'outline'); c.r(8, 5, 1, 6, 'lot_wall_top_light'); icon('lot_window', c)
 c = C(16, 16)                                    # lampião
-c.r(5, 13, 6, 2, 'pole'); c.r(7, 8, 2, 5, 'pole'); c.r(4, 1, 8, 7, 'pole'); c.r(4, 1, 8, 1, 'pole_head'); c.r(5, 3, 6, 4, 'window_on'); c.r(7, 4, 2, 2, 'window_core')
+c.r(5, 13, 6, 2, 'pole'); c.r(7, 8, 2, 5, 'pole'); c.r(5, 2, 6, 6, 'pole'); c.r(4, 1, 8, 1, 'pole'); c.r(6, 3, 4, 4, 'window_on'); c.r(7, 4, 2, 2, 'window_core')
 c.outline(); icon('lot_lamp', c)
 c = C(16, 16)                                    # vaso
 c.rows(['..lll.....', '.lmmmml...', 'lmmlmmmmd.', 'mmmmmmmmdd', '.mddmmdd..', '...dmd....'], 3, 1, {'l': 'canopy_light', 'm': 'canopy', 'd': 'canopy_dark'})
@@ -725,7 +739,7 @@ def build_scene():
         for i, m in enumerate(rw):
             if m is not None: s.paste(A[f'wall_{m:02d}'], 4 + i * 16, y + j * 16)
     xx = 64
-    for n in ('door_h', 'door_h_open', 'door_v', 'window_h_off', 'window_h_on', 'window_v_off', 'window_v_on'): s.paste(A[n], xx, y + 4); xx += 17
+    for n in ('door_h', 'door_h_open', 'door_v', 'door_v_open', 'window_h_off', 'window_h_on', 'window_v_off', 'window_v_on'): s.paste(A[n], xx, y + 4); xx += 17
     xx = 64
     for n in ('lamp_off', 'lamp_on', 'candle_off', 'candle_on', 'vase', 'picture', 'table_s', 'table_l'): s.paste(A[n], xx, y + 40); xx += A[n].w + 3
     y += 5 * 16 + 4

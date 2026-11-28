@@ -1,7 +1,8 @@
 /// O desenho do lote no Véu (0.29.0, GDD rev 402): o vazio em volta, a borda com a costura, o terreno da dobra, os pisos, e
 /// tudo o que fica de pé (paredes, objetos, criaturas, o Conjurador e o Familiar) na ordem da linha de baixo. Depois a
 /// noite do mapa (o mesmo tom, pela hora real; sem clima), as luzes e os efeitos das estações. A arte vem de
-/// `assets/art/ui/lot/` (o executor gera por script); sem ela, blocos de cor no lugar. Câmera fixa, sem giro.
+/// `assets/art/ui/lot/` (o executor gera por script); sem ela, blocos de cor no lugar. Câmera sem giro; 0.29.1: com zoom
+/// (o quadro todo escala a partir do centro da tela).
 library;
 
 import 'dart:math' as math;
@@ -33,6 +34,7 @@ class LotFrame {
     required this.grid,
     required this.camX,
     required this.camY,
+    this.zoom = 1,
     required this.time,
     required this.light,
     required this.beings,
@@ -41,12 +43,19 @@ class LotFrame {
     this.ghostOk = true,
     this.selected,
     this.build = false,
+    this.openDoors = const {},
   });
 
   final LotGrid grid;
 
   /// O centro da tela, em casas.
   final double camX, camY;
+
+  /// 0.29.1: a escala sobre o zoom do mapa (1: um pixel de arte em [kLotArtDp] dp).
+  final double zoom;
+
+  /// O Conjurador está na casa da porta ou ao lado dela: a porta aparece aberta.
+  final Set<(int, int)> openDoors;
 
   /// Segundos (para as animações e efeitos).
   final double time;
@@ -80,11 +89,14 @@ class LotPainter extends CustomPainter {
 
   Offset _screen(Size view, double x, double y) => Offset((x - f.camX) * kLotCellDp + view.width / 2, (y - f.camY) * kLotCellDp + view.height / 2);
 
-  /// A casa da tela sob [p].
-  static (int, int) cellAt(Size view, double camX, double camY, Offset p) =>
-      (((p.dx - view.width / 2) / kLotCellDp + camX).floor(), ((p.dy - view.height / 2) / kLotCellDp + camY).floor());
+  /// A casa da tela sob [p], com a câmera em ([camX], [camY]) e o [zoom].
+  static (int, int) cellAt(Size view, double camX, double camY, Offset p, {double zoom = 1}) =>
+      (((p.dx - view.width / 2) / (kLotCellDp * zoom) + camX).floor(), ((p.dy - view.height / 2) / (kLotCellDp * zoom) + camY).floor());
 
-  final _plain = Paint()..filterQuality = FilterQuality.none;
+  // Sem antisserrilhado: com zoom fracionário, as bordas dos ladrilhos caem no mesmo pixel e não abrem fresta.
+  final _plain = Paint()
+    ..filterQuality = FilterQuality.none
+    ..isAntiAlias = false;
 
   /// Uma imagem com o canto de baixo à esquerda em [bottomLeft] (pixels de arte inteiros), ou o bloco de cor sem a arte.
   void _sprite(Canvas c, String name, Offset bottomLeft, {int fallbackW = 16, int fallbackH = 16, Color fallback = const Color(0xFF6E6658)}) {
@@ -117,7 +129,15 @@ class LotPainter extends CustomPainter {
   }
 
   @override
-  void paint(Canvas c, Size view) {
+  void paint(Canvas c, Size screen) {
+    // O zoom escala a tela inteira: o resto desenha numa tela virtual de `screen / zoom`, com o mesmo centro.
+    c.save();
+    c.scale(f.zoom);
+    _paint(c, screen / f.zoom);
+    c.restore();
+  }
+
+  void _paint(Canvas c, Size view) {
     final g = f.grid;
     final lot = Rect.fromPoints(_screen(view, g.min.toDouble(), g.min.toDouble()), _screen(view, g.max + 1.0, g.max + 1.0));
     // O vazio, a borda com a costura (que pulsa) e o terreno da dobra.
@@ -152,7 +172,9 @@ class LotPainter extends CustomPainter {
     // De pé, pela linha de baixo: paredes (com o que está nelas), objetos e seres.
     final upright = <(double, void Function())>[];
     for (final w in g.wall.values) {
-      upright.add((w.y + 1.0, () => _wall(c, view, g, w)));
+      // 0.29.1: a porta vai meia casa antes, para quem está no vão (pés em y + 0.7) aparecer na frente dela.
+      final door = g.defs[g.attach[(w.x, w.y)]?.item]?.walk ?? false;
+      upright.add((w.y + (door ? 0.5 : 1.0), () => _wall(c, view, g, w)));
     }
     for (final p in {...g.object.values}) {
       final d = g.defs[p.item]!;
@@ -166,7 +188,9 @@ class LotPainter extends CustomPainter {
     for (final (_, draw) in upright) {
       draw();
     }
-    if (f.light.night > 0.004) c.drawRect(lit, Paint()..color = Color.lerp(const Color(0xFFFFFFFF), _nightTint, f.light.night)!..blendMode = BlendMode.multiply);
+    // 0.29.1: `modulate`, não `multiply`: sobre o que está vazio na camada (as duas casas acima do lote, para o que sobe), o
+    // multiply pintava a faixa com o próprio tom e cobria a costura; o modulate deixa vazio o que é vazio.
+    if (f.light.night > 0.004) c.drawRect(lit, Paint()..color = Color.lerp(const Color(0xFFFFFFFF), _nightTint, f.light.night)!..blendMode = BlendMode.modulate);
     if (f.light.warm > 0.004) c.drawRect(lit, Paint()..color = Color.fromRGBO(255, 138, 64, 0.17 * f.light.warm)..blendMode = BlendMode.srcATop);
     c.restore();
     if (f.light.night > 0.35) _lights(c, view, g);
@@ -191,7 +215,7 @@ class LotPainter extends CustomPainter {
     final at = _screen(view, w.x.toDouble(), w.y + 1.0);
     final on = f.light.night > 0.35;
     final name = switch (d?.sprite) {
-      'door' => m == 5 ? 'door_v' : 'door_h',
+      'door' => '${m == 5 ? 'door_v' : 'door_h'}${f.openDoors.contains((w.x, w.y)) ? '_open' : ''}',
       'window' => '${m == 5 ? 'window_v' : 'window_h'}_${on ? 'on' : 'off'}',
       _ => 'wall_${m.toString().padLeft(2, '0')}',
     };

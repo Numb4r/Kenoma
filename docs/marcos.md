@@ -1585,3 +1585,28 @@ vagas, privacidade); muda a forma.
 - **Correções:** a barra do topo do HUD estourava 1,2 px em 360 dp com o furo da câmera no meio: agora mede os textos e
   tira a porcentagem da bateria (depois o ícone do clima) quando não cabe. O `cover_field` de 26 ms na perf era a
   concorrência entre arquivos de teste (25 ms em paralelo, 11 ms sozinho): a perf roda com `--concurrency=1`.
+
+## Fase 2 · fatia 2 · Ajustes do lote (0.29.1)
+
+Versão 0.29.1+63, mesma chave e save (schema 17). Ajustes pedidos sobre as capturas de 28/11.
+
+- **Câmera do lote** (`ui/lot/lot_camera.dart`): segue o Conjurador com zona morta (anda pelo miolo de 60% da tela sem
+  mexer a vista); arrastar move, pinça dá zoom do lote inteiro na tela (com a borda) até o zoom do mapa. A borda do lote
+  para a câmera; num eixo em que o lote cabe inteiro, ele fica no meio. Ao entrar, enquadra a área construída (e o
+  Conjurador). O painter escala o quadro todo sem antisserrilhado, para os ladrilhos não abrirem fresta.
+- **Paredes:** as dezesseis máscaras já ligavam em qualquer direção (quinas e T); as verticais ficavam fora da tela com a
+  câmera fixa no Conjurador. Agora aparecem com o enquadramento. A porta abre (`door_h_open`, `door_v_open`) com o
+  Conjurador na casa dela ou numa vizinha.
+- **HUD:** o nome do clima não leva mais reticências. Sem espaço, sai inteiro e fica o ícone (ordem: porcentagem da
+  bateria, nome do clima, desenho da bateria, lua, ícone do clima). Teste com todo clima do catálogo em 360, 412 e
+  480 dp, com e sem o furo da câmera: falha se algum texto da barra aparecer cortado.
+- **Porta do Véu no mapa:** vai para a calçada (o meio da faixa ao lado do asfalto) ou o caminho de pedestre mais perto do
+  centro da célula da casa, até 25 m, nunca para o asfalto; na esquina, a quina das calçadas (`sidewalkSpot` em
+  `world/city_scene.dart`). Sem calçada a 25 m, fica no centro. O raio de 40 m continua contado do centro.
+- **Arte** (criativo → executor): `cellar_n` sem tampo, `sanctum_l/o` com a faixa do Véu na frente, `shelf_l/o` com a
+  lateral lisa, `table_l` com os pés nas quinas, `door_v` de folha estreita com maçaneta, `archive_l/o` com a gaveta
+  deslocada, o ícone do lampião com chapéu, `door_v_open` novo e a soleira no `door_h_open`.
+- **Achados nas capturas:** de noite, o tom cobria a costura de cima com uma faixa (o `multiply` pintava o vazio da camada;
+  agora `modulate`); quem parava no vão da porta sumia atrás dela (a porta agora desenha meia casa antes). Debug "Entrar
+  no lote" ganhou `zoom=map` (a pinça não sai pelo adb).
+

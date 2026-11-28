@@ -684,14 +684,14 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   }
 
   /// Entra no lote: os três quadros da costura na porta e a faixa que se abre a partir dela ([doorX]; o debug, do meio).
-  Future<void> _openLot(_Ready r, {double? doorX, bool build = false}) async {
+  Future<void> _openLot(_Ready r, {double? doorX, bool build = false, double? zoom}) async {
     if (doorX != null) {
       r.game.doorOpenAt = r.game.gameTime;
       await Future<void>.delayed(const Duration(milliseconds: 260));
     }
     if (!mounted) return;
     r.game.doorOpenAt = null;
-    await Navigator.of(context).push(seamRoute<void>(LotScreen(state: r.session.state, data: r.data, ctx: _craftContext(r), startBuild: build), originX: doorX));
+    await Navigator.of(context).push(seamRoute<void>(LotScreen(state: r.session.state, data: r.data, ctx: _craftContext(r), startBuild: build, startZoom: zoom), originX: doorX));
   }
 
   /// Toque no mapa: o spawn sob o dedo. Material dentro da Aura é coletado; Eco dentro da Aura abre o
@@ -1336,10 +1336,10 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
         return '${name('$f.archetype')} a 25 m';
       };
     }
-    tools.enterLot = ({bool build = false}) async {
+    tools.enterLot = ({bool build = false, double? zoom}) async {
       final r = _ready;
       if (r == null || r.session.state.home.cell == null) throw StateError('sem casa');
-      await _openLot(r, build: build);
+      await _openLot(r, build: build, zoom: zoom);
     };
     tools.force.rainbowFoot = () => _ready == null ? null : _rainbowFoot(_ready!);
     climate.debugArcs.addAll(tools.force.tapArcs);
