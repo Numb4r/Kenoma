@@ -108,6 +108,19 @@ void main() {
     expect(find.byType(CraftBenchScreen), findsNothing, reason: 'no Construir, o toque não abre o painel');
     final bar = tester.getRect(find.byKey(const Key('lot-selection-bar')));
     expect(bar.height, lessThan(64), reason: 'os três botões numa linha só (duas dariam ~100)');
+    expect(bar.width, lessThanOrEqualTo(3 * 44 + 8), reason: 'só os três ícones e a moldura');
+    for (final k in ['lot-move', 'lot-turn-selected', 'lot-store']) {
+      final r = tester.getRect(find.byKey(Key(k)));
+      expect((r.width, r.height), (44.0, 44.0), reason: '$k: 44 dp de toque');
+    }
+    // Segurar mostra o nome.
+    await tester.longPress(find.byKey(const Key('lot-store')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(data.home.text('lot_store')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('lot-selection-bar')), findsOneWidget, reason: 'segurar não retira nem desfaz');
+    expect(s.home.lot.placed.any((p) => p.uid == bench.uid), isTrue);
     expect((bar.center.dx - cell(bench.x, bench.y).dx).abs(), lessThan(120), reason: 'a barra fica perto da peça');
 
     await tester.tapAt(cell(4, 5)); // chão vazio, fora do piso inicial

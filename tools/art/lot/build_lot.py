@@ -688,6 +688,17 @@ c.r(1, 3, 14, 5, 'plank'); c.r(1, 3, 14, 1, 'plank_light'); c.r(1, 7, 14, 1, 'pl
 for x, y in ((4, 4), (5, 4), (6, 4), (4, 5), (6, 5), (5, 5)): c.p(x, y, 'flower_white') if (x, y) != (5, 5) else None
 c.r(10, 1, 2, 3, 'fence'); c.outline(); icon('lot_workbench', c)
 
+LG = {'L': 'home_veil_light', 'V': 'home_veil', 'D': 'home_veil_dark', 'P': 'plank_light', 'p': 'plank', 'd': 'plank_dark', 'H': 'pole_head'}
+TOOLS = {
+'tool_move': ['................', '.......LL.......', '......LLVV......', '.....LLVVVV.....', '.......LV.......', '...L...LV...V...', '..LL...LV...VV..', '.LLLLLLLVVVVVVV.', '.VVVVVVVVVVVVVD.', '..VV...VD...VD..', '...V...VD...D...', '.......VD.......', '.....VVVVDD.....', '......VVDD......', '.......DD.......', '................'],
+'tool_turn': ['................', '........L.......', '....LLLLLL......', '...LLVVVVVV.....', '..LLV...VV......', '..LV....V.......', '..LV........VV..', '..LV........VD..', '..LV........VD..', '..LV........VD..', '..VV........VD..', '..VVV......VDD..', '...VVVVVVVVDD...', '....VDDDDDDD....', '................', '................'],
+'tool_remove': ['................', '.......LV.......', '.......LV.......', '.......LV.......', '....LLLLVVVV....', '.....LLVVVD.....', '......LVVD......', '.......VD.......', '.Pp..........pd.', '.Pp..........pd.', '.PPPPPPPPPPPPPd.', '.PpppppHHpppppd.', '.PpppppHHpppppd.', '.Pppppppppppppd.', '.dddddddddddddd.', '................'],
+}
+for nm, art in TOOLS.items():
+    assert len(art) == 16 and all(len(r) == 16 for r in art), nm
+    c = C(16, 16); c.rows(art, 0, 0, LG)
+    put(nm, c.mirror() if nm == 'tool_turn' else c, LOT)  # Girar e anti-horario no jogo: seta espelhada
+
 # ---------------------------------------------------------------- Folha de conferência (4x, dia e noite)
 NIGHT = (0x14, 0x10, 0x33); EMIS = {P[k] for k in ('home_veil_light', 'home_veil', 'window_on', 'window_core', 'veil_spark', 'forge_mouth')}
 

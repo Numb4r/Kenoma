@@ -26,7 +26,7 @@ import '../colors.dart';
 import '../craft/bench_screen.dart';
 import '../craft/craft_context.dart';
 import '../craft/ui_art.dart';
-import '../kit.dart' show onButtonFace;
+import '../kit.dart' show UiIcon;
 import '../pressable.dart';
 import '../game/creature_anim.dart';
 import '../game/creature_art.dart';
@@ -537,7 +537,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
     final (w, h) = d.layer == PieceLayer.object || d.layer == PieceLayer.flat ? d.size(p.rot) : (1, 1);
     final cell = kLotCellDp * _zoom;
     final left = (p.x - _camX) * cell + view.width / 2, top = (p.y - _camY) * cell + view.height / 2;
-    const barH = 52.0;
+    const barH = 48.0;
     final above = top - barH - 8 - (d.layer == PieceLayer.object || d.layer == PieceLayer.wall ? 0.75 * cell : 0); // o que fica de pé sobe acima da casa
     final y = above > 72 ? above : top + h * cell + 8;
     return Positioned.fill(
@@ -547,11 +547,12 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
         key: const Key('lot-selection-bar'),
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(color: kOutline.withValues(alpha: 0.92), border: Border.all(color: kSignal, width: 2)),
-        child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
-          _Tool(key: const Key('lot-move'), label: _t('lot_move'), color: _moving ? kSignal : kVeil, onTap: () => setState(() => _moving = !_moving)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          _Tool(key: const Key('lot-move'), icon: 'tool_move', label: _t('lot_move'), color: _moving ? kSignal : kVeil, onTap: () => setState(() => _moving = !_moving)),
           if (d.turns)
             _Tool(
               key: const Key('lot-turn-selected'),
+              icon: 'tool_turn',
               label: _t('lot_turn'),
               color: kVeil,
               onTap: () {
@@ -561,8 +562,9 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
             ),
           _Tool(
             key: const Key('lot-store'),
+            icon: 'tool_remove',
             label: _t('lot_store'),
-            color: kEssence,
+            color: kVeil,
             onTap: () {
               final r = removePiece(_s, _d, p.uid, widget.ctx.nowUtc());
               _lotResult(r.result, p.item); // sem espaço: o aviso, e a peça fica selecionada onde está
@@ -603,25 +605,31 @@ class _BarAt extends SingleChildLayoutDelegate {
   bool shouldRelayout(_BarAt old) => old.at != at;
 }
 
-/// Um botão pequeno da barra da seleção: a moldura do kit, rótulo de 10 px, 44 dp de toque.
+/// Um botão de ícone da barra da seleção (0.29.1): 44 × 44 dp de toque, o ícone de 16 px de arte a 2 dp no meio; o nome
+/// aparece ao segurar. Ativo (Mover ligado), o fundo acende no sinal.
 class _Tool extends StatelessWidget {
-  const _Tool({required this.label, required this.color, required this.onTap, super.key});
+  const _Tool({required this.icon, required this.label, required this.color, required this.onTap, super.key});
 
-  final String label;
+  final String icon, label;
   final Color color;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Pressable(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
-          child: UiFrame(
-            name: 'button',
-            fallbackLine: color,
-            fallbackFill: Colors.transparent,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            child: Center(widthFactor: 1, heightFactor: 1, child: Text(label.toUpperCase(), style: TextStyle(fontSize: 10, color: onButtonFace(color)))),
+  Widget build(BuildContext context) => Tooltip(
+        message: label,
+        triggerMode: TooltipTriggerMode.longPress,
+        child: Semantics(
+          button: true,
+          label: label,
+          child: Pressable(
+            onTap: onTap,
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              color: color == kSignal ? kSignal.withValues(alpha: 0.25) : Colors.transparent,
+              child: UiIcon('lot/$icon', size: 32, fallback: Container(margin: const EdgeInsets.all(8), color: color)),
+            ),
           ),
         ),
       );
