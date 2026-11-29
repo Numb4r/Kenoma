@@ -16,6 +16,7 @@ import '../sprites/sprite_image.dart';
 import '../tema.dart';
 import 'fusion_animation.dart';
 import 'screen_frame.dart' show SpeciesImage, cardBox;
+import '../game_notice.dart';
 
 const _blockerText = {
   MajorBlocker.unknownFamily: 'Família sem Entidade',
@@ -95,7 +96,7 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
     );
     if (!mounted) return;
     final name = _d.species(major.speciesId)?.name ?? major.speciesId;
-    ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text('$name NV ${major.level} entrou na coleção')));
+    showGameNotice(context, '$name NV ${major.level} entrou na coleção');
   }
 
   @override

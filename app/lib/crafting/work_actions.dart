@@ -47,7 +47,7 @@ int? nextLimitLevel(GameState s) => _b(s).limits.where((p) => p.$1 > s.playerLev
 /// O jogador em ([x], [y]) está a até [WorksBalance.reachM] da obra [w].
 bool atWork(GameState s, WorkState w, double x, double y) => (w.distanceM(x, y) ?? double.infinity) <= _b(s).reachM;
 
-/// Planta o kit [kit] (da Bolsa) no ponto [site] (já levado à calçada por `workSite`). [biome]: o do lugar (a Mina tira o
+/// Planta o kit [kit] (da Bolsa) no ponto [site] (já levado à área aberta por `workSite`). [biome]: o do lugar (a Mina tira o
 /// material dele). [ignoreRules]: o debug (sem nível, limite, kit, lugar nem distância).
 ({WorkResult result, WorkState? work}) plantWork(GameState s, GameData data, String kit, ({SiteMiss miss, double x, double y}) site, String? biome, int now, {bool ignoreRules = false}) {
   final def = data.home.works.byKit(kit);

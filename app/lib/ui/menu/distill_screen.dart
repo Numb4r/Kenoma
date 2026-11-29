@@ -14,6 +14,7 @@ import '../type_label.dart';
 import 'fusion_screen.dart';
 import 'screen_frame.dart';
 import '../kit.dart';
+import '../game_notice.dart';
 
 class DistillScreen extends StatefulWidget {
   const DistillScreen({required this.state, required this.data, this.openFusion = false, super.key});
@@ -41,7 +42,7 @@ class _DistillScreenState extends State<DistillScreen> {
     });
   }
 
-  void _say(String text) => ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => showGameNotice(context, text);
 
   Future<void> _confirmDistill(CreatureInstance c) async {
     final d = widget.data;

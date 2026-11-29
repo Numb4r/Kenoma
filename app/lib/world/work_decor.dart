@@ -163,8 +163,9 @@ const Map<String, (double, double)> kDecorM = {
   'work_track_b': (3, 4),
   'work_rubble': (2.7, 1),
   'pebble': (1, 0.7),
-  'work_soot': (4.3, 1.4), // a metade de cima é pontilhada: pode encostar no pé do muro
-  'work_soot_wall': (3, 0.3),
+  'work_soot': (2, 1), // o miolo da mancha (a borda translúcida e roída passa um pouco)
+  'work_soot_small': (2.7, 1.7), // a mancha de chão casada com a de muro (cabe na calçada estreita)
+  'work_soot_wall': (3, 0.05), // só a linha do pé: o resto sobe na parede
 };
 
 const _earth = {Surface.lawn, Surface.soil, Surface.yard};
@@ -176,7 +177,7 @@ const Map<String, Set<Surface>> kDecorSurfaces = {
   'work_bed': _earth, 'work_sprout': _earth, 'tuft': _earth, 'tuft_b': _earth, 'flower_a': _earth, 'flower_b': _earth, 'flower_c': _earth, //
   'work_sapling': {Surface.sidewalk}, 'tree_a': {Surface.sidewalk}, 'tree_b': {Surface.sidewalk}, //
   'work_dirt': _open, 'work_track': _open, 'work_track_b': _open, 'work_rubble': _open, 'pebble': _open, //
-  'work_soot': _walk, 'work_soot_wall': _walk,
+  'work_soot': _walk, 'work_soot_small': _walk, 'work_soot_wall': {..._walk, Surface.other}, // o pé do muro pode ser a faixa entre a calçada e a parede
 };
 
 /// O que cada obra espalha no raio cheio (spec do criativo): (carimbo, quantas, até que fração do raio).
@@ -185,12 +186,17 @@ const Map<String, List<(String, int, double)>> kWorkDecor = {
     ('work_bed', 14, 1), ('work_sprout', 24, 1), ('tuft', 20, 1), ('tuft_b', 20, 1), ('flower_a', 6, 1), ('flower_b', 5, 1), ('flower_c', 5, 1), //
     ('work_sapling', 10, 1), ('tree_a', 5, 1), ('tree_b', 3, 1),
   ],
-  'mine': [('work_dirt', 12, 1), ('work_track', 5, 1), ('work_track_b', 5, 1), ('work_rubble', 6, 1), ('pebble', 20, 1)],
-  'forge': [('work_soot', 15, 0.4), ('work_soot', 7, 1), ('work_soot_wall', 10, 1)],
+  // 0.30.2: a Mina mais esparsa e fora da pegada (margem de 3 m); a fuligem por código, mais perto da Forja.
+  'mine': [('work_dirt', 4, 1), ('work_track', 2, 1), ('work_track_b', 2, 1), ('work_rubble', 3, 1), ('pebble', 10, 1)],
+  'forge': [('work_soot', 18, 0.4), ('work_soot', 8, 1), ('work_soot_wall', 6, 1)],
 };
 
-/// As árvores novas ficam a pelo menos 4 m umas das outras.
+/// As árvores novas ficam a pelo menos 4 m umas das outras; a terra revirada e o entulho da Mina, a 6 m.
 const _trees = {'work_sapling', 'tree_a', 'tree_b'};
+const _heaps = {'work_dirt', 'work_rubble'};
+
+/// A folga em volta da pegada da obra onde o entorno não entra, em metros (a Mina, 3 m: a cerca dela fica limpa).
+double _margin(String kind) => kind == 'mine' ? 3 : 1;
 
 /// O entorno da obra [kind] de uid [uid] em ([x], [y]) com raio [r] (células z21): sorteios fixos pelo uid, cada peça só
 /// onde a pegada dela inteira cai numa superfície que serve para ela, fora da pegada da obra ([footW] × [footD] metros).
@@ -198,30 +204,77 @@ const _trees = {'work_sapling', 'tree_a', 'tree_b'};
 /// no mesmo ponto. Em ordem de distância ao centro.
 List<WorkDecor> workDecor(SiteGeo g, String kind, int uid, double x, double y, double r, {double footW = 0, double footD = 0}) {
   final out = <WorkDecor>[];
-  final fw = footW / g.mpc / 2 + 1 / g.mpc, fd = footD / g.mpc + 1 / g.mpc;
-  final trees = <(double, double)>[];
-  final treeGap = 4 / g.mpc;
+  final m = _margin(kind) / g.mpc;
+  final fw = footW / g.mpc / 2 + m, fd = footD / g.mpc + m;
+  final trees = <(double, double)>[], heaps = <(double, double)>[];
+  final treeGap = 4 / g.mpc, heapGap = 6 / g.mpc;
   for (final (k, (name, n, maxD)) in (kWorkDecor[kind] ?? const <(String, int, double)>[]).indexed) {
+    if (name == 'work_soot_wall') {
+      out.addAll(_wallSoot(g, uid, k, x, y, r * maxD, n));
+      continue;
+    }
     final allowed = kDecorSurfaces[name]!;
     final (wM, dM) = kDecorM[name] ?? (1.0, 1.0);
     var placed = 0;
     for (var i = 0; i < n * 12 && placed < n; i++) {
       final h = fnv1a64([uid, k + 1, i]);
       final d = math.sqrt(((h >>> 8) & 0xffff) / 65536) * maxD, a = ((h >>> 24) & 0xffff) / 65536 * 2 * math.pi;
-      final px = x + math.cos(a) * d * r, py = y + math.sin(a) * d * r;
-      if (px > x - fw && px < x + fw && py > y - fd && py < y + 1 / g.mpc) continue; // a pegada é da obra
+      var px = x + math.cos(a) * d * r, py = y + math.sin(a) * d * r;
+      // A fuligem de chão vai para o meio da calçada mais perto (até 15 m): a faixa é estreita, o sorteio quase nunca cai nela.
+      if (name == 'work_soot') {
+        final spot = sidewalkSpot(g.roads, px, py, g.mpc, maxM: 15);
+        if (spot == null) continue;
+        (px, py) = spot;
+      }
+      if (px > x - fw && px < x + fw && py > y - fd && py < y + m) continue; // a pegada (e a folga) é da obra
       if (!_fits(g, px, py, wM, dM, allowed)) continue;
-      if (name == 'work_soot_wall' && (!g.inBuilding(px, py - 0.6 / g.mpc) || !_fits(g, px, py + 1.4 / g.mpc, 4.3, 1.4, _walk))) continue;
       if (_trees.contains(name) && trees.any((t) => (t.$1 - px) * (t.$1 - px) + (t.$2 - py) * (t.$2 - py) < treeGap * treeGap)) continue;
       if (_trees.contains(name)) trees.add((px, py));
+      if (_heaps.contains(name) && heaps.any((t) => (t.$1 - px) * (t.$1 - px) + (t.$2 - py) * (t.$2 - py) < heapGap * heapGap)) continue;
+      if (_heaps.contains(name)) heaps.add((px, py));
       out.add((kind: name, x: px, y: py, d: d, h: h));
-      if (name == 'work_soot_wall') out.add((kind: 'work_soot', x: px, y: py + 1.4 / g.mpc, d: d, h: h)); // a mancha do chão dobra a quina
       placed++;
     }
   }
   out.sort((a, b) => a.d.compareTo(b.d));
   return out;
 }
+/// A fuligem de muro: pontos a cada 3 m ao longo das paredes viradas para baixo na tela (o prédio logo acima, a calçada
+/// logo abaixo) no raio [r], [n] deles escolhidos pelo hash, cada um com a mancha pequena de chão casada logo abaixo.
+List<WorkDecor> _wallSoot(SiteGeo g, int uid, int k, double x, double y, double r, int n) {
+  final step = 3 / g.mpc, eps = 0.1 / g.mpc, probe = 0.3 / g.mpc;
+  final cands = <(int, double, double, double, double)>[];
+  for (final b in g.buildings) {
+    final bb = boundsOf(b);
+    if (bb.$3 < x - r || bb.$1 > x + r || bb.$4 < y - r || bb.$2 > y + r) continue;
+    for (var i = 0; i + 1 < b.length; i += 2) {
+      final ax = b[i], ay = b[i + 1], bx = b[(i + 2) % b.length], by = b[(i + 3) % b.length];
+      final len = math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+      final mx = (ax + bx) / 2, my = (ay + by) / 2;
+      if (len < step || g.inBuilding(mx, my + probe) || !g.inBuilding(mx, my - probe)) continue; // só a face de baixo
+      for (var t = step / 2; t < len; t += step) {
+        final px = ax + (bx - ax) * t / len, py = ay + (by - ay) * t / len + eps;
+        final d = math.sqrt((px - x) * (px - x) + (py - y) * (py - y)) / r;
+        if (d > 1 || !_fits(g, px, py, 3, 0.05, kDecorSurfaces['work_soot_wall']!)) continue;
+        // A calçada começa logo abaixo (até 1,5 m): a mancha do chão fica nela.
+        var sy = py;
+        while (sy - py < 1.5 / g.mpc && !_walk.contains(g.at(px, sy))) {
+          sy += 0.25 / g.mpc;
+        }
+        if (!_fits(g, px, sy + 1.75 / g.mpc, 2.7, 1.7, _walk)) continue;
+        cands.add((fnv1a64([uid, k, (px * 64).round(), (py * 64).round()]), px, py, d, sy + 1.75 / g.mpc));
+      }
+    }
+  }
+  cands.sort((a, b) => a.$1.compareTo(b.$1));
+  return [
+    for (final (h, px, py, d, sy) in cands.take(n)) ...[
+      (kind: 'work_soot_wall', x: px, y: py, d: d, h: h),
+      (kind: 'work_soot_small', x: px, y: sy, d: d, h: h), // a mancha do chão dobra a quina
+    ],
+  ];
+}
+
 /// A pegada de [wM] × [dM] metros com o pé no meio da borda de baixo em ([x], [y]): os quatro cantos e o pé numa
 /// superfície de [allowed].
 bool _fits(SiteGeo g, double x, double y, double wM, double dM, Set<Surface> allowed) {

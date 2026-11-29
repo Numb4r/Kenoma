@@ -13,6 +13,7 @@ import '../ui/craft/ui_art.dart' show UiFrame;
 import '../ui/kit.dart' show KitAlertDialog;
 import '../ui/pressable.dart';
 import '../ui/tema.dart';
+import '../ui/game_notice.dart';
 
 /// O que um botão faz com o jogo: a cor e a tira.
 enum DebugTone { common, save, destructive }
@@ -321,8 +322,9 @@ void debugSnack(BuildContext context, String text) => debugSayer(context)(text);
 
 /// Pega o aviso antes de um `await`: depois dele o [context] pode ter saído da árvore, o aviso não.
 void Function(String) debugSayer(BuildContext context) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  return (text) => messenger?.showSnackBar(SnackBar(content: Text(text)));
+  return (text) {
+    if (context.mounted) showGameNotice(context, text);
+  };
 }
 
 /// A confirmação do destrutivo: título, o que some e o botão que repete o verbo, preenchido de vermelho. Com [word], o

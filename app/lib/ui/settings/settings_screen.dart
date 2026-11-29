@@ -32,6 +32,7 @@ import 'qr_scan_screen.dart';
 import 'regions_section.dart';
 import '../system_bars.dart';
 import '../kit.dart';
+import '../game_notice.dart';
 
 /// Abre a câmera e devolve o código de grupo lido, ou `null`.
 typedef GroupScanner = Future<String?> Function(BuildContext context);
@@ -87,7 +88,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  void _say(String text) => ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => showGameNotice(context, text);
 
   static String _date(int utc) {
     final t = DateTime.fromMillisecondsSinceEpoch(utc * 1000, isUtc: true).toLocal();

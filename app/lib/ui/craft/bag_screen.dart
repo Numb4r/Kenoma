@@ -22,6 +22,7 @@ import 'bag_detail.dart';
 import 'craft_context.dart';
 import 'tutorial_card.dart';
 import 'ui_art.dart';
+import '../game_notice.dart';
 
 class BagScreen extends StatefulWidget {
   const BagScreen({required this.state, required this.data, required this.ctx, this.onOpenRecipe, super.key});
@@ -57,9 +58,7 @@ class _BagScreenState extends State<BagScreen> {
     if (t == BagTab.conditions && giveFirstBottle(widget.state, widget.ctx.nowUtc())) _say('O mentor deixou uma Garrafa de vidro na sua bolsa');
   }
 
-  void _say(String text) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => showGameNotice(context, text);
 
   /// De onde vem a próxima bolsa maior.
   String _nextBag(GameState s) {

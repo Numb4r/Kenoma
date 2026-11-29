@@ -222,7 +222,7 @@ void main() {
       final env = await pumpMenu(tester);
       expect(find.text('Sessões gravadas: 0'), findsOneWidget);
       await tapKey(tester, 'creature.tuning_log_export.run');
-      expect(find.text('Nenhuma sessão gravada ainda'), findsOneWidget);
+      expect(find.text('NENHUMA SESSÃO GRAVADA AINDA'), findsOneWidget);
       expect(env.exporter.files, isEmpty);
     });
   });
@@ -258,7 +258,7 @@ void main() {
       for (final bad in ['abc', '-22.8', '95, -47', '-22.8, 200']) {
         await tester.enterText(find.byKey(const Key('pos.teleport.field')), bad);
         await tapKey(tester, 'pos.teleport.go');
-        expect(find.textContaining('lat,lon ou um lugar'), findsOneWidget, reason: bad);
+        expect(find.textContaining('LAT,LON OU UM LUGAR'), findsOneWidget, reason: bad);
         ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first)).clearSnackBars();
         await tester.pump();
       }
@@ -311,7 +311,7 @@ void main() {
       await pumpMenu(tester, tools: tools, tab: DebugTab.world);
       await tester.enterText(find.byKey(const Key('world.clock.t')), '2026-02-30 10:00');
       await tapKey(tester, 'world.clock.run');
-      expect(find.text('Use aaaa-mm-dd hh:mm em UTC'), findsOneWidget);
+      expect(find.text('USE AAAA-MM-DD HH:MM EM UTC'), findsOneWidget);
       expect(tools.clock.overridden, isFalse);
       await tester.enterText(find.byKey(const Key('world.clock.t')), '2026-12-22 00:00');
       await tapKey(tester, 'world.clock.run');

@@ -36,8 +36,8 @@ void main() {
     await pump(tester, s, here: () => here, miss: SiteMiss.noRoom);
     await tester.tap(find.byKey(const Key('works-plant-garden')));
     await tester.pump();
-    expect(find.textContaining('Sem área aberta a até 30 m'), findsOneWidget, reason: 'o motivo de não servir');
-    expect(find.textContaining('12 × 9 m'), findsOneWidget, reason: 'o tamanho que a Horta precisa');
+    expect(find.textContaining('SEM ÁREA ABERTA A ATÉ 30 M'), findsOneWidget, reason: 'o motivo de não servir');
+    expect(find.textContaining('12 × 9 M'), findsOneWidget, reason: 'o tamanho que a Horta precisa');
     expect(s.works.list, isEmpty);
 
     await pump(tester, s, here: () => here);

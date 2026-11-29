@@ -11,6 +11,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import '../../core/fnv.dart';
+import '../../core/pcg32.dart';
 import '../../world/lab_block.dart' show shadowOffset;
 import '../../world/map_camera.dart';
 import '../../world/work_decor.dart' show WorkDecor;
@@ -39,7 +40,7 @@ const _nightTint = ui.Color(0xFF3F4A8C);
 const _neonKeys = {'neon_a', 'neon_b', 'neon_c'};
 
 /// O que fica no chão; o resto fica de pé (ordenado pela linha do pé, com sombra).
-const _groundKinds = {'work_bed', 'work_dirt', 'work_track', 'work_track_b', 'work_soot', 'pebble', 'tuft', 'tuft_b', 'flower_a', 'flower_b', 'flower_c', 'work_sprout'};
+const _groundKinds = {'work_bed', 'work_dirt', 'work_track', 'work_track_b', 'work_soot', 'work_soot_small', 'pebble', 'tuft', 'tuft_b', 'flower_a', 'flower_b', 'flower_c', 'work_sprout'};
 
 class WorksPainter {
   final _imgs = <String, ui.Image>{};
@@ -72,6 +73,67 @@ class WorksPainter {
         return rec.endRecording().toImageSync(w, rows.length);
       });
 
+  /// 0.30.2: a fuligem da Forja, por código (spec do criativo): mancha irregular `#4a4038`, sem contorno nem xadrez, a
+  /// união de 4 elipses (uma central e três satélites pelo hash), com o alfa em três degraus (miolo 0,42, meio 0,28, borda
+  /// 0,14 roída por hash). 3 tamanhos × 4 formas, guardadas.
+  ui.Image _soot(int h, double d, {bool small = false}) {
+    const sizes = [(8, 5), (12, 8), (17, 11)];
+    final pick = (h >>> 4) & 1;
+    final size = small ? 0 : d < 0.3 ? 1 + pick : d > 0.7 ? pick : 1, shape = (h >>> 6) & 3;
+    return _imgs.putIfAbsent('soot|$size|$shape', () {
+      final (w, ht) = sizes[size];
+      final r = Pcg32(fnv1a64([size, shape, 0x500e]), saltKenoma);
+      final ells = [
+        (w / 2, ht / 2, w * 0.3, ht * 0.3),
+        for (var i = 0; i < 3; i++)
+          () {
+            final a = r.nextFloat() * 2 * math.pi, off = r.nextFloat() * 0.4;
+            final k = 0.35 + r.nextFloat() * 0.2;
+            return (w / 2 + math.cos(a) * off * w / 2, ht / 2 + math.sin(a) * off * ht / 2, w * k / 2, ht * k / 2);
+          }(),
+      ];
+      final rec = ui.PictureRecorder();
+      final c = ui.Canvas(rec);
+      final p = ui.Paint()..isAntiAlias = false;
+      for (var y = 0; y < ht; y++) {
+        for (var x = 0; x < w; x++) {
+          var f = 0.0;
+          for (final (cx, cy, rx, ry) in ells) {
+            final dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+            f = math.max(f, 1 - (dx * dx + dy * dy));
+          }
+          final a = f > 0.55 ? 0.42 : f > 0.25 ? 0.28 : f > 0.05 ? 0.14 : 0.0;
+          if (a == 0 || (a == 0.14 && (fnv1a64([size, shape, x, y]) & 0xff) < 90)) continue; // a borda roída (35%)
+          c.drawRect(ui.Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1), p..color = const ui.Color(0xFF4A4038).withValues(alpha: a));
+        }
+      }
+      return rec.endRecording().toImageSync(w, ht);
+    });
+  }
+
+  /// A fuligem de muro: 9 px no pé da parede, colunas de 2 a 6 px (a lista girada pelo hash), `#3a322c` com alfa de 0,45
+  /// embaixo caindo até 0,10 no topo de cada coluna.
+  ui.Image _sootWall(int h) {
+    final v = h & 3;
+    return _imgs.putIfAbsent('sootwall|$v', () {
+      const heights = [2, 5, 3, 6, 4, 2, 5, 3, 6];
+      final rec = ui.PictureRecorder();
+      final c = ui.Canvas(rec);
+      final p = ui.Paint()..isAntiAlias = false;
+      for (var x = 0; x < 9; x++) {
+        final hgt = heights[(x + v * 2) % heights.length];
+        for (var k = 0; k < hgt; k++) {
+          final a = 0.45 - (0.35 * k / math.max(1, hgt - 1));
+          c.drawRect(ui.Rect.fromLTWH(x.toDouble(), 5.0 - k, 1, 1), p..color = const ui.Color(0xFF3A322C).withValues(alpha: a));
+        }
+      }
+      return rec.endRecording().toImageSync(9, 6);
+    });
+  }
+
+  /// O quanto a fuligem pesa pela distância ao centro ([d], fração do raio): inteira até 0,15, caindo até 0,45 na borda.
+  static double sootWeight(double d) => d <= 0.15 ? 1.0 : 1 - 0.55 * ((d - 0.15) / 0.85).clamp(0.0, 1.0);
+
   bool _hasGlow(String name) => (mapStampLegend[name] ?? const {}).values.any(_neonKeys.contains);
 
   List<WorkDecor> _layout(WorkDraw w, int revision) {
@@ -91,7 +153,11 @@ class WorksPainter {
       if (w.state == 'site' || w.strength <= 0 || !_near(cam, view, w)) continue;
       for (final d in _layout(w, revision)) {
         if (d.d > w.strength) break;
-        if (_groundKinds.contains(d.kind)) _stamp(c, view, cam, d.kind, d.x, d.y, px, tint);
+        if (d.kind == 'work_soot' || d.kind == 'work_soot_small') {
+          _image(c, view, cam, _soot(d.h, d.d, small: d.kind == 'work_soot_small'), d.x, d.y, px, tint, alpha: sootWeight(d.d), mirror: (d.h >>> 9) & 1 == 1);
+        } else if (_groundKinds.contains(d.kind)) {
+          _stamp(c, view, cam, d.kind, d.x, d.y, px, tint);
+        }
       }
     }
     if (lamps.isNotEmpty && night > 0.35) {
@@ -132,8 +198,8 @@ class WorksPainter {
         if (_groundKinds.contains(d.kind)) continue;
         final (_, dy) = cam.cellToScreen(d.x, d.y, view.width, view.height);
         items.add((dy, () {
-          final img = _img(d.kind);
-          if (d.kind != 'work_soot_wall') _castShadow(c, view, cam, d.kind, d.x, d.y, px, img.height - 1, sunAltDeg, sunAzDeg);
+          if (d.kind == 'work_soot_wall') return _image(c, view, cam, _sootWall(d.h), d.x, d.y, px, tint, alpha: sootWeight(d.d));
+          _castShadow(c, view, cam, d.kind, d.x, d.y, px, _img(d.kind).height - 1, sunAltDeg, sunAzDeg);
           _stamp(c, view, cam, d.kind, d.x, d.y, px, tint);
         }));
       }
@@ -221,6 +287,23 @@ class WorksPainter {
     final (x, y) = cam.cellToScreen(w.x, w.y, view.width, view.height);
     final m = w.r * cam.pixelsPerCell + 160;
     return x > -m && y > -m && x < view.width + m && y < view.height + m;
+  }
+
+  /// Uma imagem em escala de mundo com o pé (o meio da última linha) em ([x], [y]), no tom da hora e com o [alpha].
+  void _image(ui.Canvas c, ui.Size view, MapCamera cam, ui.Image img, double x, double y, double px, ui.Color tint, {double alpha = 1, bool mirror = false}) {
+    final (sx, sy) = cam.cellToScreen(x, y, view.width, view.height);
+    final w = img.width * px, h = img.height * px;
+    final dst = ui.Rect.fromLTWH((sx - w / 2).roundToDouble(), (sy - h).roundToDouble(), w.roundToDouble(), h.roundToDouble());
+    if (!dst.overlaps(ui.Offset.zero & view)) return;
+    final paint = ui.Paint()..filterQuality = ui.FilterQuality.none..colorFilter = ui.ColorFilter.mode(tint.withValues(alpha: alpha), ui.BlendMode.modulate);
+    if (mirror) {
+      c.save();
+      c.translate(dst.center.dx, 0);
+      c.scale(-1, 1);
+      c.translate(-dst.center.dx, 0);
+    }
+    c.drawImageRect(img, ui.Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), dst, paint);
+    if (mirror) c.restore();
   }
 
   /// Um carimbo em escala de mundo com o pé (o meio da última linha) em ([x], [y]), no tom da hora; à noite, as luzes por

@@ -1,6 +1,6 @@
 /// 0.30.0: onde uma obra pode ser plantada (GDD rev 403). 0.30.1: a obra é uma estrutura no chão e precisa de área
 /// aberta e pública para a pegada inteira (praça, parque, gramado, terreno vazio, largo: `work_decor.dart`), nunca em
-/// prédio, rua ou calçada. Ela se ancora no ponto aberto mais perto em que cabe, a até 30 m do jogador; sem área que
+/// prédio nem rua. Ela se ancora no ponto aberto mais perto em que cabe, a até 30 m do jogador; sem área que
 /// caiba, o motivo. Só o desenho do mapa (cenário) é lido, sem rede. Dart puro.
 library;
 

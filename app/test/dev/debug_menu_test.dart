@@ -244,7 +244,7 @@ void main() {
     expect((tools.clock.overridden, tools.showBiomeGrid), (false, false));
     expect(tools.levelOverride, 6, reason: 'o nível forçado fica: mexe no save');
     expect(find.text('NÍVEL 6'), findsOneWidget);
-    expect(find.textContaining('menos o que mexe no save: nível 6'), findsOneWidget);
+    expect(find.textContaining('MENOS O QUE MEXE NO SAVE: NÍVEL 6'), findsOneWidget);
   });
 
   testWidgets('alternar numa linha, escolha em chips (com o REAL), número na barra e o aviso de uma linha', (tester) async {
@@ -303,7 +303,7 @@ void main() {
     await tester.tap(find.byKey(const Key('debug-confirm-ok')));
     await tester.pumpAndSettle();
     expect(store.json, isNull);
-    expect(find.text('Save apagado.'), findsOneWidget);
+    expect(find.text('SAVE APAGADO.'), findsOneWidget);
   });
 
   testWidgets('zerar o Radar grava no save (selo mexe no save); sem jogo salvo avisa', (tester) async {
@@ -327,7 +327,7 @@ void main() {
     await tester.pump();
     await tap();
     expect(store.json, isNull);
-    expect(find.textContaining('Ainda não há jogo salvo'), findsOneWidget);
+    expect(find.textContaining('AINDA NÃO HÁ JOGO SALVO'), findsOneWidget);
   });
 
   for (final size in const [Size(360, 800), Size(412, 915), Size(480, 1000)]) {

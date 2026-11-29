@@ -36,7 +36,7 @@ List<DebugEntry> worksEntries(DebugEnv env) {
       kind: DebugKind.action,
       touchesSave: true,
       keywords: const ['obra', 'horta', 'mina', 'forja', 'observatório', 'plantar'],
-      info: 'Planta a obra onde o Conjurador está, sem nível, limite, kit, lugar nem distância (vai para a calçada mais perto, se houver). Com o mapa aberto.',
+      info: 'Planta a obra onde o Conjurador está, sem nível, limite, kit, lugar nem distância (vai para o ponto aberto mais perto em que cabe, se houver). Com o mapa aberto.',
       params: const [
         DebugParam('kind', 'obra', options: [DebugOption('garden', 'Horta'), DebugOption('mine', 'Mina'), DebugOption('forge', 'Forja'), DebugOption('observatory', 'Observatório')], fallback: 'garden'),
       ],

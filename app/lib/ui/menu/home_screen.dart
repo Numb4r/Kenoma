@@ -17,6 +17,7 @@ import '../craft/craft_context.dart';
 import '../kit.dart' show KitAlertDialog, UiIcon;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
+import '../game_notice.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({required this.state, required this.data, required this.ctx, this.inLot = false, this.focus, super.key});
@@ -60,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return (lat: h.lat, lon: h.lon);
   }
 
-  void _say(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => showGameNotice(context, text);
 
   void _result(HomeResult r) {
     final msg = switch (r) {

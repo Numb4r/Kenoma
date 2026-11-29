@@ -9,6 +9,15 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## 0.30.2
+
+Ajustes das obras. Os itens da 0.30.1 continuam abaixo.
+
+- [ ] `0302-mina` **Mina como estrutura.** A Mina firmada é um pátio cercado com a boca grande escorada no fundo, o trilho saindo pelo portão até o carrinho e o monte de terra encostado na cerca; o entorno (terra, pedras, trilhas) fica fora da cerca e mais espaçado. De noite, o lampião da boca acende.
+- [ ] `0302-fuligem` **Fuligem.** Em volta da Forja, manchas cinza-marrom translúcidas e irregulares na calçada, mais fortes perto dela; nada de quadrados pretos nem xadrez.
+- [ ] `0302-aviso` **Aviso do jogo.** As mensagens curtas (recusa de lugar, Bolsa cheia, "entrou na coleção", Ajustes) aparecem no painel escuro com aro laranja no alto da tela, nunca na faixa branca do Android.
+- [ ] `0302-textos` **Textos.** No app Obras, na Bancada e no mentor, nada manda plantar em calçada.
+
 ## 0.30.1
 
 Obras como marcos. Os itens da 0.30.0 continuam abaixo; os que mudaram de forma estão aqui.

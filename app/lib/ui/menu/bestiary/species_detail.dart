@@ -22,6 +22,7 @@ import '../distill_screen.dart';
 import '../phone_shell.dart';
 import '../screen_frame.dart' show SpeciesImage, cardBox, cellBox;
 import 'bestiary_widgets.dart';
+import '../../game_notice.dart';
 
 const Map<String, String> _unlockLabels = {'lore1': 'Lore I', 'where': 'Onde aparece', 'attributes': 'Atributos', 'tolerance': '+Tolerância', 'lore3': 'Lore III'};
 
@@ -173,7 +174,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                     onTap: known
                         ? () {
                             if (!widget.state.togglePin(form.id)) {
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Até 3 espécies marcadas. Desmarque uma antes.')));
+                              showGameNotice(context, 'Até 3 espécies marcadas. Desmarque uma antes.');
                             }
                           }
                         : null,

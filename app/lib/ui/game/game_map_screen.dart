@@ -1622,7 +1622,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
             here: () => latLonToTileFraction(r.game.playerLat, r.game.playerLon, biomeZoom),
             site: (def) {
               final (x, y) = latLonToTileFraction(r.game.playerLat, r.game.playerLon, biomeZoom);
-              final s = workSite(r.game.siteGeoAt(x, y), x, y, def.footprintM.$1, def.footprintM.$2);
+              final s = workSite(r.game.siteGeoAt(x, y), x, y, def.footprintM.$1, def.footprintM.$2, maxM: r.session.state.balance.home.works.searchM);
               final f = r.world.field;
               return (miss: s.miss, x: s.x, y: s.y, biome: f.map.biomes.spawnKey(f.map.spawnBiomeAtCell((s.x / 2).floor(), (s.y / 2).floor())));
             },
@@ -2098,7 +2098,7 @@ WorkSiteHere? liveWorkSite(WorkDef def) {
   final r = _live?._ready;
   final w = r?.world;
   if (r == null || w == null || !w.hasPlayer) return null;
-  final s = workSite(r.game.siteGeoAt(w.playerX, w.playerY), w.playerX, w.playerY, def.footprintM.$1, def.footprintM.$2);
+  final s = workSite(r.game.siteGeoAt(w.playerX, w.playerY), w.playerX, w.playerY, def.footprintM.$1, def.footprintM.$2, maxM: r.session.state.balance.home.works.searchM);
   final f = w.field;
   return (miss: s.miss, x: s.x, y: s.y, biome: f.map.biomes.spawnKey(f.map.spawnBiomeAtCell((w.playerX / 2).floor(), (w.playerY / 2).floor())));
 }

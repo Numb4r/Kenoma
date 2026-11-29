@@ -1672,3 +1672,20 @@ Versão 0.30.1+65, mesma chave e save (schema 18; `dismantled` é campo novo opc
 - **Lista:** o contador mostra "2 de 4" e, quando o debug passa do limite, "4 obras · limite 2 (debug)". Debug novo: dar
   os quatro kits de obra.
 
+## Fase 2 · fatia 3 · Ajustes das obras (0.30.2)
+
+Versão 0.30.2+66, mesma chave e save. Pedido sobre as capturas de 28/11.
+
+- **Mina** (criativo → executor): a pegada de 10 × 8 m lê como uma estrutura só: pátio de terra cercado de madeira com
+  portão, barranco grande no fundo com a boca escorada (dois quadros, lampião à noite), trilho saindo dela pelo portão até
+  o carrinho, monte de terra encostado na cerca. O entorno dela fica fora da pegada (3 m de folga) e mais esparso
+  (21 peças no raio cheio, com 6 m entre os montes).
+- **Fuligem da Forja** por código (`works_painter.dart`, spec do criativo): mancha irregular `#4a4038`, translúcida (três
+  degraus de alfa, borda roída), sem contorno nem xadrez, mais escura perto da Forja (inteira até 15% do raio, caindo a
+  45% na borda). A de muro sobe nas paredes viradas para baixo na tela, com uma mancha pequena casada na calçada.
+- **Aviso do jogo em todo o app** (`ui/game_notice.dart`): as mensagens curtas (recusas, "entrou na coleção", Ajustes,
+  debug) saem no painel de aviso do jogo, a moldura `panel` com o aro de Essência, como o aviso do mapa; nenhuma
+  SnackBar padrão sobra (teste que varre o código).
+- **Calçada:** nenhum texto de obra fala em calçada como lugar (teste que varre os dados e o código das obras); o raio de
+  busca de área aberta virou número do `balance.json` (`home.works.search_m`, 30 m).
+

@@ -15,6 +15,7 @@ import '../colors.dart';
 import '../sprites/sprite_image.dart';
 import '../type_label.dart';
 import 'screen_frame.dart';
+import '../game_notice.dart';
 
 /// Texto curto da habilidade de uma espécie no nível dado ("Aura +5 m").
 String abilityShort(EcoSpecies sp, int level, List<(int, int)> bands, [PersonalBalance p = const PersonalBalance()]) {
@@ -143,7 +144,7 @@ class _Tile extends StatelessWidget {
       onTap: () {
         if (!state.toggleCircle(creature.uid)) {
           final msg = state.home.holds(creature.uid) ? 'Está em casa. Traga de volta pelo app Casa.' : state.works.holds(creature.uid) ? 'Está numa obra. Tire de lá pelo app Obras.' : 'O Círculo tem 3 espaços. Tire alguém antes.';
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+          showGameNotice(context, msg);
         }
       },
       child: Container(

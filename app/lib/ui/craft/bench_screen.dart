@@ -22,6 +22,7 @@ import 'experiment_sheet.dart';
 import 'recipe_sheet.dart';
 import 'tutorial_card.dart';
 import 'ui_art.dart';
+import '../game_notice.dart';
 
 class CraftBenchScreen extends StatefulWidget {
   const CraftBenchScreen({required this.state, required this.data, required this.ctx, this.openRecipe, super.key});
@@ -54,9 +55,7 @@ class _CraftBenchScreenState extends State<CraftBenchScreen> {
     });
   }
 
-  void _say(String text) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => showGameNotice(context, text);
 
   /// Abre a receita. No último passo da quest, abre já no caminho que usa o que um coletor pegou.
   void _open(Recipe r) {

@@ -17,6 +17,7 @@ import 'fusion_animation.dart';
 import 'major_fusion_panel.dart';
 import 'screen_frame.dart' show SpeciesImage, cardBox;
 import '../kit.dart';
+import '../game_notice.dart';
 
 const _blockerText = {
   FusionBlocker.locked: 'Libera no nível 6',
@@ -96,7 +97,7 @@ class _FusionPanelState extends State<FusionPanel> {
       ),
     );
     if (!mounted) return;
-    ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text('$name NV ${spirit.level} entrou na coleção')));
+    showGameNotice(context, '$name NV ${spirit.level} entrou na coleção');
   }
 
   @override

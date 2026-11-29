@@ -16,11 +16,12 @@ import '../colors.dart';
 import '../kit.dart' show KitAlertDialog, UiIcon;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
+import '../game_notice.dart';
 
 const _small = TextStyle(fontSize: 8, color: kText, height: 1.8);
 const _dimS = TextStyle(fontSize: 8, color: kDim, height: 1.8);
 
-/// O lugar onde o jogador está, para plantar: o ponto (já na calçada) ou o motivo, e o bioma.
+/// O lugar onde o jogador está, para plantar: o ponto (já na área aberta) ou o motivo, e o bioma.
 typedef WorkSiteHere = ({SiteMiss miss, double x, double y, String? biome});
 
 class WorksScreen extends StatefulWidget {
@@ -54,9 +55,7 @@ class _WorksScreenState extends State<WorksScreen> {
   /// O seletor aberto: `assign:<uid>` ou `choose:<uid>`.
   String? _open;
 
-  void _say(String text) => ScaffoldMessenger.of(context)
-    ..clearSnackBars()
-    ..showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 3)));
+  void _say(String text) => showGameNotice(context, text);
 
   static String dur(int s) {
     if (s >= 2 * 86400) return '${(s / 86400).floor()} dias';

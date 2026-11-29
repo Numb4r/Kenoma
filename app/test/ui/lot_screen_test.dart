@@ -134,7 +134,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('lot-store')));
     await tester.pump();
-    expect(find.text(data.home.text('lot_storage_full')), findsOneWidget);
+    expect(find.text(data.home.text('lot_storage_full').toUpperCase()), findsOneWidget);
     expect(s.home.lot.placed.any((p) => p.uid == bench.uid), isTrue);
     expect(find.byKey(const Key('lot-selection-bar')), findsOneWidget, reason: 'continua selecionada');
 

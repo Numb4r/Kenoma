@@ -4,6 +4,7 @@ import '../../dev/dev_tools.dart';
 import '../../dev/gps_simulator.dart';
 import '../../world/places.dart';
 import '../colors.dart';
+import '../game_notice.dart';
 
 /// As fichas do simulador de GPS: velocidade e teleporte. Moram na folha do selo de modo (barra do topo), para não cobrir
 /// o mapa; o joystick fica na zona dele no HUD.
@@ -44,9 +45,8 @@ class _SimChipsState extends State<SimChips> {
         _chip('Ir: Bandeirantes', false, () => sim.teleport(kBandeirantes.$1, kBandeirantes.$2), color: kVeil),
         _chip('Ir: Jundiaí', false, () => sim.teleport(kJundiai.$1, kJundiai.$2), color: kVeil),
         _chip('Ir até a poça mais próxima', false, () async {
-          final messenger = ScaffoldMessenger.maybeOf(context);
           final msg = await widget.tools.goToNearestPuddle();
-          messenger?.showSnackBar(SnackBar(content: Text(msg)));
+          if (context.mounted) showGameNotice(context, msg);
         }, color: kEssence),
       ]);
 }

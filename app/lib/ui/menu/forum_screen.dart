@@ -12,6 +12,7 @@ import '../colors.dart';
 import '../kit.dart' show KitBar;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
+import '../game_notice.dart';
 
 class ForumScreen extends StatelessWidget {
   const ForumScreen({required this.state, required this.data, required this.nowUtc, required this.epochId, this.rumors, super.key});
@@ -90,7 +91,7 @@ class _Post extends StatelessWidget {
                 color: q.claimable ? kSignal : kDim,
                 onTap: () {
                   if (!state.claimDaily(q.slot, nowUtc())) {
-                    ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(const SnackBar(content: Text('Ainda não está pronto')));
+                    showGameNotice(context, 'Ainda não está pronto');
                   }
                 },
               ),

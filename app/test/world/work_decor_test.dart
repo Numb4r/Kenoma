@@ -17,12 +17,12 @@ void main() {
   // um parque ao sul, um terreno vazio a leste e quintais a oeste.
   final g = SiteGeo(
     roads: [
-      CityRoad('local', Float64List.fromList([px - 200 * m, py, px + 200 * m, py])),
+      CityRoad('secondary', Float64List.fromList([px - 200 * m, py, px + 200 * m, py])),
       CityRoad('secondary', Float64List.fromList([px + 40 * m, py - 200 * m, px + 40 * m, py + 200 * m])),
     ],
     greens: [[box(-60, 8, 30, 90)]],
     waters: const [],
-    buildings: [box(-70, -60, -30, -5.6), box(-25, -50, 30, -5.6), box(50, -60, 90, -10)],
+    buildings: [box(-70, -60, -30, -8.1), box(-25, -50, 30, -8.1), box(50, -60, 90, -10)],
     areas: [GroundArea(GroundKind.vacant, box(50, 10, 120, 90)), GroundArea(GroundKind.residential, box(-150, 10, -65, 90))],
     mpc: mpc,
   );
@@ -73,7 +73,7 @@ void main() {
     expect(walls, isNotEmpty);
     for (final w in walls) {
       expect(g.inBuilding(w.x, w.y - 0.6 * m), isTrue, reason: 'a parede logo acima');
-      expect(decor.any((d) => d.kind == 'work_soot' && d.x == w.x && d.y > w.y), isTrue, reason: 'a mancha do chão dobra a quina');
+      expect(decor.any((d) => d.kind == 'work_soot_small' && d.x == w.x && d.y > w.y), isTrue, reason: 'a mancha do chão dobra a quina');
     }
   });
 

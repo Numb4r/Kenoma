@@ -120,7 +120,7 @@
       "replant": "Plantar aqui",
       "plant": "Plantar aqui",
       "plant_ok": "Obra plantada: {obra}. Firma em 24 h.",
-      "miss_room": "Sem área aberta a até 30 m para esta obra ({obra}): ela precisa de uns {area} de praça, parque, gramado ou terreno vazio, sem prédio, rua nem calçada.",
+      "miss_room": "Sem área aberta a até 30 m para esta obra ({obra}): ela precisa de uns {area} de praça, parque, gramado ou terreno vazio, longe de prédio e de rua.",
       "dismantle": "Desmontar",
       "dismantle_confirm": "Desmontar esta obra ({obra})? Volta metade do kit para a Bolsa, quem trabalha volta para a coleção e o entorno some aos poucos.",
       "dismantle_yes": "Desmontar",

@@ -36,6 +36,7 @@ import '../sprites/sprite_image.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'lot_camera.dart';
 import 'lot_painter.dart';
+import '../game_notice.dart';
 
 class LotScreen extends StatefulWidget {
   const LotScreen({required this.state, required this.data, required this.ctx, this.startBuild = false, this.startZoom, this.animate = true, super.key});
@@ -214,9 +215,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
     }
   }
 
-  void _say(String text) => ScaffoldMessenger.of(context)
-    ..clearSnackBars()
-    ..showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 2)));
+  void _say(String text) => showGameNotice(context, text, seconds: 2);
 
   String _piece_(String item) => _d.itemName(item);
 

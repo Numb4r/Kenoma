@@ -125,7 +125,7 @@
   },
   "start_inventory": { "item.seal.simple": 5, "item.chalk": 3 },
   "home": { "unlock_level": 10, "move_cooldown_days": 30, "radius_m": 40, "storage_items": 40, "storage_creatures": 20, "furniture_max": 3, "slot_levels": [10, 15, 20], "period_s": { "eco": 10800, "spirit": 7200, "ritual": 5400, "major": 3600 }, "level_speed": 0.01, "deposit_h": 24, "archive_points_per_task": 4, "lot_sizes": [[1, 16], [20, 24], [30, 32]], "walk_cps": 4, "wander_cps": 0.6,
-    "works": { "unlock_level": 15, "limits": [[15, 1], [20, 2], [25, 3], [30, 4]], "min_apart_m": 200, "settle_h": 24, "speed": 1.5, "reach_m": 40, "prepay_days": 7, "grow_days": 7, "fade_days": 7, "eco_chance": 0.12, "meteors_per_hour": 3, "forecast_days": 60, "snap_m": 12 } },
+    "works": { "unlock_level": 15, "limits": [[15, 1], [20, 2], [25, 3], [30, 4]], "min_apart_m": 200, "settle_h": 24, "speed": 1.5, "reach_m": 40, "prepay_days": 7, "grow_days": 7, "fade_days": 7, "eco_chance": 0.12, "meteors_per_hour": 3, "forecast_days": 60, "search_m": 30 } },
   "crafting": {
     "bag": { "base_slots": 40, "stack": 99, "discard_per_dust": 5 },
     "unlock_levels": { "recipe.bag.satchel": 8, "recipe.bag.deep": 15 },

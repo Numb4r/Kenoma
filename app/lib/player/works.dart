@@ -138,7 +138,7 @@ class WorksBalance {
     this.ecoChance = 0.12,
     this.meteorsPerHour = 3,
     this.forecastDays = 60,
-    this.snapM = 12,
+    this.searchM = 30,
   });
 
   factory WorksBalance.fromJson(Map<String, dynamic>? j) => j == null
@@ -156,7 +156,7 @@ class WorksBalance {
           ecoChance: (j['eco_chance'] as num).toDouble(),
           meteorsPerHour: j['meteors_per_hour'] as int,
           forecastDays: j['forecast_days'] as int,
-          snapM: (j['snap_m'] as num).toDouble(),
+          searchM: (j['search_m'] as num).toDouble(),
         );
 
   final int unlockLevel;
@@ -189,8 +189,8 @@ class WorksBalance {
   /// Quantos dias à frente o Observatório adianta no app Céu.
   final int forecastDays;
 
-  /// Até quantos metros o jogador pode estar do ponto de calçada onde a obra fica (o GPS não é exato).
-  final double snapM;
+  /// 0.30.1: até quantos metros de onde o jogador está a obra procura área aberta em que a pegada inteira caiba.
+  final double searchM;
 
   /// Quantas obras o nível [level] deixa ter.
   int limitAt(int level) => limits.where((p) => p.$1 <= level).fold(0, (a, p) => math.max(a, p.$2));
