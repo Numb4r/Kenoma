@@ -73,7 +73,8 @@ const Set<String> uprightStampKinds = {
   'sign_bar', 'sign_blade', 'neon_ring', 'neon_arrow', //
   // 0.30.0: as obras no mundo (só o dono vê) e o monte de entulho da Mina.
   'work_garden', 'work_garden_site', 'work_garden_paused', 'work_mine', 'work_mine_site', 'work_mine_paused', //
-  'work_forge', 'work_forge_site', 'work_forge_paused', 'work_observatory', 'work_observatory_site', 'work_observatory_paused', 'work_rubble',
+  'work_forge', 'work_forge_site', 'work_forge_paused', 'work_observatory', 'work_observatory_site', 'work_observatory_paused', 'work_rubble', //
+  'work_sapling', 'work_soot_wall', // 0.30.1
 };
 
 /// Os carimbos e módulos que são chão ou textura (giram com o chão ou com o telhado), ou que o mapa não desenha como sprite.
@@ -84,4 +85,8 @@ const Set<String> groundStampKinds = {
   'window_off', 'window_on', 'window_shop_off', 'window_shop_on', 'cloud', //
   'sacred', 'house', 'shop_lit', 'shop', 'block', 'shed', 'bare', //
   'work_bed', 'work_dirt', // 0.30.0: o canteiro da Horta e a terra revirada da Mina
+  // 0.30.1: as mudas, as trilhas e a fuligem de chão; as máscaras da sombra das obras (não são desenhadas como sprite).
+  'work_sprout', 'work_track', 'work_track_b', 'work_soot', //
+  'work_garden_shadow', 'work_garden_site_shadow', 'work_mine_shadow', 'work_mine_site_shadow', //
+  'work_forge_shadow', 'work_forge_site_shadow', 'work_observatory_shadow', 'work_observatory_site_shadow',
 };

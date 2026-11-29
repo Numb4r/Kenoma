@@ -112,7 +112,7 @@ Saem sozinhas, uma vez cada, quando o acontecimento acontece, sem esperar a fila
 | `craft_tut_done` (mentor) | craft_tut_done ≥ 1 | Feito. Você pegou uma coisa do céu e fez outra com as mãos. Há mais para guardar: neve, fumaça, a lua, cada uma no seu vidro. A cidade chove para todo mundo. Quem mais você acha que está guardando? |
 | `page_home` (mentor) | level_10 ≥ 1 | Dez. Você anda guardando criatura no bolso e material na meia. Chega. Escolha um lugar e chame de casa: o celular já sabe como. Lá, quem você prendeu trabalha enquanto você dorme, e o que você juntou tem onde ficar. Deixei a página dos móveis no grimório. Só não me conte onde é. Você contaria para quem? |
 | `home_set` (mentor) | home_set ≥ 1 | Então é aí. Eu não vejo onde, e prefiro assim: o Véu marca essa porta só para você. Ponha alguém para trabalhar antes de dormir. E não se apegue pouco à parede, que mudar leva trinta dias. Quem você vai deixar tomando conta? |
-| `page_works` (mentor) | level_15 ≥ 1 | Quinze. Até aqui você só pegou o que a cidade deixou cair. Agora deixe alguma coisa nela: monte um kit na Bancada e plante numa calçada. Leva um dia para firmar, e só você vai ver. Isso te basta? |
+| `page_works` (mentor) | level_15 ≥ 1 | Quinze. Até aqui você só pegou o que a cidade deixou cair. Agora deixe alguma coisa nela: monte um kit na Bancada e plante numa praça. Leva um dia para firmar, e só você vai ver. Isso te basta? |
 
 ## Falas de desbloqueio do celular
 

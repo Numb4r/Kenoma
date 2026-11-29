@@ -1,17 +1,18 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenoma/core/seed.dart';
 import 'package:kenoma/core/tiles.dart';
 import 'package:kenoma/crafting/work_actions.dart';
-import 'package:kenoma/data/ground_pack.dart';
 import 'package:kenoma/player/game_state.dart';
 import 'package:kenoma/player/works.dart';
 import 'package:kenoma/save/backup.dart';
 import 'package:kenoma/save/ksv1.dart';
 import 'package:kenoma/save/migrations.dart';
 import 'package:kenoma/world/city_scene.dart';
+import 'package:kenoma/world/work_decor.dart';
 import 'package:kenoma/world/work_site.dart';
 
 import '../support/fixtures.dart';
@@ -47,31 +48,58 @@ void main() {
     expect(plantWork(player(), data, 'item.work.garden', ok(0), 'urban', t0).result, WorkResult.noKit);
   });
 
-  test('o lugar: calçada ou parque serve; asfalto, prédio, água e longe de tudo não, com o motivo', () {
-    // Uma rua local de leste a oeste no meio, um prédio ao norte, um lago ao sul e um parque a oeste.
-    final road = CityRoad('local', Float64List.fromList([px - 10, py, px + 10, py]));
+  test('o lugar: a pegada inteira em área aberta e pública, a até 30 m; senão, o motivo (nunca prédio, rua ou calçada)', () {
+    // Uma rua local de leste a oeste, um prédio ao norte dela, um parque ao sul e uma praça calçada a leste.
     Float64List box(double x0, double y0, double x1, double y1) => Float64List.fromList([x0, y0, x1, y0, x1, y1, x0, y1]);
-    final building = box(px - 2, py - 3, px + 2, py - 1.2);
-    final lake = box(px - 2, py + 3, px + 2, py + 5);
-    final park = box(px - 9, py + 1, px - 6, py + 3);
-    final plaza = GroundArea(GroundKind.paved, box(px + 6, py + 1, px + 9, py + 3));
-    ({SiteMiss miss, double x, double y}) at(double x, double y) =>
-        workSite(roads: [road], greens: [[park]], waters: [[lake]], buildings: [building], areas: [plaza], x: x, y: y, mpc: mpc);
-    final side = (roadWidthM('local') / 2 + sidewalkWidthM('local') / 2) / mpc;
-    final onRoad = at(px, py + 0.05);
-    expect(onRoad.miss, SiteMiss.ok, reason: 'no asfalto, com a calçada a poucos metros: vai para a calçada');
-    expect(onRoad.y, closeTo(py + side, 1e-9));
-    expect(at(px - 7.5, py + 2).miss, SiteMiss.ok, reason: 'no parque, fica onde está');
-    expect(at(px + 7.5, py + 2).miss, SiteMiss.ok, reason: 'na praça calçada');
-    expect(at(px, py - 2.5).miss, SiteMiss.building);
-    expect(at(px, py + 4.5).miss, SiteMiss.water);
-    expect(at(px + 30, py + 30).miss, SiteMiss.notWalkable);
-    final wide = CityRoad('principal', Float64List.fromList([px - 10, py + 20, px + 10, py + 20]));
-    final mid = workSite(roads: [wide], greens: const [], waters: const [], buildings: const [], x: px, y: py + 20, mpc: mpc, snapM: 2);
-    expect(mid.miss, SiteMiss.asphalt, reason: 'no meio da avenida, sem calçada a 2 m');
+    final m = 1 / mpc; // um metro em células z21
+    final road = CityRoad('local', Float64List.fromList([px - 200 * m, py, px + 200 * m, py]));
+    final building = box(px - 20 * m, py - 40 * m, px + 20 * m, py - 6 * m);
+    final park = box(px - 30 * m, py + 10 * m, px + 5 * m, py + 40 * m);
+    final small = box(px + 60 * m, py + 10 * m, px + 66 * m, py + 14 * m); // 6 × 4 m: não cabe a Horta (12 × 9)
+    final g = SiteGeo(roads: [road], greens: [[park], [small]], waters: const [], buildings: [building], mpc: mpc);
+    final garden = data.home.works.byId('garden')!;
+    final (gw, gd) = garden.footprintM;
+    // Na calçada, o parque a uns 10 m: a obra vai para dentro dele, com a pegada inteira.
+    final s1 = workSite(g, px, py + 5 * m, gw, gd);
+    expect(s1.miss, SiteMiss.ok);
+    expect(footprintFits(g, s1.x, s1.y, gw, gd), isTrue);
+    expect(g.at(s1.x, s1.y), Surface.lawn);
+    expect(math.sqrt((s1.x - px) * (s1.x - px) + (s1.y - py - 5 * m) * (s1.y - py - 5 * m)) / m, lessThanOrEqualTo(30));
+    // Em cima do prédio, longe do parque: nada a 30 m.
+    expect(workSite(g, px, py - 60 * m, gw, gd).miss, SiteMiss.noRoom);
+    // Do lado do gramado pequeno: não cabe, e a 30 m não há outro.
+    expect(workSite(g, px + 63 * m, py + 12 * m, gw, gd).miss, SiteMiss.noRoom);
+    expect(g.at(px, py), Surface.asphalt);
+    expect(g.at(px, py + 4 * m), Surface.sidewalk);
     final s = withKits();
-    expect(plantWork(s, data, 'item.work.garden', at(px, py - 2.5), 'urban', t0).result, WorkResult.site);
+    expect(plantWork(s, data, 'item.work.garden', workSite(g, px, py - 60 * m, gw, gd), 'urban', t0).result, WorkResult.site);
     expect(s.works.list, isEmpty);
+  });
+
+  test('desmontar: só no lugar e confirmado pela tela; metade do kit volta, quem trabalha volta, sai do limite e some', () {
+    final s = withKits();
+    final w = plantWork(s, data, 'item.work.garden', ok(0), 'urban', t0).work!;
+    s.collection.add(const CreatureInstance(uid: 'f1', speciesId: 'frond.eco', level: 1, capturedUtc: t0));
+    assignWork(s, data, w.uid, 'f1', px, py, t0);
+    final b = data.progress.home.works;
+    final at = t0 + b.settleS + 6 * h;
+    expect(dismantleWork(s, data, w.uid, px + 60 / mpc, py, at), WorkResult.away);
+    final kit = kitRecipe(data, data.home.works.byId('garden')!)!;
+    final before = {for (final k in kit.inputs.keys) k: s.count(k)};
+    final herbs = s.count('item.herbs');
+    expect(dismantleWork(s, data, w.uid, px, py, at), WorkResult.ok);
+    for (final e in kit.inputs.entries) {
+      expect(s.count(e.key) - before[e.key]!, e.value ~/ 2, reason: e.key);
+    }
+    expect(s.count('item.herbs') - herbs, 9, reason: 'o depósito (3 peças de 3 ervas) vem junto');
+    expect(s.busy('f1'), isFalse, reason: 'quem trabalhava volta para a coleção');
+    expect(w.dismantled, isTrue);
+    expect(s.works.standing, isEmpty, reason: 'não conta no limite');
+    expect(plantWork(s, data, 'item.work.mine', ok(10), 'urban', at).result, WorkResult.ok, reason: 'o lugar e o limite ficam livres');
+    expect(w.strength(b, at + b.fadeS ~/ 2), greaterThan(0), reason: 'o entorno some aos poucos');
+    expect(pruneWorks(s, at + b.fadeS ~/ 2), 0);
+    expect(pruneWorks(s, at + b.fadeS + 1), 1, reason: 'sumiu: sai do save');
+    expect(workAuras(s, data).where((a) => a.key == w.uid), isEmpty);
   });
 
   test('a menos de 200 m de outra obra sua, não', () {

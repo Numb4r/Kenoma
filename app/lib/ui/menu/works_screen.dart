@@ -13,7 +13,7 @@ import '../../player/game_state.dart';
 import '../../player/works.dart';
 import '../../world/work_site.dart' show SiteMiss;
 import '../colors.dart';
-import '../kit.dart' show UiIcon;
+import '../kit.dart' show KitAlertDialog, UiIcon;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
 
@@ -33,8 +33,8 @@ class WorksScreen extends StatefulWidget {
   /// Onde o jogador está, em células z21 (`null` sem posição).
   final (double, double)? Function() here;
 
-  /// O lugar para plantar onde o jogador está (`null`: sem o desenho do mapa ali).
-  final WorkSiteHere? Function()? site;
+  /// O lugar para plantar a obra [def] perto de onde o jogador está (`null`: sem o desenho do mapa ali).
+  final WorkSiteHere? Function(WorkDef def)? site;
 
   /// Fecha o celular com a câmera na obra (células z21).
   final void Function(double x, double y)? onShowOnMap;
@@ -66,20 +66,16 @@ class _WorksScreenState extends State<WorksScreen> {
 
   String _items(Map<String, int> m) => [for (final e in m.entries) '${e.value} ${_d.itemName(e.key)}'].join(', ');
 
-  String _missText(SiteMiss m) => switch (m) {
-        SiteMiss.asphalt => _t('miss_asphalt'),
-        SiteMiss.building => _t('miss_building'),
-        SiteMiss.water => _t('miss_water'),
-        SiteMiss.notWalkable || SiteMiss.ok => _t('miss_walk'),
-      };
+  String _missText(WorkDef def) =>
+      _t('miss_room').replaceAll('{obra}', def.name).replaceAll('{area}', '${def.footprintM.$1.round()} × ${def.footprintM.$2.round()} m');
 
   /// O aviso de um resultado (ou `null` no ok).
-  String? _resultText(WorkResult r, {WorkDef? def, SiteMiss? miss}) => switch (r) {
+  String? _resultText(WorkResult r, {WorkDef? def}) => switch (r) {
         WorkResult.ok => null,
         WorkResult.locked => _t('locked').replaceAll('{n}', '${_b.unlockLevel}'),
         WorkResult.limit => nextLimitLevel(_s) == null ? _t('miss_max') : _t('miss_limit').replaceAll('{n}', '${nextLimitLevel(_s)}'),
         WorkResult.noKit => _t('miss_kit'),
-        WorkResult.site => _missText(miss ?? SiteMiss.notWalkable),
+        WorkResult.site => def == null ? 'Não deu.' : _missText(def),
         WorkResult.tooClose => _t('miss_close'),
         WorkResult.away => _t('away').replaceAll('{m}', _b.reachM.round().toString()),
         WorkResult.slotsFull => _t('slots_full'),
@@ -97,18 +93,49 @@ class _WorksScreenState extends State<WorksScreen> {
 
   void _plant(String kit) {
     final def = _w.byKit(kit)!;
-    final site = widget.site?.call();
-    if (site == null) return _say(_t('miss_walk'));
+    final site = widget.site?.call(def);
+    if (site == null) return _say(_missText(def));
     final r = plantWork(_s, _d, kit, (miss: site.miss, x: site.x, y: site.y), site.biome, _now);
-    _say(r.result == WorkResult.ok ? _t('plant_ok').replaceAll('{obra}', def.name) : _resultText(r.result, def: def, miss: site.miss)!);
+    _say(r.result == WorkResult.ok ? _t('plant_ok').replaceAll('{obra}', def.name) : _resultText(r.result, def: def)!);
     setState(() {});
   }
 
   void _replant(WorkState w) {
-    final site = widget.site?.call();
-    if (site == null) return _say(_t('miss_walk'));
+    final def = _w.byId(w.kind)!;
+    final site = widget.site?.call(def);
+    if (site == null) return _say(_missText(def));
     final r = replantWork(_s, w.uid, (miss: site.miss, x: site.x, y: site.y));
-    _result(r, ok: _t('plant_ok').replaceAll('{obra}', _w.byId(w.kind)?.name ?? ''));
+    _result(r, def: def, ok: _t('plant_ok').replaceAll('{obra}', def.name));
+  }
+
+  /// 0.30.1: desmontar, com confirmação: metade do kit volta, quem trabalha volta e o entorno some aos poucos.
+  Future<void> _dismantle(WorkState w, double x, double y) async {
+    final def = _w.byId(w.kind)!;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => KitAlertDialog(
+        title: Text(_t('dismantle').toUpperCase(), style: const TextStyle(fontSize: 12, color: kText)),
+        content: Text(_t('dismantle_confirm').replaceAll('{obra}', def.name), style: _small),
+        actions: [
+          PixelButton(key: const Key('works-dismantle-no'), label: _t('dismantle_no'), color: kDim, onTap: () => Navigator.pop(c, false)),
+          PixelButton(key: const Key('works-dismantle-yes'), label: _t('dismantle_yes'), color: kEssence, onTap: () => Navigator.pop(c, true)),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    _result(dismantleWork(_s, _d, w.uid, x, y, _now), def: def, ok: _t('dismantled').replaceAll('{obra}', def.name));
+  }
+
+  /// "2 de 4"; acima do limite (o debug planta sem regra), "4 obras · limite 2 (debug)".
+  String _count() {
+    final n = _s.works.standing.length, lim = worksLimit(_s);
+    return n > lim ? _t('count_over').replaceAll('{obras}', countText(n, 'obra')).replaceAll('{limite}', '$lim') : _t('count').replaceAll('{n}', '$n').replaceAll('{limite}', '$lim');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    pruneWorks(widget.state, widget.nowUtc()); // as desmontadas cujo entorno já sumiu saem do save
   }
 
   @override
@@ -117,7 +144,7 @@ class _WorksScreenState extends State<WorksScreen> {
     final kits = [for (final d in _w.list) if (_s.count(d.kit) > 0) d];
     return ScreenFrame(
       title: _t('app'),
-      subtitle: open ? '${_s.works.list.length}/${worksLimit(_s)}' : null,
+      subtitle: open ? _count() : null,
       children: [
         if (!open) Text(_t('locked').replaceAll('{n}', '${_b.unlockLevel}').toUpperCase(), key: const Key('works-locked'), style: _small),
         if (open) ...[
@@ -128,8 +155,8 @@ class _WorksScreenState extends State<WorksScreen> {
             ]),
           ],
           SectionTitle('Suas obras'),
-          if (_s.works.list.isEmpty) Text(_t('empty').toUpperCase(), key: const Key('works-empty'), style: _small),
-          for (final w in _s.works.list) _card(w),
+          if (_s.works.standing.isEmpty) Text(_t('empty').toUpperCase(), key: const Key('works-empty'), style: _small),
+          for (final w in _s.works.standing) _card(w),
         ],
       ],
     );
@@ -198,6 +225,7 @@ class _WorksScreenState extends State<WorksScreen> {
               PixelButton(key: Key('works-assign-${w.uid}'), label: _t('add_worker'), color: kVeil, onTap: () => setState(() => _open = _open == 'assign:${w.uid}' ? null : 'assign:${w.uid}')),
             if (choices.isNotEmpty)
               PixelButton(key: Key('works-choose-${w.uid}'), label: _t('recipe'), color: kVeil, onTap: () => setState(() => _open = _open == 'choose:${w.uid}' ? null : 'choose:${w.uid}')),
+            PixelButton(key: Key('works-dismantle-${w.uid}'), label: _t('dismantle'), color: kEssence, onTap: () => _dismantle(w, hx, hy)),
           ],
           if (!lost && widget.onShowOnMap != null) PixelButton(key: Key('works-map-${w.uid}'), label: _t('show_map'), color: kDim, onTap: () => widget.onShowOnMap!(w.at!.$1, w.at!.$2)),
         ]),

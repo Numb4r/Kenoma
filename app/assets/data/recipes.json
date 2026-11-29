@@ -102,6 +102,6 @@
     { "id": "page.vehicle_light", "name": "Página das duas rodas", "desc": "Bicicleta e skate do Véu, para aparecer bem quando a rua passa depressa." },
     { "id": "page.vehicle_cart", "name": "Página da carroça", "desc": "Uma carroça do Véu que nada puxa, para as ruas que passam por você." },
     { "id": "page.home", "name": "Página dos móveis", "desc": "Pisos, paredes, portas, luzes e móveis para o lote no Véu, e onde a casa guarda mais do que a bolsa aguenta." },
-    { "id": "page.works", "name": "Página das obras", "desc": "Os kits das quatro obras no mundo: horta, mina, forja e observatório. Planta-se no lugar, em calçada, praça ou caminho." }
+    { "id": "page.works", "name": "Página das obras", "desc": "Os kits das quatro obras no mundo: horta, mina, forja e observatório. Planta-se no lugar, em área aberta: praça, parque, gramado ou terreno vazio." }
   ]
 }

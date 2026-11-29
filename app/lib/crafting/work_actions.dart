@@ -16,6 +16,7 @@ import '../core/fnv.dart';
 import '../world/climate_world.dart' show DropBoost;
 import '../world/personal_layer.dart' show WorkAura;
 import '../world/work_site.dart' show SiteMiss;
+import 'bag.dart' show fitsAfter;
 import 'grimoire.dart' show isKnown;
 import 'quality.dart';
 import 'stations.dart';
@@ -35,7 +36,7 @@ int? nextLimitLevel(GameState s) => _b(s).limits.where((p) => p.$1 > s.playerLev
 /// A obra mais perto de ([x], [y]) (células z21) e a distância em metros, sem contar [except].
 ({WorkState work, double m})? nearestWork(GameState s, double x, double y, {int? except}) {
   ({WorkState work, double m})? best;
-  for (final w in s.works.list) {
+  for (final w in s.works.standing) {
     if (w.uid == except) continue;
     final d = w.distanceM(x, y);
     if (d != null && (best == null || d < best.m)) best = (work: w, m: d);
@@ -53,7 +54,7 @@ bool atWork(GameState s, WorkState w, double x, double y) => (w.distanceM(x, y) 
   if (def == null) return (result: WorkResult.invalid, work: null);
   if (!ignoreRules) {
     if (!worksOpen(s)) return (result: WorkResult.locked, work: null);
-    if (s.works.list.length >= worksLimit(s)) return (result: WorkResult.limit, work: null);
+    if (s.works.standing.length >= worksLimit(s)) return (result: WorkResult.limit, work: null);
     if (s.count(kit) <= 0) return (result: WorkResult.noKit, work: null);
     if (site.miss != SiteMiss.ok) return (result: WorkResult.site, work: null);
     final near = nearestWork(s, site.x, site.y);
@@ -323,7 +324,7 @@ List<WorkAura> workAuras(GameState s, GameData data) {
 List<DropBoost> workDropBoosts(GameState s, GameData data, int playerKey) {
   final b = _b(s);
   return [
-    for (final w in s.works.list)
+    for (final w in s.works.standing)
       if (data.home.works.byId(w.kind) case final def? when def.meteors)
         if (w.disc(def.radiusM) case final d?)
           DropBoost(key: fnv1a64([playerKey, w.uid]), x: d.x, y: d.y, r: d.r, piece: 'meteor', perHour: b.meteorsPerHour, strength: (t) => w.strength(b, t)),
@@ -334,3 +335,55 @@ List<DropBoost> workDropBoosts(GameState s, GameData data, int playerKey) {
 WorkState? activeObservatory(GameState s, GameData data, int t) => s.works.list
     .where((w) => (data.home.works.byId(w.kind)?.meteors ?? false) && w.active(_b(s), t) && workWorkers(s, w).isNotEmpty)
     .firstOrNull;
+
+/// A receita do kit de [def] (a Bancada), ou `null`.
+Recipe? kitRecipe(GameData data, WorkDef def) => data.recipes.values.where((r) => r.outId == def.kit).firstOrNull;
+
+/// O que desmontar [w] devolve à Bolsa: metade do kit (arredondada para baixo), o depósito e a carga da Forja.
+Map<String, int> dismantleReturn(GameState s, GameData data, WorkState w, int now) {
+  final def = data.home.works.byId(w.kind)!;
+  final out = <String, int>{};
+  for (final e in (kitRecipe(data, def)?.inputs ?? const <String, int>{}).entries) {
+    if (e.value ~/ 2 > 0) out[e.key] = e.value ~/ 2;
+  }
+  final copy = WorkState(uid: w.uid, kind: w.kind, plantedUtc: w.plantedUtc, paidUntil: w.paidUntil, pausedS: w.pausedS, biome: w.biome, made: w.made, at: w.at, station: StationState.fromJson(w.station.toJson()));
+  settleWork(s, data, copy, now);
+  for (final m in [copy.station.stock, copy.station.load]) {
+    for (final e in m.entries) {
+      out[e.key] = (out[e.key] ?? 0) + e.value;
+    }
+  }
+  return out;
+}
+
+/// 0.30.1: desmonta [w] no lugar: o que [dismantleReturn] diz vai para a Bolsa (se não cabe tudo, nada muda), quem
+/// trabalha volta à coleção e a estrutura sai; o entorno esmaece como numa pausa e a obra sai do save quando some.
+WorkResult dismantleWork(GameState s, GameData data, int workUid, double x, double y, int now) {
+  final w = s.works.byUid(workUid);
+  final g = _gate(s, w, x, y);
+  if (g != WorkResult.ok) return g;
+  if (w!.dismantled) return WorkResult.invalid;
+  final back = dismantleReturn(s, data, w, now);
+  if (!fitsAfter(s, data.craft, now, add: back)) return WorkResult.bagFull;
+  for (final e in back.entries) {
+    s.add(e.key, e.value);
+  }
+  w.station
+    ..stock.clear()
+    ..load.clear()
+    ..since.clear()
+    ..workers.clear();
+  w.dismantledUtc = now;
+  if (w.paidUntil > now) w.paidUntil = now;
+  s.recordEvent('work_dismantled', w.kind, 1);
+  s.changed();
+  return WorkResult.ok;
+}
+
+/// Tira do save as obras desmontadas cujo entorno já sumiu. Devolve quantas saíram.
+int pruneWorks(GameState s, int t) {
+  final b = _b(s);
+  final before = s.works.list.length;
+  s.works.list.removeWhere((w) => w.dismantled && w.strength(b, t) <= 0);
+  return before - s.works.list.length;
+}

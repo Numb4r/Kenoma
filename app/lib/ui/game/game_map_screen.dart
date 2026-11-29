@@ -102,6 +102,8 @@ import '../menu/phone_apps.dart';
 import '../menu/radar_screen.dart';
 import '../menu/sky_screen.dart';
 import '../menu/works_screen.dart';
+import '../../player/works.dart' show WorkDef;
+import '../../world/work_site.dart' show workSite;
 import 'works_painter.dart' show WorkDraw;
 import '../patrol/patrol_screen.dart';
 import '../travel/routes_screen.dart';
@@ -1346,7 +1348,10 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
         for (final w in s.works.list)
           if (data.home.works.byId(w.kind) case final def?)
             if (w.disc(def.radiusM) case final d?)
-              WorkDraw(uid: w.uid, kind: w.kind, x: d.x, y: d.y, r: d.r, strength: w.strength(b, t), state: !w.firm(b, t) ? 'site' : w.paused(b, t) ? 'paused' : 'firm'),
+              WorkDraw(
+                uid: w.uid, kind: w.kind, x: d.x, y: d.y, r: d.r, strength: w.strength(b, t), footW: def.footprintM.$1, footD: def.footprintM.$2,
+                state: w.dismantled ? 'gone' : !w.firm(b, t) ? 'site' : w.paused(b, t) ? 'paused' : 'firm',
+              ),
       ];
     };
     game.climateGround.meltClimates = {for (final d in data.home.works.list) ...d.melts};
@@ -1615,9 +1620,9 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
             data: r.data,
             nowUtc: () => tools.clock.nowUtc,
             here: () => latLonToTileFraction(r.game.playerLat, r.game.playerLon, biomeZoom),
-            site: () {
+            site: (def) {
               final (x, y) = latLonToTileFraction(r.game.playerLat, r.game.playerLon, biomeZoom);
-              final s = r.game.workSiteAt(x, y);
+              final s = workSite(r.game.siteGeoAt(x, y), x, y, def.footprintM.$1, def.footprintM.$2);
               final f = r.world.field;
               return (miss: s.miss, x: s.x, y: s.y, biome: f.map.biomes.spawnKey(f.map.spawnBiomeAtCell((s.x / 2).floor(), (s.y / 2).floor())));
             },
@@ -2089,11 +2094,11 @@ GameState? liveGameState() => _live?._ready?.session.state;
 
 /// 0.30.0: o lugar para uma obra onde o jogador está no mapa aberto (o ponto e o motivo, `workSite`) e o bioma dele, ou
 /// `null` sem posição (o debug planta aqui).
-WorkSiteHere? liveWorkSite() {
+WorkSiteHere? liveWorkSite(WorkDef def) {
   final r = _live?._ready;
   final w = r?.world;
   if (r == null || w == null || !w.hasPlayer) return null;
-  final s = r.game.workSiteAt(w.playerX, w.playerY);
+  final s = workSite(r.game.siteGeoAt(w.playerX, w.playerY), w.playerX, w.playerY, def.footprintM.$1, def.footprintM.$2);
   final f = w.field;
   return (miss: s.miss, x: s.x, y: s.y, biome: f.map.biomes.spawnKey(f.map.spawnBiomeAtCell((w.playerX / 2).floor(), (w.playerY / 2).floor())));
 }

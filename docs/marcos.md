@@ -1648,3 +1648,27 @@ seção "Obras no mundo" do GDD e o "Primeiro recorte das obras" (rev 403).
 - **Debug** (aba Jogador): plantar uma obra aqui sem regras, firmar agora, avançar o tempo das obras e cortar a
   manutenção. Custo no quadro (teste de perf `works_painter_test.dart`): as quatro firmadas, 0,3 ms em média.
 
+## Fase 2 · fatia 3 · Obras como marcos (0.30.1)
+
+Versão 0.30.1+65, mesma chave e save (schema 18; `dismantled` é campo novo opcional da obra). Pedido sobre as capturas de
+28/11; aprovadas as decisões 1 a 8, 10 e 11 da 0.30.0.
+
+- **Escala:** a obra é uma estrutura no chão em escala de mundo (3 px de arte por metro, cresce e encolhe com o zoom como
+  os prédios): Horta 12 × 9 m (canteiros em grade, cerca baixa, galpão), Mina 10 × 8 m (boca escorada, trilho com carrinho,
+  monte de terra), Forja 10 × 8 m (galpão de tijolo, chaminé alta e a fumaça de longe), Observatório 8 × 8 m (torre com
+  cúpula). Três estados cada. A sombra é a projeção do que fica de pé (máscara `_shadow`, linha do chão e altura em
+  `workShadow`), longa na torre. Arte: criativo → executor (`tools/art/works/build_works.py`).
+- **Onde cabe** (`world/work_decor.dart`, `work_site.dart`): a pegada inteira em área aberta e pública (parque, gramado,
+  praça calçada, terreno vazio), lida das superfícies do desenho do mapa; nunca prédio, água, asfalto, calçada, caminho
+  ou quintal. A obra vai para o ponto aberto mais perto em que cabe, a até 30 m; sem área, o app diz o tamanho que falta.
+- **Entorno só de objetos**, cada um na superfície que serve (sai a camada verde): a Horta põe canteiros, mudas, grama e
+  flores na terra, no gramado e nos quintais, e mudas e árvores novas na calçada (a 4 m umas das outras); a Mina, terra
+  revirada, trilhas, entulho e pedras no chão aberto; a Forja, fuligem na calçada e no pé dos muros, e a neve some com
+  15 m de transição; o Observatório, à noite, enfraquece as poças de luz dos postes no raio (40% até 70% do raio, em
+  rampa até a borda) e acende estrelas no raio. Cresce do centro em 7 dias e esmaece igual. Teste
+  (`work_decor_test.dart`) falha se algum objeto cair em telhado ou asfalto.
+- **Desmontar** no app, no lugar e com confirmação: volta metade do kit (e o depósito e a carga) para a Bolsa, quem
+  trabalha volta, a obra sai do limite e da distância; o entorno esmaece em 7 dias e aí ela sai do save.
+- **Lista:** o contador mostra "2 de 4" e, quando o debug passa do limite, "4 obras · limite 2 (debug)". Debug novo: dar
+  os quatro kits de obra.
+

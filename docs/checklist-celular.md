@@ -9,6 +9,17 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## 0.30.1
+
+Obras como marcos. Os itens da 0.30.0 continuam abaixo; os que mudaram de forma estão aqui.
+
+- [ ] `0301-escala` **Tamanho.** Cada obra firmada é uma construção pequena no chão, do tamanho de um lote (a Horta com canteiros e galpão, a Mina com a boca e o trilho, a Forja com a chaminé alta e a fumaça, o Observatório com a torre e a sombra longa), e acompanha o zoom como os prédios.
+- [ ] `0301-lugar` **Onde cabe.** Com os kits ("Dar os quatro kits de obra"), plantar num parque ou praça: a obra vai para o ponto aberto mais perto, a até 30 m. No meio de quarteirões sem área aberta, o app recusa dizendo o tamanho que falta. Nunca em cima de prédio, rua ou calçada.
+- [ ] `0301-entorno` **Entorno.** Avançando os dias, só objetos aparecem e só onde faz sentido: canteiros e mudas na grama e na terra, árvores novas na calçada; terra e pedras no chão aberto; fuligem na calçada e no pé dos muros. Nada pintado em telhado ou asfalto. Com neve forçada, o chão em volta da Forja limpa com borda suave.
+- [ ] `0301-noite` **Observatório à noite.** As poças de luz dos postes no raio ficam mais fracas e aparecem estrelas.
+- [ ] `0301-desmontar` **Desmontar.** No lugar, "Desmontar" pede confirmação; confirmado, a estrutura some, volta metade do kit para a Bolsa, quem trabalhava volta para a coleção e o entorno some nos dias seguintes.
+- [ ] `0301-contador` **Contador.** No app Obras, "2 de 4" no normal e "4 obras · limite 2 (debug)" acima do limite.
+
 ## 0.30.0
 
 Obras no mundo. Use o nível forçado (15 a 30) e o debug da aba Jogador ("Plantar uma obra aqui", "Firmar as obras agora", "Avançar o tempo das obras", "Cortar a manutenção das obras").

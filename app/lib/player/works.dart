@@ -54,6 +54,7 @@ class WorkDef {
     required this.family,
     required this.kit,
     required this.radiusM,
+    this.footprintM = (10, 8),
     this.product = const WorkProduct(),
     this.upkeep = const {},
     this.spawn = const {},
@@ -69,6 +70,7 @@ class WorkDef {
         family: j['family'] as String,
         kit: j['kit'] as String,
         radiusM: (j['radius_m'] as num).toDouble(),
+        footprintM: switch (j['footprint_m']) { [final num w, final num d] => (w.toDouble(), d.toDouble()), _ => (10.0, 8.0) },
         product: WorkProduct.fromJson(j['product'] as Map<String, dynamic>?),
         upkeep: {for (final p in (j['upkeep'] as List<dynamic>?) ?? const []) (p as List<dynamic>)[0] as String: p[1] as int},
         spawn: {for (final e in ((j['spawn'] as Map<String, dynamic>?) ?? const {}).entries) e.key: (e.value as num).toDouble()},
@@ -80,6 +82,9 @@ class WorkDef {
 
   final String id, name, family, kit, about;
   final double radiusM;
+
+  /// 0.30.1: a pegada no chão, em metros (largura, fundo): a obra precisa de área aberta para ela inteira.
+  final (double, double) footprintM;
   final WorkProduct product;
 
   /// A manutenção de um dia: item -> quantidade.
@@ -193,7 +198,7 @@ class WorksBalance {
 
 /// Uma obra plantada.
 class WorkState {
-  WorkState({required this.uid, required this.kind, required this.plantedUtc, required this.paidUntil, this.pausedS = 0, this.biome, StationState? station, this.made = 0, this.at})
+  WorkState({required this.uid, required this.kind, required this.plantedUtc, required this.paidUntil, this.pausedS = 0, this.biome, StationState? station, this.made = 0, this.at, this.dismantledUtc})
       : station = station ?? StationState();
 
   /// [at] vem da chave [kWorksAtKey], fora do bloco.
@@ -207,6 +212,7 @@ class WorkState {
         station: StationState.fromJson((j['station'] as Map<String, dynamic>?) ?? const {}),
         made: (j['made'] as int?) ?? 0,
         at: at,
+        dismantledUtc: j['dismantled'] as int?,
       );
 
   final int uid;
@@ -232,6 +238,11 @@ class WorkState {
   /// novo no app.
   (double, double)? at;
 
+  /// 0.30.1: desmontada em (UTC): a estrutura some, nada produz nem conta no limite, e o entorno esmaece como numa pausa até
+  /// sumir (aí ela sai do save).
+  int? dismantledUtc;
+  bool get dismantled => dismantledUtc != null;
+
   int firmAt(WorksBalance b) => plantedUtc + b.settleS;
   bool firm(WorksBalance b, int t) => t >= firmAt(b);
 
@@ -239,7 +250,7 @@ class WorkState {
   bool paused(WorksBalance b, int t) => firm(b, t) && t > paidUntil;
 
   /// Funcionando: no lugar, firmada e com a manutenção em dia.
-  bool active(WorksBalance b, int t) => at != null && firm(b, t) && t <= paidUntil;
+  bool active(WorksBalance b, int t) => at != null && !dismantled && firm(b, t) && t <= paidUntil;
 
   /// O tempo ativo até [t]: de firmada até a manutenção, menos as pausas já pagas.
   int activeS(WorksBalance b, int t) => math.max(0, math.min(t, paidUntil) - firmAt(b) - pausedS);
@@ -278,6 +289,7 @@ class WorkState {
         if (biome != null) 'biome': biome,
         if (!station.isEmpty) 'station': station.toJson(),
         if (made != 0) 'made': made,
+        if (dismantledUtc != null) 'dismantled': dismantledUtc,
       };
 }
 
@@ -298,6 +310,9 @@ class WorksState {
   int next;
 
   bool get isEmpty => list.isEmpty;
+
+  /// As obras de pé (as desmontadas só esmaecem no mapa).
+  Iterable<WorkState> get standing => list.where((w) => !w.dismantled);
 
   WorkState? byUid(int uid) => list.where((w) => w.uid == uid).firstOrNull;
 

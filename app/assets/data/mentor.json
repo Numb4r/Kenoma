@@ -170,7 +170,7 @@
     { "id": "home_set", "from": "mentor", "requires": { "event": "home_set", "min": 1 },
       "text": "Então é aí. Eu não vejo onde, e prefiro assim: o Véu marca essa porta só para você. Ponha alguém para trabalhar antes de dormir. E não se apegue pouco à parede, que mudar leva trinta dias. Quem você vai deixar tomando conta?" },
     { "id": "page_works", "from": "mentor", "page": "page.works", "requires": { "event": "level_15", "min": 1 },
-      "text": "Quinze. Até aqui você só pegou o que a cidade deixou cair. Agora deixe alguma coisa nela: monte um kit na Bancada e plante numa calçada. Leva um dia para firmar, e só você vai ver. Isso te basta?" }
+      "text": "Quinze. Até aqui você só pegou o que a cidade deixou cair. Agora deixe alguma coisa nela: monte um kit na Bancada e plante numa praça. Leva um dia para firmar, e só você vai ver. Isso te basta?" }
   ],
   "phone_unlock": {
     "radar": "*O Familiar encosta no ícone novo e uma onda fraca sai dele, em círculo. Parece dizer: agora eu alcanço mais longe.*",

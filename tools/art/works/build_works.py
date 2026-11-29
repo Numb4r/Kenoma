@@ -81,224 +81,6 @@ def scaffold(c, x, top, h):
         if (y - top) % 4 == 0: c.p(x + 1, y, 'pole_head', True); c.p(x + 2, y, 'pole_head', True)
 
 
-# ------------------------------------------------------------------ Horta 24 x 25 (corpo em oy=3)
-GW, GH, GO = 24, 25, 3
-ARC = {0: (6, 17), 1: (3, 20), 2: (1, 22), 3: (0, 23)}
-
-
-def garden():
-    c = Cv(GW, GH); o = GO
-    for ry, (a, b) in ARC.items(): c.r(a, o + ry, b - a + 1, 1, 'window_on_cool')
-    c.r(0, o + 4, 24, 12, 'window_on_cool'); c.r(0, o + 16, 24, 4, 'fence'); c.r(0, o + 20, 24, 2, 'dirt_dark')
-    c.outline()
-    c.r(1, o + 8, 22, 8, 'canopy')
-    for y in range(o + 8, o + 16):
-        for x in range(1, 23):
-            if (x * 7 + y * 3) % 5 == 0: c.p(x, y, 'canopy_dark')
-            elif (x * 3 + y * 5) % 7 == 0: c.p(x, y, 'canopy_light')
-    for x in (4, 8, 12, 16, 20):
-        for ry in range(4):
-            if ARC[ry][0] < x < ARC[ry][1]: c.p(x, o + ry, 'roof_slate_light')
-        c.r(x, o + 4, 1, 12, 'roof_slate')
-    c.r(1, o + 3, 22, 1, 'roof_slate')
-    c.r(9, o + 6, 6, 10, 'home_door'); c.r(13, o + 6, 2, 10, 'home_door_dark'); c.r(9, o + 6, 6, 1, 'home_door_dark'); c.p(12, o + 11, 'pole_head')
-    c.r(1, o + 17, 22, 2, 'fence'); c.r(1, o + 19, 22, 1, 'fence_dark')
-    for x in range(5, 23, 6): c.r(x, o + 17, 1, 2, 'fence_dark')
-    for x in (3, 7, 12, 16, 20): c.p(x, o + 20, 'canopy_light')
-    for x in (6, 12, 18): c.p(x, o + 4, 'neon_b')
-    flag(c, 11, 0)
-    return c
-
-
-def garden_site():
-    c = Cv(GW, GH); o = GO
-    tapume(c, GW, GH); c.outline()
-    tapume_details(c, GW, GH); pile(c, 2, GH)
-    top = GH - 10
-    for ry, (a, b) in ARC.items():
-        rr = range(a, b + 1) if ry == 0 else (a, b) if ry == 1 and False else None
-    for x in range(6, 18): c.p(x, o, 'roof_slate')
-    for xs in ((3, 4, 5), (18, 19, 20)): [c.p(x, o + 1, 'roof_slate') for x in xs]
-    for xs in ((1, 2), (21, 22)): [c.p(x, o + 2, 'roof_slate') for x in xs]
-    c.p(0, o + 3, 'roof_slate'); c.p(23, o + 3, 'roof_slate')
-    for x in (0, 4, 8, 12, 16, 20, 23):
-        a = [ry for ry in ARC if ARC[ry][0] <= x <= ARC[ry][1]][0]
-        for y in range(o + a, top): c.p(x, y, 'roof_slate')
-    scaffold(c, 20, o, GH)
-    flag(c, 11, 0)
-    return c
-
-
-# ------------------------------------------------------------------ Mina 22 x 21 (monte linhas 3-18)
-MW, MH = 22, 21
-
-
-def mound_w(y):
-    dy = 18.5 - (y + 0.0) - 0.5
-    return 11 * math.sqrt(max(0, 1 - (dy / 16.0) ** 2))
-
-
-def mound_cells(left_only=False):
-    for y in range(3, 19):
-        hw = mound_w(y)
-        for x in range(22):
-            if abs(x + 0.5 - 11) <= hw + 0.01 and (not left_only or x <= 10): yield x, y
-
-
-def mine():
-    c = Cv(MW, MH)
-    for x, y in mound_cells(): c.p(x, y, 'dirt')
-    c.outline()
-    for x, y in mound_cells():
-        s = (x + 0.5 - 11) / 11 * 0.6 + (y - 3) / 16 * 0.5
-        k = 'dirt_light' if s < -0.25 else 'dirt_dark' if s > 0.45 else 'dirt'
-        c.p(x, y, k)
-    c.r(5, 7, 12, 1, 'outline'); c.r(5, 8, 1, 10, 'outline'); c.r(16, 8, 1, 10, 'outline')
-    c.r(8, 11, 6, 8, 'window_off', True)
-    c.r(6, 8, 10, 3, 'home_door', True); c.r(6, 10, 10, 1, 'home_door_dark', True)
-    c.r(6, 11, 2, 8, 'home_door', True); c.r(14, 11, 2, 8, 'home_door_dark', True); c.r(8, 11, 6, 1, 'outline', True)
-    for x, y in ((3, 16), (17, 15), (14, 5)): c.p(x, y, 'pebble'); c.p(x + 1, y, 'pebble_dark')
-    c.r(8, 19, 1, 2, 'pole', True); c.r(13, 19, 1, 2, 'pole', True); c.r(9, 20, 4, 1, 'home_door_dark', True)
-    c.r(10, 8, 2, 2, 'neon_b', True)
-    flag(c, 10, 0)
-    return c
-
-
-def mine_site():
-    c = Cv(MW, MH); B = 19
-    for x, y in mound_cells(True):
-        if y < B - 10: c.p(x, y, 'dirt')
-    tapume(c, MW, B); c.outline()
-    for x, y in mound_cells(True):
-        if y < B - 10:
-            s = (x + 0.5 - 11) / 11 * 0.6 + (y - 3) / 16 * 0.5
-            c.p(x, y, 'dirt_light' if s < -0.25 else 'dirt')
-    tapume_details(c, MW, B); pile(c, 12, B)
-    c.r(6, 6, 10, 3, 'home_door', True); c.r(6, 8, 10, 1, 'home_door_dark', True)
-    c.r(8, 19, 1, 2, 'pole', True); c.r(13, 19, 1, 2, 'pole', True); c.r(9, 20, 4, 1, 'home_door_dark', True)
-    scaffold(c, 18, 3, B)
-    flag(c, 10, 0)
-    return c
-
-
-# ------------------------------------------------------------------ Forja 20 x 30
-FW, FH = 20, 30
-
-
-def forge():
-    c = Cv(FW, FH)
-    c.r(2, 16, 16, 14, 'wall_bare')
-    for y, (a, b) in ((13, (4, 15)), (14, (2, 17)), (15, (1, 18))): c.r(a, y, b - a + 1, 1, 'roof_tar')
-    c.r(12, 3, 6, 10, 'wall_bare'); c.r(11, 1, 8, 2, 'roof_tar_dark')
-    c.outline()
-    c.r(15, 16, 3, 13, 'wall_bare_shade'); c.r(2, 28, 16, 1, 'wall_bare_shade'); c.r(16, 3, 2, 10, 'wall_bare_shade')
-    for y in range(18, 29, 3):
-        for x in range(3, 15):
-            if not (4 <= x <= 11 and y >= 22): c.p(x, y, 'wall_bare_shade')
-    for y in range(4, 13, 3):
-        for x in range(13, 16): c.p(x, y, 'wall_bare_shade')
-    c.r(4, 13, 12, 1, 'roof_tar_light'); c.r(2, 14, 16, 1, 'roof_tar'); c.r(1, 15, 18, 1, 'roof_tar_dark', True)
-    c.r(13, 13, 5, 1, 'roof_tar')
-    # boca em arco 8 x 7 (x 4-11, linhas 22-28) e o anel de 1 px em volta
-    for y in range(21, 29):
-        a, b = ((4, 11) if y > 23 else (5, 10) if y == 23 else (6, 9)) if y >= 22 else (5, 10)
-    mouth = {22: (6, 9), 23: (5, 10), 24: (4, 11), 25: (4, 11), 26: (4, 11), 27: (4, 11), 28: (4, 11)}
-    for y, (a, b) in mouth.items():
-        for x in range(a - 1, b + 2):
-            if not (a <= x <= b) or y == 21: c.p(x, y, 'neon_a')
-    for x in range(6, 10): c.p(x, 21, 'neon_a')
-    c.p(5, 22, 'neon_a'); c.p(10, 22, 'neon_a')
-    for y, (a, b) in mouth.items(): c.r(a, y, b - a + 1, 1, 'forge_mouth')
-    c.r(4, 26, 8, 3, 'forge_mouth'); c.r(5, 26, 4, 3, 'window_on')
-    c.p(13, 2, 'neon_a'); c.p(16, 2, 'neon_a')
-    c.p(17, 13, 'outline', True)
-    flag(c, 6, 10)
-    return c
-
-
-def forge_site():
-    c = Cv(FW, FH)
-    tapume(c, FW, FH); c.r(12, 10, 6, 10, 'wall_bare')
-    c.outline()
-    c.r(16, 11, 2, 9, 'wall_bare_shade')
-    for y in range(12, 19, 3): c.r(13, y, 3, 1, 'wall_bare_shade')
-    tapume_details(c, FW, FH); pile(c, 7, FH)
-    scaffold(c, 0, 4, FH)
-    flag(c, 1, 1)
-    return c
-
-
-# ------------------------------------------------------------------ Observatorio 26 x 29 (corpo em oy=3)
-OW, OH, OO = 26, 29, 3
-
-
-def dome_cells():
-    for y in range(1, 16):
-        hw = 12 * math.sqrt(max(0, 1 - ((16 - (y + 0.5)) / 15.0) ** 2))
-        for x in range(26):
-            if abs(x + 0.5 - 13) <= hw + 0.01: yield x, y
-
-
-def observatory():
-    c = Cv(OW, OH); o = OO
-    c.r(3, o + 16, 20, 10, 'wall_sacred')
-    for x, y in dome_cells(): c.p(x, o + y, 'roof_metal')
-    c.outline()
-    c.r(19, o + 17, 3, 8, 'wall_sacred_shade'); c.r(3, o + 16, 20, 1, 'wall_sacred_shade'); c.r(4, o + 24, 15, 1, 'wall_sacred_shade')
-    for x, y in dome_cells():
-        s = (x + 0.5 - 13) / 12 * 0.6 + (y - 1) / 15 * 0.7
-        c.p(x, o + y, 'roof_metal_light' if s < 0.0 else 'roof_metal_dark' if s > 0.75 else 'roof_metal')
-    c.r(11, o + 19, 4, 6, 'home_door'); c.r(13, o + 19, 2, 6, 'home_door_dark'); c.p(12, o + 22, 'pole_head')
-    c.r(5, o + 19, 3, 3, 'window_off')
-    c.r(14, o + 4, 3, 11, 'neon_c'); c.r(15, o + 6, 1, 2, 'pole_head')
-    c.p(11, o + 3, 'neon_b')
-    flag(c, 12, 0); c.p(12, 3, 'outline', True)
-    return c
-
-
-def observatory_site():
-    c = Cv(OW, OH); o = OO
-    tapume(c, OW, OH); c.outline()
-    tapume_details(c, OW, OH); pile(c, 3, OH)
-    pts = set(dome_cells()); edge = set()
-    for x, y in pts:
-        if any((x + dx, y + dy) not in pts for dx, dy in ((1, 0), (-1, 0), (0, -1))): edge.add((x, y))
-    for x, y in edge:
-        if y < 15 and not (x >= 22 and y >= 9): c.p(x, o + y, 'roof_metal_dark')
-    for x in (6, 10, 14, 19):
-        ys = [y for (xx, y) in pts if xx == x]
-        for y in range(o + min(ys), OH - 10): c.p(x, y, 'roof_metal_dark')
-    for x in (1,):
-        for y in range(o + 14, OH - 10): c.p(x, y, 'roof_metal_dark')
-    scaffold(c, 22, o, OH)
-    flag(c, 12, 0); c.p(12, 3, 'outline', True)
-    return c
-
-
-# ------------------------------------------------------------------ estados e entorno
-FIRM = {'garden': garden, 'mine': mine, 'forge': forge, 'observatory': observatory}
-SITE = {'garden': garden_site, 'mine': mine_site, 'forge': forge_site, 'observatory': observatory_site}
-SWAP = {'neon_a': 'window_off', 'neon_b': 'window_off', 'neon_c': 'window_off', 'window_on': 'wall_bare_shade',
-        'window_on_cool': 'roof_slate', 'canopy_light': 'weed', 'forge_mouth': 'wall_bare_shade', 'home_veil_light': 'home_veil_dark', 'home_veil': 'home_veil_dark'}
-XBOX = {'garden': (9, 9, 6, 10), 'mine': (8, 11, 6, 8), 'forge': (4, 22, 8, 7), 'observatory': (11, 22, 4, 6)}
-
-
-def paused(t):
-    c = FIRM[t]().copy(); c.protect = False
-    for y in range(c.h):
-        for x in range(c.w): c.g[y][x] = SWAP.get(c.g[y][x], c.g[y][x])
-    x0, y0, w, h = XBOX[t]
-    for i in range(h):
-        for xx in (x0 + round((w - 1) * i / (h - 1)), x0 + (w - 1) - round((w - 1) * i / (h - 1))): c.p(xx, y0 + i, 'fence_dark', True)
-    if t == 'observatory':
-        for y in range(7, 18):
-            c.p(15, y, 'roof_metal_dark', True); c.p(14, y, 'roof_metal', True)
-            c.p(16, y, 'roof_metal_dark' if y >= 16 else 'roof_metal', True)
-    for x in (2, c.w // 2 - 1, c.w - 5):
-        c.p(x, c.h - 1, 'weed_dark', True); c.p(x + 1, c.h - 1, 'weed', True); c.p(x, c.h - 2, 'weed', True)
-    return c
-
-
 def rows_cv(rows, mapping):
     c = Cv(len(rows[0]), len(rows))
     for y, r in enumerate(rows):
@@ -317,7 +99,7 @@ def edge_outline(c):
 
 BED = ['DDDDDDDDDDDO', 'DdsddsddydDO', 'DdddddddddDO', 'DDDDDDDDDDDO', 'DdsddsddsdDO', 'DdddddddddDO', 'OOOOOOOOOOOO']
 BED[2] = 'DdddddddddDO'; BED[2] = 'D' + 'd' * 9 + 'DO'
-bed = rows_cv(BED, {'O': 'outline', 'D': 'dirt_dark', 'd': 'dirt', 's': 'canopy_light', 'y': 'flower_yellow'})
+bed_old = rows_cv(BED, {'O': 'outline', 'D': 'dirt_dark', 'd': 'dirt', 's': 'canopy_light', 'y': 'flower_yellow'})
 DIRT = ['...lllddd....', '.lldddddddD..', 'lldddpdddddD.', 'ldddddddddddD', '.ddddddddpddD', '.dddddddddDD.', '...dddDDDD...', '.............']
 dirt_c = rows_cv([r + '.' for r in DIRT], {'l': 'dirt_light', 'd': 'dirt', 'D': 'dirt_dark', 'p': 'pebble'}); edge_outline(dirt_c)
 rub = Cv(8, 6)
@@ -328,11 +110,333 @@ for y in range(1, 5):
         if rub.g[y][x] == 'pebble' and (x + y >= 7 or x >= 5): rub.p(x, y, 'pebble_dark')
 rub.p(3, 2, 'roof_slate_light')
 
+# ------------------------------------------------------------------ 0.30.1: obras em escala de mundo (3 px/m)
+def paste(dst, src, ox=0, oy=0):
+    for y in range(src.h):
+        for x in range(src.w):
+            if src.g[y][x]: dst.p(ox + x, oy + y, src.g[y][x], True)
+
+
+def compose(w, h, layers):
+    out = Cv(w, h)
+    for L in layers: paste(out, L)
+    return out
+
+
+def hsh(x, y): return ((x * 73856093) ^ (y * 19349663)) % 7
+
+
+def blob(c, x0, y0, x1, y1, key, cr=5, jit=True):
+    """Mancha de borda irregular: retangulo de cantos redondos com o contorno roido por hash."""
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            dx = max(x0 + cr - x, x - (x1 - 1 - cr), 0); dy = max(y0 + cr - y, y - (y1 - 1 - cr), 0)
+            if dx * dx + dy * dy > cr * cr: continue
+            edge = x in (x0, x1 - 1) or y in (y0, y1 - 1) or dx * dx + dy * dy > (cr - 1.5) ** 2
+            if jit and edge and hsh(x, y) in (0, 1): continue
+            c.p(x, y, key, True)
+
+
+def bed(c, x, y, i, site, flower=False, stakes=False):
+    c.r(x, y, 9, 5, 'dirt_dark'); c.r(x + 1, y + 1, 7, 3, 'dirt')
+    if site: return
+    if stakes:
+        for dx in (2, 4, 6): c.r(x + dx, y + 2, 1, 2, 'canopy_dark')
+        return
+    for j, dx in enumerate((2, 4, 6)):
+        a, b = ('canopy_light', 'canopy') if j % 2 == 0 else ('canopy', 'canopy_light')
+        c.p(x + dx, y + 1, a); c.p(x + dx, y + 2, b)
+    if flower: c.p(x + 3, y + 3, 'flower_yellow'); c.p(x + 5, y + 1, 'flower_yellow')
+
+
+def gabarito(c, x0, y0, x1, y1):
+    cells = [(x, y0) for x in range(x0, x1 + 1)] + [(x1, y) for y in range(y0 + 1, y1 + 1)] + \
+            [(x, y1) for x in range(x1 - 1, x0 - 1, -1)] + [(x0, y) for y in range(y1 - 1, y0, -1)]
+    for i, (x, y) in enumerate(cells):
+        if i % 6 == 0: c.p(x, y, 'home_door', True); c.p(x, y - 1, 'home_door', True)
+        elif i % 2 == 1: c.p(x, y, 'lane')
+
+
+def tapume6(c, x0, w, y0, h=6):
+    c.r(x0, y0, w, h, 'home_door')
+
+
+def tapume6_details(c, x0, w, y0, h=6):
+    for x in range(x0 + 3, x0 + w - 1, 4): c.r(x, y0 + 1, 1, h - 2, 'home_door_dark')
+    c.r(x0 + 1, y0 + 2, w - 2, 1, 'lane')
+
+
+def pile6(c, x, y):
+    c.r(x + 1, y, 4, 1, 'dirt_light'); c.r(x, y + 1, 6, 1, 'dirt'); c.r(x, y + 2, 6, 1, 'dirt_dark')
+
+
+def scaf(c, x, top, bot):
+    for y in range(top, bot + 1):
+        c.p(x, y, 'pole', True); c.p(x + 3, y, 'pole', True)
+        if (y - top) % 4 == 0: c.p(x + 1, y, 'pole_head', True); c.p(x + 2, y, 'pole_head', True)
+
+
+def L4():
+    return {}
+
+
+def new(w, h): return {k: Cv(w, h) for k in 'GMSX'}   # chao, meio (nao projeta sombra), de pe (sombra), enfeite de pe sem sombra
+
+
+# ---------------- Horta 36 x 36
+def garden(site=False):
+    d = new(36, 36); G, M, S, X = d['G'], d['M'], d['S'], d['X']
+    if site: blob(G, 0, 9, 36, 36, 'dirt', cr=4)
+    else: G.r(0, 9, 36, 27, 'dirt_light')
+    beds = [(15, 12), (25, 12)] + [(x, y) for y in (20, 27) for x in (2, 13, 24)]
+    for i, (x, y) in enumerate(beds): bed(G, x, y, i, site, flower=(i == 3), stakes=(i == 6))
+    if site: gabarito(G, 1, 10, 34, 34)
+    else:
+        M.r(0, 9, 36, 1, 'fence'); M.r(0, 10, 1, 23, 'fence'); M.r(35, 10, 1, 23, 'fence')
+        M.r(0, 33, 36, 1, 'fence'); M.r(0, 34, 36, 1, 'fence_dark'); M.r(0, 35, 36, 1, 'outline')
+        for x in range(0, 36, 6): M.p(x, 9, 'fence_dark'); M.p(x, 33, 'fence_dark')
+        for y in range(9, 33, 6): M.p(0, y, 'fence_dark'); M.p(35, y, 'fence_dark')
+        M.r(15, 33, 5, 3, None, True)
+    # galpao (x 1-12)
+    if not site:
+        for a, b, x0, x1 in ((3, 4, 3, 10), (5, 7, 2, 11), (8, 10, 1, 12)): S.r(x0, a, x1 - x0 + 1, b - a + 1, 'roof_fibro')
+    S.r(1, 11, 12, 7, 'home_door')
+    if site: S.r(1, 11, 12, 7, 'home_door')
+    tp = None
+    if site:
+        tapume6(S, 7, 22, 30)
+    S.outline()
+    if not site:
+        for y in range(3, 11):
+            for x in range(1, 13):
+                S.p(x, y, 'roof_fibro_dark' if y in (4, 7, 10) else ('roof_fibro_light' if x % 2 == 0 else 'roof_fibro'))
+    for x in range(3, 12, 3): S.r(x, 12, 1, 5, 'home_door_dark')
+    if not site:
+        S.r(5, 12, 3, 5, 'window_off'); S.p(9, 13, 'pole_head')
+        S.p(5, 11, 'neon_b'); S.p(6, 11, 'neon_b')
+        S.r(14, 15, 3, 1, 'roof_slate_light', True); S.r(14, 16, 3, 1, 'roof_slate', True); S.p(14, 16, 'outline', True); S.p(16, 16, 'outline', True)
+        S.r(14, 17, 3, 1, 'outline', True)
+        flag(X, 6, 0)
+    else:
+        tapume6_details(S, 7, 22, 30)
+        scaf(S, 30, 3, 29); flag(X, 31, 0); pile6(X, 1, 29)
+    return d
+
+
+# ---------------- Mina 30 x 30
+def mine(site=False):
+    d = new(30, 30); G, M, S, X = d['G'], d['M'], d['S'], d['X']
+    blob(G, 0, 6, 30, 30, 'dirt', cr=7)
+    if site: gabarito(G, 2, 7, 27, 28)
+    else:
+        for y in range(17, 30): G.p(20, y, 'pole', True); G.p(24, y, 'pole', True)
+        for y in (18, 21, 24, 27): G.r(19, y, 7, 1, 'home_door_dark', True); G.p(20, y, 'pole', True); G.p(24, y, 'pole', True)
+    def mound(x, y): return abs(x + 0.5 - 8) <= 7 * math.sqrt(max(0, 1 - ((14 - (y + 0.5)) / 10.0) ** 2)) + 0.01
+    cells = [(x, y) for y in range(4, 14) for x in range(0, 16) if mound(x, y) and 1 <= x <= 14 and (not site or x <= 7)]
+    for x, y in cells: S.p(x, y, 'dirt')
+    if not site:
+        S.r(13, 5, 17, 12, 'dirt_dark'); S.r(15, 6, 14, 3, 'home_door')
+    else:
+        S.r(15, 8, 2, 9, 'home_door'); S.r(27, 8, 2, 9, 'home_door'); tapume6(S, 6, 18, 24)
+    S.outline()
+    for x, y in cells:
+        s = (x + 0.5 - 8) / 7 * 0.6 + (y - 4) / 10 * 0.5
+        S.p(x, y, 'dirt_light' if s < -0.2 else 'dirt_dark' if s > 0.5 else 'dirt')
+    for x, y in ((3, 10), (10, 7), (6, 12)): S.p(x, y, 'pebble'); S.p(x + 1, y, 'pebble_dark')
+    if not site:
+        S.r(15, 8, 14, 1, 'home_door_dark', True)
+        for r in range(8):
+            a, b = (18, 25) if r < 4 else (17, 26)
+            S.r(a, 9 + r, b - a + 1, 1, 'window_off', True)
+        S.r(15, 9, 2, 8, 'home_door', True); S.r(27, 9, 2, 8, 'home_door_dark', True)
+        S.p(17, 9, 'home_door_dark', True); S.p(26, 9, 'home_door_dark', True)
+        S.r(21, 7, 2, 2, 'neon_b', True)
+        cart = Cv(7, 6)
+        cart.r(2, 0, 3, 1, 'pebble'); cart.r(1, 1, 5, 1, 'pebble'); cart.p(5, 1, 'pebble_dark')
+        cart.r(0, 2, 7, 3, 'gate')
+        cart.outline()
+        cart.r(1, 3, 5, 1, 'gate'); cart.r(5, 3, 1, 1, 'gate_dark'); cart.r(1, 2, 5, 1, 'pebble') if False else None
+        cart.p(1, 5, 'outline', True); cart.p(5, 5, 'outline', True); cart.p(3, 3, 'neon_b', True)
+        paste(S, cart, 19, 20)
+        flag(X, 15, 2)
+    else:
+        tapume6_details(S, 6, 18, 24); scaf(S, 19, 6, 16); flag(X, 20, 3); pile6(X, 2, 24)
+    return d
+
+
+# ---------------- Forja 30 x 46
+def forge(site=False):
+    d = new(30, 46); G, M, S, X = d['G'], d['M'], d['S'], d['X']
+    blob(G, 0, 22, 30, 46, 'dirt', cr=4)
+    if site: gabarito(G, 1, 23, 28, 44)
+    if not site:
+        S.r(2, 23, 26, 1, 'roof_tar'); S.r(1, 24, 28, 5, 'roof_tar'); S.r(1, 29, 28, 1, 'roof_tar_light'); S.r(1, 30, 28, 7, 'roof_tar_dark')
+        S.r(1, 37, 28, 9, 'wall_bare'); S.r(20, 6, 6, 25, 'wall_bare'); S.r(19, 4, 8, 2, 'roof_tar_dark')
+    else:
+        S.r(1, 37, 28, 9, 'wall_bare'); S.r(20, 18, 6, 19, 'wall_bare'); tapume6(S, 6, 18, 40)
+    S.outline()
+    top = 6 if not site else 18
+    if not site:
+        for y in range(23, 31): S.p(19, y, 'outline', True); S.p(26, y, 'outline', True)
+        S.r(20, 30, 6, 1, 'outline', True)
+    for y in range(top + (1 if site else 3) if False else (9 if not site else 21), 30 if not site else 37, 4):
+        S.r(20, y, 6, 1, 'wall_bare_shade')
+    S.r(24, top, 2, (30 - top) if not site else 19, 'wall_bare_shade')
+    if not site: S.r(21, 4, 4, 1, 'window_off', True); S.p(20, 5, 'neon_a'); S.p(25, 5, 'neon_a')
+    for y in (39, 42):
+        S.r(2, y, 24, 1, 'wall_bare_shade')
+        for x in range(2 + (3 if y == 42 else 0), 26, 6): S.p(x, y + 1, 'wall_bare_shade')
+    S.r(26, 37, 3, 8, 'wall_bare_shade')
+    if not site:
+        arch = {38: (6, 11), 39: (5, 12)}
+        for y in range(40, 45): arch[y] = (4, 13)
+        for y in (37,):
+            for x in range(6, 12): S.p(x, y, 'neon_a')
+        S.p(5, 38, 'neon_a'); S.p(12, 38, 'neon_a'); S.p(4, 39, 'neon_a'); S.p(13, 39, 'neon_a')
+        for y in range(40, 45): S.p(3, y, 'neon_a'); S.p(14, y, 'neon_a')
+        for y, (a, b) in arch.items(): S.r(a, y, b - a + 1, 1, 'forge_mouth', True)
+        S.r(7, 42, 4, 3, 'window_on', True)
+        S.r(18, 40, 3, 3, 'window_off')
+        S.r(23, 42, 3, 1, 'roof_tar', True); S.r(22, 43, 5, 2, 'roof_tar_dark', True)
+        flag(X, 3, 20)
+    else:
+        tapume6_details(S, 6, 18, 40); scaf(S, 1, 4, 36); flag(X, 2, 1); pile6(X, 22, 40)
+    return d
+
+
+# ---------------- Observatorio 24 x 48
+def obs(site=False):
+    d = new(24, 48); G, M, S, X = d['G'], d['M'], d['S'], d['X']
+    for y in range(38, 48):
+        hw = 12 * math.sqrt(max(0, 1 - ((y + 0.5 - 43) / 5.0) ** 2))
+        for x in range(24):
+            if abs(x + 0.5 - 12) <= hw:
+                inner = abs(x + 0.5 - 12) <= hw - 2 and 39 <= y <= 45
+                low = (y >= 44 or x >= 21)
+                G.p(x, y, 'cement_dark' if low and not inner else 'cement_light' if inner and not low else 'cement')
+    if site: gabarito(G, 1, 38, 22, 46)
+    t0 = 14 if not site else 28
+    for y in range(t0, 45):
+        a, b = (3, 20) if y <= 42 else (4, 19) if y == 43 else (5, 18)
+        S.r(a, y, b - a + 1, 1, 'wall_sacred')
+    def dome(y):
+        return 10 * math.sqrt(max(0, 1 - ((13 - (y + 0.5)) / 10.0) ** 2))
+    dcells = [(x, y) for y in range(3, 13) for x in range(24) if abs(x + 0.5 - 12) <= dome(y) + 0.01]
+    if not site:
+        S.r(1, 13, 22, 2, 'roof_metal_dark')
+        for x, y in dcells: S.p(x, y, 'roof_metal')
+    else:
+        tapume6(S, 5, 14, 42)
+    S.outline()
+    if not site:
+        for x, y in dcells:
+            s = (x + 0.5 - 12) / 10 * 0.6 + (y - 3) / 10 * 0.7
+            S.p(x, y, 'roof_metal_light' if s < 0.0 else 'roof_metal_dark' if s > 0.7 else 'roof_metal')
+        S.r(13, 5, 3, 8, 'neon_c'); S.r(14, 7, 1, 2, 'pole_head')
+    S.r(15, t0 + 1, 5, 43 - t0, 'wall_sacred_shade'); S.r(4, t0 + 1, 2, 43 - t0, 'parapet')
+    for y in range(20, 40, 6): S.r(5, y, 15, 1, 'wall_sacred_shade')
+    if not site:
+        S.r(10, 37, 4, 7, 'home_door'); S.r(12, 37, 2, 7, 'home_door_dark')
+        S.r(11, 22, 1, 3, 'window_off'); S.r(11, 29, 1, 3, 'window_off'); S.p(11, 24, 'neon_b'); S.p(11, 31, 'neon_b')
+        flag(X, 11, 0)
+    else:
+        for x, y in dcells:
+            if (x + 0.5 - 12) ** 2 / 100 + ((13 - (y + 0.5)) / 10.0) ** 2 > 0.7 or x in (7, 12, 17): S.p(x, y, 'pole', True)
+        tapume6_details(S, 5, 14, 42); scaf(S, 20, 3, 44); flag(X, 20, 0); pile6(X, 0, 43)
+    return d
+
+
+BUILD = {'garden': garden, 'mine': mine, 'forge': forge, 'observatory': obs}
+SIZE = {'garden': (36, 36), 'mine': (30, 30), 'forge': (30, 46), 'observatory': (24, 48)}
+SWAP = {'neon_a': 'window_off', 'neon_b': 'window_off', 'neon_c': 'window_off', 'window_on': 'wall_bare_shade', 'forge_mouth': 'wall_bare_shade',
+        'canopy_light': 'weed', 'home_veil_light': 'home_veil_dark', 'home_veil': 'home_veil_dark'}
+XBOX = {'garden': (5, 12, 3, 5), 'mine': (17, 9, 10, 8), 'forge': (4, 38, 10, 7), 'observatory': (10, 37, 4, 7)}
+TUFT = {'garden': [(16, 18), (11, 26), (22, 18), (33, 18), (1, 33), (30, 26), (14, 32), (21, 33), (34, 11)],
+        'mine': [(4, 20), (10, 25), (16, 27), (27, 20), (8, 17), (13, 15), (22, 28), (3, 14)],
+        'forge': [(2, 44), (6, 44), (16, 44), (19, 44), (22, 44), (25, 44)],
+        'observatory': [(3, 41), (20, 42), (6, 46), (17, 46), (2, 44), (14, 40)]}
+
+
+def full(d): return compose(len(d['G'].g[0]), len(d['G'].g), [d['G'], d['M'], d['S'], d['X']])
+
+
+def paused(t):
+    d = BUILD[t](); W, H = SIZE[t]
+    for L in d.values():
+        for y in range(H):
+            for x in range(W): L.g[y][x] = SWAP.get(L.g[y][x], L.g[y][x])
+    c = full(d); c.protect = False
+    x0, y0, w, h = XBOX[t]
+    for i in range(h):
+        for xx in (x0 + round((w - 1) * i / (h - 1)), x0 + (w - 1) - round((w - 1) * i / (h - 1))): c.p(xx, y0 + i, 'fence_dark', True)
+    n = 0
+    for (x, y) in TUFT[t] + [(xx, yy) for yy in range(H - 2, 6, -2) for xx in range(2, W - 2, 5)]:
+        cells = [(x, y), (x + 1, y), (x, y - 1)]
+        if n < 6 and all(0 <= a < W and 0 <= b < H and (d['G'].g[b][a] or d['S'].g[b][a]) and not (d['M'].g[b][a] or d['X'].g[b][a]) and (not d['S'].g[b][a] or (t == 'forge' and b >= 43 and d['S'].g[b][a] != 'outline')) for a, b in cells):
+            c.p(x, y, 'weed_dark', True); c.p(x + 1, y, 'weed', True); c.p(x, y - 1, 'weed', True); n += 1
+    assert n == 6, (t, n)
+    return c
+
+
+def shadow(d):
+    c = Cv(len(d['S'].g[0]), len(d['S'].g))
+    for y, row in enumerate(d['S'].g):
+        for x, k in enumerate(row):
+            if k: c.g[y][x] = 'outline'
+    return c
+
+
+# ---------------- entorno novo
+sprout = Cv(5, 4)
+for (x, y) in ((2, 0), (1, 1), (2, 1), (1, 2), (3, 2)): sprout.p(x, y, 'canopy_light')
+sprout.r(1, 3, 3, 1, 'dirt_dark')
+
+sap = Cv(7, 10)
+for y, (a, b) in enumerate(((2, 4), (1, 5), (0, 6), (0, 6), (0, 6), (1, 5))): sap.r(a, y, b - a + 1, 1, 'canopy')
+sap.outline()
+for y in range(1, 5):
+    for x in range(1, 6):
+        if sap.g[y][x] == 'canopy' and (x + y) <= 4: sap.p(x, y, 'canopy_light')
+for y in range(6, 10): sap.p(3, y, 'home_door_dark', True); sap.p(5, y, 'home_door', True)
+
+trk = Cv(16, 5)
+for x in range(16):
+    if x % 4 != 3: trk.p(x, 1, 'dirt_dark'); trk.p(x, 3, 'dirt_dark'); trk.p(x, 2, 'dirt_light')
+
+trkb = Cv(9, 12)
+for y in range(12):
+    if y % 4 != 3:
+        x = round(y * 6 / 11); trkb.p(x, y, 'dirt_dark'); trkb.p(x + 1, y, 'dirt_light'); trkb.p(x + 2, y, 'dirt_dark')
+
+soot = Cv(13, 8)
+for y in range(8):
+    for x in range(13):
+        e = ((x - 6) / 6.3) ** 2 + ((y - 3.5) / 4.2) ** 2
+        if e <= 1.0 and ((x + y) % 2 == 0 or (4 <= x <= 8 and 2 <= y <= 4)): soot.p(x, y, 'oil')
+
+sw = Cv(9, 6)
+sw.r(0, 5, 9, 1, 'oil')
+for x, h in enumerate((2, 5, 3, 6, 4, 2, 5, 3, 4)):
+    for y in range(6 - h, 5):
+        if y == 6 - h and x % 2 == 1: continue
+        sw.p(x, y, 'oil')
+
+D = {}
+for t in BUILD:
+    for site, suf in ((False, ''), (True, '_site')):
+        d = BUILD[t](site); D[f'{t}{suf}'] = d
 STAMPS = {}
-for t in FIRM:
-    STAMPS[f'work_{t}'] = FIRM[t](); STAMPS[f'work_{t}_site'] = SITE[t](); STAMPS[f'work_{t}_paused'] = paused(t)
-STAMPS['work_bed'] = bed; STAMPS['work_dirt'] = dirt_c; STAMPS['work_rubble'] = rub
-ORDER = [f'work_{t}{s}' for t in FIRM for s in ('', '_site', '_paused')] + ['work_bed', 'work_dirt', 'work_rubble']
+for t in BUILD:
+    STAMPS[f'work_{t}'] = full(D[t]); STAMPS[f'work_{t}_site'] = full(D[f'{t}_site']); STAMPS[f'work_{t}_paused'] = paused(t)
+    STAMPS[f'work_{t}_shadow'] = shadow(D[t]); STAMPS[f'work_{t}_site_shadow'] = shadow(D[f'{t}_site'])
+STAMPS.update({'work_sprout': sprout, 'work_sapling': sap, 'work_track': trk, 'work_track_b': trkb, 'work_soot': soot, 'work_soot_wall': sw,
+               'work_bed': bed_old, 'work_dirt': dirt_c, 'work_rubble': rub})
+OBRAS = [f'work_{t}{s}' for t in BUILD for s in ('', '_site', '_paused')]
+SHADOWS = [f'work_{t}{s}_shadow' for t in BUILD for s in ('', '_site')]
+NEW6 = ['work_sprout', 'work_sapling', 'work_track', 'work_track_b', 'work_soot', 'work_soot_wall']
+ORDER = OBRAS + SHADOWS + NEW6 + ['work_bed', 'work_dirt', 'work_rubble']
+SMOKE = (23, 3)
+WSH = {'garden': (17, 12), 'mine': (17, 11), 'forge': (45, 27), 'observatory': (44, 41)}
 
 # ------------------------------------------------------------------ work_stamps.txt (Dart)
 POOL = 'OabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNPQRSTUVWXYZ0123456789'
@@ -346,16 +450,23 @@ for n in ORDER:
     st_txt.append(f'  // {n} ({c.w} x {c.h})\n  \'{n}\': [\n' + ''.join(f"    '{''.join(LET[k] if k else '.' for k in row)}',\n" for row in c.g) + '  ],\n')
     used = sorted({k for row in c.g for k in row if k}, key=lambda k: LET[k])
     leg_txt.append(f"  '{n}': {{" + ', '.join(f"'{LET[k]}': '{k}'" for k in used) + '},\n')
-open(f'{OUT}/work_stamps.txt', 'w').write('// ---- cole dentro de mapStamps ----\n' + '\n'.join(st_txt) + '\n// ---- cole dentro de mapStampLegend ----\n' + ''.join(leg_txt))
+tail = ('\n// ---- tabela workShadow: (linha do chao, altura em px de arte) de cada tipo; a mascara _shadow e a mesma de firmada e pausada\n'
+        '// const workShadow = {' + ', '.join(f"'{k}': ({a}, {b})" for k, (a, b) in WSH.items()) + '};\n'
+        f'// ancora da fumaca de work_forge (x, y em pixels de arte, canto de cima a esquerda): {SMOKE}\n')
+open(f'{OUT}/work_stamps.txt', 'w').write('// ---- cole dentro de mapStamps ----\n' + '\n'.join(st_txt) + '\n// ---- cole dentro de mapStampLegend ----\n' + ''.join(leg_txt) + tail)
 
 # ------------------------------------------------------------------ folha
 EMIS = {'neon_a', 'neon_b', 'neon_c', 'window_on', 'forge_mouth', 'home_veil_light', 'home_veil'}
+S3 = 3
 
 
 def rgb(k): return tuple(int(PAL[k][i:i + 2], 16) for i in (0, 2, 4))
 
 
-def render_to(im, c, ox, oy, night, scale=4):
+def dim(col): return (int(col[0] * .5), int(col[1] * .5), int(col[2] * .75))
+
+
+def render_to(im, c, ox, oy, night, scale=S3, flat=None):
     px = im.load()
     for y in range(c.h):
         for x in range(c.w):
@@ -363,56 +474,88 @@ def render_to(im, c, ox, oy, night, scale=4):
             if not k: continue
             if k.startswith('neon_') and not night: k = 'neon_off'
             col = rgb(k)
-            if night and k not in EMIS and not k.startswith('neon_'): col = (int(col[0] * .5), int(col[1] * .5), int(col[2] * .75))
+            if flat: col = flat
+            elif night and k not in EMIS and not k.startswith('neon_'): col = dim(col)
+            for j in range(scale):
+                for i in range(scale):
+                    X_, Y_ = (ox + x) * scale + i, (oy + y) * scale + j
+                    if 0 <= X_ < im.width and 0 <= Y_ < im.height: px[X_, Y_] = col
+
+
+def paste_img(im, src, ox, oy, night, scale=S3):
+    s = src.convert('RGBA'); px = im.load()
+    for y in range(s.height):
+        for x in range(s.width):
+            r, g, b, a = s.getpixel((x, y))
+            if not a: continue
+            col = dim((r, g, b)) if night else (r, g, b)
             for j in range(scale):
                 for i in range(scale): px[(ox + x) * scale + i, (oy + y) * scale + j] = col
 
 
 def conj():
     c = Cv(16, 16)
-    c.r(5, 1, 6, 5, 'wall_res_shade' if 'wall_res_shade' in PAL else 'pole'); c.r(4, 6, 8, 9, 'pole'); c.r(6, 3, 4, 3, 'flower_white')
+    c.r(5, 1, 6, 5, 'pole'); c.r(4, 6, 8, 9, 'pole'); c.r(6, 3, 4, 3, 'flower_white')
     c.outline(); return c
 
 
-def load_png(path):
-    im = Image.open(path).convert('RGBA'); c = Cv(*im.size)
-    inv = {v: k for k, v in PAL.items()}
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = im.getpixel((x, y))
-            if a: c.g[y][x] = inv.get('%02x%02x%02x' % (r, g, b), 'pole')
-    return c, im
+def bgfill(w, h, tones, night):
+    bg = Image.new('RGB', (w, h)); bp = bg.load()
+    for y in range(h):
+        for x in range(w):
+            ax, ay = x // S3, y // S3
+            hh = (ax * 73 + ay * 151 + (ax ^ ay) * 7) % 23
+            col = rgb(tones[1] if hh == 0 else tones[2] if hh == 1 else tones[0])
+            bp[x, y] = dim(tuple(int(v * .9) for v in col)) if night else col
+    return bg
 
 
-refs = [(load_png(f'{MAP}/veil_door.png')[1], 16, 24), (load_png(f'{MAP}/bus_stop.png')[1], None, None)]
+REFS = [Image.open(f'{MAP}/{n}.png') for n in ('bus_stop', 'tree_b', 'lamp')]
 BG = [('calcada', ('sidewalk', 'sidewalk_dark', 'sidewalk_light')), ('asfalto', ('asphalt', 'asphalt_dark', 'asphalt_light')), ('grama', ('grass', 'grass_dark', 'grass_light'))]
-GAP = 4
-total_w = sum(STAMPS[n].w + GAP for n in ORDER) + 16 + 24 + 30 + 3 * GAP + 4
-PH = 44
-S = 4
-sheet = Image.new('RGB', (total_w * S, PH * S * 6), (20, 16, 36))
+PANEL = [n for n in ORDER if not n.endswith('_shadow')]
+GAP = 3
+total_w = sum(STAMPS[n].w + GAP for n in PANEL) + sum(i.width + GAP for i in REFS) + 16 + GAP + 4
+PH = 52
+SIL_H = 52
+FRAME_H = 34
+W_ = total_w * S3
+sheet = Image.new('RGB', (W_, PH * S3 * 6 + SIL_H + FRAME_H * S3), (20, 16, 36))
 for pi, (night, (bn, tones)) in enumerate([(n, b) for n in (False, True) for b in BG]):
     oy0 = pi * PH
-    bg = Image.new('RGB', (total_w * S, PH * S))
-    bp = bg.load()
-    for y in range(PH * S):
-        for x in range(total_w * S):
-            k = tones[0]
-            ax, ay = x // S, y // S
-            h = (ax * 73 + ay * 151 + (ax ^ ay) * 7) % 23
-            if h == 0: k = tones[1]
-            elif h == 1: k = tones[2]
-            col = rgb(k)
-            if night: col = (int(col[0] * .45), int(col[1] * .45), int(col[2] * .7))
-            bp[x, y] = col
-    sheet.paste(bg, (0, oy0 * S))
-    x = 2
-    base = oy0 + PH - 4
-    for n in ORDER:
-        c = STAMPS[n]
-        render_to(sheet, c, x, base - c.h, night); x += c.w + GAP
-    for im in (load_png(f'{MAP}/veil_door.png')[0], load_png(f'{MAP}/bus_stop.png')[0], conj()):
-        render_to(sheet, im, x, base - im.h, night); x += im.w + GAP
+    sheet.paste(bgfill(W_, PH * S3, tones, night), (0, oy0 * S3))
+    x = 2; base = oy0 + PH - 2
+    for n in PANEL:
+        c = STAMPS[n]; render_to(sheet, c, x, base - c.h, night); x += c.w + GAP
+    for im in REFS:
+        paste_img(sheet, im, x, base - im.height, night); x += im.width + GAP
+    render_to(sheet, conj(), x, base - 16, night)
+# fileira a 1x: so as silhuetas chapadas das 12 obras
+y1 = PH * S3 * 6
+sil = ImageDraw = None
+px = sheet.load()
+for yy in range(y1, y1 + SIL_H):
+    for xx in range(W_): px[xx, yy] = rgb('sidewalk_light')
+x = 4
+for n in OBRAS:
+    c = STAMPS[n]
+    for yy in range(c.h):
+        for xx in range(c.w):
+            if c.g[yy][xx] and y1 + 2 + yy < y1 + SIL_H: px[x + xx, y1 + 2 + yy] = rgb('outline')
+    x += c.w + 3
+# quadro da fuligem a 3x: parede de wall_res e cerca, chao de calcada
+fy = y1 + SIL_H
+frame = Cv(70, FRAME_H)
+for yy in range(FRAME_H):
+    for xx in range(70):
+        if yy >= 20: frame.g[yy][xx] = 'sidewalk'
+        elif xx < 35 and yy >= 4: frame.g[yy][xx] = 'wall_res_shade' if yy >= 18 else 'wall_res'
+        elif xx >= 35 and yy >= 8: frame.g[yy][xx] = 'fence_dark' if yy >= 18 else 'fence'
+render_to(sheet, frame, 0, fy // S3 if False else 0, False, scale=1) if False else None
+fim = Image.new('RGB', (70 * S3, FRAME_H * S3), (20, 16, 36))
+render_to(fim, frame, 0, 0, False)
+for sc, (ox, oy) in ((STAMPS['work_soot_wall'], (4, 14)), (STAMPS['work_soot_wall'], (40, 14)), (STAMPS['work_soot'], (12, 21)), (STAMPS['work_soot'], (45, 21))):
+    render_to(fim, sc, ox, oy, False)
+sheet.paste(fim, (0, fy))
 sheet.save(f'{OUT}/folha.png')
 
 # ------------------------------------------------------------------ icones 16 x 16
@@ -476,6 +619,6 @@ for n in ORDER:
     if {k for k in ks if k.startswith('home_veil')} and not n.startswith(('work_garden', 'work_mine', 'work_forge', 'work_observatory')): errs.append(f'{n}: violeta fora das obras')
     if n.endswith('_paused') and any(k.startswith('neon_') for k in ks): errs.append(f'{n}: neon na pausada')
     if n.endswith('_site') and any(k.startswith('neon_') for k in ks): errs.append(f'{n}: neon no canteiro')
-    viol = {k for k in ks if PAL[k][2:4] and k.startswith('home_veil')}
+    if n.endswith('_shadow') and ks != {'outline'}: errs.append(f'{n}: sombra com outra chave')
     print(f'{n}: {STAMPS[n].w} x {STAMPS[n].h}')
 print('ERROS:', errs or 'nenhum')

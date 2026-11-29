@@ -168,8 +168,33 @@ class ClimateGround {
   /// Desenha a camada do mapa. [shown] é o clima que se vê (o mesmo da camada da tela); [c], o do mundo no jogador.
   /// 0.30.0: o calor das Forjas do jogador: dentro destes discos (células z21) a neve dos climas [meltClimates] não pinta
   /// o chão. Só deste aparelho.
-  List<({double x, double y, double r})> melt = const [];
+  List<({double x, double y, double r, double f})> melt = const [];
   Set<String> meltClimates = const {};
+
+  /// 0.30.1: o buraco na neve de cada disco: o miolo inteiro e, nos últimos [f] (15 m, spec do criativo), manchas de um
+  /// quarto de célula sorteadas por hash com a chance caindo até a borda. Guardado pelo disco (o raio em degraus de 1/16).
+  final _meltPaths = <(int, int, int), ui.Path>{};
+
+  ui.Path _meltPath(({double x, double y, double r, double f}) d) {
+    final key = ((d.x * 16).round(), (d.y * 16).round(), (d.r * 16).round());
+    if (_meltPaths.length > 16) _meltPaths.clear();
+    return _meltPaths.putIfAbsent(key, () {
+      final p = ui.Path();
+      final inner = d.r - d.f;
+      if (inner > 0) p.addOval(ui.Rect.fromCircle(center: ui.Offset(d.x, d.y), radius: inner));
+      const q = 0.25;
+      for (var gy = ((d.y - d.r) / q).floor(); gy <= ((d.y + d.r) / q).ceil(); gy++) {
+        for (var gx = ((d.x - d.r) / q).floor(); gx <= ((d.x + d.r) / q).ceil(); gx++) {
+          final cx = (gx + 0.5) * q, cy = (gy + 0.5) * q;
+          final dist = math.sqrt((cx - d.x) * (cx - d.x) + (cy - d.y) * (cy - d.y));
+          if (dist - q * 0.71 <= inner || dist > d.r) continue; // inteira fora do miolo: o par-ímpar não se anula
+          final keep = ((fnv1a64Of3(gx, gy, 0x6d656c74) >>> 16) & 0xffff) / 65536;
+          if (keep < (d.r - dist) / d.f) p.addRect(ui.Rect.fromLTWH(gx * q, gy * q, q, q));
+        }
+      }
+      return p;
+    });
+  }
 
   void paint(
     ui.Canvas canvas,
@@ -207,10 +232,11 @@ class ClimateGround {
       final melts = melt.isNotEmpty && meltClimates.contains(info.id.split('+').first);
       if (melts) {
         // ponytail: borda dura no raio; a spec pede 15 m de transição por hash (fazer se a borda incomodar no celular).
-        final hole = ui.Path()..fillType = ui.PathFillType.evenOdd;
-        hole.addRect(ui.Rect.fromPoints(at(l - 4, top - 4), at(r + 4, b + 4)));
+        final hole = ui.Path()
+          ..fillType = ui.PathFillType.evenOdd
+          ..addRect(ui.Rect.fromPoints(at(l - 4, top - 4), at(r + 4, b + 4)));
         for (final d in melt) {
-          hole.addOval(ui.Rect.fromCircle(center: at(d.x, d.y), radius: d.r));
+          hole.addPath(_meltPath(d), ui.Offset(-cam.centerX, -cam.centerY));
         }
         canvas.save();
         canvas.clipPath(hole, doAntiAlias: false);

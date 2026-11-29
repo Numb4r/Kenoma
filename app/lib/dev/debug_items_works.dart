@@ -43,10 +43,27 @@ List<DebugEntry> worksEntries(DebugEnv env) {
       run: (c) async {
         final s = _live();
         final data = await GameData.load();
-        final site = liveWorkSite() ?? (throw const DebugError('sem posição no mapa'));
         final def = data.home.works.byId(c['kind']) ?? (throw const DebugError('obra desconhecida'));
+        final site = liveWorkSite(def) ?? (throw const DebugError('sem posição no mapa'));
         final r = plantWork(s, data, def.kit, (miss: SiteMiss.ok, x: site.x, y: site.y), site.biome, tools.clock.nowUtc, ignoreRules: true);
         return 'Obra plantada: ${def.name} (${site.biome ?? 'sem bioma'}${site.miss == SiteMiss.ok ? '' : ', lugar que as regras recusariam: ${site.miss.name}'}), obra ${r.work!.uid}';
+      },
+    ),
+    DebugEntry(
+      id: 'player.work_kits',
+      name: 'Dar os quatro kits de obra',
+      tab: DebugTab.player,
+      kind: DebugKind.action,
+      touchesSave: true,
+      keywords: const ['obra', 'kit', 'horta', 'mina', 'forja', 'observatório', 'dar'],
+      info: 'Um kit de cada obra na Bolsa, para plantar pelo app Obras com as regras de verdade. Com o mapa aberto.',
+      run: (c) async {
+        final s = _live();
+        final data = await GameData.load();
+        for (final d in data.home.works.list) {
+          s.add(d.kit, 1);
+        }
+        return 'Quatro kits na Bolsa';
       },
     ),
     DebugEntry(
@@ -61,7 +78,7 @@ List<DebugEntry> worksEntries(DebugEnv env) {
         final s = _live();
         final b = s.balance.home.works, now = tools.clock.nowUtc;
         var n = 0;
-        for (final w in s.works.list) {
+        for (final w in s.works.standing) {
           if (w.firm(b, now) && w.activeS(b, now) >= b.growS) continue;
           final shift = w.firmAt(b) + b.growS - now;
           w.plantedUtc -= shift;
@@ -102,13 +119,30 @@ List<DebugEntry> worksEntries(DebugEnv env) {
         final s = _live();
         final b = s.balance.home.works, now = tools.clock.nowUtc;
         var n = 0;
-        for (final w in s.works.list) {
+        for (final w in s.works.standing) {
           if (!w.firm(b, now) || w.paused(b, now)) continue;
           w.paidUntil = now - 1;
           n++;
         }
         s.changed();
         return '$n ${n == 1 ? 'obra pausada' : 'obras pausadas'}';
+      },
+    ),
+    DebugEntry(
+      id: 'player.work_clear',
+      name: 'Apagar todas as obras',
+      tab: DebugTab.player,
+      kind: DebugKind.action,
+      touchesSave: true,
+      destructive: true,
+      keywords: const ['obra', 'apagar', 'limpar', 'remover'],
+      info: 'Tira todas as obras do save, sem devolver nada; quem trabalhava volta para a coleção. Com o mapa aberto.',
+      run: (c) {
+        final s = _live();
+        final n = s.works.list.length;
+        s.works.list.clear();
+        s.changed();
+        return '$n ${n == 1 ? 'obra apagada' : 'obras apagadas'}';
       },
     ),
   ];

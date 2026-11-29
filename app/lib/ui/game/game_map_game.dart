@@ -3,7 +3,7 @@ import '../../crafting/crafting_state.dart';
 import '../../crafting/loadout.dart' show avatarGear, RideBand, vehicleLook;
 import '../../crafting/quality.dart' show Quality, parseStack;
 import '../../world/city_scene.dart' show CityRoad, CityTile, sidewalkSpot;
-import '../../world/work_site.dart';
+import '../../world/work_decor.dart';
 import 'works_painter.dart';
 import '../../world/sim/birds.dart' show BirdFlocks;
 import '../craft/ui_art.dart';
@@ -615,7 +615,8 @@ class GameMapGame extends FlameGame {
         _works = worksDraw();
         if (_works.isNotEmpty) {
           // O tom da noite do estilo simples vem logo depois, por cima do chão inteiro.
-          worksPainter.paintGround(canvas, view, cam, _works, px: playerSizePx / mapPlayerPx, night: full ? light.night : 0, revision: cityTiles.revision, okAt: _worksOkAt);
+          _wireWorks();
+          worksPainter.paintGround(canvas, view, cam, _works, mpc: mpc, night: full ? light.night : 0, revision: cityTiles.revision, lamps: full ? _dimLamps() : const []);
         }
         if (!full) _paintLight(canvas, view);
         travelLayer?.paintGround(canvas, view, cam, mpc, utc: _exactUtc(), avatar: avatar);
@@ -651,7 +652,7 @@ class GameMapGame extends FlameGame {
           _paintHome(canvas, view, cam, wv);
           _paintCollectors(canvas, view, cam, wv);
           if (_works.isNotEmpty) {
-            worksPainter.paintUpright(canvas, view, cam, _works, px: playerSizePx / mapPlayerPx, night: light.night, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, revision: cityTiles.revision, okAt: _worksOkAt);
+            worksPainter.paintUpright(canvas, view, cam, _works, mpc: mpc, night: light.night, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, revision: cityTiles.revision);
           }
         },
       },
@@ -682,7 +683,7 @@ class GameMapGame extends FlameGame {
         if (_hasFix) rainbow.paint(canvas, view, cam, metersPerCell21: mpc, exactUtc: _exactUtc());
         climateGround.paintAir();
         if (_works.isNotEmpty) {
-          worksPainter.paintAir(canvas, view, cam, _works, px: playerSizePx / mapPlayerPx, night: light.night, t: _time, windRad: worldView?.climate.windHeadingRad ?? math.pi / 2, revision: cityTiles.revision, okAt: _worksOkAt);
+          worksPainter.paintAir(canvas, view, cam, _works, mpc: mpc, night: light.night, t: _time, windRad: worldView?.climate.windHeadingRad ?? math.pi / 2);
         }
         // A neblina presa ao mapa, mais densa nas baixadas (a camada leve da tela vem depois).
         final cw = wv?.field.climate;
@@ -858,11 +859,37 @@ class GameMapGame extends FlameGame {
   final worksPainter = WorksPainter();
   List<WorkDraw> _works = const [];
 
-  /// O chão em ([x], [y]) serve para o entorno de uma obra (o tile do ponto, do desenho do mapa).
-  bool _worksOkAt(double x, double y) {
-    final per = cityTiles.cellsPerTile;
-    final t = cityTiles.tileAt((x / per).floor(), (y / per).floor());
-    return openGround(roads: t.roads, waters: [for (final w in t.waters) w], buildings: [for (final b in t.buildings) b.xy], x: x, y: y, mpc: metersPerCell(_lat));
+  /// 0.30.1: as obras pedem o entorno ao mapa (o desenho em volta delas) e os postes que o Observatório enfraquece.
+  void _wireWorks() {
+    if (_worksWired) return;
+    _worksWired = true;
+    worksPainter.decorFor = (w) => workDecor(siteGeoAt(w.x, w.y), w.kind, w.uid, w.x, w.y, w.r, footW: w.footW, footD: w.footD);
+  }
+
+  bool _worksWired = false;
+
+  /// À noite, os postes no raio dos Observatórios firmados e o quanto a poça de luz de cada um fica (spec do criativo: 40%
+  /// até 70% do raio, voltando em rampa a 100% na borda, na medida do efeito).
+  List<(double, double, double)> _dimLamps() {
+    if (light.night <= 0.35) return const [];
+    final out = <(double, double, double)>[];
+    for (final w in _works) {
+      if (w.kind != 'observatory' || w.state != 'firm' || w.strength <= 0) continue;
+      final per = cityTiles.cellsPerTile;
+      final tx0 = ((w.x - w.r) / per).floor(), tx1 = ((w.x + w.r) / per).floor(), ty0 = ((w.y - w.r) / per).floor(), ty1 = ((w.y + w.r) / per).floor();
+      for (var ty = ty0; ty <= ty1; ty++) {
+        for (var tx = tx0; tx <= tx1; tx++) {
+          for (final p in cityTiles.tileAt(tx, ty).props) {
+            if (p.kind != 'lamp') continue;
+            final d = math.sqrt((p.x - w.x) * (p.x - w.x) + (p.y - w.y) * (p.y - w.y)) / w.r;
+            if (d > 1) continue;
+            final base = d <= 0.7 ? 0.4 : 0.4 + 0.6 * (d - 0.7) / 0.3;
+            out.add((p.x, p.y, 1 - (1 - base) * w.strength));
+          }
+        }
+      }
+    }
+    return out;
   }
 
   /// 0.30.0: "Ver no mapa" do app Obras: a câmera vai até o ponto (células z21) por alguns segundos e volta ao Conjurador.
@@ -874,21 +901,19 @@ class GameMapGame extends FlameGame {
     _peekUntil = _time + seconds;
   }
 
-  /// 0.30.0: o lugar para uma obra em ([x], [y]) (células z21), lido do desenho do mapa em volta (`workSite`).
-  ({SiteMiss miss, double x, double y}) workSiteAt(double x, double y) {
+  /// 0.30.1: o desenho do mapa em volta de ([x], [y]) (células z21; os tiles z15 dele e os vizinhos): o chão para o lugar de
+  /// uma obra (`workSite`) e para o entorno dela (`workDecor`).
+  SiteGeo siteGeoAt(double x, double y) {
     final per = cityTiles.cellsPerTile;
     final tx = (x / per).floor(), ty = (y / per).floor();
     final tiles = [for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) cityTiles.tileAt(tx + dx, ty + dy)];
-    return workSite(
+    return SiteGeo(
       roads: [for (final t in tiles) ...t.roads],
       greens: [for (final t in tiles) ...t.greens],
       waters: [for (final t in tiles) ...t.waters],
       buildings: [for (final t in tiles) for (final b in t.buildings) b.xy],
       areas: [for (final t in tiles) ...t.areas],
-      x: x,
-      y: y,
       mpc: metersPerCell(tileFractionToLatLon(x, y, biomeZoom).$1),
-      snapM: worldView?.state.balance.home.works.snapM ?? 12,
     );
   }
 
@@ -953,7 +978,8 @@ class GameMapGame extends FlameGame {
 
   /// A camada do mapa do clima (ver `climate_ground.dart`), entre as ruas e os spawns.
   void _paintClimateGround(Canvas canvas, Size view, MapCamera cam, WorldView wv) {
-    climateGround.melt = [for (final w in _works) if (w.kind == 'forge' && w.state != 'site' && w.strength > 0) (x: w.x, y: w.y, r: w.r * w.strength)];
+    final f = 15 / metersPerCell(_lat); // os últimos 15 m: a transição (spec do criativo)
+    climateGround.melt = [for (final w in _works) if (w.kind == 'forge' && w.state != 'site' && w.strength > 0) (x: w.x, y: w.y, r: w.r * w.strength, f: math.min(f, w.r * w.strength))];
     _paintClimateGroundNow(canvas, view, cam, wv);
   }
 
