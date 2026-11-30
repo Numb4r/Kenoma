@@ -104,14 +104,12 @@ List<DebugEntry> systemEntries(DebugEnv env) {
       kind: DebugKind.action,
       aliases: const ['sistema.som_lab'],
       keywords: const ['som', 'áudio', 'apito', 'ocarina', 'timbre', 'canção', 'nota', 'escala', 'laboratório'],
-      info: 'O apito e a ocarina nos três timbres, os cinco botões e a pauta como no jogo, e as canções (a completa toca quando a sequência fecha). No cmd: tocar <instrumento> <timbre> <nota|escala|canção|canção_completa>.',
+      info: 'O apito e a ocarina nos três timbres, o controle e a pauta como no jogo, e as canções com as opções A e B (a completa toca quando a sequência fecha). No cmd: tocar <instrumento> <timbre> <nota|escala|chuva_a|chuva_a_completa|tempestade_estendida>.',
       params: [
         const DebugParam('acao', 'ação', options: [DebugOption('abrir', 'Abrir'), DebugOption('tocar', 'Tocar')], fallback: 'abrir'),
         DebugParam('inst', 'instrumento', options: [for (final i in kLabInstruments) DebugOption(i, i)], fallback: 'apito'),
         DebugParam('timbre', 'timbre', options: [for (final t in kLabTimbres) DebugOption(t, t)], fallback: 'oca'),
-        DebugParam('som', 'som', options: [
-          for (final n in const ['do', 're', 'mi', 'sol', 'la', 'escala', 'chuva', 'calma', 'despertar', 'chuva_completa', 'calma_completa', 'despertar_completa', 'tempestade']) DebugOption(n, n),
-        ], fallback: 'escala'),
+        const DebugParam('som', 'som', kind: DebugParamKind.text, fallback: 'escala'),
       ],
       run: (c) async {
         if (c['acao'] == 'abrir') {
@@ -120,6 +118,13 @@ List<DebugEntry> systemEntries(DebugEnv env) {
         }
         // Não espera o som acabar: a canção completa passa de 15 s e o cmd responde logo.
         final book = await loadSongBook();
+        final valid = {
+          for (final n in book.notes) n.id,
+          'escala',
+          'tempestade_estendida',
+          for (final song in book.songs) ...[song.key, '${song.key}_completa'],
+        };
+        if (!valid.contains(c['som'])) throw DebugError('som: um de ${valid.join('|')}');
         unawaited(playSoundLab(book, c['inst'], c['timbre'], c['som']));
         return 'Tocando ${c['inst']} ${c['timbre']} ${c['som']} (volume ${(soundLabVolume.value * 100).round()}%)';
       },

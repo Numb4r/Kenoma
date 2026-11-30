@@ -21,7 +21,8 @@ import '../../player/song_book.dart';
 import '../chime.dart';
 import '../colors.dart';
 import '../instrument/note_pad.dart';
-import '../menu/screen_frame.dart';
+import '../menu/phone_shell.dart' show PhoneScreen;
+import '../menu/screen_frame.dart' show SectionTitle;
 import '../tuning/tuning_screen.dart' show PixelButton;
 
 const kLabInstruments = ['apito', 'ocarina'];
@@ -37,8 +38,8 @@ Future<Map<String, dynamic>> _songsJson() async => jsonDecode(await rootBundle.l
 
 Future<SongBook> loadSongBook() async => SongBook.fromJson(await _songsJson());
 
-/// Toca um som do laboratório pelo nome curto: uma nota (`do`...`la`), `escala`, uma canção (`chuva`), a completa
-/// (`chuva_completa`) ou `tempestade`. Termina quando o som acaba.
+/// Toca um som do laboratório pelo nome curto: uma nota (`do`...`la`), `escala`, a curta de uma opção (`chuva_a`), a
+/// completa (`chuva_a_completa`) ou `tempestade_estendida`. Termina quando o som acaba.
 Future<void> playSoundLab(SongBook book, String instrument, String timbre, String what) {
   final k = book.notes.indexWhere((n) => n.id == what);
   final name = k >= 0 ? '${timbre}_${k + 1}_$what' : '${timbre}_$what';
@@ -143,7 +144,7 @@ class _SoundLabScreenState extends State<SoundLabScreen> {
     setState(() => _glow = song);
     await Future<void>.delayed(const Duration(milliseconds: 450)); // a última nota soa antes da canção
     if (!mounted) return;
-    await playSoundLab(book, _instrument, _timbre, '${song.id}_completa');
+    await playSoundLab(book, _instrument, _timbre, '${song.key}_completa');
     if (!mounted) return;
     setState(() {
       _glow = null;
@@ -176,13 +177,54 @@ class _SoundLabScreenState extends State<SoundLabScreen> {
 
   static const _small = TextStyle(fontSize: 8, color: kText, height: 2);
 
+  /// 0.31.0, etapa 1d: o controle fica fixo embaixo, sempre inteiro, com a pauta logo acima; o resto rola por cima (o
+  /// layout do app do instrumento na etapa 2).
   @override
   Widget build(BuildContext context) {
     final book = _book;
-    return ScreenFrame(title: 'Laboratório de som', subtitle: 'Só o som: nenhum efeito no jogo', children: [
-      if (book == null)
-        const Text('CARREGANDO…', style: TextStyle(fontSize: 8, color: kDim))
-      else ...[
+    return PhoneScreen(
+      title: 'Laboratório de som',
+      child: book == null
+          ? const Center(child: Text('CARREGANDO…', style: TextStyle(fontSize: 8, color: kDim)))
+          : Column(children: [
+              Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: _controls(book))),
+              Container(
+                color: kOutline,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  SoundStaff(played: _played, glow: _glow != null),
+                  const SizedBox(height: 4),
+                  Text(_glow != null ? '${_glow!.name.toUpperCase()} ${_glow!.option.toUpperCase()}: TOCANDO INTEIRA' : 'TOQUE AS NOTAS',
+                      style: TextStyle(fontSize: 8, color: _glow != null ? kSignal : kDim)),
+                  const SizedBox(height: 8),
+                  NotePad(onNote: _note, enabled: _glow == null, cell: 64),
+                ]),
+              ),
+            ]),
+    );
+  }
+
+  /// A partitura de uma opção (a sequência pelos símbolos do controle) com os botões da curta e da completa. Toda canção
+  /// de `cancoes.json` entra aqui com as três coisas (regra do CLAUDE.md; `test/ui/sound_lab_test.dart`).
+  Widget _option(SongBook book, Song s) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          PixelButton(key: Key('lab-curta-${s.key}'), label: s.option.toUpperCase(), onTap: () => playSoundLab(book, _instrument, _timbre, s.key)),
+          PixelButton(key: Key('lab-completa-${s.key}'), label: 'completa', color: kSignal, onTap: () => playSoundLab(book, _instrument, _timbre, '${s.key}_completa')),
+          NoteRow(s.notes, size: 16, key: Key('lab-partitura-${s.key}')),
+        ]),
+      );
+
+  List<Widget> _controls(SongBook book) => [
+        const Text('SÓ O SOM: NENHUM EFEITO NO JOGO', style: TextStyle(fontSize: 8, color: kDim)),
+        SwitchListTile(
+          key: const Key('sound-lab-game-mode'),
+          contentPadding: EdgeInsets.zero,
+          value: _gameMode,
+          onChanged: (v) => setState(() => _gameMode = v),
+          activeThumbColor: kSignal,
+          title: const Text('MODO JOGO: RECONHECER AS CANÇÕES', style: TextStyle(fontSize: 8, color: kText)),
+        ),
         const SectionTitle('Instrumento'),
         _choice(kLabInstruments, _instrument, (o) => _instrument = o),
         const SectionTitle('Timbre'),
@@ -192,32 +234,19 @@ class _SoundLabScreenState extends State<SoundLabScreen> {
           valueListenable: soundLabVolume,
           builder: (_, v, _) => Slider(key: const Key('sound-lab-volume'), value: v, onChanged: (x) => soundLabVolume.value = x, activeColor: kSignal, inactiveColor: kPanelLine),
         ),
-        const SizedBox(height: 8),
-        SoundStaff(played: _played, glow: _glow != null),
-        const SizedBox(height: 4),
-        Text(_glow != null ? '${_glow!.name.toUpperCase()}: TOCANDO INTEIRA' : 'TOQUE AS NOTAS', style: TextStyle(fontSize: 8, color: _glow != null ? kSignal : kDim)),
-        const SizedBox(height: 12),
-        NotePad(onNote: _note, enabled: _glow == null),
-        const SizedBox(height: 8),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _gameMode,
-          onChanged: (v) => setState(() => _gameMode = v),
-          activeThumbColor: kSignal,
-          title: const Text('MODO JOGO: RECONHECER AS CANÇÕES', style: TextStyle(fontSize: 8, color: kText)),
-        ),
         const SectionTitle('Canções'),
-        for (final s in book.songs)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(children: [SizedBox(width: 120, child: Text(s.name.toUpperCase(), style: _small)), Expanded(child: NoteRow(s.notes, size: 20))]),
-          ),
+        for (final (i, s) in book.songs.indexed) ...[
+          if (i == 0 || book.songs[i - 1].id != s.id)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 6),
+              child: Text('${s.name.toUpperCase()}${s.kind == 'forte' ? ' (FORTE)' : ''}', style: _small),
+            ),
+          _option(book, s),
+        ],
         const SectionTitle('Tocar direto'),
         Wrap(spacing: 8, runSpacing: 8, children: [
           PixelButton(label: 'Escala', onTap: () => playSoundLab(book, _instrument, _timbre, 'escala')),
-          for (final s in book.songs) PixelButton(label: s.id, onTap: () => playSoundLab(book, _instrument, _timbre, s.id)),
-          for (final s in book.songs) PixelButton(label: '${s.id} completa', color: kSignal, onTap: () => playSoundLab(book, _instrument, _timbre, '${s.id}_completa')),
-          PixelButton(label: 'Tempestade', color: kSignal, onTap: () => playSoundLab(book, _instrument, _timbre, 'tempestade')),
+          PixelButton(label: 'Tempestade (estendida)', color: kSignal, onTap: () => playSoundLab(book, _instrument, _timbre, 'tempestade_estendida')),
           PixelButton(label: 'Parar', color: kEssence, onTap: stopSounds),
         ]),
         const SectionTitle('Sequência livre'),
@@ -241,9 +270,7 @@ class _SoundLabScreenState extends State<SoundLabScreen> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final f in _refs) PixelButton(label: f.uri.pathSegments.last, color: kVeil, onTap: () => playSoundAsset(f.path, soundLabVolume.value)),
           ]),
-      ],
-    ]);
-  }
+      ];
 }
 
 /// A pauta: cinco linhas e as últimas oito notas pelo símbolo do controle, a altura de cada uma pela nota (ação na linha
@@ -255,7 +282,8 @@ class SoundStaff extends StatelessWidget {
   final bool glow;
 
   @override
-  Widget build(BuildContext context) => SizedBox(height: 120, width: double.infinity, child: CustomPaint(key: const Key('sound-lab-staff'), painter: _StaffPainter(List.of(played), glow)));
+  Widget build(BuildContext context) =>
+      ClipRect(child: SizedBox(height: 96, width: double.infinity, child: CustomPaint(key: const Key('sound-lab-staff'), painter: _StaffPainter(List.of(played), glow))));
 }
 
 class _StaffPainter extends CustomPainter {

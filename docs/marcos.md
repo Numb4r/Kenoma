@@ -1753,3 +1753,11 @@ timbre e o nome, e aprova as melodias.
   referência que `tools/audio/enviar_referencias.sh` põe na pasta do app no aparelho (nunca no git nem em APK). A Calma
   nova (Sol Mi Sol Mi Ré Dó) está aprovada. `<timbre>_tempestade.ogg`: a harmonia pedida pelo dono (Ré m, Mi m, Fá, Mi m;
   Si♭, Fá, Si♭, Lá m; Ré m) em 4 por 4, com melodia nossa em rajadas, baixo e arpejo de colcheias.
+- **Etapa 1d** (GDD rev 405: o tamanho da canção acompanha o peso do efeito): as canções comuns viraram 6 notas, um motivo
+  de 3 e a resposta dele, com duas opções cada (A e B) até o dono escolher; a Tempestade virou canção forte, com
+  sequências de 8 notas tiradas da melodia dela (A e B) e a completa no tamanho aprovado, e a peça longa ficou como
+  "Tempestade (estendida)". `test/player/song_book_test.dart` confere a forma, o reconhecimento (nenhuma é o fim de outra
+  nem cabe dentro de outra; nenhum grupo de 3 abre uma e fecha outra) e a originalidade contra o contorno das canções de
+  ocarina de Zelda. Regra no CLAUDE.md: toda canção entra no laboratório com a curta, a completa e a partitura
+  (`test/ui/sound_lab_test.dart`). O laboratório ganhou o layout do app da etapa 2: o controle fixo embaixo, a pauta
+  (recortada no espaço dela) logo acima e o resto rolando por cima.

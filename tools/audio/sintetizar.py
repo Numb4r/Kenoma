@@ -5,8 +5,8 @@
 """0.31.0 · Apito de barro e ocarina por síntese (nada de sample).
 
 Gera, para cada instrumento (apito, ocarina) e cada timbre (oca, aerada, limpa): as cinco notas, a escala de ponta a
-ponta, a sequência curta de cada canção, a canção completa (<timbre>_<canção>_completa.ogg, 5 a 8 s: a sequência uma vez
-com o bordão e um final curto) e a música da tempestade (<timbre>_tempestade.ogg), em OGG, em docs/audio/<instrumento>/ com os mesmos nomes nas duas pastas. As notas e as sequências
+ponta, a sequência curta de cada opção de cada canção (<timbre>_<canção>_<a|b>.ogg), a completa (..._completa.ogg, 5 a 8 s: a
+sequência uma vez com o bordão e um final curto) e a peça longa da tempestade (<timbre>_tempestade_estendida.ogg), em OGG, em docs/audio/<instrumento>/ com os mesmos nomes nas duas pastas. As notas e as sequências
 curtas vêm de app/assets/data/cancoes.json (o jogo reconhece as canções pelo mesmo arquivo).
 
     uv run tools/audio/sintetizar.py            # gera tudo (precisa do ffmpeg com libvorbis)
@@ -32,7 +32,7 @@ NOTES = [(n["id"], n["hz"]) for n in _DATA["notes"]]
 
 # As sequências curtas: (nota 1..5, duração em segundos). Originais; nenhuma repete um motivo de três notas (o jeito das
 # canções de Zelda), e nenhuma é o fim de outra (o jogo reconhece pela sequência das últimas notas).
-SONGS = {s["id"]: list(zip(s["notes"], s["durations"])) for s in _DATA["songs"]}
+SONGS = {f'{s["id"]}_{k}': list(zip(o["notes"], o["durations"])) for s in _DATA["songs"] for k, o in s["options"].items()}
 
 # A regra da versão completa (0.31.0, etapa 1c): a sequência uma vez, com o bordão, e um final curto. O laboratório de som
 # usa a mesma regra para a sequência livre (lib/dev/lab_synth.dart).
@@ -178,6 +178,9 @@ def write_ogg(path, x, gain):
 
 
 def generate():
+    for inst in INSTR:  # os nomes mudam entre etapas (opções A e B): nada velho fica para trás
+        for old in (ROOT / "docs" / "audio" / inst).glob("*.ogg"):
+            old.unlink()
     for inst, variants in INSTR.items():
         for vi, (var, p) in enumerate(variants.items()):
             seed = 1000 * vi + (0 if inst == "apito" else 500)
@@ -188,7 +191,7 @@ def generate():
             for song, steps in SONGS.items():
                 renders[f"{var}_{song}"] = sequence(steps, p, seed + 100)
                 renders[f"{var}_{song}_completa"] = full_version([(NOTES[k - 1][1], d) for k, d in steps], p, seed + 200)
-            renders[f"{var}_tempestade"] = storm(p, seed + 900)
+            renders[f"{var}_tempestade_estendida"] = storm(p, seed + 900)
             gain = 0.7 / np.abs(renders[f"{var}_escala"]).max()  # um ganho por timbre: as notas ficam comparáveis
             for name, x in renders.items():
                 write_ogg(ROOT / "docs" / "audio" / inst / f"{name}.ogg", x, gain)

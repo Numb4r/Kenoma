@@ -33,6 +33,7 @@ Flutter stable, Dart 3, Flame no mapa e na sintonia, widgets no resto, Riverpod.
 - Simulações (GDD, "Simulações do mundo"): o que muda o jogo é função da seed e do tempo, igual para amigos; cenário pode ser simulação local. O tráfego comum é cenário (`world/sim/`, pontos do OSM em `*_traffic.bin`, fora das épocas); a cobertura do clima é um campo por bloco (`world/cover_field.dart`), refeito só quando a fase muda de faixa.
 - Menu de debug em toda build do dono, inclusive a release, nunca atrás de flag; antes de distribuir, ele sai da build dos amigos (`docs/distribuicao.md`, seção 5). Versão futura fica atrás de `streetLifeEnabled` (`core/features.dart`).
 - Patrulha do Véu nunca grava o save principal (`patrulha.jsonl`). Recomeçar mantém `player_id`, log de versões, certificados e Ajustes.
+- Toda canção de `assets/data/cancoes.json` entra no laboratório de som com a curta, a completa e a partitura (a sequência pelos símbolos do controle); `test/ui/sound_lab_test.dart` confere.
 - Sprite ausente vira placeholder gerado. Cores: Véu `#9b7bff`, sinal `#5fd3c6`, Essência `#ff7a45`, contorno `#1a1424` (nunca preto).
 
 ## Agentes
