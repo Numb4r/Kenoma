@@ -1,20 +1,27 @@
-/// O Laboratório de som do debug (0.31.0, etapa 1b): ouvir no alto-falante do celular os dois instrumentos (apito, ocarina)
-/// nos três timbres antes da escolha. Os cinco botões e a pauta das últimas oito notas como vão ser no jogo; no modo jogo,
-/// quando a sequência de uma canção fecha o que foi tocado, a entrada trava, a pauta brilha e a canção completa toca
-/// inteira (sem o efeito). Os OGG vêm de `tools/audio/sintetizar.py` (`assets/debug/som/`, só na build do dono).
+/// O Laboratório de som do debug (0.31.0, etapas 1b e 1c): ouvir no alto-falante do celular os dois instrumentos (apito,
+/// ocarina) nos três timbres antes da escolha. O controle (cruz e ação) e a pauta das últimas oito notas como vão ser no
+/// jogo; no modo jogo, quando a sequência de uma canção fecha o que foi tocado, a entrada trava, a pauta brilha e a canção
+/// completa toca inteira (sem o efeito). Mais a sequência livre (o dono digita, o aparelho sintetiza) e as gravações de
+/// referência que estiverem no aparelho. Os OGG vêm de `tools/audio/sintetizar.py` (`assets/debug/som/`, só na build do
+/// dono).
 library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:path_provider/path_provider.dart';
 
+import '../../dev/free_sequence.dart';
+import '../../dev/lab_synth.dart';
 import '../../player/song_book.dart';
 import '../chime.dart';
 import '../colors.dart';
+import '../instrument/note_pad.dart';
 import '../menu/screen_frame.dart';
-import '../pressable.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 
 const kLabInstruments = ['apito', 'ocarina'];
@@ -26,18 +33,64 @@ final ValueNotifier<double> soundLabVolume = ValueNotifier(0.8);
 /// O caminho do OGG [name] (`oca_1_do`, `aerada_chuva_completa`...) do [instrument].
 String soundLabAsset(String instrument, String name) => 'assets/debug/som/$instrument/$name.ogg';
 
-Future<SongBook> loadSongBook() async => SongBook.fromJson(jsonDecode(await rootBundle.loadString('assets/data/cancoes.json')) as Map<String, dynamic>);
+Future<Map<String, dynamic>> _songsJson() async => jsonDecode(await rootBundle.loadString('assets/data/cancoes.json')) as Map<String, dynamic>;
 
-/// Toca um som do laboratório pelo nome curto: uma nota (`do`...`la`), `escala`, uma canção (`chuva`) ou a completa
-/// (`chuva_completa`). Termina quando o som acaba.
+Future<SongBook> loadSongBook() async => SongBook.fromJson(await _songsJson());
+
+/// Toca um som do laboratório pelo nome curto: uma nota (`do`...`la`), `escala`, uma canção (`chuva`), a completa
+/// (`chuva_completa`) ou `tempestade`. Termina quando o som acaba.
 Future<void> playSoundLab(SongBook book, String instrument, String timbre, String what) {
   final k = book.notes.indexWhere((n) => n.id == what);
   final name = k >= 0 ? '${timbre}_${k + 1}_$what' : '${timbre}_$what';
   return playSoundAsset(soundLabAsset(instrument, name), soundLabVolume.value);
 }
 
-// Provisório até a arte da etapa 2 (o criativo decide as cores e os símbolos): as cores do kit e o nome da nota.
-const _noteColors = [kEssence, Color(0xFFE8C547), kSignal, kVeil, Color(0xFFE86FA8)];
+/// As gravações de referência do dono: os arquivos de `referencia/` na pasta do app no armazenamento do aparelho
+/// (`Android/data/com.numb4r.kenoma/files/referencia`), postas lá por `tools/audio/enviar_referencias.sh`. Nunca no git nem
+/// em APK nenhum.
+Future<List<File>> soundLabReferences() async {
+  try {
+    final base = await getExternalStorageDirectory();
+    final dir = Directory('${base!.path}/referencia');
+    if (!dir.existsSync()) return const [];
+    return [for (final f in dir.listSync().whereType<File>()) f]..sort((a, b) => a.path.compareTo(b.path));
+  } catch (_) {
+    return const [];
+  }
+}
+
+/// A sequência livre fica num arquivo dos documentos do app: fora do save, do backup exportado e do git.
+Future<File?> _freeFile() async {
+  try {
+    return File('${(await getApplicationDocumentsDirectory()).path}/som_lab_livre.txt');
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Sintetiza a sequência livre [notes] no timbre, com a regra da versão completa, num WAV temporário.
+Future<String> _renderFree(Map<String, dynamic> json, String instrument, String timbre, List<FreeNote> notes) async {
+  final dir = (await getTemporaryDirectory()).path;
+  final bytes = await Isolate.run(() {
+    final five = [for (final n in json['notes'] as List) (n['hz'] as num).toDouble()];
+    final synth = LabSynth(
+      timbre: LabTimbre.fromJson((json['instruments'] as Map)[instrument][timbre] as Map<String, dynamic>),
+      rule: FullRule.fromJson(json['full'] as Map<String, dynamic>),
+      lowHz: five.first,
+      highHz: five.last,
+    );
+    // O ganho do timbre é o do script: 0,7 sobre o pico da escala.
+    final scale = synth.sequence([for (final k in const [0, 1, 2, 3, 4, 3, 2, 1, 0]) (hz: five[k], seconds: 0.45)], 7);
+    var peak = 1e-9;
+    for (final v in scale) {
+      peak = peak < v.abs() ? v.abs() : peak;
+    }
+    return labWav(synth.fullVersion(notes, 11), 0.7 / peak);
+  });
+  final f = File('$dir/som_lab_livre.wav');
+  await f.writeAsBytes(bytes, flush: true);
+  return f.path;
+}
 
 class SoundLabScreen extends StatefulWidget {
   const SoundLabScreen({this.instrument = 'apito', this.timbre = 'oca', super.key});
@@ -50,20 +103,29 @@ class SoundLabScreen extends StatefulWidget {
 
 class _SoundLabScreenState extends State<SoundLabScreen> {
   SongBook? _book;
+  Map<String, dynamic>? _json;
   late String _instrument = widget.instrument, _timbre = widget.timbre;
   bool _gameMode = true;
   final _played = <int>[];
   Song? _glow; // a canção que travou a entrada e está tocando inteira
+  final _free = TextEditingController();
+  String? _freeNote; // o erro da sequência livre, ou "sintetizando"
+  List<File> _refs = const [];
 
   @override
   void initState() {
     super.initState();
-    loadSongBook().then((b) => mounted ? setState(() => _book = b) : null);
+    _songsJson().then((j) => mounted ? setState(() => (_json = j, _book = SongBook.fromJson(j))) : null);
+    _freeFile().then((f) async {
+      if (f != null && f.existsSync() && mounted) _free.text = await f.readAsString();
+    });
+    soundLabReferences().then((r) => mounted ? setState(() => _refs = r) : null);
   }
 
   @override
   void dispose() {
     unawaited(stopSounds());
+    _free.dispose();
     super.dispose();
   }
 
@@ -89,9 +151,30 @@ class _SoundLabScreenState extends State<SoundLabScreen> {
     });
   }
 
+  Future<void> _playFree() async {
+    final json = _json;
+    if (json == null) return;
+    final text = _free.text;
+    unawaited(_freeFile().then((f) => f?.writeAsString(text)));
+    final List<FreeNote> notes;
+    try {
+      notes = parseFreeSequence(text);
+    } on FreeSequenceError catch (e) {
+      setState(() => _freeNote = e.message);
+      return;
+    }
+    setState(() => _freeNote = 'sintetizando…');
+    final path = await _renderFree(json, _instrument, _timbre, notes);
+    if (!mounted) return;
+    setState(() => _freeNote = null);
+    await playSoundAsset(path, soundLabVolume.value);
+  }
+
   Widget _choice(List<String> options, String current, void Function(String) pick) => Wrap(spacing: 8, runSpacing: 8, children: [
         for (final o in options) PixelButton(label: o == current ? '[$o]' : o, color: o == current ? kSignal : kDim, onTap: () => setState(() => pick(o))),
       ]);
+
+  static const _small = TextStyle(fontSize: 8, color: kText, height: 2);
 
   @override
   Widget build(BuildContext context) {
@@ -114,24 +197,7 @@ class _SoundLabScreenState extends State<SoundLabScreen> {
         const SizedBox(height: 4),
         Text(_glow != null ? '${_glow!.name.toUpperCase()}: TOCANDO INTEIRA' : 'TOQUE AS NOTAS', style: TextStyle(fontSize: 8, color: _glow != null ? kSignal : kDim)),
         const SizedBox(height: 12),
-        Row(children: [
-          for (var k = 1; k <= 5; k++)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: Pressable(
-                  key: Key('sound-lab-note-$k'),
-                  onTap: () => _note(k),
-                  child: Container(
-                    height: 72,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: _glow != null ? kPanel : _noteColors[k - 1].withValues(alpha: 0.25), border: Border.all(color: _noteColors[k - 1], width: 3)),
-                    child: Text(book.notes[k - 1].name.toUpperCase(), style: TextStyle(fontSize: 10, color: _noteColors[k - 1])),
-                  ),
-                ),
-              ),
-            ),
-        ]),
+        NotePad(onNote: _note, enabled: _glow == null),
         const SizedBox(height: 8),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -140,23 +206,48 @@ class _SoundLabScreenState extends State<SoundLabScreen> {
           activeThumbColor: kSignal,
           title: const Text('MODO JOGO: RECONHECER AS CANÇÕES', style: TextStyle(fontSize: 8, color: kText)),
         ),
+        const SectionTitle('Canções'),
+        for (final s in book.songs)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(children: [SizedBox(width: 120, child: Text(s.name.toUpperCase(), style: _small)), Expanded(child: NoteRow(s.notes, size: 20))]),
+          ),
         const SectionTitle('Tocar direto'),
         Wrap(spacing: 8, runSpacing: 8, children: [
           PixelButton(label: 'Escala', onTap: () => playSoundLab(book, _instrument, _timbre, 'escala')),
           for (final s in book.songs) PixelButton(label: s.id, onTap: () => playSoundLab(book, _instrument, _timbre, s.id)),
           for (final s in book.songs) PixelButton(label: '${s.id} completa', color: kSignal, onTap: () => playSoundLab(book, _instrument, _timbre, '${s.id}_completa')),
+          PixelButton(label: 'Tempestade', color: kSignal, onTap: () => playSoundLab(book, _instrument, _timbre, 'tempestade')),
           PixelButton(label: 'Parar', color: kEssence, onTap: stopSounds),
         ]),
-        const SectionTitle('Sequências'),
-        for (final s in book.songs)
-          Text('${s.name.toUpperCase()}: ${s.notes.map((k) => book.notes[k - 1].name).join(' ').toUpperCase()}', style: const TextStyle(fontSize: 8, color: kText, height: 2)),
+        const SectionTitle('Sequência livre'),
+        const Text('NOMES (DO RE MI FA SOL LA SI, COM # OU B E A OITAVA: LA4, SIB5) OU 1 A 5; DURAÇÃO EM TEMPOS COM ":" (LA:2); "-" É PAUSA; BPM=90. DE SOL4 A SOL6.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+        const SizedBox(height: 6),
+        TextField(
+          key: const Key('sound-lab-free'),
+          controller: _free,
+          minLines: 2,
+          maxLines: 5,
+          style: const TextStyle(fontSize: 10, color: kText, height: 1.6),
+          decoration: const InputDecoration(filled: true, fillColor: kPanel, border: OutlineInputBorder(), hintText: 'sol mi sol mi re do:2', hintStyle: TextStyle(fontSize: 10, color: kDim)),
+        ),
+        if (_freeNote != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_freeNote!.toUpperCase(), style: const TextStyle(fontSize: 8, color: kEssence))),
+        const SizedBox(height: 8),
+        PixelButton(label: 'Tocar a sequência', color: kSignal, onTap: _playFree),
+        const SectionTitle('Referência'),
+        if (_refs.isEmpty)
+          const Text('NENHUMA GRAVAÇÃO NO APARELHO. PONHA EM DOCS/AUDIO/REFERENCIA E RODE TOOLS/AUDIO/ENVIAR_REFERENCIAS.SH.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8))
+        else
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final f in _refs) PixelButton(label: f.uri.pathSegments.last, color: kVeil, onTap: () => playSoundAsset(f.path, soundLabVolume.value)),
+          ]),
       ],
     ]);
   }
 }
 
-/// A pauta: cinco linhas, as últimas oito notas da esquerda para a direita, a altura de cada uma pela nota (Dó embaixo,
-/// Lá em cima). Com [glow], brilha (a canção certa).
+/// A pauta: cinco linhas e as últimas oito notas pelo símbolo do controle, a altura de cada uma pela nota (ação na linha
+/// de baixo, cima na de cima). Com [glow], brilha (a canção certa).
 class SoundStaff extends StatelessWidget {
   const SoundStaff({required this.played, required this.glow, super.key});
 
@@ -164,7 +255,7 @@ class SoundStaff extends StatelessWidget {
   final bool glow;
 
   @override
-  Widget build(BuildContext context) => SizedBox(height: 96, width: double.infinity, child: CustomPaint(key: const Key('sound-lab-staff'), painter: _StaffPainter(List.of(played), glow)));
+  Widget build(BuildContext context) => SizedBox(height: 120, width: double.infinity, child: CustomPaint(key: const Key('sound-lab-staff'), painter: _StaffPainter(List.of(played), glow)));
 }
 
 class _StaffPainter extends CustomPainter {
@@ -182,10 +273,12 @@ class _StaffPainter extends CustomPainter {
     }
     if (glow) c.drawRect(Offset.zero & size, Paint()..color = kSignal.withValues(alpha: 0.12));
     final step = size.width / 8;
+    final side = (gap * 1.3 / 8).floorToDouble() * 8;
     for (final (i, k) in played.indexed) {
-      final center = Offset(step * (i + 0.5), gap * (6 - k)); // Dó na linha de baixo, Lá na de cima
-      if (glow) c.drawCircle(center, gap * 0.75, Paint()..color = kSignal.withValues(alpha: 0.35));
-      c.drawRect(Rect.fromCenter(center: center, width: gap * 0.9, height: gap * 0.9), Paint()..color = _noteColors[k - 1]);
+      final center = Offset(step * (i + 0.5), gap * (6 - k));
+      if (glow) c.drawCircle(center, side * 0.8, Paint()..color = kSignal.withValues(alpha: 0.3));
+      c.drawRect(Rect.fromCenter(center: center, width: side + 6, height: side + 6), Paint()..color = kOutline);
+      paintNoteSymbol(c, Rect.fromCenter(center: center, width: side, height: side), k);
     }
   }
 

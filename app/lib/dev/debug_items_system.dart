@@ -110,7 +110,7 @@ List<DebugEntry> systemEntries(DebugEnv env) {
         DebugParam('inst', 'instrumento', options: [for (final i in kLabInstruments) DebugOption(i, i)], fallback: 'apito'),
         DebugParam('timbre', 'timbre', options: [for (final t in kLabTimbres) DebugOption(t, t)], fallback: 'oca'),
         DebugParam('som', 'som', options: [
-          for (final n in const ['do', 're', 'mi', 'sol', 'la', 'escala', 'chuva', 'calma', 'despertar', 'chuva_completa', 'calma_completa', 'despertar_completa']) DebugOption(n, n),
+          for (final n in const ['do', 're', 'mi', 'sol', 'la', 'escala', 'chuva', 'calma', 'despertar', 'chuva_completa', 'calma_completa', 'despertar_completa', 'tempestade']) DebugOption(n, n),
         ], fallback: 'escala'),
       ],
       run: (c) async {

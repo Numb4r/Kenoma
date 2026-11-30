@@ -1742,3 +1742,14 @@ timbre e o nome, e aprova as melodias.
   no modo jogo a sequência certa trava a entrada, a pauta brilha e a completa toca inteira. O som sai pelo canal
   `kenoma/sound` (`MediaPlayer` do Android, um por som), sem pacote novo. Os OGG ficam em `assets/debug/som/`, um link
   para `docs/audio`, e saem da build dos amigos com o debug (`docs/distribuicao.md`, seção 5).
+- **Etapa 1c** (depois de ouvir no celular): a versão completa encurtou para o tamanho do que Zelda toca depois da
+  sequência: ela uma vez, o bordão uma oitava abaixo da última nota e um final curto (as duas últimas notas de novo, mais
+  baixas, a última segurada), 5,6 a 8 s. A regra e os timbres foram para `cancoes.json`, lidos pelo script e pela síntese
+  do aparelho (`dev/lab_synth.dart`). Os controles viraram um controle de videogame (`ui/instrument/note_pad.dart`): a
+  cruz e o botão redondo de ação, a nota mais grave na ação e depois baixo, direita, esquerda e cima; a pauta e a lista
+  mostram as canções pelos mesmos símbolos, desenhados em código (setas de pixel e um anel, cores do Kenoma). O
+  laboratório ganhou a sequência livre (nomes ou números, duração em tempos, de sol4 a sol6, sintetizada no aparelho com o
+  acompanhamento das completas; o texto fica num arquivo dos documentos do app, fora do save) e a lista das gravações de
+  referência que `tools/audio/enviar_referencias.sh` põe na pasta do app no aparelho (nunca no git nem em APK). A Calma
+  nova (Sol Mi Sol Mi Ré Dó) está aprovada. `<timbre>_tempestade.ogg`: a harmonia pedida pelo dono (Ré m, Mi m, Fá, Mi m;
+  Si♭, Fá, Si♭, Lá m; Ré m) em 4 por 4, com melodia nossa em rajadas, baixo e arpejo de colcheias.

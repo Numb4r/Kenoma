@@ -48,6 +48,7 @@ void main() {
             for (final (k, n) in book.notes.indexed) '${t}_${k + 1}_${n.id}',
             '${t}_escala',
             for (final s in book.songs) ...['${t}_${s.id}', '${t}_${s.id}_completa'],
+            '${t}_tempestade',
           ])
             if (!File(soundLabAsset(i, name)).existsSync()) soundLabAsset(i, name),
     ];

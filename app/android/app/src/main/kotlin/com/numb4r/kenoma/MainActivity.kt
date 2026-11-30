@@ -36,11 +36,17 @@ class MainActivity : FlutterActivity() {
     // sobreporem; cada um se solta quando acaba. O `asset` responde ao Dart só quando o som termina.
     private val players = mutableMapOf<MediaPlayer, () -> Unit>()
 
-    private fun playAsset(asset: String, volume: Float, done: () -> Unit) {
+    // [path] começa com "/": um arquivo do aparelho (a sequência livre do laboratório, as gravações de referência);
+    // senão, um asset do APK.
+    private fun playAsset(path: String, volume: Float, done: () -> Unit) {
         val mp = MediaPlayer()
         try {
-            val key = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(asset)
-            assets.openFd(key).use { fd -> mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+            if (path.startsWith("/")) {
+                mp.setDataSource(path)
+            } else {
+                val key = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(path)
+                assets.openFd(key).use { fd -> mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+            }
             mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             mp.setVolume(volume, volume)
             mp.prepare()

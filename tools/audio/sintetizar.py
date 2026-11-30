@@ -5,8 +5,8 @@
 """0.31.0 · Apito de barro e ocarina por síntese (nada de sample).
 
 Gera, para cada instrumento (apito, ocarina) e cada timbre (oca, aerada, limpa): as cinco notas, a escala de ponta a
-ponta, a sequência curta de cada canção e a canção completa (<timbre>_<canção>_completa.ogg, 12 a 20 s, com a segunda voz
-no mesmo instrumento), em OGG, em docs/audio/<instrumento>/ com os mesmos nomes nas duas pastas. As notas e as sequências
+ponta, a sequência curta de cada canção, a canção completa (<timbre>_<canção>_completa.ogg, 5 a 8 s: a sequência uma vez
+com o bordão e um final curto) e a música da tempestade (<timbre>_tempestade.ogg), em OGG, em docs/audio/<instrumento>/ com os mesmos nomes nas duas pastas. As notas e as sequências
 curtas vêm de app/assets/data/cancoes.json (o jogo reconhece as canções pelo mesmo arquivo).
 
     uv run tools/audio/sintetizar.py            # gera tudo (precisa do ffmpeg com libvorbis)
@@ -34,66 +34,39 @@ NOTES = [(n["id"], n["hz"]) for n in _DATA["notes"]]
 # canções de Zelda), e nenhuma é o fim de outra (o jogo reconhece pela sequência das últimas notas).
 SONGS = {s["id"]: list(zip(s["notes"], s["durations"])) for s in _DATA["songs"]}
 
-# A pentatônica em três oitavas, para o arranjo (a melodia fica nas cinco notas, com uma ou outra nota acima no Despertar;
-# a segunda voz vai embaixo).
-_PENTA = {"C": -9, "D": -7, "E": -5, "G": -2, "A": 0}
-def hz(name):
-    """'C5' → 523,25 Hz (lá 440)."""
-    return 440.0 * 2 ** ((_PENTA[name[0]] + 12 * (int(name[1:]) - 4)) / 12)
-
-
-# As canções completas: (tempo de um tempo em s, melodia [(nota, tempos)], segunda voz [(nota, tempos)], volume da
-# melodia do começo ao fim). A sequência curta abre, vem uma resposta e uma variação, e o motivo fecha. Nota "-" é pausa.
-FULL = {
-    # Chuva, 70 bpm: o motivo (Lá Sol Lá Mi Ré Mi Dó); a resposta em pingos (notas repetidas); a variação um degrau abaixo;
-    # o motivo de novo, com o Dó longo. Embaixo, um Dó grave tocado a cada tempo, como gota no telhado.
-    "chuva": (0.70,
-              [("A5", .5), ("G5", .5), ("A5", 1), ("E5", .5), ("D5", .5), ("E5", 1), ("C5", 2),
-               ("E5", .25), ("E5", .25), ("E5", .5), ("G5", .5), ("A5", .5), ("G5", 1), ("-", .5),
-               ("D5", .25), ("D5", .25), ("D5", .5), ("C5", .5), ("D5", .5), ("E5", 1), ("-", .5),
-               ("G5", .5), ("E5", .5), ("G5", 1), ("D5", .5), ("C5", .5), ("D5", 1), ("A4", 2),
-               ("A5", .5), ("G5", .5), ("A5", 1), ("E5", .5), ("D5", .5), ("E5", 1), ("C5", 3)],
-              [("C4", 1)] * 6 + [("A3", 1)] * 6 + [("C4", 1)] * 2 + [("G3", 1)] * 4 + [("A3", 1)] * 2 + [("C4", 1)] * 3 + [("C4", 4)],
-              (0.85, 0.75)),
-    # Calma, ninar em 3: o motivo (Sol Mi Sol Mi Ré Dó) balançando longo-curto; a resposta um degrau acima (Lá Sol) que
-    # para no Ré, sem resolver; a variação ornada; o motivo de novo, mais lento no fim, assentando no Dó. Embaixo, o berço:
-    # Dó e Sol graves alternados, Lá e Mi na resposta.
-    "calma": (0.42,
-              [("G5", 2), ("E5", 1), ("G5", 2), ("E5", 1), ("D5", 1.5), ("C5", 1.5),
-               ("A5", 2), ("G5", 1), ("A5", 2), ("G5", 1), ("E5", 1.5), ("D5", 1.5),
-               ("G5", 1), ("A5", 1), ("E5", 1), ("G5", 2), ("E5", 1), ("D5", 1), ("E5", 1), ("D5", 1),
-               ("G5", 2), ("E5", 1), ("G5", 2), ("E5", 1.5), ("D5", 2), ("C5", 5)],
-              [("C4", 1.5), ("G4", 1.5)] * 3 + [("A3", 1.5), ("E4", 1.5)] * 3 + [("C4", 1.5), ("G4", 1.5)] * 2 + [("G3", 1.5), ("D4", 1.5)]
-              + [("C4", 1.5), ("G4", 1.5)] * 2 + [("C4", 1.5), ("G4", 2)] + [("C4", 5)],
-              (0.9, 0.6)),
-    # Despertar, crescente: o motivo (Dó Mi Ré Sol Mi Lá); o mesmo um degrau acima, até o Dó agudo; uma resposta que
-    # respira e a variação dela mais alta; o motivo de novo e a subida final que para no Ré agudo, aberta (sem voltar ao
-    # Dó). Embaixo, um pulso a cada tempo que sobe de baixo a cada frase (Dó, Ré, Mi, Sol).
-    "despertar": (0.52,
-                  [("C5", .5), ("E5", .5), ("D5", .5), ("G5", .5), ("E5", .5), ("A5", 1.5),
-                   ("D5", .5), ("G5", .5), ("E5", .5), ("A5", .5), ("G5", .5), ("C6", 1.5),
-                   ("G5", .5), ("E5", .5), ("G5", .5), ("A5", .5), ("G5", 1), ("E5", 1),
-                   ("A5", .5), ("G5", .5), ("A5", .5), ("C6", .5), ("A5", 1), ("G5", 1),
-                   ("C5", .5), ("E5", .5), ("D5", .5), ("G5", .5), ("E5", .5), ("A5", 1.5),
-                   ("G5", .5), ("A5", .5), ("C6", .5), ("D6", 3)],
-                  [("C4", 1)] * 4 + [("D4", 1)] * 4 + [("E4", 1)] * 4 + [("G4", 1)] * 4 + [("C4", 1)] * 4 + [("G4", 1)] * 2 + [("G4", 3)],
-                  (0.55, 1.0)),
-}
+# A regra da versão completa (0.31.0, etapa 1c): a sequência uma vez, com o bordão, e um final curto. O laboratório de som
+# usa a mesma regra para a sequência livre (lib/dev/lab_synth.dart).
+FULLR = _DATA["full"]
 
 # Timbre: harmônicos (amplitude relativa do 2º ao 5º), ar contínuo, ar no ataque, vibrato (Hz, cents, atraso s),
-# ataque e soltura (s), corpo no grave (reforço das notas baixas, 0..1).
-INSTR = {
-    "apito": {
-        "oca": dict(harm=[0.02, 0.10, 0.0, 0.03], air=0.010, chiff=0.18, vib=(5.6, 6, 0.08), atk=0.020, rel=0.06, body=0.0, lp=3500),
-        "aerada": dict(harm=[0.04, 0.03, 0.0, 0.0], air=0.060, chiff=0.35, vib=(5.6, 6, 0.08), atk=0.030, rel=0.06, body=0.0, lp=9000),
-        "limpa": dict(harm=[0.03, 0.01, 0.0, 0.0], air=0.002, chiff=0.08, vib=(5.6, 5, 0.08), atk=0.015, rel=0.05, body=0.0, lp=6000),
-    },
-    "ocarina": {
-        "oca": dict(harm=[0.05, 0.16, 0.02, 0.05], air=0.012, chiff=0.15, vib=(4.3, 9, 0.22), atk=0.045, rel=0.14, body=0.35, lp=3000),
-        "aerada": dict(harm=[0.09, 0.07, 0.02, 0.01], air=0.050, chiff=0.30, vib=(4.3, 9, 0.22), atk=0.050, rel=0.14, body=0.35, lp=8000),
-        "limpa": dict(harm=[0.07, 0.05, 0.01, 0.0], air=0.004, chiff=0.08, vib=(4.3, 8, 0.22), atk=0.040, rel=0.12, body=0.35, lp=5000),
-    },
-}
+# ataque e soltura (s), corpo no grave (reforço das notas baixas, 0..1), passa-baixa (Hz).
+INSTR = _DATA["instruments"]
+
+_SEMI = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+
+
+def hz(name):
+    """'C5' → 523,25 Hz, 'Bb4', 'F#5' (lá 440)."""
+    k = _SEMI[name[0]] + (1 if "#" in name else -1 if "b" in name[1:] else 0)
+    return 440.0 * 2 ** ((k - 9 + 12 * (int(name.lstrip("ABCDEFG#b")) - 4)) / 12)
+
+
+# A música da tempestade (pedido do dono, etapa 1c): a harmonia dele (parte A: Ré m, Mi m, Fá, Mi m; parte B: Si♭, Fá, Si♭,
+# Lá m; volta a Ré m), em 4 por 4. A melodia é nossa, em rajadas: cada compasso sobe ou cai por notas do acorde. Embaixo, o
+# baixo na fundamental (tempos 1 e 3) e um arpejo de colcheias, como chuva.
+STORM_BEAT = 0.42
+STORM_BARS = [
+    ("Dm", [("A5", 2), ("G5", 1), ("F5", 1)]),
+    ("Em", [("E5", 1), ("G5", 1), ("B5", 2)]),
+    ("F", [("C6", 2), ("A5", 1), ("F5", 1)]),
+    ("Em", [("G5", 2), ("E5", 1), ("B4", 1)]),
+    ("Bb", [("D5", 1), ("F5", 1), ("Bb5", 2)]),
+    ("F", [("A5", 3), ("C6", 1)]),
+    ("Bb", [("D6", 2), ("C6", 1), ("Bb5", 1)]),
+    ("Am", [("A5", 1), ("E5", 1), ("C6", 2)]),
+    ("Dm", [("A5", 0.5), ("F5", 0.5), ("D5", 3)]),
+]
+CHORDS = {"Dm": ("D", "F", "A"), "Em": ("E", "G", "B"), "F": ("F", "A", "C"), "Bb": ("Bb", "D", "F"), "Am": ("A", "C", "E")}
 
 
 def bandnoise(n, lo, hi, rng):
@@ -130,44 +103,75 @@ def tone(freq, dur, p, seed):
     return sosfilt(sos, x)
 
 
+def place(out, x, at):
+    s = int(at * SR)
+    if s < len(out):
+        out[s:s + len(x)] += x[: len(out) - s]
+
+
 def sequence(steps, p, seed, gap=0.04):
     """Notas em sequência (nota 1..5, duração); cada nota começa quando a anterior solta."""
-    total = sum(d + gap for _, d in steps) + 0.5
-    out = np.zeros(int(total * SR))
+    out = np.zeros(int((sum(d + gap for _, d in steps) + 0.5) * SR))
     at = 0.0
     for i, (k, d) in enumerate(steps):
-        x = tone(NOTES[k - 1][1], d, p, seed + i)
-        s = int(at * SR)
-        out[s:s + len(x)] += x[: len(out) - s]
+        place(out, tone(NOTES[k - 1][1], d, p, seed + i), at)
         at += d + gap
     return out
 
 
-def voice(steps, beat, p, seed, level=(1.0, 1.0), gap=0.03):
-    """Uma voz do arranjo: [(nota, tempos)], cada uma soltando antes da próxima; o volume vai de level[0] a level[1]."""
-    total = sum(b for _, b in steps) * beat
-    out = np.zeros(int((total + 1.0) * SR))
+def full_version(melody, p, seed, gap=0.04):
+    """A versão completa de uma sequência [(Hz, s)]: ela uma vez; o final curto (as duas últimas notas de novo, em
+    echo_level, a última segurada hold_s a mais); por baixo, o bordão uma oitava abaixo da última nota, tocado a cada
+    drone_every_s e segurado até o fim. A mesma regra do laboratório (lib/dev/lab_synth.dart)."""
+    r = FULLR
+    ending = [(f, d) for f, d in melody[-2:]]
+    ending[-1] = (ending[-1][0], ending[-1][1] + r["hold_s"])
+    total = sum(d + gap for _, d in melody) + r["gap_s"] + sum(d + gap for _, d in ending)
+    out = np.zeros(int((total + 0.35) * SR))
     at = 0.0
-    for i, (name, b) in enumerate(steps):
-        d = b * beat
-        if name != "-":
-            x = tone(hz(name), max(d - gap, 0.05), p, seed + i) * (level[0] + (level[1] - level[0]) * at / total)
-            s = int(at * SR)
-            out[s:s + len(x)] += x[: len(out) - s]
-        at += d
+    for i, (f, d) in enumerate(melody):
+        place(out, tone(f, d, p, seed + i), at)
+        at += d + gap
+    at += r["gap_s"]
+    for i, (f, d) in enumerate(ending):
+        place(out, tone(f, d, p, seed + 50 + i) * r["echo_level"], at)
+        at += d + gap
+    drone, t, i = melody[-1][0] / 2, 0.0, 0
+    while t < total - 0.1:
+        d = min(r["drone_every_s"], total - t)
+        place(out, tone(drone, d, p, seed + 100 + i) * r["drone_level"], t)
+        t, i = t + d, i + 1
     return out
 
 
-def full_song(song, p, seed):
-    beat, melody, second, level = FULL[song]
-    a, b = voice(melody, beat, p, seed, level), voice(second, beat, p, seed + 300, (0.32, 0.32))
-    n = max(len(a), len(b))
-    return np.pad(a, (0, n - len(a))) + np.pad(b, (0, n - len(b)))
+def storm(p, seed):
+    """A música da tempestade (STORM_BARS): melodia, baixo nos tempos 1 e 3, arpejo de colcheias."""
+    bar = 4 * STORM_BEAT
+    out = np.zeros(int((len(STORM_BARS) * bar + 1.5) * SR))
+    for b, (chord, melody) in enumerate(STORM_BARS):
+        t0, last = b * bar, b == len(STORM_BARS) - 1
+        at = t0
+        for i, (name, beats) in enumerate(melody):
+            d = beats * STORM_BEAT
+            place(out, tone(hz(name), d - 0.03 + (0.8 if last and i == len(melody) - 1 else 0), p, seed + 10 * b + i), at)
+            at += d
+        root, third, fifth = CHORDS[chord]
+        low = 2 if root in ("Bb", "A") else 3
+        if last:
+            place(out, tone(hz(f"{root}{low}"), bar + 0.6, p, seed + 500 + b) * 0.36, t0)
+        else:
+            for k in range(2):
+                place(out, tone(hz(f"{root}{low}"), 2 * STORM_BEAT - 0.04, p, seed + 500 + 2 * b + k) * 0.36, t0 + 2 * k * STORM_BEAT)
+        arp = [f"{root}4", f"{fifth}4", f"{third}5" if third in ("C", "D") else f"{third}4", f"{fifth}4"] * (1 if last else 2)
+        for k, name in enumerate(arp):
+            place(out, tone(hz(name), STORM_BEAT / 2 - 0.02, p, seed + 700 + 8 * b + k) * 0.17, t0 + k * STORM_BEAT / 2)
+    return out
 
 
 def write_ogg(path, x, gain):
     path.parent.mkdir(parents=True, exist_ok=True)
-    y = np.clip(x * gain, -1, 1)
+    gain = min(gain, 0.95 / (np.abs(x).max() + 1e-9))  # com o bordão ou o arpejo, nunca passa de 0,95: sem distorção
+    y = x * gain
     with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
         wavfile.write(tmp.name, SR, (y * 32767).astype(np.int16))
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp.name, "-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", str(path)], check=True)
@@ -183,7 +187,8 @@ def generate():
                 renders[f"{var}_{k}_{name}"] = tone(f, 0.55, p, seed + 50 + k)
             for song, steps in SONGS.items():
                 renders[f"{var}_{song}"] = sequence(steps, p, seed + 100)
-                renders[f"{var}_{song}_completa"] = full_song(song, p, seed + 200)
+                renders[f"{var}_{song}_completa"] = full_version([(NOTES[k - 1][1], d) for k, d in steps], p, seed + 200)
+            renders[f"{var}_tempestade"] = storm(p, seed + 900)
             gain = 0.7 / np.abs(renders[f"{var}_escala"]).max()  # um ganho por timbre: as notas ficam comparáveis
             for name, x in renders.items():
                 write_ogg(ROOT / "docs" / "audio" / inst / f"{name}.ogg", x, gain)

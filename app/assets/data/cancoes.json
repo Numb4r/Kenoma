@@ -1,5 +1,5 @@
 {
-  "_doc": "0.31.0 (etapa 1, aguardando aprovação): as cinco notas do instrumento (pentatônica maior, C5 a A5) e a sequência curta de cada canção, nota 1 a 5 e a duração em segundos de cada uma. O jogo reconhece a canção quando a sequência aparece no fim do que foi tocado. tools/audio/sintetizar.py lê este arquivo; a versão completa de cada canção é arranjo do script.",
+  "_doc": "0.31.0 (etapa 1c, aguardando aprovação): as cinco notas do instrumento (pentatônica maior, C5 a A5) e a sequência curta de cada canção, nota 1 a 5 e a duração em segundos de cada uma. O jogo reconhece a canção quando a sequência aparece no fim do que foi tocado. 'full' é a regra da versão completa (a sequência uma vez, com o bordão uma oitava abaixo da última nota, e o final curto: as duas últimas notas de novo, mais baixas, a última segurada). 'instruments' são os timbres da síntese. tools/audio/sintetizar.py e o laboratório de som do debug leem este arquivo.",
   "notes": [
     {"id": "do", "name": "Dó", "hz": 523.25},
     {"id": "re", "name": "Ré", "hz": 587.33},
@@ -8,8 +8,96 @@
     {"id": "la", "name": "Lá", "hz": 880.0}
   ],
   "songs": [
-    {"id": "chuva", "name": "Canção da Chuva", "notes": [5, 4, 5, 3, 2, 3, 1], "durations": [0.55, 0.35, 0.7, 0.55, 0.35, 0.7, 1.2]},
-    {"id": "calma", "name": "Canção da Calma", "notes": [4, 3, 4, 3, 2, 1], "durations": [0.6, 0.3, 0.6, 0.3, 0.6, 1.2]},
-    {"id": "despertar", "name": "Canção do Despertar", "notes": [1, 3, 2, 4, 3, 5], "durations": [0.3, 0.3, 0.3, 0.3, 0.3, 1.1]}
-  ]
+    {
+      "id": "chuva",
+      "name": "Canção da Chuva",
+      "notes": [5, 4, 5, 3, 2, 3, 1],
+      "durations": [0.55, 0.35, 0.7, 0.55, 0.35, 0.7, 1.2]
+    },
+    {
+      "id": "calma",
+      "name": "Canção da Calma",
+      "notes": [4, 3, 4, 3, 2, 1],
+      "durations": [0.6, 0.3, 0.6, 0.3, 0.6, 1.2]
+    },
+    {
+      "id": "despertar",
+      "name": "Canção do Despertar",
+      "notes": [1, 3, 2, 4, 3, 5],
+      "durations": [0.3, 0.3, 0.3, 0.3, 0.3, 1.1]
+    }
+  ],
+  "full": {
+    "gap_s": 0.25,
+    "echo_level": 0.55,
+    "hold_s": 0.7,
+    "drone_level": 0.3,
+    "drone_every_s": 1.2
+  },
+  "instruments": {
+    "apito": {
+      "oca": {
+        "harm": [0.02, 0.1, 0.0, 0.03],
+        "air": 0.01,
+        "chiff": 0.18,
+        "vib": [5.6, 6, 0.08],
+        "atk": 0.02,
+        "rel": 0.06,
+        "body": 0.0,
+        "lp": 3500
+      },
+      "aerada": {
+        "harm": [0.04, 0.03, 0.0, 0.0],
+        "air": 0.06,
+        "chiff": 0.35,
+        "vib": [5.6, 6, 0.08],
+        "atk": 0.03,
+        "rel": 0.06,
+        "body": 0.0,
+        "lp": 9000
+      },
+      "limpa": {
+        "harm": [0.03, 0.01, 0.0, 0.0],
+        "air": 0.002,
+        "chiff": 0.08,
+        "vib": [5.6, 5, 0.08],
+        "atk": 0.015,
+        "rel": 0.05,
+        "body": 0.0,
+        "lp": 6000
+      }
+    },
+    "ocarina": {
+      "oca": {
+        "harm": [0.05, 0.16, 0.02, 0.05],
+        "air": 0.012,
+        "chiff": 0.15,
+        "vib": [4.3, 9, 0.22],
+        "atk": 0.045,
+        "rel": 0.14,
+        "body": 0.35,
+        "lp": 3000
+      },
+      "aerada": {
+        "harm": [0.09, 0.07, 0.02, 0.01],
+        "air": 0.05,
+        "chiff": 0.3,
+        "vib": [4.3, 9, 0.22],
+        "atk": 0.05,
+        "rel": 0.14,
+        "body": 0.35,
+        "lp": 8000
+      },
+      "limpa": {
+        "harm": [0.07, 0.05, 0.01, 0.0],
+        "air": 0.004,
+        "chiff": 0.08,
+        "vib": [4.3, 8, 0.22],
+        "atk": 0.04,
+        "rel": 0.12,
+        "body": 0.35,
+        "lp": 5000
+      }
+    }
+  }
 }

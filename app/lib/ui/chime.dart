@@ -38,7 +38,7 @@ Future<void> playThunder(double distanceM) async {
   }
 }
 
-/// 0.31.0: toca o OGG [asset] do APK no [volume] (0 a 1) e termina quando o som acaba (ou é parado por [stopSounds]).
+/// 0.31.0: toca o OGG [asset] do APK (ou, se começar com `/`, o arquivo do aparelho nesse caminho) no [volume] (0 a 1) e termina quando o som acaba (ou é parado por [stopSounds]).
 /// Não olha o [kSoundVolume] nem o [soundOn]: quem chama decide (o laboratório de som do debug toca sempre). Sem o canal
 /// (testes, outras plataformas) termina na hora.
 Future<void> playSoundAsset(String asset, double volume) async {
