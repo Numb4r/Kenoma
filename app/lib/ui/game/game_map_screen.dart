@@ -139,6 +139,7 @@ import '../../patrol/patrol_controller.dart';
 import '../patrol/patrol_hooks.dart';
 import '../system_bars.dart';
 import '../kit.dart';
+import '../game_notice.dart' show NoticeKind, NoticeLine;
 
 /// O mapa do jogo (M5): o Conjurador anda com o GPS e a câmera o segue, com a Aura no chão. A câmera
 /// nunca sai do Conjurador: arrastar com um dedo gira o mapa e a pinça dá zoom numa faixa de jogo.
@@ -280,6 +281,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   int _pointers = 0;
   StreamSubscription<double>? _headingSub;
   String? _toastText;
+  NoticeKind _toastKind = NoticeKind.info;
   Timer? _toastTimer;
   bool _busy = false;
   final _touch = TouchGesture();
@@ -312,7 +314,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     soundOn.value = r.session.state.settingOr(kSoundSetting, true);
     final u = c.update(r.game.playerLat, r.game.playerLon, tools.clock.nowUtc);
     if (u.changed) setState(() {});
-    if (u.notice != null) _toast(u.notice!, seconds: 5);
+    if (u.notice != null) _toast(u.notice!, NoticeKind.info, seconds: 5);
   }
 
   /// As células z17 visitadas: só o caminho real, sem o simulador e sem dirigir.
@@ -344,7 +346,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   /// Um Eco Brilhante apareceu: som curto e aviso.
   void _onShiny(WorldSpawn eco) {
     unawaited(playChime());
-    _toast('Um Eco Brilhante apareceu por perto!', seconds: 4);
+    _toast('Um Eco Brilhante apareceu por perto!', NoticeKind.info, seconds: 4);
   }
 
   late final Notifier _notifier = widget.notifier ?? LocalNotifier();
@@ -400,10 +402,10 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final news = tickCollectors(st, r.data.craft,
         hereAt: (lat, lon, t) => r.world.here(lat, lon, t, waterSearchM: 0), lat: r.game.playerLat, lon: r.game.playerLon, now: now, dtS: 10);
     for (final v in news.belt) {
-      _toast(vesselFullText(v, r.data.craft));
+      _toast(vesselFullText(v, r.data.craft), NoticeKind.info);
     }
     for (final v in news.planted) {
-      _toast('Plantado: ${vesselFullText(v, r.data.craft)}');
+      _toast('Plantado: ${vesselFullText(v, r.data.craft)}', NoticeKind.success);
     }
   }
 
@@ -423,8 +425,8 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final st = r.session.state;
     final d = metersBetween(r.game.playerLat, r.game.playerLon, v.lat, v.lon);
     final what = v.content == null ? r.data.craft.items[v.kind]?.agree('vazio', 'vazia') ?? 'vazio' : '${r.data.itemName(v.content!)}, ${v.quality.phrase}';
-    if (!harvest(st, v, d, r.world.touchRangeM, r.data.craft, tools.clock.nowUtc)) return _toast('Coletor a ${d.round()} m ($what): chegue perto para colher');
-    _toast(v.place == VesselPlace.belt ? 'Colhido para o cinto: $what' : 'Colhido para a bolsa: $what');
+    if (!harvest(st, v, d, r.world.touchRangeM, r.data.craft, tools.clock.nowUtc)) return _toast('Coletor a ${d.round()} m ($what): chegue perto para colher', NoticeKind.alert);
+    _toast(v.place == VesselPlace.belt ? 'Colhido para o cinto: $what' : 'Colhido para a bolsa: $what', NoticeKind.collect);
   }
 
   /// 0.24.2: o toque que não pegou Eco nem material vai para o mapa (ponto de ônibus, banca, árvore, poste, placa, bando,
@@ -456,7 +458,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final now = tools.clock.nowUtc;
     if (now - _bagFullToastUtc < 20) return; // a Fagulha na Aura tenta a cada quadro
     _bagFullToastUtc = now;
-    _toast('Bolsa cheia. Destile, descarte ou fabrique para abrir espaço.');
+    _toast('Bolsa cheia. Destile, descarte ou fabrique para abrir espaço.', NoticeKind.alert);
   }
 
   /// O Rádio do Véu mora no app Rotas; no mapa, cada fala nova sai uma vez no aviso.
@@ -464,7 +466,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final line = r.travel.radioLine(now)?.text;
     if (line == null || line == _radioSaid) return;
     _radioSaid = line;
-    _toast('Rádio do Véu: $line', seconds: 6);
+    _toast('Rádio do Véu: $line', NoticeKind.info, seconds: 6);
   }
 
   /// Um passo das camadas do mapa. Na primeira vez no piso, o Familiar comenta (o `setting` não deixa repetir).
@@ -518,7 +520,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
         _stepsIn = 30;
         final tracker = StepTracker(state: st, balance: r.data.steps, read: const DeviceSensors().readSteps, nowUtc: () => tools.clock.nowUtc);
         unawaited(tracker.sync(r.data.schedule.select(now).epoch).then((n) {
-          if (n > 0 && mounted) _toast('+$n ${n == 1 ? 'Fagulha' : 'Fagulhas'} pelos seus passos');
+          if (n > 0 && mounted) _toast('+$n ${n == 1 ? 'Fagulha' : 'Fagulhas'} pelos seus passos', NoticeKind.collect);
         }));
       }
     } catch (_) {
@@ -628,11 +630,15 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     _headingSub = (widget.headingSource ?? const CompassHeadingSource()).headings.listen(game.setHeading);
   }
 
-  /// Aviso curto no alto da tela ("+1 Pó de Essência de Fogo").
-  void _toast(String message, {int seconds = 2}) {
+  /// Aviso curto no alto da tela ("+1 Pó de Essência de Fogo"). 0.30.4: o aro do [kind], como no painel de aviso; a
+  /// coleta de recurso ([NoticeKind.collect]) continua laranja.
+  void _toast(String message, NoticeKind kind, {int seconds = 2}) {
     if (!mounted) return;
     _toastTimer?.cancel();
-    setState(() => _toastText = message);
+    setState(() {
+      _toastText = message;
+      _toastKind = kind;
+    });
     _toastTimer = Timer(Duration(seconds: seconds), () {
       if (mounted) setState(() => _toastText = null);
     });
@@ -662,14 +668,14 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final now = tools.clock.nowUtc;
     if (state.markOf(eco.uid) != null) {
       state.removeMark(GameState.uidKey(eco.uid));
-      _toast('Marcação solta');
+      _toast('Marcação solta', NoticeKind.info);
     } else if (!r.world.inTouchRange(eco)) {
-      _toast('Longe demais para prender o sinal (a ${r.world.distanceM(eco).round()} m)');
+      _toast('Longe demais para prender o sinal (a ${r.world.distanceM(eco).round()} m)', NoticeKind.alert);
     } else if (state.addMark(Mark.of(eco, nowUtc: now, durationS: state.balance.markDurationS), now)) {
       HapticFeedback.mediumImpact();
-      _toast('Sinal preso por ${state.balance.markDurationS ~/ 60} min');
+      _toast('Sinal preso por ${state.balance.markDurationS ~/ 60} min', NoticeKind.success);
     } else {
-      _toast('Limite de ${countText(state.balance.markMax, 'marcação')}. Solte uma com toque longo');
+      _toast('Limite de ${countText(state.balance.markMax, 'marcação')}. Solte uma com toque longo', NoticeKind.alert);
     }
   }
 
@@ -679,12 +685,12 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final (lat, lon) = tileFractionToLatLon(x, y, biomeZoom);
     tools.setPickTeleport(false);
     unawaited(tools.setUseSimulator(true).then((_) => tools.simulator.teleport(lat, lon)));
-    _toast('Simulador em ${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}');
+    _toast('Simulador em ${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}', NoticeKind.info);
   }
 
   /// 0.29.0: a porta do Véu. A até 40 m da casa, a costura se abre e o Conjurador entra no lote; mais longe, o aviso.
   Future<void> _tapDoor(_Ready r, Offset door) async {
-    if (!canEnterLot(r.session.state, r.world.playerX, r.world.playerY)) return _toast(r.data.home.text('lot_door_far'));
+    if (!canEnterLot(r.session.state, r.world.playerX, r.world.playerY)) return _toast(r.data.home.text('lot_door_far'), NoticeKind.alert);
     await _openLot(r, doorX: door.dx);
   }
 
@@ -707,7 +713,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final (cellX, cellY) = r.game.cellAt(at);
     final fx = tools.force.takeTapEffect(); // debug: o efeito de clima escolhido acontece onde o dedo tocou
     if (fx != null) {
-      if (!(_climate?.world.debugTrigger(fx, cellX, cellY, tools.clock.nowUtc) ?? false)) _toast('Nenhum clima tem o efeito $fx');
+      if (!(_climate?.world.debugTrigger(fx, cellX, cellY, tools.clock.nowUtc) ?? false)) _toast('Nenhum clima tem o efeito $fx', NoticeKind.info);
       return;
     }
     if (r.travel.tapCell(cellX, cellY) || r.travel.quiet) return; // escolheu o destino, ou o mundo está calado
@@ -719,9 +725,9 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       case TouchResult.collected:
         break; // o aviso já saiu do WorldView
       case TouchResult.auto:
-        _toast(r.world.canReach(spawn) ? 'A Aura pega sozinha' : 'Entre na Aura para pegar a Fagulha (a ${r.world.distanceM(spawn).round()} m)');
+        r.world.canReach(spawn) ? _toast('A Aura pega sozinha', NoticeKind.info) : _toast('Entre na Aura para pegar a Fagulha (a ${r.world.distanceM(spawn).round()} m)', NoticeKind.alert);
       case TouchResult.tooFar:
-        _toast('a ${r.world.distanceM(spawn).round()} m');
+        _toast('a ${r.world.distanceM(spawn).round()} m', NoticeKind.alert);
       case TouchResult.encounter:
         r.game.fx.hop(spawn.uid); // o Eco dá um pulo na hora, enquanto a folha sobe
         await _startEncounter(spawn);
@@ -775,7 +781,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     for (final uid in [..._majorsShown]) {
       if (live.contains(uid)) continue;
       _majorsShown.remove(uid);
-      if (!world.state.isDone(uid)) _toast(data.notice('map.major_fled'), seconds: 4);
+      if (!world.state.isDone(uid)) _toast(data.notice('map.major_fled'), NoticeKind.alert, seconds: 4);
     }
     return out;
   }
@@ -783,7 +789,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   /// O Arquétipo sumiu depois dos segundos dele: a animação de fuga e o aviso.
   void _archetypeGone(GameMapGame game, GameData data, WorldSpawn s) {
     game.fx.exit(s, tuned: false, facingLeft: game.facingLeftOfEco(s.uid));
-    _toast(data.notice('map.archetype_gone'), seconds: 3);
+    _toast(data.notice('map.archetype_gone'), NoticeKind.info, seconds: 3);
   }
 
   /// Tocou no Arquétipo: nada de sintonia nem ritual. Fica visto no Bestiário (com o retrato de 128 e o Lore curto), o
@@ -799,7 +805,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     _highTiers?.dismiss(s.uid);
     r.world.remove(s);
     r.game.fx.exit(s, tuned: false, facingLeft: r.game.facingLeftOfEco(s.uid));
-    _toast('${r.data.species(s.entryId)?.name ?? s.entryId}: visto no Bestiário', seconds: 4);
+    _toast('${r.data.species(s.entryId)?.name ?? s.entryId}: visto no Bestiário', NoticeKind.success, seconds: 4);
   }
 
   /// Abre o ritual do Eco que não responde à sintonia (a até 30 m).
@@ -952,7 +958,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     // 0.24.1: a bolsa nunca passa do limite. Todo item que entra passa por aqui; o que não cabe é recusado com aviso.
     session.state.accept = (key, n) {
       final ok = acceptable(session.state, data.craft, tools.clock.nowUtc, key, n);
-      if (ok < n && mounted) _toast('Bolsa cheia: ${n - ok} × ${data.itemName(parseStack(key).id)} ${n - ok == 1 ? 'ficou' : 'ficaram'} de fora');
+      if (ok < n && mounted) _toast('Bolsa cheia: ${n - ok} × ${data.itemName(parseStack(key).id)} ${n - ok == 1 ? 'ficou' : 'ficaram'} de fora', NoticeKind.alert);
       return ok;
     };
     session.onSeen = tools.clock.raiseFloor;
@@ -1046,7 +1052,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     game.styleAdvisor.alreadySuggested = session.state.setting(kSimpleSuggestedSetting);
     game.onSuggestSimple = () {
       session.state.setSetting(kSimpleSuggestedSetting, true);
-      _toast('O mapa está pesado neste celular. Em Ajustes, os gráficos Simplificado são mais leves e poupam bateria.', seconds: 8);
+      _toast('O mapa está pesado neste celular. Em Ajustes, os gráficos Simplificado são mais leves e poupam bateria.', NoticeKind.info, seconds: 8);
     };
     final layers = await openMapLayers(
       assets: assets,
@@ -1365,7 +1371,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     unawaited(_climate!.loadEvents().then((_) => game.matchUtc = _climate!.matchUtc));
     game.climateFx
       .onThunder = _scheduleThunder;
-    session.state.onNotice = _toast;
+    session.state.onNotice = (m) => _toast(m, NoticeKind.info); // mensagem nova, pedido pronto: só informam
     session.state.ensureDaily(data.forum, data.schedule.select(tools.clock.nowUtc).epoch.id, localDay(tools.clock.nowUtc));
     _storyTimer = Timer.periodic(const Duration(seconds: 1), (_) => _storyTick());
     if (session.state.setting('follow_heading')) {
@@ -1394,7 +1400,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     await artF;
     if (!mounted) return 'fechado';
     _ready = _Ready(assets, game, tracker, sub, data, session, world, layers, travel);
-    if (tools.pickTeleport) _toast('Toque longo no mapa: o simulador vai até lá', seconds: 5);
+    if (tools.pickTeleport) _toast('Toque longo no mapa: o simulador vai até lá', NoticeKind.info, seconds: 5);
     _progress.value = 1;
     _revealAfterFrames(game);
     travel.addListener(() => _onTravel(_ready!));
@@ -1406,7 +1412,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(ShaMemo.current?.save());
       final note = session.loadNote;
-      if (note != null) _toast(note, seconds: 8);
+      if (note != null) _toast(note, note.contains('corrompid') ? NoticeKind.alert : NoticeKind.info, seconds: 8); // o save corrompido alerta; a migração só informa
       unawaited(_patrol?.sync());
       unawaited(_checkActiveRides());
       _ensureAccess();
@@ -1656,9 +1662,9 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     if (p == null && ++_rainbowJumpTries < 5) return;
     tools.force.rainbowJumpPending = false;
     _rainbowJumpTries = 0;
-    if (p == null) return _toast('Nenhum arco-íris ativo por perto', seconds: 3);
+    if (p == null) return _toast('Nenhum arco-íris ativo por perto', NoticeKind.info, seconds: 3);
     tools.simulator.teleport(p.$1, p.$2);
-    _toast('No pé do arco-íris', seconds: 3);
+    _toast('No pé do arco-íris', NoticeKind.info, seconds: 3);
   }
 
   /// Debug: o pé do arco-íris ativo mais perto do Conjurador (latitude, longitude), ou `null`.
@@ -1698,7 +1704,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   void _pulse(_Ready r) {
     final out = r.world.radar(tools.clock.nowUtc);
     HapticFeedback.lightImpact();
-    _toast(radarSummary(out), seconds: 3);
+    _toast(radarSummary(out), NoticeKind.info, seconds: 3);
   }
 
   /// O atalho da viagem na faixa acima do celular: o que está acontecendo, em poucas letras. `null`: nenhuma viagem.
@@ -1891,7 +1897,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
                       Container(
                         key: const Key('hud-toast'),
                         padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(color: kOutline.withValues(alpha: 0.9), border: Border.all(color: kEssence, width: 2)),
+                        decoration: BoxDecoration(color: kOutline.withValues(alpha: 0.9), border: Border.all(color: _toastKind.line, width: 2)),
                         child: Text(_toastText!.toUpperCase(), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 8, color: kText, height: 1.4)),
                       ),
                   ]),

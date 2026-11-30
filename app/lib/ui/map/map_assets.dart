@@ -3,6 +3,7 @@
 /// do jogo.
 library;
 
+import '../../core/notice_kind.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:isolate';
@@ -167,7 +168,7 @@ WorldView worldViewFor({
   required String Function(int cx, int cy, int t) weatherAt,
   ClimateWorld? climate,
   DebugForce? force,
-  void Function(String message)? onMessage,
+  void Function(String message, NoticeKind kind)? onMessage,
   bool Function()? personalHidden,
   MapAbilities Function()? abilities,
 }) {
@@ -239,7 +240,7 @@ Future<MapLayers> openMapLayers({
   required int Function() nowUtc,
   required int Function() realNowUtc,
   required String Function() baseUrl,
-  void Function(String message)? onNotice,
+  void Function(String message, NoticeKind kind)? onNotice,
   RegionConfirm? confirm,
   PostForm post = httpPostForm,
 }) async {

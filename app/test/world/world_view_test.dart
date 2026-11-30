@@ -27,7 +27,7 @@ void main() {
       viewM: 120,
       itemName: (id) => id,
       street: loadStreetBalance(),
-      onMessage: msgs.add,
+      onMessage: (m, _) => msgs.add(m),
     );
     return (view, state, msgs);
   }
@@ -181,7 +181,7 @@ void main() {
         viewM: 120,
         itemName: (id) => id,
         street: loadStreetBalance(),
-        onMessage: msgs.add,
+        onMessage: (m, _) => msgs.add(m),
       )..sandbox = () => true;
       v.refresh(lat: hit.$1, lon: hit.$2, tUtc: t0);
       expect(state.count(hit.$3.entryId), 0, reason: 'GPS simulado sem recompensa: nada entra na Bolsa');

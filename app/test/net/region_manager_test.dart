@@ -101,7 +101,7 @@ class _Rig {
       fetch: server.fetch,
       get: server.get,
       publicKeyHex: fx == _fx ? _pub : File('$fx/region_pub.hex').readAsStringSync().trim(),
-      onNotice: notices.add,
+      onNotice: (m, _) => notices.add(m),
       confirm: confirm,
     );
   }

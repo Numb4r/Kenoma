@@ -32,6 +32,7 @@ import '../craft/ui_art.dart';
 import '../sprites/map_style.dart' show ipeStamp;
 import 'game_map_game.dart';
 import 'touch_fx.dart';
+import '../game_notice.dart' show NoticeKind;
 
 class MapTouchDeps {
   const MapTouchDeps({
@@ -52,7 +53,7 @@ class MapTouchDeps {
   final GameMapGame game;
   final int Function() nowUtc;
   final double speedMps;
-  final void Function(String) toast;
+  final void Function(String, NoticeKind) toast;
   final ClimateWorld? climate;
   final VisualMap? visual;
 }
@@ -62,7 +63,7 @@ Future<void> handleMapTouch(BuildContext context, TouchHit h, MapTouchDeps d) as
   final (lat, lon) = tileFractionToLatLon(h.x, h.y, biomeZoom);
   final dist = metersBetween(d.game.playerLat, d.game.playerLon, lat, lon);
   if (!canTouch(dist, d.speedMps, d.data.patrol.walkMaxMps, b)) {
-    d.toast(dist > b.touchM ? 'A ${dist.round()} m: chegue perto' : 'Só a pé');
+    d.toast(dist > b.touchM ? 'A ${dist.round()} m: chegue perto' : 'Só a pé', NoticeKind.alert);
     return;
   }
   final day = localDay(now);
@@ -118,9 +119,9 @@ Future<void> handleMapTouch(BuildContext context, TouchHit h, MapTouchDeps d) as
       if (f != null) d.game.flocks.takeOff(f, d.game.playerX, d.game.playerY, metersPerCell(lat));
       if (give(TouchKind.flock, 'item.feather', b.featherChance)) {
         d.game.touchFx.add(TouchFx('fx_feather', h.x, h.y, t, fall: 18, life: 1.6));
-        d.toast(n('map.feather_drop'));
+        d.toast(n('map.feather_drop'), NoticeKind.collect);
       } else if (!s.touches.canReward(TouchKind.flock, day, b)) {
-        d.toast(n('map.limit_feather'));
+        d.toast(n('map.limit_feather'), NoticeKind.alert);
       }
     case TouchKind.tree:
       d.game.swayTree(h.x, h.y); // a copa balança em todo toque, com folha ou sem
@@ -129,34 +130,34 @@ Future<void> handleMapTouch(BuildContext context, TouchHit h, MapTouchDeps d) as
       final autumn = seasonAt(now) == YearSeason.autumn;
       final item = ipe ? 'item.ipe_flower' : (autumn ? 'item.dry_leaf' : null);
       if (item == null) {
-        d.toast(n('map.tree_empty'));
+        d.toast(n('map.tree_empty'), NoticeKind.info);
       } else if (!s.touches.canReward(TouchKind.tree, day, b, objectKey: h.key)) {
-        d.toast(s.touches.canReward(TouchKind.tree, day, b) ? n('map.tree_empty') : n('map.limit_tree'));
+        s.touches.canReward(TouchKind.tree, day, b) ? d.toast(n('map.tree_empty'), NoticeKind.info) : d.toast(n('map.limit_tree'), NoticeKind.alert);
       } else if (give(TouchKind.tree, item, b.treeChance, objectKey: h.key)) {
         d.game.touchFx.add(TouchFx(ipe ? (h.prop == 'ipe_purple' ? 'fx_ipe_petal_pink' : 'fx_ipe_petal') : 'fx_leaf', h.x, h.y, t, fall: 22, life: 1.6, lift: 6 * px));
-        d.toast(n(ipe ? 'map.ipe_drop' : 'map.leaf_drop'));
+        d.toast(n(ipe ? 'map.ipe_drop' : 'map.leaf_drop'), NoticeKind.collect);
       } else {
-        d.toast(n('map.tree_empty'));
+        d.toast(n('map.tree_empty'), NoticeKind.info);
       }
     case TouchKind.puddle:
-      if (!s.touches.canReward(TouchKind.puddle, day, b)) return d.toast(n('map.limit_puddle'));
+      if (!s.touches.canReward(TouchKind.puddle, day, b)) return d.toast(n('map.limit_puddle'), NoticeKind.alert);
       s.touches.reward(TouchKind.puddle, day);
       s.changed();
       d.game.touchFx.add(TouchFx('fx_ripple', h.x, h.y, t, frames: 4, fps: 5, life: 0.8));
       final water = _ecosNear(d, lat, lon, b.puddleEcoM, (e) => d.data.species(e.entryId)?.type.name == 'water');
-      if (water.isEmpty) return d.toast(n('map.puddle_empty'));
+      if (water.isEmpty) return d.toast(n('map.puddle_empty'), NoticeKind.info);
       for (final e in water) {
         d.game.ecoFacing[e.uid] = (t + b.puddleTurnS, e.x > d.game.playerX);
         d.game.fx.hop(e.uid);
       }
     case TouchKind.lamp:
-      if (sunAltitudeDeg(lat, lon, now) > 0) return d.toast('De dia o poste não acende');
-      if (!s.touches.canReward(TouchKind.lamp, day, b)) return d.toast(n('map.limit_lamp'));
+      if (sunAltitudeDeg(lat, lon, now) > 0) return d.toast('De dia o poste não acende', NoticeKind.info);
+      if (!s.touches.canReward(TouchKind.lamp, day, b)) return d.toast(n('map.limit_lamp'), NoticeKind.alert);
       s.touches.reward(TouchKind.lamp, day);
       s.changed();
       d.game.touchFx.add(TouchFx('fx_lamp_flicker', h.x, h.y, t, frames: 2, fps: 8, life: 1.2, lift: 3 * px));
       final hums = _ecosNear(d, lat, lon, b.humM, (e) => familyOfId(e.entryId) == 'hum');
-      if (hums.isEmpty) return d.toast(n('map.lamp_empty'));
+      if (hums.isEmpty) return d.toast(n('map.lamp_empty'), NoticeKind.info);
       for (final e in hums) {
         d.world.revealUntil[e.uid] = now + b.humExtraS.round();
         d.game.fx.hop(e.uid);
@@ -166,9 +167,9 @@ Future<void> handleMapTouch(BuildContext context, TouchHit h, MapTouchDeps d) as
       if (h.cat != null) d.game.flocks.followCat(h.cat!, b.catFollowM);
       final gift = b.catGifts[(personalRoll(player, day, h.key, 99) * b.catGifts.length).floor() % b.catGifts.length];
       if (give(TouchKind.cat, gift, b.catGiftChance)) {
-        d.toast('${n('map.cat_gift')} +1 ${d.data.itemName(gift)}');
+        d.toast('${n('map.cat_gift')} +1 ${d.data.itemName(gift)}', NoticeKind.collect);
       } else {
-        d.toast(s.touches.canReward(TouchKind.cat, day, b) ? n('map.cat_follow') : n('map.limit_cat'));
+        s.touches.canReward(TouchKind.cat, day, b) ? d.toast(n('map.cat_follow'), NoticeKind.success) : d.toast(n('map.limit_cat'), NoticeKind.alert);
       }
   }
 }

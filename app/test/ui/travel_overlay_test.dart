@@ -36,7 +36,7 @@ void main() {
         appVersion: 'test',
         playerLat: () => -22.9,
         playerLon: () => -47.0,
-        onMessage: (_, {seconds = 2}) {},
+        onMessage: (_, _, {seconds = 2}) {},
         onPickOnMap: () => pickedOnMap++,
       ),
     );

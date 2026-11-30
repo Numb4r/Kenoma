@@ -49,7 +49,7 @@ WorldView viewOf(GameState s, EpochSchedule sch, {DebugForce? force, List<String
       street: street,
       force: force,
       typeOf: (id) => id.startsWith('soot') ? 'fire' : (id.startsWith('frond') ? 'plant' : 'water'),
-      onMessage: msgs?.add,
+      onMessage: msgs == null ? null : (m, _) => msgs.add(m),
     );
 
 /// Um Eco perto do centro e o ponto (lat, lon) dele.

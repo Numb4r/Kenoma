@@ -9,6 +9,14 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## 0.30.4
+
+Ajustes pequenos das obras. Os itens da 0.30.3 continuam abaixo.
+
+- [ ] `0304-bichos-noite` **Bichos à noite.** À noite, pombos, maritacas e gatos do mapa saem escurecidos como o resto do mapa, nunca em branco vivo (o olho do gato continua aceso).
+- [ ] `0304-aviso-folga` **Aviso com folga.** Na tela Obras, o aviso do alto (desmontar, plantar) aparece por cima da linha do título "Obras", com uma borda escura em volta, e não cobre nem encosta em "Plantar aqui".
+- [ ] `0304-toast-tipos` **Aviso do mapa.** "+1 Fagulha", colher do coletor e o que cai do toque continuam com aro laranja; "Sinal preso", "visto no Bestiário" e nível novo com aro verde-azulado; mensagem nova e Rádio do Véu com aro violeta; "chegue perto" e limites do dia com aro laranja.
+
 ## 0.30.3
 
 Ajustes finais das obras. Os itens da 0.30.2 continuam abaixo.

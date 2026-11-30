@@ -181,7 +181,7 @@ class TrafficPainter {
       birds.update(dt.clamp(0.0, 0.1), px, py, metersPerCell, (x, y) => x >= l - 1 && x <= r + 1 && y >= top - 1 && y <= b + 1);
       birds.updateCritters(dt.clamp(0.0, 0.1), sim.time, hour, px, py, metersPerCell, l, top, r, b);
     }
-    _birdFrame = (view: view, cam: cam, pxPerM: cam.pixelsPerCell / metersPerCell);
+    _birdFrame = (view: view, cam: cam, pxPerM: cam.pixelsPerCell / metersPerCell, night: light.night);
     _birdT = sim.time;
     // O vento local: só nos climas de vento, na força de cada um.
     final wind = config.windMps[climateId] ?? 0;
@@ -347,9 +347,15 @@ class TrafficPainter {
     }
   }
 
+  /// O tom da noite (r, g, b de 0 a 255) que multiplica as cores dos bichos: branco de dia, `#3f4a8c` na noite cheia.
+  static (int, int, int) _birdTone(double night) {
+    final t = ui.Color.lerp(const ui.Color(0xFFFFFFFF), const ui.Color(0xFF3F4A8C), night.clamp(0.0, 1.0))!;
+    return ((t.r * 255).round(), (t.g * 255).round(), (t.b * 255).round());
+  }
+
   /// Os pombos das praças (cenário local).
   late final BirdFlocks birds = BirdFlocks(points: points);
-  ({ui.Size view, MapCamera cam, double pxPerM})? _birdFrame;
+  ({ui.Size view, MapCamera cam, double pxPerM, double night})? _birdFrame;
   double _birdT = 0;
 
   /// Os bichos do quadro preparado, em duas passadas (0.24.2). [air] `false`: o que está no chão (pombo ciscando, gato no
@@ -362,6 +368,9 @@ class TrafficPainter {
     final sw = Stopwatch()..start();
     final u = math.max(4.0, (f.pxPerM * 0.5).roundToDouble()); // bem maior que o pombo de verdade: senão some no chão
     bool off(double sx, double sy) => sx < -40 || sy < -40 || sx > f.view.width + 40 || sy > f.view.height + 40;
+    // 0.30.4: os bichos no tom da noite do mapa (o mesmo das obras e do estilo simples); o olho do gato continua aceso.
+    final tone = _birdTone(f.night);
+    ui.Color toned(int argb) => ui.Color.fromARGB(255, ((argb >> 16) & 0xff) * tone.$1 ~/ 255, ((argb >> 8) & 0xff) * tone.$2 ~/ 255, (argb & 0xff) * tone.$3 ~/ 255);
     void bird(Bird b, int body, int wing, double unit, {bool always = false}) {
       // Quem voa ou está num telhado sai na passada do ar; quem está no chão, na do chão.
       if (air != birdInAir(b, always: always)) return;
@@ -377,7 +386,7 @@ class TrafficPainter {
       if (b.height > 0 || always) {
         // Bater de asas: três quadros (para cima, abertas, para baixo).
         final k = (b.phase * 12).floor() % 3, wy = k == 0 ? -unit : (k == 1 ? 0.0 : unit * 0.5);
-        canvas.drawRect(ui.Rect.fromLTWH(x - unit * 2, y - unit + wy, unit, unit), _fill..color = ui.Color(wing));
+        canvas.drawRect(ui.Rect.fromLTWH(x - unit * 2, y - unit + wy, unit, unit), _fill..color = toned(wing));
         canvas.drawRect(ui.Rect.fromLTWH(x + unit, y - unit + wy, unit, unit), _fill);
         if (k == 1) {
           canvas.drawRect(ui.Rect.fromLTWH(x - unit * 3, y - unit, unit, unit * 0.5), _fill);
@@ -385,8 +394,8 @@ class TrafficPainter {
         }
       }
       final peck = b.height == 0 && (b.phase * 3).floor() % 4 == 0;
-      canvas.drawRect(ui.Rect.fromLTWH(x - unit, y - unit, unit * 2, unit), _fill..color = ui.Color(body));
-      canvas.drawRect(ui.Rect.fromLTWH(x + (b.left ? -unit * 2 : unit), y - (peck ? unit : unit * 2), unit, unit), _fill..color = const ui.Color(0xFF5E6478));
+      canvas.drawRect(ui.Rect.fromLTWH(x - unit, y - unit, unit * 2, unit), _fill..color = toned(body));
+      canvas.drawRect(ui.Rect.fromLTWH(x + (b.left ? -unit * 2 : unit), y - (peck ? unit : unit * 2), unit, unit), _fill..color = toned(0xFF5E6478));
     }
 
     for (final flock in birds.flocks.values) {
@@ -405,7 +414,7 @@ class TrafficPainter {
       final x = sx.roundToDouble(), y = sy.roundToDouble(), k = c.key.$1 & 3, flick = ((f.pxPerM + (_birdT * 1.3 + k)).floor() % 5 == 0) ? -u : 0.0;
       final fur = const [0xFF2A2236, 0xFFD08A3C, 0xFFE8E4F4, 0xFF75717F][k];
       canvas.drawRect(ui.Rect.fromLTWH(x - u, y, u * 2.5, u * 0.5), _fill..color = kOutline.withValues(alpha: 0.3));
-      canvas.drawRect(ui.Rect.fromLTWH(x - u, y - u * 2, u * 2, u * 2), _fill..color = ui.Color(fur));
+      canvas.drawRect(ui.Rect.fromLTWH(x - u, y - u * 2, u * 2, u * 2), _fill..color = toned(fur));
       canvas.drawRect(ui.Rect.fromLTWH(x - u, y - u * 3, u * 0.7, u), _fill);
       canvas.drawRect(ui.Rect.fromLTWH(x + u * 0.3, y - u * 3, u * 0.7, u), _fill);
       canvas.drawRect(ui.Rect.fromLTWH(x + u, y - u + flick, u, u * 0.6), _fill);
@@ -416,7 +425,7 @@ class TrafficPainter {
       final (sx, sy) = f.cam.cellToScreen(m.$1, m.$2, f.view.width, f.view.height);
       if (off(sx, sy)) continue;
       final x = sx.roundToDouble(), y = sy.roundToDouble(), open = ((_birdT * 10).floor() + i).isEven, w = u * 0.8;
-      canvas.drawRect(ui.Rect.fromLTWH(x - w * 0.5, y, w, w), _fill..color = const ui.Color(0xFF1A1424));
+      canvas.drawRect(ui.Rect.fromLTWH(x - w * 0.5, y, w, w), _fill..color = toned(0xFF1A1424));
       canvas.drawRect(ui.Rect.fromLTWH(x - w * (open ? 2.5 : 1.5), y - (open ? w : 0), w * (open ? 2 : 1), w * 0.6), _fill);
       canvas.drawRect(ui.Rect.fromLTWH(x + w * 0.5, y - (open ? w : 0), w * (open ? 2 : 1), w * 0.6), _fill);
     }

@@ -3,6 +3,7 @@
 /// daqui e repassa os toques.
 library;
 
+import '../core/notice_kind.dart';
 import '../core/plural.dart';
 import 'dart:math' as math;
 
@@ -157,8 +158,8 @@ class WorldView {
   /// 0.25.0: o plural irregular do item (`plural` em `items.json`), ou `null` para a regra do português.
   String? Function(String id)? itemPlural;
 
-  /// Aviso para o jogador ("+1 Pó de Essência de Fogo").
-  final void Function(String message)? onMessage;
+  /// Aviso para o jogador ("+1 Pó de Essência de Fogo"), com o tipo (a coleta, o nível novo).
+  final void Function(String message, NoticeKind kind)? onMessage;
 
   /// Os spawns visíveis, ainda não coletados. Atualizados por [refresh]. Os Ecos Ocultos só entram depois de uma
   /// varredura do Radar.
@@ -300,7 +301,7 @@ class WorldView {
 
   void _gainXp(int raw, int tUtc) {
     if (sandbox()) return;
-    if (state.gainXp(raw, tUtc) > 0) onMessage?.call('Nível ${state.progress.level}!');
+    if (state.gainXp(raw, tUtc) > 0) onMessage?.call('Nível ${state.progress.level}!', NoticeKind.success);
   }
 
   /// A estatística da coleta, fora do GPS simulado sem recompensa.
@@ -422,7 +423,7 @@ class WorldView {
       _record('spark', s.entryId.replaceFirst('item.dust.', ''), s.quantity);
       collected.add(s);
       onCollected?.call(s);
-      onMessage?.call('+${countText(s.quantity, itemName(s.entryId), plural: itemPlural?.call(s.entryId))}${sandbox() ? ' (debug, fora da Bolsa)' : ''}');
+      onMessage?.call('+${countText(s.quantity, itemName(s.entryId), plural: itemPlural?.call(s.entryId))}${sandbox() ? ' (debug, fora da Bolsa)' : ''}', NoticeKind.collect);
     }
     _inAura
       ..clear()
@@ -489,7 +490,7 @@ class WorldView {
     _gainXp(state.balance.material, tUtc);
     _record('material', s.entryId, qty);
     spawns = [for (final o in spawns) if (o.uid != s.uid) o];
-    onMessage?.call('+${countText(qty, itemName(s.entryId), plural: itemPlural?.call(s.entryId))}${sandbox() ? ' (debug, fora da Bolsa)' : ''}');
+    onMessage?.call('+${countText(qty, itemName(s.entryId), plural: itemPlural?.call(s.entryId))}${sandbox() ? ' (debug, fora da Bolsa)' : ''}', NoticeKind.collect);
     onCollected?.call(s);
     return TouchResult.collected;
   }

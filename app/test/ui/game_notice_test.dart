@@ -68,6 +68,37 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
+  testWidgets('0.30.4: o painel por cima do cabeçalho, com o recuo das telas (16 dp) e uma folga no tom do contorno em volta', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late BuildContext ctx;
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) {
+      ctx = context;
+      return const Scaffold();
+    })));
+    showGameNotice(ctx, 'Obra desmontada: Mina. Metade do kit voltou para a Bolsa.', kind: NoticeKind.success);
+    await tester.pump();
+    final panel = tester.getRect(find.byKey(const Key('game-notice'))), gap = tester.getRect(find.byKey(const Key('game-notice-gap')));
+    expect(panel.left, 16);
+    expect(panel.right, 412 - 16);
+    expect(gap, panel.inflate(kNoticeGap), reason: 'a folga em volta do painel inteiro, embaixo também');
+    expect(tester.widget<Container>(find.byKey(const Key('game-notice-gap'))).color, kOutline);
+    expect(gap.bottom, kNoticeBottom, reason: 'cresce para cima a partir do fim do cabeçalho: nunca cobre o conteúdo');
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  test('0.30.4: o aviso do mapa (hud-toast) usa os mesmos tipos; a coleta de recurso continua laranja', () {
+    expect({for (final k in NoticeKind.values) k: k.line}, {NoticeKind.info: kVeil, NoticeKind.success: kSignal, NoticeKind.alert: kEssence, NoticeKind.collect: kEssence});
+    final src = File('lib/ui/game/game_map_screen.dart').readAsStringSync();
+    final toast = src.substring(src.indexOf("Key('hud-toast')"));
+    expect(toast.substring(0, toast.indexOf('child:')), contains('_toastKind.line'), reason: 'o aro vem do tipo, não de uma cor fixa');
+    // O "+N" da coleta (o mundo, a Patrulha, os passos) sai como coleta.
+    for (final (f, needle) in [('lib/world/world_view.dart', "(debug, fora da Bolsa)' : ''}', NoticeKind.collect)"), ('lib/ui/game/game_map_screen.dart', "pelos seus passos', NoticeKind.collect)")]) {
+      expect(File(f).readAsStringSync(), contains(needle), reason: f);
+    }
+  });
+
   test('nenhum texto de obra fala em calçada (o lugar de obra é praça, parque, gramado ou terreno vazio)', () {
     final hits = <String>[];
     void walk(Object? x, String where) {

@@ -22,6 +22,7 @@ import '../pressable.dart';
 import '../settings/ride_notifications_screen.dart' show kRideNotifySetting;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import '../kit.dart';
+import '../game_notice.dart' show NoticeKind;
 
 const _body = TextStyle(fontSize: 8, color: kText, height: 1.8);
 const _dim = TextStyle(fontSize: 8, color: kDim, height: 1.8);
@@ -55,7 +56,7 @@ class TravelOverlay extends StatefulWidget {
   final String appVersion;
   final double Function() playerLat;
   final double Function() playerLon;
-  final void Function(String message, {int seconds}) onMessage;
+  final void Function(String message, NoticeKind kind, {int seconds}) onMessage;
   final SystemBridge bridge;
 
   @override
@@ -119,7 +120,7 @@ class _TravelOverlayState extends State<TravelOverlay> {
     if (ok) {
       travel.startRide('Uber', kUberPackage);
     } else {
-      widget.onMessage('Não consegui abrir o Uber');
+      widget.onMessage('Não consegui abrir o Uber', NoticeKind.alert);
     }
   }
 
@@ -129,13 +130,13 @@ class _TravelOverlayState extends State<TravelOverlay> {
       final isPoint = travel.destName == kMapPointName;
       final address = isPoint ? '${travel.destLat!.toStringAsFixed(6)}, ${travel.destLon!.toStringAsFixed(6)}' : travel.destName;
       await Clipboard.setData(ClipboardData(text: address));
-      widget.onMessage('Destino copiado: cole no 99', seconds: 5);
+      widget.onMessage('Destino copiado: cole no 99', NoticeKind.info, seconds: 5);
     }
     final ok = link == null ? await widget.bridge.launchPackage(k99Package) : await widget.bridge.openUrl(link);
     if (ok) {
       travel.startRide('99', k99Package);
     } else {
-      widget.onMessage('Não consegui abrir o 99');
+      widget.onMessage('Não consegui abrir o 99', NoticeKind.alert);
     }
   }
 

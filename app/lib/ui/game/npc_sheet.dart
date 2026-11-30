@@ -21,6 +21,7 @@ import '../colors.dart';
 import '../craft/ui_art.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'map_touch_flow.dart' show MapTouchDeps;
+import '../game_notice.dart' show NoticeKind;
 
 /// Os fatos do mundo em volta de [v] para o rumor: Ecos da camada base a até 300 m, o Espectral no ponto mais perto (até
 /// 400 m) e o próximo evento do calendário (até 14 dias).
@@ -59,7 +60,7 @@ Future<void> handleNpcTouch(BuildContext context, Veilbreaker v, MapTouchDeps d,
   final (lat, lon) = tileFractionToLatLon(p.x, p.y, biomeZoom);
   final dist = metersBetween(d.game.playerLat, d.game.playerLon, lat, lon);
   if (!anyDistance && !canTouch(dist, d.speedMps, d.data.patrol.walkMaxMps, d.data.mapTouch)) {
-    d.toast(dist > d.data.mapTouch.touchM ? 'A ${dist.round()} m: chegue perto' : 'Só a pé');
+    d.toast(dist > d.data.mapTouch.touchM ? 'A ${dist.round()} m: chegue perto' : 'Só a pé', NoticeKind.alert);
     return;
   }
   final day = localDay(now), player = playerKeyOf(s.founder?.playerId ?? s.groupCode);
@@ -113,7 +114,7 @@ Future<void> handleNpcTouch(BuildContext context, Veilbreaker v, MapTouchDeps d,
                     NpcTradeResult.missing => fillGaps(NpcData.pickOf(npc.lines, 'sem_material', pick), {'da': qty(offer.give, offer.giveQty), 'recebe': qty(offer.get, offer.getQty)}),
                     NpcTradeResult.bagFull => 'Sua bolsa não comporta o que vem.',
                   };
-                  d.toast(result!);
+                  d.toast(result!, r == NpcTradeResult.done ? NoticeKind.success : NoticeKind.alert);
                   setLocal(() {});
                 },
               ),

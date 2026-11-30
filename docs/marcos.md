@@ -1704,3 +1704,22 @@ Versão 0.30.3+67, mesma chave e save. Pedido sobre as capturas de 28/11.
   `work_track_b`, 3 × 4 m, duas peças de cada). Saíram do entorno da Mina: o trilho dela é o do carimbo, da boca ao
   carrinho. O entorno cheio fica com 17 peças (terra, entulho e pedras).
 
+## Fase 2 · fatia 3 · Ajustes pequenos das obras (0.30.4)
+
+Versão 0.30.4+68, mesma chave e save. Pedido sobre as capturas da 0.30.3.
+
+- **Pedras brancas à noite** na captura `mina_noite_0303`: não eram o entulho da Mina, eram os pombos da praça
+  (`traffic_painter.dart`, corpo `#c9cedd` e asa branca), desenhados com cor fixa. Os bichos do mapa (pombos, maritacas,
+  gatos, morcegos) agora multiplicam a cor pelo tom da noite (`#3f4a8c` na noite cheia), o mesmo das obras e do estilo
+  simples; o olho do gato continua aceso. O entorno das quatro obras já passava pelo tom; um teste desenha cada peça de
+  entorno sozinha na noite cheia e falha se algum pixel passar do tom.
+- **Aviso colado no conteúdo**: o painel de aviso flutua por cima do cabeçalho da tela (a barra de status e a linha do
+  título): a borda de baixo fica onde o cabeçalho acaba e ele cresce para cima, então não empurra nem cobre o conteúdo.
+  Tem o recuo das telas (16 dp dos lados) e uma folga de 8 dp no tom do contorno em volta (com teste). Enquanto aparece,
+  cobre a seta de voltar; tocar nele fecha.
+- **Aviso do mapa (`hud-toast`) com os tipos**: o aro vem do tipo. `NoticeKind` passou para `core/notice_kind.dart` (Dart
+  puro, para o mundo e a rede dizerem o tipo) e ganhou `collect`, a coleta de recurso ("+1 Fagulha", colher do coletor,
+  pena, folha, presente do gato, o que a Patrulha trouxe), que continua laranja. O tipo é parâmetro obrigatório do aviso
+  do mapa e de cada callback que chega nele (mundo, encontro, Patrulha, rotas, toque no mapa, região); as mensagens do
+  Chat e do mentor (`GameState.onNotice`) são informação.
+

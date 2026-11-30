@@ -63,6 +63,33 @@ void main() {
     }
   });
 
+  // 0.30.4: à noite, nenhuma peça do entorno sai sem o tom do mapa. O tom multiplica (`#3f4a8c` na noite cheia), então
+  // nenhum pixel opaco passa de r 63, g 74, b 140; uma peça sem o tom (o branco, a pedra clara) passa.
+  for (final kind in kDecorSurfaces.keys) {
+    testWidgets('0.30.4: $kind sai no tom da noite', (tester) async {
+      final w = WorkDraw(uid: 9, kind: 'mine', x: 1000, y: 1000, r: 50 / mpc, strength: 1, state: 'gone');
+      final p = WorksPainter()..decorFor = (_) => [(kind: kind, x: 1000.0, y: 1000.0, d: 0.0, h: 0x9e3779b97f4a7c15)];
+      final rec = ui.PictureRecorder();
+      final c = ui.Canvas(rec);
+      p.paintGround(c, view, cam, [w], mpc: mpc, night: 1, revision: 1);
+      p.paintUpright(c, view, cam, [w], mpc: mpc, night: 1, sunAltDeg: -20, sunAzDeg: 30, revision: 1, cityPx: 2);
+      final img = rec.endRecording().toImageSync(view.width.toInt(), view.height.toInt());
+      // Pré-multiplicado: a fuligem é translúcida; o teto de cada canal cai junto com o alfa do pixel.
+      final px = (await tester.runAsync(() => img.toByteData()))!;
+      var drawn = 0;
+      for (var i = 0; i < px.lengthInBytes; i += 4) {
+        final a = px.getUint8(i + 3);
+        if (a == 0) continue;
+        drawn++;
+        for (final (k, cap) in [(0, 63), (1, 74), (2, 140)]) {
+          expect(px.getUint8(i + k), lessThanOrEqualTo(cap * a / 255 + 2), reason: '$kind: pixel ${i ~/ 4}, canal $k, sem o tom');
+        }
+      }
+      expect(drawn, greaterThan(0), reason: '$kind não saiu na tela');
+      img.dispose();
+    });
+  }
+
   test('custo: as quatro obras firmadas com o entorno inteiro, de dia e de noite, cabem em 1 ms por quadro', tags: 'perf', () {
     final p = WorksPainter()..decorFor = decor;
     for (var i = 0; i < 60; i++) {

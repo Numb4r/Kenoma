@@ -18,6 +18,7 @@ import '../menu/screen_frame.dart';
 import '../settings/connectivity_section.dart' show kPocketSetting;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import '../kit.dart';
+import '../game_notice.dart' show NoticeKind;
 
 /// As patrulhas que acabaram, da mais nova para a mais velha: os resumos que o diário entregou no Chat
 /// (`patrol_summary`, com minutos, Fagulhas, materiais e marcas).
@@ -71,7 +72,7 @@ class PatrolScreen extends StatelessWidget {
 
   final GameState state;
   final PatrolBalance balance;
-  final void Function(String message)? onMessage;
+  final void Function(String message, NoticeKind kind)? onMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +91,7 @@ class PatrolScreen extends StatelessWidget {
             color: kSignal,
             onTap: () async {
               final err = await startPatrolFlow(state: state, balance: balance);
-              onMessage?.call(err ?? 'Patrulha ligada');
+              onMessage?.call(err ?? 'Patrulha ligada', err == null ? NoticeKind.success : NoticeKind.alert);
             },
           ),
         const SizedBox(height: 8),

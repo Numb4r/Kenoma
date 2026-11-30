@@ -13,6 +13,7 @@ import '../../player/game_state.dart';
 import '../../player/mark.dart';
 import '../colors.dart';
 import '../game/hud_bar.dart' show ShortcutChip;
+import '../game_notice.dart' show NoticeKind;
 
 class PatrolHooks {
   PatrolHooks({required this.state, required this.balance, required this.nowUtc, required this.onMessage, required this.onFocus}) {
@@ -22,7 +23,7 @@ class PatrolHooks {
   final GameState state;
   final PatrolBalance balance;
   final int Function() nowUtc;
-  final void Function(String message) onMessage;
+  final void Function(String message, NoticeKind kind) onMessage;
 
   /// O jogador tocou no aviso de um Eco raro: o mapa abre o encontro com a marca dele.
   final void Function(Mark mark) onFocus;
@@ -49,8 +50,8 @@ class PatrolHooks {
         if (r.materials > 0) '+${r.materials} ${r.materials == 1 ? 'material' : 'materiais'}',
         if (r.marks > 0) '${r.marks} ${r.marks == 1 ? 'Eco marcado' : 'Ecos marcados'}',
       ];
-      if (got.isNotEmpty) onMessage('Patrulha: ${got.join(', ')}');
-      if (r.ended) onMessage('A Patrulha acabou. O resumo está no Chat');
+      if (got.isNotEmpty) onMessage('Patrulha: ${got.join(', ')}', NoticeKind.collect);
+      if (r.ended) onMessage('A Patrulha acabou. O resumo está no Chat', NoticeKind.info);
     } catch (_) {
       // sem disco ou sem plugin: tenta no próximo
     }

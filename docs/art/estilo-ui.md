@@ -156,7 +156,7 @@ Bordas em pixels de arte, `[esquerda, topo, direita, baixo]`, como em `out/slice
 - Rótulo em Silkscreen, na cor Essência, dentro do miolo (linhas 1 a 6, 18 dp), entre as duas pontas de faixas de 2 px. Altura sempre 24 dp; a largura é a do rótulo mais 18 dp de cada lado (borda de 5 px × 3 dp + 3 dp).
 - VÉU INSTÁVEL não é aviso deste tipo: é estado do mundo, não de debug, e continua texto em violeta sem a `warn_tag`.
 - Não use a `warn_tag` para bolsa cheia, custo que falta ou novidade: esses continuam com o texto tingido de Essência e com o `badge_dot`.
-- 0.30.3: o painel de aviso curto (`ui/game_notice.dart`) tem três aros: informação em violeta (Ajustes, debug, o que só informa), sucesso em verde-azulado `#5fd3c6` ("entrou na coleção", colheu, plantou, fabricou) e alerta em laranja (recusa ou perigo). O aviso do mapa (`hud-toast`) continua laranja.
+- 0.30.3: o painel de aviso curto (`ui/game_notice.dart`) tem três aros: informação em violeta (Ajustes, debug, o que só informa), sucesso em verde-azulado `#5fd3c6` ("entrou na coleção", colheu, plantou, fabricou) e alerta em laranja (recusa ou perigo). 0.30.4: o aviso do mapa (`hud-toast`) usa os mesmos aros; a coleta de recurso ("+1 Fagulha") continua laranja. O painel flutua por cima do cabeçalho da tela (a borda de baixo onde o cabeçalho acaba), com 16 dp de recuo e 8 dp de folga no tom do contorno.
 
 
 ## Cores e ícones dos tipos (0.26.0)

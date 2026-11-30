@@ -7,19 +7,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/notice_kind.dart';
 import 'colors.dart';
 import 'menu/screen_frame.dart' show panelBox;
 
-/// O tipo do aviso, pela cor do aro: [info] violeta (Ajustes, debug, o que só informa), [success] verde-azulado (deu
-/// certo: "entrou na coleção", colheu, plantou) e [alert] laranja da Essência (recusa ou perigo).
-enum NoticeKind {
-  info(kVeil),
-  success(kSignal),
-  alert(kEssence);
+export '../core/notice_kind.dart';
 
-  const NoticeKind(this.line);
-
-  final Color line;
+/// A cor do aro de cada tipo: [NoticeKind.info] violeta, [NoticeKind.success] verde-azulado, [NoticeKind.alert] e
+/// [NoticeKind.collect] o laranja da Essência.
+extension NoticeLine on NoticeKind {
+  Color get line => switch (this) { NoticeKind.info => kVeil, NoticeKind.success => kSignal, NoticeKind.alert || NoticeKind.collect => kEssence };
 }
 
 OverlayEntry? _current;
@@ -65,22 +62,40 @@ class _NoticeState extends State<_Notice> {
     super.dispose();
   }
 
+  /// 0.30.4: o aviso flutua por cima do cabeçalho da tela (a barra de status e a linha do título), sem empurrar nem cobrir
+  /// o conteúdo: a borda de baixo fica em [kNoticeBottom], onde o cabeçalho acaba, e ele cresce para cima. Uma folga de
+  /// [kNoticeGap] no tom do contorno em volta do painel, que fica com o recuo das telas (16 dp dos lados, o do `ScreenFrame`).
   @override
   Widget build(BuildContext context) => Positioned(
-        left: 12,
-        right: 12,
-        top: MediaQuery.paddingOf(context).top + 64,
-        child: Material(
-          type: MaterialType.transparency,
-          child: GestureDetector(
-            onTap: widget.onDone,
-            child: Container(
-              key: const Key('game-notice'),
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              decoration: panelBox(line: widget.kind.line),
-              child: Text(widget.text.toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 1.6)),
+        left: 16 - kNoticeGap,
+        right: 16 - kNoticeGap,
+        top: MediaQuery.paddingOf(context).top + kNoticeBottom,
+        child: FractionalTranslation(
+          translation: const Offset(0, -1),
+          child: Material(
+            type: MaterialType.transparency,
+            child: GestureDetector(
+              onTap: widget.onDone,
+              child: Container(
+                key: const Key('game-notice-gap'),
+                color: kOutline,
+                padding: const EdgeInsets.all(kNoticeGap),
+                child: Container(
+                  key: const Key('game-notice'),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  decoration: panelBox(line: widget.kind.line),
+                  child: Text(widget.text.toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 1.6)),
+                ),
+              ),
             ),
           ),
         ),
       );
 }
+
+/// A folga em volta do aviso, em dp.
+const double kNoticeGap = 8;
+
+/// Onde o cabeçalho das telas do celular acaba, abaixo do recorte de cima (dp): a borda de baixo do aviso. O conteúdo
+/// começa 8 dp depois (o recuo do `ScreenFrame`).
+const double kNoticeBottom = 56;

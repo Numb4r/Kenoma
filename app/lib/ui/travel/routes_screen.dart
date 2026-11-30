@@ -12,6 +12,7 @@ import '../menu/phone_shell.dart' show phoneRoute;
 import '../menu/screen_frame.dart';
 import '../settings/ride_notifications_screen.dart';
 import 'travel_overlay.dart';
+import '../game_notice.dart' show NoticeKind;
 
 class RoutesScreen extends StatelessWidget {
   const RoutesScreen({
@@ -33,7 +34,7 @@ class RoutesScreen extends StatelessWidget {
   final String appVersion;
   final double Function() playerLat;
   final double Function() playerLon;
-  final void Function(String message, {int seconds}) onMessage;
+  final void Function(String message, NoticeKind kind, {int seconds}) onMessage;
 
   /// Fecha o celular para o jogador tocar o destino no mapa.
   final VoidCallback onPickOnMap;

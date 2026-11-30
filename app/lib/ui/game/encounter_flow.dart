@@ -26,6 +26,7 @@ import '../tuning/tuning_screen.dart';
 import '../tuning/vibration_driver.dart';
 import '../type_label.dart';
 import '../kit.dart';
+import '../game_notice.dart' show NoticeKind;
 
 
 /// O que o jogador escolheu na folha de preparo.
@@ -39,7 +40,7 @@ Future<void> runEncounter(
   required GameData data,
   required int Function() nowUtc,
   VibrationPlayer? vibration,
-  void Function(String message)? onMessage,
+  void Function(String message, NoticeKind kind)? onMessage,
   void Function(WorldSpawn eco, {required bool tuned})? onExit,
 }) async {
   final species = data.species(eco.entryId);
@@ -115,7 +116,7 @@ Future<void> runEncounter(
       state.capture(uid: eco.uid, speciesId: species.id, level: level, nowUtc: nowUtc(), variant: eco.variant, shiny: eco.shiny, debug: true);
       onMessage?.call(isDebugUid(eco.uid)
           ? '${species.name} de debug na coleção: não conta para o progresso'
-          : '${species.name} com GPS simulado na coleção: não conta para o progresso');
+          : '${species.name} com GPS simulado na coleção: não conta para o progresso', NoticeKind.info);
       onExit?.call(eco, tuned: true);
       world.remove(eco);
       return;
@@ -142,7 +143,7 @@ Future<void> runEncounter(
         if (up > 0) 'Nível ${state.progress.level}!',
         for (final c in awardCircleXp(state)) '${data.species(c.speciesId)?.name ?? c.speciesId} nível ${c.level}',
       ];
-      if (notes.isNotEmpty) onMessage?.call(notes.join(' · '));
+      if (notes.isNotEmpty) onMessage?.call(notes.join(' · '), NoticeKind.success);
       onExit?.call(eco, tuned: true); // 0.25.0: a criatura se desfaz em faíscas que vão para o Conjurador
       world.remove(eco);
       return;
@@ -150,7 +151,7 @@ Future<void> runEncounter(
     // Rustling no Círculo: na falha, uma chance de o selo não ser gasto.
     if (!o.success && sealSaved(eco.uid, nowUtc(), world.abilities().of('seal_save_pct'))) {
       state.add(prep.seal.id, 1, q: sealQ);
-      onMessage?.call('${prep.seal.name} não foi gasto');
+      onMessage?.call('${prep.seal.name} não foi gasto', NoticeKind.success);
     }
     // Xamã Urbano: o Eco não foge depois de uma sintonia falha.
     if (o.fled && state.conjurer.school != School.shaman) {

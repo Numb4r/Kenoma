@@ -2,6 +2,7 @@
 /// no disco ao abrir o app. Qualquer falha deixa o jogador no fallback ou no piso, com um aviso curto. Nunca lança.
 library;
 
+import '../core/notice_kind.dart';
 import '../world/region_reach.dart';
 import '../data/sha_memo.dart';
 import '../data/building_pack.dart';
@@ -88,7 +89,7 @@ class RegionManager extends ChangeNotifier {
   final RangeGet get;
   final String publicKeyHex;
 
-  void Function(String message)? onNotice;
+  void Function(String message, NoticeKind kind)? onNotice;
   RegionConfirm? confirm;
 
   RegionCatalog? catalog;
@@ -332,14 +333,14 @@ class RegionManager extends ChangeNotifier {
     }
     await _install(r.id, open);
     _failed.remove(r.id);
-    onNotice?.call('Mapa de ${r.name} pronto');
+    onNotice?.call('Mapa de ${r.name} pronto', NoticeKind.success);
     await _routeFiles(r);
     return true;
   }
 
   void _fail(RegionEntry r, {required bool retry}) {
     _autoAt[r.id] = retry ? realNowUtc() + retryS : 1 << 62;
-    if (_failed.add(r.id)) onNotice?.call('Não consegui baixar ${r.name}');
+    if (_failed.add(r.id)) onNotice?.call('Não consegui baixar ${r.name}', NoticeKind.alert);
   }
 
   /// Baixa para `.part`: continua do tamanho que já está lá, ou recomeça se o servidor não souber retomar.
