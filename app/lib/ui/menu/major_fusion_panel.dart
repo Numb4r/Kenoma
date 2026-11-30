@@ -96,7 +96,7 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
     );
     if (!mounted) return;
     final name = _d.species(major.speciesId)?.name ?? major.speciesId;
-    showGameNotice(context, '$name NV ${major.level} entrou na coleção');
+    showGameNotice(context, '$name NV ${major.level} entrou na coleção', kind: NoticeKind.success);
   }
 
   @override

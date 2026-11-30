@@ -97,7 +97,7 @@ class _FusionPanelState extends State<FusionPanel> {
       ),
     );
     if (!mounted) return;
-    showGameNotice(context, '$name NV ${spirit.level} entrou na coleção');
+    showGameNotice(context, '$name NV ${spirit.level} entrou na coleção', kind: NoticeKind.success);
   }
 
   @override

@@ -61,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return (lat: h.lat, lon: h.lon);
   }
 
-  void _say(String text) => showGameNotice(context, text);
+  void _say(String text, NoticeKind kind) => showGameNotice(context, text, kind: kind);
 
   void _result(HomeResult r) {
     final msg = switch (r) {
@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
       HomeResult.locked => 'A casa abre no nível ${_s.balance.home.unlockLevel}.',
       HomeResult.noHome || HomeResult.invalid => 'Não deu.',
     };
-    if (msg != null) _say(msg);
+    if (msg != null) _say(msg, NoticeKind.alert); // só a recusa: o ok não fala
     setState(() => _open = null);
   }
 

@@ -187,7 +187,8 @@ const Map<String, List<(String, int, double)>> kWorkDecor = {
     ('work_sapling', 10, 1), ('tree_a', 5, 1), ('tree_b', 3, 1),
   ],
   // 0.30.2: a Mina mais esparsa e fora da pegada (margem de 3 m); a fuligem por código, mais perto da Forja.
-  'mine': [('work_dirt', 4, 1), ('work_track', 2, 1), ('work_track_b', 2, 1), ('work_rubble', 3, 1), ('pebble', 10, 1)],
+  // 0.30.3: sem trilho solto no gramado: o trilho da Mina é o do carimbo dela, da boca ao carrinho.
+  'mine': [('work_dirt', 4, 1), ('work_rubble', 3, 1), ('pebble', 10, 1)],
   'forge': [('work_soot', 18, 0.4), ('work_soot', 8, 1), ('work_soot_wall', 6, 1)],
 };
 

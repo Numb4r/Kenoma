@@ -15,6 +15,7 @@ import '../../core/pcg32.dart';
 import '../../world/lab_block.dart' show shadowOffset;
 import '../../world/map_camera.dart';
 import '../../world/work_decor.dart' show WorkDecor;
+import '../city/city_ground.dart' show lampPoolScale, paintLampPool;
 import '../lab/lab_art.dart' show labColor;
 import '../sprites/map_style.dart' show mapStamps, mapStampLegend, lightsOn, workShadow, kForgeSmokeAt;
 
@@ -176,7 +177,10 @@ class WorksPainter {
   }
 
   /// De pé: a obra no estado dela, as mudas, árvores, entulho e a fuligem de muro, os mais baixos na tela por cima.
-  void paintUpright(ui.Canvas c, ui.Size view, MapCamera cam, List<WorkDraw> works, {required double mpc, required double night, required double sunAltDeg, required double sunAzDeg, required int revision}) {
+  ///
+  /// [cityPx]: o lado de um pixel de arte da cidade na tela, para a poça de luz da lanterna da Mina sair do tamanho da dos
+  /// postes.
+  void paintUpright(ui.Canvas c, ui.Size view, MapCamera cam, List<WorkDraw> works, {required double mpc, required double night, required double sunAltDeg, required double sunAzDeg, required int revision, required double cityPx}) {
     final sw = Stopwatch()..start();
     final tint = _tint(night), lit = lightsOn(sunAltDeg), px = artPx(cam, mpc);
     final items = <(double, void Function())>[];
@@ -189,7 +193,9 @@ class WorksPainter {
         items.add((sy, () {
           final sh = workShadow[w.kind];
           if (sh != null && mapStamps.containsKey(mask)) _castShadow(c, view, cam, mask, w.x, w.y, px, sh.$1, sunAltDeg, sunAzDeg);
-          _stamp(c, view, cam, name, w.x, w.y, px, tint, glow: lit && w.state == 'firm' && _hasGlow(name));
+          final glow = lit && w.state == 'firm' && _hasGlow(name);
+          _stamp(c, view, cam, name, w.x, w.y, px, tint, glow: glow);
+          if (glow && w.kind == 'mine') _lanternPool(c, view, cam, w, px, mpc, cityPx);
         }));
       }
       if (w.state == 'site' || w.strength <= 0) continue;
@@ -318,6 +324,34 @@ class WorksPainter {
     c.drawImageRect(img, src, dst, ui.Paint()..filterQuality = ui.FilterQuality.none..colorFilter = ui.ColorFilter.mode(tint, ui.BlendMode.modulate));
     if (glow) c.drawImageRect(_img(name, glow: true), src, dst, ui.Paint()..filterQuality = ui.FilterQuality.none);
   }
+
+  /// 0.30.3: a lanterna da boca da Mina, em pixels de arte do carimbo `work_mine` a partir do canto de cima (o meio dos
+  /// 2 × 2 pixels de neon; um teste confere o carimbo).
+  static const mineLantern = (15.0, 9.0);
+
+  /// A poça de luz da lanterna da Mina acesa, a mesma dos postes (`city_ground`), por cima do carimbo.
+  void _lanternPool(ui.Canvas c, ui.Size view, MapCamera cam, WorkDraw w, double px, double mpc, double cityPx) {
+    final img = _img('work_mine');
+    final (sx, sy) = cam.cellToScreen(w.x, w.y, view.width, view.height);
+    final at = ui.Offset(sx - img.width * px / 2 + mineLantern.$1 * px, sy - img.height * px + mineLantern.$2 * px);
+    final key = (lampPoolScale(cam.pixelsPerCell / mpc / cityPx), cityPx);
+    if (_poolKey != key) {
+      // A poça gravada uma vez por escala (o pontilhado é ~1400 contas): os postes a gravam no bloco da cidade, que fica
+      // guardado; aqui seria a cada quadro. A escala fica presa em 1,5 e só muda com o zoom bem afastado.
+      _pool?.dispose();
+      final rec = ui.PictureRecorder();
+      paintLampPool(ui.Canvas(rec), ui.Offset.zero, key.$1, px: cityPx);
+      _pool = rec.endRecording();
+      _poolKey = key;
+    }
+    c.save();
+    c.translate(at.dx, at.dy);
+    c.drawPicture(_pool!);
+    c.restore();
+  }
+
+  ui.Picture? _pool;
+  (double, double)? _poolKey;
 
   /// A sombra projetada do que fica de pé (spec do criativo): a máscara [mask] presa na linha do chão [groundRow]; cada
   /// linha a `h` px acima do chão desliza `h × min(cot(altura do sol), 2,5)` para o lado oposto ao sol. É uma transformação

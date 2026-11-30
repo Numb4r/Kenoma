@@ -55,7 +55,7 @@ class _WorksScreenState extends State<WorksScreen> {
   /// O seletor aberto: `assign:<uid>` ou `choose:<uid>`.
   String? _open;
 
-  void _say(String text) => showGameNotice(context, text);
+  void _say(String text, NoticeKind kind) => showGameNotice(context, text, kind: kind);
 
   static String dur(int s) {
     if (s >= 2 * 86400) return '${(s / 86400).floor()} dias';
@@ -86,23 +86,23 @@ class _WorksScreenState extends State<WorksScreen> {
 
   void _result(WorkResult r, {WorkDef? def, String? ok}) {
     final msg = r == WorkResult.ok ? ok : _resultText(r, def: def);
-    if (msg != null) _say(msg);
+    if (msg != null) _say(msg, r == WorkResult.ok ? NoticeKind.success : NoticeKind.alert);
     setState(() => _open = null);
   }
 
   void _plant(String kit) {
     final def = _w.byKit(kit)!;
     final site = widget.site?.call(def);
-    if (site == null) return _say(_missText(def));
+    if (site == null) return _say(_missText(def), NoticeKind.alert);
     final r = plantWork(_s, _d, kit, (miss: site.miss, x: site.x, y: site.y), site.biome, _now);
-    _say(r.result == WorkResult.ok ? _t('plant_ok').replaceAll('{obra}', def.name) : _resultText(r.result, def: def)!);
+    _say(r.result == WorkResult.ok ? _t('plant_ok').replaceAll('{obra}', def.name) : _resultText(r.result, def: def)!, r.result == WorkResult.ok ? NoticeKind.success : NoticeKind.alert);
     setState(() {});
   }
 
   void _replant(WorkState w) {
     final def = _w.byId(w.kind)!;
     final site = widget.site?.call(def);
-    if (site == null) return _say(_missText(def));
+    if (site == null) return _say(_missText(def), NoticeKind.alert);
     final r = replantWork(_s, w.uid, (miss: site.miss, x: site.x, y: site.y));
     _result(r, def: def, ok: _t('plant_ok').replaceAll('{obra}', def.name));
   }

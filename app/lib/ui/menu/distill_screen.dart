@@ -42,7 +42,7 @@ class _DistillScreenState extends State<DistillScreen> {
     });
   }
 
-  void _say(String text) => showGameNotice(context, text);
+  void _say(String text, NoticeKind kind) => showGameNotice(context, text, kind: kind);
 
   Future<void> _confirmDistill(CreatureInstance c) async {
     final d = widget.data;
@@ -64,7 +64,7 @@ class _DistillScreenState extends State<DistillScreen> {
     );
     if (ok != true || !mounted) return;
     final got = distill(widget.state, c.uid, d);
-    if (got != null) _say('+${got.qty} ${d.itemName(got.itemId)}');
+    if (got != null) _say('+${got.qty} ${d.itemName(got.itemId)}', NoticeKind.success);
   }
 
   @override
@@ -104,7 +104,7 @@ class _DistillScreenState extends State<DistillScreen> {
           final blocker = distillBlocker(s, c.uid), locked = blocker != null;
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: locked ? () => _say(blocker) : () => _confirmDistill(c),
+            onTap: locked ? () => _say(blocker, NoticeKind.alert) : () => _confirmDistill(c),
             child: Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(8),

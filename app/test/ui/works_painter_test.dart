@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenoma/core/fnv.dart';
 import 'package:kenoma/ui/game/works_painter.dart';
+import 'package:kenoma/ui/sprites/map_style.dart' show mapStamps, mapStampLegend;
 import 'package:kenoma/world/map_camera.dart';
 import 'package:kenoma/world/work_decor.dart';
 
@@ -37,7 +38,7 @@ void main() {
     final c = ui.Canvas(rec);
     final sw = Stopwatch()..start();
     p.paintGround(c, view, cam, ws, mpc: mpc, night: night, revision: 1, lamps: lamps);
-    p.paintUpright(c, view, cam, ws, mpc: mpc, night: night, sunAltDeg: night > 0 ? -20 : 40, sunAzDeg: 30, revision: 1);
+    p.paintUpright(c, view, cam, ws, mpc: mpc, night: night, sunAltDeg: night > 0 ? -20 : 40, sunAzDeg: 30, revision: 1, cityPx: 2);
     p.paintAir(c, view, cam, ws, mpc: mpc, night: night, t: t, windRad: 1.2);
     final us = sw.elapsedMicroseconds;
     rec.endRecording().dispose();
@@ -51,6 +52,14 @@ void main() {
         final ws = [for (final w in works) WorkDraw(uid: w.uid, kind: w.kind, x: w.x, y: w.y, r: w.r, strength: state == 'site' ? 0 : 0.5, state: state)];
         frameUs(p, ws, 3, night);
       }
+    }
+  });
+
+  test('0.30.3: a poça de luz da Mina sai da lanterna da boca (os 2 × 2 pixels de neon do carimbo)', () {
+    final (x, y) = WorksPainter.mineLantern;
+    final rows = mapStamps['work_mine']!, legend = mapStampLegend['work_mine']!;
+    for (final (r, col) in [(y - 1, x - 1), (y - 1, x), (y, x - 1), (y, x)]) {
+      expect(legend[rows[r.toInt()][col.toInt()]], startsWith('neon_'), reason: 'linha $r, coluna $col');
     }
   });
 

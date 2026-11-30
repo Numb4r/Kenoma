@@ -215,7 +215,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
     }
   }
 
-  void _say(String text) => showGameNotice(context, text, seconds: 2);
+  void _say(String text, NoticeKind kind) => showGameNotice(context, text, kind: kind, seconds: 2);
 
   String _piece_(String item) => _d.itemName(item);
 
@@ -231,7 +231,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
       LotResult.noneLeft => _t('lot_none_left'),
       LotResult.noHome || LotResult.invalid => 'Não deu.',
     };
-    if (msg != null) _say(msg);
+    if (msg != null) _say(msg, NoticeKind.alert); // só a recusa: o ok não fala
   }
 
   /// Anda até [cell] (ou a casa livre mais perto dela).
@@ -568,7 +568,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
               final r = removePiece(_s, _d, p.uid, widget.ctx.nowUtc());
               _lotResult(r.result, p.item); // sem espaço: o aviso, e a peça fica selecionada onde está
               if (r.result != LotResult.ok) return;
-              _say(r.back.length > 1 ? _t('lot_wall_removed').replaceAll('{peca}', _piece_(r.back.last)) : _t('lot_returned').replaceAll('{peca}', _piece_(p.item)));
+              _say(r.back.length > 1 ? _t('lot_wall_removed').replaceAll('{peca}', _piece_(r.back.last)) : _t('lot_returned').replaceAll('{peca}', _piece_(p.item)), NoticeKind.success);
               setState(() {
                 _selected = null;
                 _moving = false;

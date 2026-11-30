@@ -88,7 +88,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  void _say(String text) => showGameNotice(context, text);
+  void _say(String text, NoticeKind kind) => showGameNotice(context, text, kind: kind);
 
   static String _date(int utc) {
     final t = DateTime.fromMillisecondsSinceEpoch(utc * 1000, isUtc: true).toLocal();
@@ -165,7 +165,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (code == null || !mounted) return;
     final state = widget.session.state;
     if (normalizeSeedCode(code) == normalizeSeedCode(state.groupCode)) {
-      _say('Você já está nesse grupo');
+      _say('Você já está nesse grupo', NoticeKind.info);
       return;
     }
     final ok = await _confirm(
@@ -190,7 +190,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final granted = await widget.notifier.requestPermission();
     if (!mounted) return;
     if (!granted) {
-      _say('Sem a permissão do sistema não dá para avisar. Libere nas configurações do celular.');
+      _say('Sem a permissão do sistema não dá para avisar. Libere nas configurações do celular.', NoticeKind.alert);
       return;
     }
     s.setSetting('notifications', true);
@@ -203,7 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await widget.io.share(exportBackup(s.state.toJson(widget.nowUtc())), backupFileName(widget.realNowUtc()));
     } catch (e) {
-      if (mounted) _say('Não consegui exportar: $e');
+      if (mounted) _say('Não consegui exportar: $e', NoticeKind.alert);
     }
   }
 
@@ -214,7 +214,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       backup = readBackup(bytes);
     } on SaveCorrupt catch (e) {
-      _say('Esse arquivo não serve: ${e.reason}');
+      _say('Esse arquivo não serve: ${e.reason}', NoticeKind.alert);
       return;
     }
     final p = previewBackup(backup);
@@ -405,7 +405,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: kVeil,
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: id));
-                    if (mounted) _say('player_id copiado');
+                    if (mounted) _say('player_id copiado', NoticeKind.info);
                   },
                 ),
                 const SizedBox(height: 8),

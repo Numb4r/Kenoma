@@ -9,6 +9,14 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## 0.30.3
+
+Ajustes finais das obras. Os itens da 0.30.2 continuam abaixo.
+
+- [ ] `0303-aviso-tipos` **Três tipos de aviso.** "Entrou na coleção" (fusão), colher, plantar e fabricar saem com aro verde-azulado; "player_id copiado" e os avisos do debug com aro violeta; Bolsa cheia, recusa de lugar e "Até 3 espécies marcadas" com aro laranja.
+- [ ] `0303-lanterna` **Mina à noite.** A boca da Mina firmada tem uma poça de luz amarela como a dos postes e se acha no escuro.
+- [ ] `0303-trilho` **Sem trilho solto.** Em volta da Mina não aparece trilho no gramado; só terra, entulho e pedras.
+
 ## 0.30.2
 
 Ajustes das obras. Os itens da 0.30.1 continuam abaixo.

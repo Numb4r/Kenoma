@@ -652,7 +652,7 @@ class GameMapGame extends FlameGame {
           _paintHome(canvas, view, cam, wv);
           _paintCollectors(canvas, view, cam, wv);
           if (_works.isNotEmpty) {
-            worksPainter.paintUpright(canvas, view, cam, _works, mpc: mpc, night: light.night, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, revision: cityTiles.revision);
+            worksPainter.paintUpright(canvas, view, cam, _works, mpc: mpc, night: light.night, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, revision: cityTiles.revision, cityPx: CityRenderer.pixelSize(balance.artPixelDp, dpr) / dpr);
           }
         },
       },

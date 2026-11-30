@@ -144,7 +144,7 @@ class _Tile extends StatelessWidget {
       onTap: () {
         if (!state.toggleCircle(creature.uid)) {
           final msg = state.home.holds(creature.uid) ? 'Está em casa. Traga de volta pelo app Casa.' : state.works.holds(creature.uid) ? 'Está numa obra. Tire de lá pelo app Obras.' : 'O Círculo tem 3 espaços. Tire alguém antes.';
-          showGameNotice(context, msg);
+          showGameNotice(context, msg, kind: NoticeKind.alert);
         }
       },
       child: Container(

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kenoma/ui/colors.dart';
+import 'package:kenoma/ui/craft/ui_art.dart' show KitDecoration;
 import 'package:kenoma/ui/game_notice.dart';
 
 /// 0.30.2: toda mensagem curta do app sai no painel de aviso do jogo, nunca na faixa padrão do Android; e nenhum texto de
@@ -22,8 +24,8 @@ void main() {
       home: Builder(
         builder: (context) => Scaffold(
           body: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-            TextButton(key: const Key('a'), onPressed: () => showGameNotice(context, 'Primeiro aviso'), child: const Text('a')),
-            TextButton(key: const Key('b'), onPressed: () => showGameNotice(context, 'Segundo aviso', seconds: 2), child: const Text('b')),
+            TextButton(key: const Key('a'), onPressed: () => showGameNotice(context, 'Primeiro aviso', kind: NoticeKind.info), child: const Text('a')),
+            TextButton(key: const Key('b'), onPressed: () => showGameNotice(context, 'Segundo aviso', kind: NoticeKind.alert, seconds: 2), child: const Text('b')),
           ]),
         ),
       ),
@@ -38,6 +40,32 @@ void main() {
     expect(find.text('SEGUNDO AVISO'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     expect(find.byKey(const Key('game-notice')), findsNothing, reason: 'some sozinho');
+  });
+
+  // O debug fala por `debugSayer` (lib/dev/debug_widgets.dart), que declara informação uma vez para todos.
+  test('0.30.3: toda chamada do aviso declara o tipo (nenhuma o herda calada)', () {
+    final call = RegExp(r'showGameNotice\(|(?<![\w.])_say\(|widget\.say\(');
+    final bad = [
+      for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
+        for (final (i, line) in f.readAsLinesSync().indexed)
+          if (call.hasMatch(line) && !line.contains('NoticeKind') && !line.contains('kind: kind')) '${f.path}:${i + 1}: ${line.trim()}',
+    ];
+    expect(bad, isEmpty);
+  });
+
+  testWidgets('0.30.3: o aro diz o tipo: informação violeta, sucesso verde-azulado, alerta laranja', (tester) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) {
+      ctx = context;
+      return const Scaffold();
+    })));
+    for (final (kind, color) in [(NoticeKind.info, kVeil), (NoticeKind.success, kSignal), (NoticeKind.alert, kEssence)]) {
+      showGameNotice(ctx, 'x', kind: kind);
+      await tester.pump();
+      final box = tester.widget<Container>(find.byKey(const Key('game-notice'))).decoration! as KitDecoration;
+      expect(box.line, color, reason: '$kind');
+    }
+    await tester.pump(const Duration(seconds: 3));
   });
 
   test('nenhum texto de obra fala em calçada (o lugar de obra é praça, parque, gramado ou terreno vazio)', () {

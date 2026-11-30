@@ -55,7 +55,7 @@ class _CraftBenchScreenState extends State<CraftBenchScreen> {
     });
   }
 
-  void _say(String text) => showGameNotice(context, text);
+  void _say(String text, NoticeKind kind) => showGameNotice(context, text, kind: kind);
 
   /// Abre a receita. No último passo da quest, abre já no caminho que usa o que um coletor pegou.
   void _open(Recipe r) {
@@ -90,13 +90,13 @@ class _CraftBenchScreenState extends State<CraftBenchScreen> {
                   key: const Key('bench-tab-home'),
                   label: benchOpen ? 'Bancada · casa' : 'Bancada · nv ${_book.balance.benchLevel}',
                   on: _bench && benchOpen,
-                  onTap: () => benchOpen ? setState(() => _bench = true) : _say('A bancada de casa abre no nível ${_book.balance.benchLevel}'),
+                  onTap: () => benchOpen ? setState(() => _bench = true) : _say('A bancada de casa abre no nível ${_book.balance.benchLevel}', NoticeKind.alert),
                 ),
                 _Button(
                   key: const Key('bench-experiment'),
                   label: 'Experimentar',
                   color: kVeil,
-                  onTap: () => showExperimentSheet(context, state: s, data: widget.data, ctx: widget.ctx, say: _say),
+                  onTap: () => showExperimentSheet(context, state: s, data: widget.data, ctx: widget.ctx),
                 ),
               ]),
               const SizedBox(height: 12),

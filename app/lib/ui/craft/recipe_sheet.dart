@@ -13,11 +13,12 @@ import '../../crafting/quality.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart';
 import '../colors.dart';
+import '../game_notice.dart' show NoticeKind;
 import '../tema.dart';
 import 'craft_context.dart';
 import 'ui_art.dart';
 
-Future<void> showRecipeSheet(BuildContext context, {required GameState state, required GameData data, required CraftContext ctx, required Recipe recipe, required void Function(String) say}) =>
+Future<void> showRecipeSheet(BuildContext context, {required GameState state, required GameData data, required CraftContext ctx, required Recipe recipe, required void Function(String, NoticeKind) say}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -36,7 +37,7 @@ class _RecipeSheet extends StatefulWidget {
   final GameData data;
   final CraftContext ctx;
   final Recipe recipe;
-  final void Function(String) say;
+  final void Function(String, NoticeKind) say;
 
   @override
   State<_RecipeSheet> createState() => _RecipeSheetState();
@@ -151,9 +152,9 @@ class _RecipeSheetState extends State<_RecipeSheet> {
                 GestureDetector(
                   key: const Key('recipe-make'),
                   onTap: () {
-                    if (blocker != null) return widget.say(blocker);
+                    if (blocker != null) return widget.say(blocker, NoticeKind.alert);
                     final q = craftAt(s, r, _book, h, pick: _pick, times: _times);
-                    if (q != null) widget.say('+${r.outQty * _times} ${d.itemName(r.outId)}, ${q.phrase}');
+                    if (q != null) widget.say('+${r.outQty * _times} ${d.itemName(r.outId)}, ${q.phrase}', NoticeKind.success);
                     setState(() => _times = 1);
                   },
                   child: UiFrame(

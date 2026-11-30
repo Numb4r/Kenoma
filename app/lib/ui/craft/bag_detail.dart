@@ -16,6 +16,7 @@ import '../../crafting/quality.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart';
 import '../colors.dart';
+import '../game_notice.dart' show NoticeKind;
 import 'craft_context.dart';
 import 'ui_art.dart';
 
@@ -26,7 +27,7 @@ Future<void> showBagDetail(
   required CraftContext ctx,
   required String itemId,
   void Function(Recipe r)? onOpenRecipe,
-  required void Function(String) say,
+  required void Function(String, NoticeKind) say,
 }) =>
     showModalBottomSheet<void>(
       context: context,
@@ -63,7 +64,7 @@ class _BagDetail extends StatefulWidget {
   final CraftContext ctx;
   final String itemId;
   final void Function(Recipe r)? onOpenRecipe;
-  final void Function(String) say;
+  final void Function(String, NoticeKind) say;
 
   @override
   State<_BagDetail> createState() => _BagDetailState();
@@ -105,8 +106,8 @@ class _BagDetailState extends State<_BagDetail> {
     final n = _onlyCommon ? s.countQ(widget.itemId, Quality.common) : _qty;
     final got = discard(s, _book, key, n);
     _hold = 0;
-    if (got == null) return widget.say('Não há tanto');
-    widget.say(got.qty > 0 ? 'Descartado. +${got.qty} ${widget.data.itemName(got.dust)}' : 'Descartado');
+    if (got == null) return widget.say('Não há tanto', NoticeKind.alert);
+    widget.say(got.qty > 0 ? 'Descartado. +${got.qty} ${widget.data.itemName(got.dust)}' : 'Descartado', NoticeKind.success);
     if (s.count(widget.itemId) == 0 && mounted) Navigator.of(context).pop();
     if (mounted) setState(() => _qty = 1);
   }
@@ -228,7 +229,8 @@ class _BagDetailState extends State<_BagDetail> {
     if (slots.isEmpty) return;
     final slot = slots.firstWhere((x) => s.crafting.equipped[x] == null, orElse: () => slots.first);
     final key = Quality.values.reversed.map((q) => stackKey(def.id, q)).firstWhere((k) => (s.inventory[k] ?? 0) > 0, orElse: () => def.id);
-    widget.say(equip(s, _book, slot, key) ? 'Equipado: ${slot.label}' : 'Não deu para equipar');
+    final ok = equip(s, _book, slot, key);
+    widget.say(ok ? 'Equipado: ${slot.label}' : 'Não deu para equipar', ok ? NoticeKind.success : NoticeKind.alert);
   }
 }
 

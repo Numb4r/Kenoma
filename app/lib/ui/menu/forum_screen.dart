@@ -91,7 +91,7 @@ class _Post extends StatelessWidget {
                 color: q.claimable ? kSignal : kDim,
                 onTap: () {
                   if (!state.claimDaily(q.slot, nowUtc())) {
-                    showGameNotice(context, 'Ainda não está pronto');
+                    showGameNotice(context, 'Ainda não está pronto', kind: NoticeKind.alert);
                   }
                 },
               ),

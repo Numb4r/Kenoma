@@ -82,5 +82,6 @@ void main() {
     expect(decor.where((d) => g.at(d.x, d.y) == Surface.sidewalk), isEmpty);
     final street = SiteGeo(roads: g.roads, greens: const [], waters: const [], buildings: g.buildings, mpc: mpc);
     expect(workDecor(street, 'mine', 7, px, py, 50 * m), isEmpty, reason: 'só rua, calçada e prédio: nada');
+    expect(decor.where((d) => d.kind.startsWith('work_track')), isEmpty, reason: '0.30.3: nada de trilho solto fora da Mina');
   });
 }

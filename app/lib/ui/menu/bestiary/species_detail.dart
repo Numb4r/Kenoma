@@ -174,7 +174,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                     onTap: known
                         ? () {
                             if (!widget.state.togglePin(form.id)) {
-                              showGameNotice(context, 'Até 3 espécies marcadas. Desmarque uma antes.');
+                              showGameNotice(context, 'Até 3 espécies marcadas. Desmarque uma antes.', kind: NoticeKind.alert);
                             }
                           }
                         : null,

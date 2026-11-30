@@ -64,6 +64,29 @@ ui.Paint _fill(int argb) => ui.Paint()
   ..color = ui.Color(argb)
   ..isAntiAlias = false;
 
+/// A escala da poça de luz de poste com [kpm] pixels de arte da cidade por metro.
+double lampPoolScale(double kpm) => (kpm * 0.8).clamp(1.0, 1.5);
+
+/// A poça de luz de um poste em [l] (a dos postes e, 0.30.3, a da lanterna da Mina): o miolo, o anel e, com [dither], o
+/// pontilhado até 12 × [z] pixels de arte. [px]: o lado de um pixel de arte da cidade no canvas (1 no bloco da cidade).
+void paintLampPool(ui.Canvas c, ui.Offset l, double z, {double px = 1, bool dither = true}) {
+  final glow = labColor('lamp_glow');
+  if (dither) {
+    final r0 = 12 * z; // 0.25.0: raios em pixels de arte na grade de 2 dp (1,5 × os de 3 dp)
+    final dot = _fill(glow)..color = ui.Color(glow).withValues(alpha: 0.10);
+    final ax = l.dx / px, ay = l.dy / px;
+    for (var y = -r0; y <= r0; y++) {
+      for (var x = -r0; x <= r0; x++) {
+        final d = math.sqrt(x * x + y * y);
+        if (d > r0 || d < 7.5 * z || (x + y).toInt().isOdd) continue;
+        c.drawRect(ui.Rect.fromLTWH((ax + x).floorToDouble() * px, (ay + y).floorToDouble() * px, px, px), dot);
+      }
+    }
+  }
+  c.drawCircle(l, 7.5 * z * px, ui.Paint()..color = ui.Color(glow).withValues(alpha: 0.20));
+  c.drawCircle(l, 4.5 * z * px, ui.Paint()..color = ui.Color(glow).withValues(alpha: 0.34));
+}
+
 /// O bloco de chão pronto: a imagem e onde ela fica no quadro (o canto em pixels de arte inteiros).
 class GroundChunk {
   GroundChunk(this.image, this.left, this.top, this.frame, this.key);
@@ -310,24 +333,12 @@ RecordedChunk recordGroundChunk({
   }
   // 7. À noite, as poças de luz dos postes no chão (sem o tom da hora por cima) e, com chuva, o reflexo no asfalto molhado.
   if (key.lights) {
-    final glow = labColor('lamp_glow'), z = (kpm * 0.8).clamp(1.0, 1.5);
+    final z = lampPoolScale(kpm);
     for (final t in tiles) {
       for (final p in t.props) {
         if (p.kind != 'lamp') continue;
         final l = s(p.x, p.y);
-        if (!key.far) {
-          final r0 = 12 * z; // 0.25.0: raios em pixels de arte na grade de 2 dp (1,5 × os de 3 dp)
-          final dot = _fill(glow)..color = ui.Color(glow).withValues(alpha: 0.10);
-          for (var y = -r0; y <= r0; y++) {
-            for (var x = -r0; x <= r0; x++) {
-              final d = math.sqrt(x * x + y * y);
-              if (d > r0 || d < 7.5 * z || (x + y).toInt().isOdd) continue;
-              c.drawRect(ui.Rect.fromLTWH((l.dx + x).floorToDouble(), (l.dy + y).floorToDouble(), 1, 1), dot);
-            }
-          }
-        }
-        c.drawCircle(l, 7.5 * z, ui.Paint()..color = ui.Color(glow).withValues(alpha: 0.20));
-        c.drawCircle(l, 4.5 * z, ui.Paint()..color = ui.Color(glow).withValues(alpha: 0.34));
+        paintLampPool(c, l, z, dither: !key.far);
         if (key.wet) {
           // O reflexo: uma faixa vertical curta e quebrada embaixo do poste (vertical na tela, como a luz refletida).
           final refl = _fill(labColor('lamp_reflect'));

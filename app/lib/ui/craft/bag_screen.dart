@@ -55,10 +55,10 @@ class _BagScreenState extends State<BagScreen> {
   /// Troca de aba. Abrir Condições sem nenhum recipiente faz o mentor deixar a primeira garrafa (uma vez).
   void _open(BagTab t) {
     setState(() => _tab = t);
-    if (t == BagTab.conditions && giveFirstBottle(widget.state, widget.ctx.nowUtc())) _say('O mentor deixou uma Garrafa de vidro na sua bolsa');
+    if (t == BagTab.conditions && giveFirstBottle(widget.state, widget.ctx.nowUtc())) _say('O mentor deixou uma Garrafa de vidro na sua bolsa', NoticeKind.info);
   }
 
-  void _say(String text) => showGameNotice(context, text);
+  void _say(String text, NoticeKind kind) => showGameNotice(context, text, kind: kind);
 
   /// De onde vem a próxima bolsa maior.
   String _nextBag(GameState s) {
@@ -171,7 +171,7 @@ class _BagScreenState extends State<BagScreen> {
         TutorialHint(key: const Key('tut-fill'), text: ruleFor('item.vessel.glass', here, _book.balance) != null ? 'Está chovendo: a garrafa do cinto enche em alguns minutos.' : 'Sem chuva agora: espere a próxima, ou plante a garrafa e volte depois.'),
       if (belt.isEmpty) _dim('NENHUMA GARRAFA NO CINTO. PONHA UMA VAZIA PARA ENCHER COM O TEMPO EM VOLTA.'),
       for (final v in belt)
-        _VesselRow(key: Key('belt-${v.uid}'), v: v, data: widget.data, now: now, action: ('Tirar', () => fromBelt(s, v, _book, now) ? null : _say('Bolsa cheia'))),
+        _VesselRow(key: Key('belt-${v.uid}'), v: v, data: widget.data, now: now, action: ('Tirar', () => fromBelt(s, v, _book, now) ? null : _say('Bolsa cheia', NoticeKind.alert))),
       const SizedBox(height: 12),
       _title('RECIPIENTES VAZIOS'),
       if (empties.isEmpty) _dim('NENHUM. FAÇA UMA GARRAFA NA BANCADA.'),
@@ -182,7 +182,7 @@ class _BagScreenState extends State<BagScreen> {
             ItemIcon(itemId: e.key, name: widget.data.itemName(e.key), size: 32),
             const SizedBox(width: 8),
             Expanded(child: Text('${widget.data.itemName(e.key).toUpperCase()} ×${e.value}', style: const TextStyle(fontSize: 8, color: kText))),
-            _Small(key: Key('belt-${e.key}'), label: 'Cinto', mark: step == TutStep.belt, onTap: () => toBelt(s, e.key, _book, now) ? null : _say('Cinto cheio')),
+            _Small(key: Key('belt-${e.key}'), label: 'Cinto', mark: step == TutStep.belt, onTap: () => toBelt(s, e.key, _book, now) ? null : _say('Cinto cheio', NoticeKind.alert)),
             const SizedBox(width: 6),
             _Small(
               key: Key('plant-${e.key}'),
@@ -190,9 +190,9 @@ class _BagScreenState extends State<BagScreen> {
               mark: step == TutStep.fill,
               onTap: () {
                 final why = plantBlocker(s, e.key, here, ctx.speedMps?.call() ?? double.infinity, ctx.walkMaxMps, _book);
-                if (why != null) return _say(why);
+                if (why != null) return _say(why, NoticeKind.alert);
                 plant(s, e.key, here, ctx.speedMps!(), ctx.walkMaxMps, _book);
-                _say('Plantado aqui. Volte para colher.');
+                _say('Plantado aqui. Volte para colher.', NoticeKind.success);
               },
             ),
           ]),
@@ -215,7 +215,7 @@ class _BagScreenState extends State<BagScreen> {
             data: widget.data,
             now: now,
             extra: '${d.round()} M · ${plantedLabel(st, _book.items[v.kind])}',
-            action: d <= ctx.touchM ? ('Colher', () => harvest(s, v, d, ctx.touchM, _book, now) ? null : _say('Cinto e bolsa cheios')) : null,
+            action: d <= ctx.touchM ? ('Colher', () => harvest(s, v, d, ctx.touchM, _book, now) ? null : _say('Cinto e bolsa cheios', NoticeKind.alert)) : null,
           );
         }),
     ];

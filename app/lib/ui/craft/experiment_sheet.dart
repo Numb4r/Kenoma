@@ -16,7 +16,7 @@ import '../colors.dart';
 import 'craft_context.dart';
 import 'ui_art.dart';
 
-Future<void> showExperimentSheet(BuildContext context, {required GameState state, required GameData data, required CraftContext ctx, required void Function(String) say}) =>
+Future<void> showExperimentSheet(BuildContext context, {required GameState state, required GameData data, required CraftContext ctx}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

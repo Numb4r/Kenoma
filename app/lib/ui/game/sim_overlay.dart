@@ -46,7 +46,7 @@ class _SimChipsState extends State<SimChips> {
         _chip('Ir: Jundiaí', false, () => sim.teleport(kJundiai.$1, kJundiai.$2), color: kVeil),
         _chip('Ir até a poça mais próxima', false, () async {
           final msg = await widget.tools.goToNearestPuddle();
-          if (context.mounted) showGameNotice(context, msg);
+          if (context.mounted) showGameNotice(context, msg, kind: NoticeKind.info);
         }, color: kEssence),
       ]);
 }

@@ -323,7 +323,7 @@ void debugSnack(BuildContext context, String text) => debugSayer(context)(text);
 /// Pega o aviso antes de um `await`: depois dele o [context] pode ter saído da árvore, o aviso não.
 void Function(String) debugSayer(BuildContext context) {
   return (text) {
-    if (context.mounted) showGameNotice(context, text);
+    if (context.mounted) showGameNotice(context, text, kind: NoticeKind.info);
   };
 }
 

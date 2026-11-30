@@ -1689,3 +1689,18 @@ Versão 0.30.2+66, mesma chave e save. Pedido sobre as capturas de 28/11.
 - **Calçada:** nenhum texto de obra fala em calçada como lugar (teste que varre os dados e o código das obras); o raio de
   busca de área aberta virou número do `balance.json` (`home.works.search_m`, 30 m).
 
+## Fase 2 · fatia 3 · Ajustes finais das obras (0.30.3)
+
+Versão 0.30.3+67, mesma chave e save. Pedido sobre as capturas de 28/11.
+
+- **Aviso com três tipos** (`ui/game_notice.dart`, `NoticeKind`): informação com aro violeta (Ajustes, debug, o que só
+  informa), sucesso com aro verde-azulado (entrou na coleção, colheu, plantou, fabricou, descartou, equipou) e alerta com
+  aro laranja (recusas e perigos, inclusive as falhas de exportar e importar nos Ajustes). O tipo é parâmetro obrigatório
+  e um teste varre o código atrás de chamada sem ele. A folha de experimento perdeu o `say` que não usava.
+- **Lanterna da Mina** (`works_painter.dart`): com as luzes acesas, a boca da Mina firmada ganha a poça de luz dos
+  postes, no mesmo tamanho na tela (`paintLampPool`, agora compartilhada com `city_ground.dart`), gravada uma vez por
+  escala para não refazer o pontilhado a cada quadro (obras no quadro: 0,72 ms de média no teste de perf).
+- **Traços soltos à esquerda da Mina** na captura `mina_noite`: eram os trilhos soltos do entorno (`work_track`, 5,3 m, e
+  `work_track_b`, 3 × 4 m, duas peças de cada). Saíram do entorno da Mina: o trilho dela é o do carimbo, da boca ao
+  carrinho. O entorno cheio fica com 17 peças (terra, entulho e pedras).
+
