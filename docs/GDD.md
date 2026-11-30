@@ -871,6 +871,7 @@ Fase 2, com um primeiro recorte de um instrumento e três canções (Chuva, Calm
 
 - O apito de barro chega pelo mentor no nível 4 e vira um app do celular.
 - Cinco notas numa escala pentatônica, sintetizadas por script e embutidas no app; nada de sample externo. As melodias das canções são originais.
+- O tamanho da canção acompanha o peso do efeito. Canções comuns, como Chuva, Calma e Despertar, têm 6 notas em dois grupos de 3 (um motivo e a resposta dele). Canções raras, místicas e de ritual são mais longas e complexas. Os botões ficam dispostos como um controle, numa cruz e com um botão de ação, e as canções são escritas por esses símbolos. Ao acertar, o jogo toca a canção com acompanhamento, em 5 a 8 s, antes do efeito.
 - O mentor ensina a Canção da Calma e a do Despertar. A Canção da Chuva é ouvida estando na chuva de verdade, e entra no Grimório.
 - Chuva: bolha pessoal de 150 m por 20 a 30 minutos, só de clima nativo, uma vez por dia.
 - Calma: por 10 minutos, a próxima sintonia que falhar não faz o Eco fugir; espera de 1 h.
