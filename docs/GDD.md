@@ -867,6 +867,16 @@ Regras do clima tocado:
 
 Fase 2, com um primeiro recorte de um instrumento e três canções (Chuva, Calma e Despertar) antes do resto. O áudio dos instrumentos é instrumental, sem letra.
 
+**Primeiro recorte dos instrumentos (decidido em 30/nov/2026).**
+
+- O apito de barro chega pelo mentor no nível 4 e vira um app do celular.
+- Cinco notas numa escala pentatônica, sintetizadas por script e embutidas no app; nada de sample externo. As melodias das canções são originais.
+- O mentor ensina a Canção da Calma e a do Despertar. A Canção da Chuva é ouvida estando na chuva de verdade, e entra no Grimório.
+- Chuva: bolha pessoal de 150 m por 20 a 30 minutos, só de clima nativo, uma vez por dia.
+- Calma: por 10 minutos, a próxima sintonia que falhar não faz o Eco fugir; espera de 1 h.
+- Despertar: acorda os Ocultos a até 60 m; espera de 30 minutos.
+- Tocar livre, sem objetivo, está sempre liberado. O som do jogo tem chave própria nos Ajustes.
+
 ### Rituais de mundo
 
 Diferentes do ritual de captura, são ações com preparação e materiais (giz, velas, sal) que alteram o mundo localmente por um tempo. Exemplos incluem invocar uma espécie, banir Ecos corrompidos após colapso de Fenda, inverter dia e noite num raio pequeno e acalmar uma Fenda para ela não crescer.
