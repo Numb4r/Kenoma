@@ -1,11 +1,14 @@
 package com.numb4r.kenoma
 
 import android.content.Intent
+import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.media.ToneGenerator
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -27,6 +30,49 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         takeCmd(intent)
+    }
+
+    // 0.31.0: os OGG do APK (laboratório de som; depois o instrumento). Um MediaPlayer por som, para as notas se
+    // sobreporem; cada um se solta quando acaba. O `asset` responde ao Dart só quando o som termina.
+    private val players = mutableMapOf<MediaPlayer, () -> Unit>()
+
+    private fun playAsset(asset: String, volume: Float, done: () -> Unit) {
+        val mp = MediaPlayer()
+        try {
+            val key = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(asset)
+            assets.openFd(key).use { fd -> mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+            mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            mp.setVolume(volume, volume)
+            mp.prepare()
+        } catch (e: Exception) {
+            mp.release()
+            done()
+            return
+        }
+        players[mp] = done
+        val finish = { p: MediaPlayer ->
+            players.remove(p)?.let { cb ->
+                p.release()
+                cb()
+            }
+        }
+        mp.setOnCompletionListener { finish(it) }
+        mp.setOnErrorListener { p, _, _ -> finish(p); true }
+        mp.start()
+    }
+
+    private fun stopAll() {
+        for ((p, cb) in players.toList()) {
+            players.remove(p)
+            try { p.stop() } catch (_: IllegalStateException) {}
+            p.release()
+            cb()
+        }
+    }
+
+    override fun onDestroy() {
+        stopAll()
+        super.onDestroy()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -72,6 +118,19 @@ class MainActivity : FlutterActivity() {
                 } catch (_: RuntimeException) {
                     // sem som neste aparelho: o clarão basta
                 }
+                result.success(null)
+            } else if (call.method == "asset") {
+                // Responde quando o som acaba (ou se parou, ou falhou): quem toca a canção inteira espera por ele.
+                var answered = false
+                val volume = (call.argument<Double>("volume") ?: 1.0).toFloat().coerceIn(0f, 1f)
+                playAsset(call.argument<String>("asset") ?: "", volume) {
+                    if (!answered) {
+                        answered = true
+                        result.success(null)
+                    }
+                }
+            } else if (call.method == "stop") {
+                stopAll()
                 result.success(null)
             } else {
                 result.notImplemented()

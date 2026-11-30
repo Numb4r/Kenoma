@@ -1723,3 +1723,22 @@ Versão 0.30.4+68, mesma chave e save. Pedido sobre as capturas da 0.30.3.
   do mapa e de cada callback que chega nele (mundo, encontro, Patrulha, rotas, toque no mapa, região); as mensagens do
   Chat e do mentor (`GameState.onNotice`) são informação.
 
+## Fase 2 · fatia 4 · Apito de barro e três canções (0.31.0, em andamento)
+
+Primeiro recorte de "Instrumentos e canções" (GDD rev 404). Parada antes da etapa 2: o dono escolhe o instrumento, o
+timbre e o nome, e aprova as melodias.
+
+- **Etapa 1**: `tools/audio/sintetizar.py` (`uv run`, ffmpeg) sintetiza o apito de barro e a ocarina de 12 furos, cada um
+  em três timbres (oca, aerada, limpa): as cinco notas (Dó Ré Mi Sol Lá, C5 a A5), a escala e as três sequências curtas,
+  em `docs/audio/apito/` e `docs/audio/ocarina/` com os mesmos nomes. `docs/audio/referencia/` (gravações de comparação)
+  fica fora do git.
+- **Etapa 1b**: a canção completa de cada uma (`<timbre>_<canção>_completa.ogg`, 13 a 19 s, com uma segunda voz no
+  mesmo instrumento): a sequência abre, vem uma resposta e uma variação, e o motivo fecha. As notas e as sequências ficam
+  em `assets/data/cancoes.json` (o script e o jogo leem o mesmo arquivo; `player/song_book.dart` reconhece a canção pela
+  sequência no fim do que foi tocado). A Calma mudou de Mi Sol Mi Sol Mi Ré Dó para Sol Mi Sol Mi Ré Dó: o desenho antigo
+  lembrava a segunda frase da Song of Storms.
+- **Laboratório de som** (debug, aba Sistema, `system.sound_lab`, no cmd `sistema.som_lab tocar <instrumento> <timbre>
+  <nota|escala|canção|canção_completa>`): instrumento, timbre, volume, os cinco botões e a pauta das últimas oito notas;
+  no modo jogo a sequência certa trava a entrada, a pauta brilha e a completa toca inteira. O som sai pelo canal
+  `kenoma/sound` (`MediaPlayer` do Android, um por som), sem pacote novo. Os OGG ficam em `assets/debug/som/`, um link
+  para `docs/audio`, e saem da build dos amigos com o debug (`docs/distribuicao.md`, seção 5).

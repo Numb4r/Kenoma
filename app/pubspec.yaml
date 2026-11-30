@@ -49,6 +49,10 @@ flutter:
     - assets/art/creatures/
     - assets/art/creatures/atlas/
     - assets/lab/
+    # Só do dono (0.31.0): o laboratório de som do debug. Sai com o menu de debug da build dos amigos (docs/distribuicao.md, 5).
+    # É um link para docs/audio (só as pastas dos instrumentos; docs/audio/referencia fica fora do git e do APK).
+    - assets/debug/som/apito/
+    - assets/debug/som/ocarina/
     - assets/regions/
     - assets/fonts/OFL-Silkscreen.txt
     - assets/fonts/OFL-PixelifySans.txt

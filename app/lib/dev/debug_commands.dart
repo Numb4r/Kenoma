@@ -84,6 +84,11 @@ String _legacy(String name, String args) => switch (name) {
             if (n != null) 'count=$n',
           ].join(' ');
         }(),
+      // 0.31.0: `sistema.som_lab tocar apito oca chuva_completa`: as palavras viram os parâmetros.
+      'sistema.som_lab' || 'system.sound_lab' when args.startsWith('tocar') && !args.contains('=') => () {
+          final a = args.split(RegExp(r'\s+'));
+          return ['acao=tocar', if (a.length > 1) 'inst=${a[1]}', if (a.length > 2) 'timbre=${a[2]}', if (a.length > 3) 'som=${a[3]}'].join(' ');
+        }(),
       _ => args,
     };
 

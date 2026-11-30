@@ -58,6 +58,9 @@ notebook é perder as duas.
    release, e com ele saem o canal `kenoma/debug_cmd` (o `celular.sh cmd`) e o `DevTools` forçado. A build que vai para os
    amigos abre direto no mapa, sem a rota do menu (`main.dart` monta `[TuningDebugMenu, GameMapScreen]` hoje), e o botão
    "Menu de debug" do selo de modo some. Na build do dono o menu continua, com a mesma chave.
+   Com ele saem também os OGG do Laboratório de som (0.31.0): as linhas `assets/debug/som/apito/` e
+   `assets/debug/som/ocarina/` do `pubspec.yaml` (o link `app/assets/debug/som` aponta para `docs/audio`). O instrumento
+   escolhido entra no jogo por outra pasta, sem o resto.
 
 ## 6. O que o jogo guarda no aparelho
 

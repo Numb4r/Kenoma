@@ -23,3 +23,6 @@ app/assets/regions/*.bin
 
 # Cache do Python (tools/art/creatures/resumo.py importa a régua)
 __pycache__/
+
+# Gravações de referência de ocarina (0.31.0): só para comparar a síntese, nunca como sample; fora do git (repositório público)
+docs/audio/referencia/

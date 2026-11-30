@@ -2,7 +2,12 @@
 /// player_id, o log de versões e a cadeia de hashes que assina a história do save).
 library;
 
+import 'dart:async' show unawaited;
+
+import 'package:flutter/material.dart' show MaterialPageRoute, Navigator;
+
 import '../net/feed_config.dart' show kFeedBaseUrl;
+import '../ui/lab/sound_lab_screen.dart';
 import 'debug_env.dart';
 import 'debug_registry.dart';
 import 'identity_section.dart';
@@ -91,6 +96,33 @@ List<DebugEntry> systemEntries(DebugEnv env) {
           : identity!.groups,
       copy: () => identity?.full,
       extra: (_) => IdentityDetails(info: identity),
+    ),
+    DebugEntry(
+      id: 'system.sound_lab',
+      name: 'Laboratório de som',
+      tab: DebugTab.system,
+      kind: DebugKind.action,
+      aliases: const ['sistema.som_lab'],
+      keywords: const ['som', 'áudio', 'apito', 'ocarina', 'timbre', 'canção', 'nota', 'escala', 'laboratório'],
+      info: 'O apito e a ocarina nos três timbres, os cinco botões e a pauta como no jogo, e as canções (a completa toca quando a sequência fecha). No cmd: tocar <instrumento> <timbre> <nota|escala|canção|canção_completa>.',
+      params: [
+        const DebugParam('acao', 'ação', options: [DebugOption('abrir', 'Abrir'), DebugOption('tocar', 'Tocar')], fallback: 'abrir'),
+        DebugParam('inst', 'instrumento', options: [for (final i in kLabInstruments) DebugOption(i, i)], fallback: 'apito'),
+        DebugParam('timbre', 'timbre', options: [for (final t in kLabTimbres) DebugOption(t, t)], fallback: 'oca'),
+        DebugParam('som', 'som', options: [
+          for (final n in const ['do', 're', 'mi', 'sol', 'la', 'escala', 'chuva', 'calma', 'despertar', 'chuva_completa', 'calma_completa', 'despertar_completa']) DebugOption(n, n),
+        ], fallback: 'escala'),
+      ],
+      run: (c) async {
+        if (c['acao'] == 'abrir') {
+          Navigator.of(c.screen).push(MaterialPageRoute<void>(builder: (_) => SoundLabScreen(instrument: c['inst'], timbre: c['timbre'])));
+          return null;
+        }
+        // Não espera o som acabar: a canção completa passa de 15 s e o cmd responde logo.
+        final book = await loadSongBook();
+        unawaited(playSoundLab(book, c['inst'], c['timbre'], c['som']));
+        return 'Tocando ${c['inst']} ${c['timbre']} ${c['som']} (volume ${(soundLabVolume.value * 100).round()}%)';
+      },
     ),
   ];
 }

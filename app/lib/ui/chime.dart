@@ -37,3 +37,27 @@ Future<void> playThunder(double distanceM) async {
     // sem som: o clarão basta
   }
 }
+
+/// 0.31.0: toca o OGG [asset] do APK no [volume] (0 a 1) e termina quando o som acaba (ou é parado por [stopSounds]).
+/// Não olha o [kSoundVolume] nem o [soundOn]: quem chama decide (o laboratório de som do debug toca sempre). Sem o canal
+/// (testes, outras plataformas) termina na hora.
+Future<void> playSoundAsset(String asset, double volume) async {
+  try {
+    await _channel.invokeMethod<void>('asset', {'asset': asset, 'volume': volume.clamp(0.0, 1.0)});
+  } on MissingPluginException {
+    // sem canal
+  } on PlatformException {
+    // sem som neste aparelho
+  }
+}
+
+/// Para todo som de [playSoundAsset] que estiver tocando.
+Future<void> stopSounds() async {
+  try {
+    await _channel.invokeMethod<void>('stop');
+  } on MissingPluginException {
+    // sem canal
+  } on PlatformException {
+    // idem
+  }
+}
