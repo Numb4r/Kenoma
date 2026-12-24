@@ -313,6 +313,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   bool Function(double x, double y)? _bridge;
   double Function() _bridgeLat = () => -22.9;
   LocationAccess? _access;
+  late final _accessFlow = LocationAccessFlow(widget.gateway); // um só: guarda o pedido aberto
   int _pointers = 0;
   StreamSubscription<double>? _headingSub;
   String? _toastText;
@@ -1693,7 +1694,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       await ready.tracker.start();
       return;
     }
-    final access = await LocationAccessFlow(widget.gateway).ensure(explain: _explain);
+    final access = await _accessFlow.ensure(explain: _explain);
     if (!mounted) return;
     setState(() => _access = access);
     if (access == LocationAccess.granted) await ready.tracker.start();

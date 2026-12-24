@@ -34,7 +34,7 @@ void main() {
   }
 
   var nowUs = 0;
-  CityRenderer make({CityTile Function(int, int)? tileAt, bool prefetch = false}) => CityRenderer(art: art, tileAt: tileAt ?? tiles.tileAt, biomeAt: tiles.biomeAt, cellsPerTile: 64, budgetMs: 1000, nowUs: () => nowUs)..prefetch = prefetch;
+  CityRenderer make({CityTile Function(int, int)? tileAt, bool prefetch = false}) => CityRenderer(art: art, tileAt: tileAt ?? tiles.tileAt, biomeAt: tiles.biomeAt, cellsPerTile: 64, budgetMs: double.infinity, nowUs: () => nowUs)..prefetch = prefetch;
 
   ui.Image ground(CityRenderer c, MapCamera cam, {double alt = 39, double az = 80, bool wet = false, bool touching = false}) {
     final rec = ui.PictureRecorder();

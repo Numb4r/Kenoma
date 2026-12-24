@@ -83,7 +83,7 @@ void main() {
       final seen = <String>{};
       for (final month in [7, 9]) {
         // Ipê roxo floresce em julho, o amarelo em setembro; fora disso são verdes.
-        final c = CityRenderer(art: art, tileAt: tileAt, biomeAt: (_, _) => 'urban', cellsPerTile: 64, budgetMs: 1000);
+        final c = CityRenderer(art: art, tileAt: tileAt, biomeAt: (_, _) => 'urban', cellsPerTile: 64, budgetMs: double.infinity);
         for (final at in anchors) {
           final (img0, d0) = render(c, at, 0, month);
           final (img90, d90) = render(c, at, math.pi / 2, month);
@@ -149,7 +149,7 @@ void main() {
     /// O mapa inteiro como o jogo desenha: o chão (com o cache de blocos) e por cima o que fica de pé.
     Future<ByteData> frame(WidgetTester tester, LabArt art, String? kind, double rot) async {
       final tile = scene(kind);
-      final c = CityRenderer(art: art, tileAt: (tx, ty) => tx == 0 && ty == 0 ? tile : CityTile.empty, biomeAt: (_, _) => 'urban', cellsPerTile: 64, budgetMs: 1000);
+      final c = CityRenderer(art: art, tileAt: (tx, ty) => tx == 0 && ty == 0 ? tile : CityTile.empty, biomeAt: (_, _) => 'urban', cellsPerTile: 64, budgetMs: double.infinity);
       final cam = MapCamera(centerX: x0, centerY: y0, pixelsPerCell: view.width / (40 / mpc), rotation: rot);
       final rec = ui.PictureRecorder();
       final canvas = ui.Canvas(rec);

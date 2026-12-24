@@ -201,10 +201,10 @@ As medidas são do notebook, com programas do dono abertos nas duas vezes. Prova
 | M10.3 | créditos, privacidade, segurança na rua, permissões na hora do uso | feito | commit da 0.33.0 | Créditos com licenças, "Rua e privacidade", aviso no pedido de localização; `credits_screen_test`, `all_screens_test` |
 | M10.4 | `beta.md`, notas da versão, `distribuicao.md` | feito | commit da 0.33.0 | `docs/beta.md`, `docs/notas-da-versao.md`, `docs/distribuicao.md` com a ordem do que falta |
 | M10.5 | `checklist-celular.md` com roteiro de até 25 itens | feito | commit da 0.33.0 | 25 itens por ordem de risco no topo; os 207 antigos continuam abaixo |
-| M10.6 | última tentativa nos bloqueados e sobras | pendente | | |
-| M10.7 | `CLAUDE.md` sem a seção temporária e lista de mudanças no GDD | pendente | | |
+| M10.6 | última tentativa nos bloqueados e sobras | feito | commit da 1.0.0-rc.1 | nenhum item bloqueado e nenhuma sobra; a Raízes do Xamã, a última conta aberta, fechou na quarta tentativa (`docs/decisoes-lancamento.md`) |
+| M10.7 | `CLAUDE.md` sem a seção temporária e lista de mudanças no GDD | feito | commit da 1.0.0-rc.1 | `CLAUDE.md` com as referências da 1.0 e sem "Execução do lançamento"; lista de mudanças no fim do GDD |
 | M10.8 | 1.0.0-rc.1 assinada, com SHA-256 | pendente | | |
 
 ## Sobras
 
-Nenhuma ainda.
+Nenhuma.

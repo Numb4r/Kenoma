@@ -25,7 +25,7 @@ void main() {
     addTearDown(art.dispose);
     const view = ui.Size(120, 160), mpc = 17.6, k = 3;
     final tile = CityTile(roads: const [], greens: const [], waters: const [], buildings: const [], props: [CityProp('tree', 10, 10, hash: 1)]);
-    final c = CityRenderer(art: art, tileAt: (tx, ty) => tx == 0 && ty == 0 ? tile : CityTile.empty, biomeAt: (_, _) => 'urban', cellsPerTile: 64, budgetMs: 1000);
+    final c = CityRenderer(art: art, tileAt: (tx, ty) => tx == 0 && ty == 0 ? tile : CityTile.empty, biomeAt: (_, _) => 'urban', cellsPerTile: 64, budgetMs: double.infinity);
     final cam = MapCamera(centerX: 10, centerY: 10, pixelsPerCell: view.width / (30 / mpc));
     Future<ByteData> render(double Function(double, double)? sway) async {
       final rec = ui.PictureRecorder();

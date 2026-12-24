@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenoma/world/location_access.dart';
 
@@ -64,6 +66,28 @@ void main() {
     expect(g.requests, 0);
     expect(await flow.ensure(explain: () async => true), LocationAccess.granted, reason: 'tentar de novo funciona');
     expect(g.requests, 1);
+  });
+
+  test('o app volta ao primeiro plano com a explicação aberta: é o mesmo pedido, sem um segundo aviso por cima', () async {
+    final g = FakeGateway();
+    final flow = LocationAccessFlow(g);
+    final answer = Completer<bool>();
+    var explained = 0;
+    Future<bool> explain() {
+      explained++;
+      return answer.future;
+    }
+
+    final first = flow.ensure(explain: explain);
+    await pumpEventQueue();
+    final second = flow.ensure(explain: explain);
+    await pumpEventQueue();
+    answer.complete(true);
+    expect(await Future.wait([first, second]), [LocationAccess.granted, LocationAccess.granted]);
+    expect((explained, g.requests), (1, 1));
+    g.state = LocationPermissionState.denied; // tirou nos ajustes: o próximo pedido é novo
+    expect(await flow.ensure(explain: explain), LocationAccess.granted);
+    expect((explained, g.requests), (2, 2));
   });
 
   test('o sistema nega: "negada"; nega para sempre: "negada para sempre"', () async {

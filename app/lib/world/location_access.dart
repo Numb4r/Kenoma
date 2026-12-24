@@ -52,10 +52,15 @@ class LocationAccessFlow {
   LocationAccessFlow(this.gateway);
 
   final LocationGateway gateway;
+  Future<LocationAccess>? _pending;
 
   /// Garante o acesso. Pede a permissão só se ainda não tem e só depois de [explain] devolver `true`
-  /// (o "Continuar" da explicação). [explain] não é chamado se não há o que pedir.
-  Future<LocationAccess> ensure({required Future<bool> Function() explain}) async {
+  /// (o "Continuar" da explicação). [explain] não é chamado se não há o que pedir. Com um pedido já aberto (o app saiu e
+  /// voltou com a explicação na tela), devolve o mesmo, para não empilhar outro aviso.
+  Future<LocationAccess> ensure({required Future<bool> Function() explain}) =>
+      _pending ??= _ensure(explain).whenComplete(() => _pending = null);
+
+  Future<LocationAccess> _ensure(Future<bool> Function() explain) async {
     if (!await gateway.serviceEnabled()) return LocationAccess.serviceOff;
     var state = await gateway.check();
     if (state == LocationPermissionState.denied) {
