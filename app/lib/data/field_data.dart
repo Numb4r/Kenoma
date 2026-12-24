@@ -112,15 +112,18 @@ class DigBalance {
 
 /// Uma faixa da linha de minérios: de que nível em diante, o par (a seed do grupo escolhe um) e as ferramentas dela.
 class OreTier {
-  const OreTier({required this.n, required this.level, required this.ores, required this.tools});
+  const OreTier({required this.n, required this.level, required this.ores, required this.tools, this.dug = true});
 
-  factory OreTier.fromJson(Map<String, dynamic> j) => OreTier(n: j['n'] as int, level: j['level'] as int, ores: _strs(j['ores']), tools: _strs(j['tools']));
+  factory OreTier.fromJson(Map<String, dynamic> j) => OreTier(n: j['n'] as int, level: j['level'] as int, ores: _strs(j['ores']), tools: _strs(j['tools']), dug: (j['dig'] as bool?) ?? true);
 
   final int n, level;
   final List<String> ores;
 
   /// As ferramentas desta faixa (uma por metal do par): qualquer uma abre a dureza dela e alcança a faixa seguinte.
   final List<String> tools;
+
+  /// O minério sai da parede; o aerólito e o ferro de ZAX só saem das Fendas (`dig: false`).
+  final bool dug;
 }
 
 class FieldData {

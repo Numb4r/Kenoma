@@ -83,7 +83,10 @@ class TuningGame extends FlameGame with DragCallbacks {
   double _dial = 0.5;
   double? _lastAngle;
   int _runs = 0;
-  bool _reported = false;
+  bool _reported = false, _sabotaged = false;
+
+  /// Uma Corrompida do Círculo puxou o dial.
+  VoidCallback? onSabotage;
 
   @override
   Color backgroundColor() => kOutline;
@@ -109,7 +112,7 @@ class TuningGame extends FlameGame with DragCallbacks {
     _plant = PlantFx(session.signal);
     _dialFx.reset();
     _dial = 0.5;
-    _reported = false;
+    _reported = _sabotaged = false;
     awaitingGuess.value = hidden;
     // A vibração da sintonia é só alerta e ritmo, não identifica o tipo. A identidade fica para o
     // modo de tipo oculto, que é ferramenta de debug.
@@ -130,6 +133,11 @@ class TuningGame extends FlameGame with DragCallbacks {
     // O dial só reage enquanto a sintonia corre; depois ele volta ao violeta.
     _dialFx.update(dt, aligned: session.running && !awaitingGuess.value && session.aligned, dialAngle: dialAngle(_dial));
     if (awaitingGuess.value || !session.running) return;
+    if (setup.sabotageAtS case final at? when !_sabotaged && session.clock >= at) {
+      _sabotaged = true;
+      _dial = _dial > 0.5 ? _dial - 0.3 : _dial + 0.3;
+      onSabotage?.call();
+    }
     for (final cue in session.step(math.min(dt, 0.05), dial: _dial)) {
       vibration.play(cue.pattern);
     }
@@ -165,6 +173,7 @@ class TuningGame extends FlameGame with DragCallbacks {
         showTarget: showTarget,
         hidden: hidden,
         fx: _fx(s),
+        blind: setup.blindRule && s.running && s.clock % 4 > 2.8,
         typeFx: hidden ? TypeFx.none : s.signal.typeFxAt(s.t),
       ),
       hidden ? _neutral : _sprites[species.id],
@@ -201,7 +210,7 @@ class TuningGame extends FlameGame with DragCallbacks {
     if (last == null) return;
     final angle = _layout.angleOf(Offset(event.canvasEndPosition.x, event.canvasEndPosition.y));
     // O Feérico inverte o sentido do dial de tempos em tempos.
-    _dial = dialAfterTurn(_dial, angleDelta(last, angle) * session.signal.pattern.dialSignAt(session.t));
+    _dial = dialAfterTurn(_dial, angleDelta(last, angle) * setup.dialScale * session.signal.pattern.dialSignAt(session.t));
     _lastAngle = angle;
   }
 

@@ -4,6 +4,7 @@ library;
 
 import '../player/game_state.dart';
 import '../travel/travel_balance.dart' show Vehicle;
+import '../veil/build.dart' show veilEffects;
 import 'conditions.dart';
 import 'crafting_data.dart';
 import 'crafting_state.dart';
@@ -18,6 +19,10 @@ Map<String, double> loadoutEffects(GameState s, CraftingBook book, int utc) {
     for (final e in def.effects.entries) {
       out[e.key] = (out[e.key] ?? 0) + e.value * mult;
     }
+  }
+  final more = veilEffects(s, book.veil, itemEffects: (id) => book.items[id]?.effects ?? const {}, relics: book.relics);
+  for (final e in more.entries) {
+    out[e.key] = (out[e.key] ?? 0) + e.value;
   }
   return out;
 }

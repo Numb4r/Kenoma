@@ -25,11 +25,12 @@ import 'personal_build.dart';
 import 'progress_balance.dart';
 import 'progression.dart';
 import 'songs.dart' show SongState, kSongsAtKey;
+import '../veil/veil_state.dart';
 
 /// O registro guarda só as últimas 48 horas (docs/fase0-spec.md, seção 3).
 const int registryKeepSeconds = 48 * 3600;
 
-const int saveSchemaVersion = 19;
+const int saveSchemaVersion = 20;
 
 /// 0.26.4: a célula z21 em que o mapa estava da última vez. Só no save deste aparelho: o backup e a exportação tiram a chave
 /// (`exportBackup`), o QR do grupo só leva o código do grupo, e nada a envia. Na abertura, o mapa prepara aquela área.
@@ -149,6 +150,7 @@ class GameState extends ChangeNotifier {
     WorksState? works,
     SongState? songs,
     FieldState? field,
+    VeilState? veil,
     Map<String, dynamic>? extra,
   })  : inventory = {...?inventory},
         collection = [...?collection],
@@ -171,6 +173,7 @@ class GameState extends ChangeNotifier {
         works = works ?? WorksState(),
         songs = songs ?? SongState(),
         field = field ?? FieldState(),
+        veil = veil ?? VeilState(),
         _extra = {...?extra};
 
   /// Jogo novo: seed nova e o inventário inicial do `balance.json`.
@@ -181,7 +184,7 @@ class GameState extends ChangeNotifier {
     const known = {
       'schema_version', 'group_code', 'player', 'level_override', 'inventory', 'collection', 'collected', 'circle', 'bestiary', 'bestiary_pins', 'personal_builds', 'marks', 'saved_utc',
       'founder', 'created_utc', 'last_seen_utc', 'app_version', 'epoch', 'settings', 'story', kVisitedCellsKey, 'radar', 'conjurer', 'crafting', 'touches', 'npcs',
-      kLastMapCellKey, 'home', kHomeCellKey, 'works', kWorksAtKey, 'songs', kSongsAtKey, 'field', kBondsKey,
+      kLastMapCellKey, 'home', kHomeCellKey, 'works', kWorksAtKey, 'songs', kSongsAtKey, 'field', kBondsKey, 'veil', kVeilAtKey,
     };
     final progress = PlayerProgress.fromJson(j['player'] as Map<String, dynamic>?, balance)..settleBanked();
     final state = GameState(
@@ -217,6 +220,7 @@ class GameState extends ChangeNotifier {
       works: WorksState.fromJson(j['works'] as Map<String, dynamic>?, at: j[kWorksAtKey] as Map<String, dynamic>?),
       songs: SongState.fromJson(j['songs'] as Map<String, dynamic>?, at: j[kSongsAtKey]),
       field: FieldState.fromJson(j['field'] as Map<String, dynamic>?, bonds: j[kBondsKey] as Map<String, dynamic>?),
+      veil: VeilState.fromJson(j['veil'], at: j[kVeilAtKey]),
       // Campos que esta versão não conhece são preservados (spec, seção 10).
       extra: {for (final e in j.entries) if (!known.contains(e.key)) e.key: e.value},
     );
@@ -348,8 +352,11 @@ class GameState extends ChangeNotifier {
   /// 1.0: Constelações, vínculos ([kBondsKey], fora do backup), isca, expedições e estações do mundo.
   final FieldState field;
 
+  /// 1.0 (M6): a Exposição, a build, as Fendas, as Incursões e o resto do fim de jogo ([kVeilAtKey] fica fora do backup).
+  final VeilState veil;
+
   /// Em casa, numa obra ou numa expedição: fora do Círculo, da fusão e da destilação.
-  bool busy(String uid) => home.holds(uid) || works.holds(uid) || field.holds(uid);
+  bool busy(String uid) => home.holds(uid) || works.holds(uid) || field.holds(uid) || veil.holds(uid);
 
   /// Os números do Conjurador do `balance.json`: desbloqueios, escolas, fusão.
   ConjurerBalance get cb => balance.conjurer;
@@ -507,9 +514,12 @@ class GameState extends ChangeNotifier {
   /// A melhor qualidade de [itemId] que há, ou `null`.
   Quality? bestQuality(String itemId) => Quality.values.reversed.where((q) => countQ(itemId, q) > 0).firstOrNull;
 
+  /// 1.0: por cento de experiência a mais (os traços da build). Não vai no save: quem monta o mapa atualiza.
+  double xpPct = 0;
+
   /// Ganha XP de Conjurador em [nowUtc]. Devolve quantos níveis subiu.
   int gainXp(int raw, int nowUtc) {
-    final up = progress.gain(raw, nowUtc);
+    final up = progress.gain((raw * (1 + xpPct / 100)).round(), nowUtc);
     conjurer.talentEarned += up * cb.talentPerLevel;
     // Cada nível alcançado vira o evento `level_N`: o mentor liga mensagens a ele (a fusão, no `level_6`).
     for (var l = progress.level - up + 1; l <= progress.level; l++) {
@@ -692,6 +702,7 @@ class GameState extends ChangeNotifier {
   bool removeCreature(String uid) {
     if (inCircle(uid) || creature(uid) == null || busy(uid)) return false;
     collection.removeWhere((c) => c.uid == uid);
+    veil.forget(uid);
     notifyListeners();
     return true;
   }
@@ -747,6 +758,8 @@ class GameState extends ChangeNotifier {
         kSongsAtKey: ?songs.atJson(),
         'field': field.toJson(),
         if (field.bonds.isNotEmpty) kBondsKey: field.bondsJson(),
+        'veil': veil.toJson(),
+        kVeilAtKey: ?veil.atJson(),
         'settings': settings,
         'story': story.toJson(),
         kVisitedCellsKey: [for (final c in _visited) [c.$1, c.$2]],

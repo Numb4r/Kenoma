@@ -83,7 +83,7 @@
     },
     {
       "species": "clod.ritual",
-      "condition": {"kind": "climate", "value": "dry_dust"},
+      "condition": {"kind": "any", "of": [{"kind": "climate", "value": "dry_dust"}, {"kind": "all", "of": [{"kind": "biome", "value": "green"}, {"kind": "place", "value": "hill"}]}]},
       "materials": [
         { "item": "item.chalk", "qty": 2 },
         { "item": "item.essence.earth", "qty": 1 },
@@ -103,7 +103,7 @@
     },
     {
       "species": "wyrm.ritual",
-      "condition": {"kind": "any", "of": [{"kind": "climate", "value": "black_sun"}, {"kind": "climate", "value": "meteor_shower"}]},
+      "condition": {"kind": "any", "of": [{"kind": "climate", "value": "black_sun"}, {"kind": "climate", "value": "meteor_shower"}, {"kind": "place", "value": "rift_scar"}]},
       "materials": [
         { "item": "item.meteorite", "qty": 2 },
         { "item": "item.essence.draconic", "qty": 1 },

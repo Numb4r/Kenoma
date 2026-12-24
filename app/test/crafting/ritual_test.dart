@@ -87,6 +87,19 @@ void main() {
     });
   });
 
+  test('1.0: a pressão. Combinação certa sem a rodada pede a rodada e não gasta nada; perdida, a criatura foge', () {
+    RitualOutcome go(GameState s, bool? pressed) =>
+        performRitual(state: s, data: data, recipe: soot, attempt: RitualAttempt(materials: right(), circleUid: 'water', world: evening), uid: uid, level: 14, nowUtc: now, pressed: pressed);
+    final s = make(), bag = {for (final m in soot.materials) m.item: s.count(m.item)};
+    expect(go(s, null).status, RitualStatus.pressure);
+    expect({for (final m in soot.materials) m.item: s.count(m.item)}, bag);
+    expect(s.isDone(uid), isFalse);
+    final lost = go(s, false);
+    expect((lost.status, lost.misses.length), (RitualStatus.wrong, 0));
+    expect(s.isDone(uid), isTrue);
+    expect(go(make(), true).status, RitualStatus.success);
+  });
+
   group('combinação errada: a criatura foge e os materiais se perdem', () {
     void expectFled(GameState s, RitualOutcome out, Set<RitualMiss> misses) {
       expect(out.status, RitualStatus.wrong);
@@ -370,7 +383,17 @@ void main() {
       for (final m in majors) {
         final base = data.ritual.of('${m.speciesId.split('.').first}.ritual')!;
         expect(data.species(m.speciesId), isNotNull, reason: m.speciesId);
-        expect((m.condition.kind, m.condition.value, m.condition.of.length), (base.condition.kind, base.condition.value, base.condition.of.length), reason: 'a mesma condição');
+        // 1.0: a criatura de ritual pode ter também um lugar (morro, cicatriz de Fenda) como alternativa; a Entidade solta não,
+        // porque a janela dela não pode depender do relevo de uma região carregada.
+        bool placed(RitualCondition c) => c.kind == ConditionKind.place || c.of.any(placed);
+        expect(placed(m.condition), isFalse, reason: m.speciesId);
+        final rest = base.condition.of.where((c) => !placed(c)).toList();
+        final same = !placed(base.condition) ? base.condition : (rest.length == 1 ? rest.single : null);
+        if (same == null) {
+          expect([for (final c in m.condition.of) (c.kind, c.value)], [for (final c in rest) (c.kind, c.value)], reason: 'a mesma condição');
+        } else {
+          expect((m.condition.kind, m.condition.value, m.condition.of.length), (same.kind, same.value, same.of.length), reason: 'a mesma condição');
+        }
         expect([for (final x in m.materials) x.item], [for (final x in base.materials) x.item]);
         for (var i = 0; i < m.materials.length; i++) {
           expect(m.materials[i].qty, greaterThan(base.materials[i].qty), reason: '${m.speciesId}: mais material');
@@ -403,6 +426,8 @@ void main() {
               expect(worldClimates, contains(c.value), reason: '${r.speciesId}: clima ou evento da época');
             case ConditionKind.twilight:
               break;
+            case ConditionKind.place:
+              expect(const {'hill', 'rift_scar'}, contains(c.value));
             case ConditionKind.all || ConditionKind.any:
               expect(c.of, isNotEmpty);
               c.of.forEach(check);

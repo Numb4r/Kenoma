@@ -14,9 +14,10 @@ class RitualSlot {
 }
 
 /// `climate`: o clima da célula ou um evento ativo nela (`storm`, `smog`, `black_sun`, `meteor_shower`). `twilight`: o
-/// crepúsculo real, o sol a menos de [twilightDeg] graus do horizonte. `all` e `any` juntam as condições de [RitualCondition.of]
+/// crepúsculo real, o sol a menos de [twilightDeg] graus do horizonte. `place` (1.0): o alto de um morro (`hill`) ou a
+/// cicatriz de uma Fenda (`rift_scar`). `all` e `any` juntam as condições de [RitualCondition.of]
 /// (todas, ou ao menos uma): a coluna "Onde e quando" do GDD pede combinações (tempestade e noite; nublado à noite ou Sol Negro).
-enum ConditionKind { hour, biome, moon, weather, climate, twilight, all, any }
+enum ConditionKind { hour, biome, moon, weather, climate, twilight, place, all, any }
 
 /// O crepúsculo real (GDD, Feérico): o mesmo limite das condições de nascer (`eco_v2.conditions.twilight_deg`).
 const double twilightDeg = 6;
@@ -56,6 +57,7 @@ class RitualCondition {
         ConditionKind.weather => w.weather().id == value,
         ConditionKind.climate => w.climates().contains(value),
         ConditionKind.twilight => w.sunAltDeg().abs() < twilightDeg,
+        ConditionKind.place => w.places().contains(value),
         ConditionKind.all => _byCost.every((c) => c.holdsLazy(w)),
         ConditionKind.any => _byCost.any((c) => c.holdsLazy(w)),
       };
@@ -64,6 +66,7 @@ class RitualCondition {
   List<RitualCondition> get _byCost => [...of]..sort((a, b) => a._cost - b._cost);
   int get _cost => switch (kind) {
         ConditionKind.hour || ConditionKind.moon || ConditionKind.biome || ConditionKind.twilight => 0,
+        ConditionKind.place => 1,
         ConditionKind.weather || ConditionKind.climate => 2,
         ConditionKind.all || ConditionKind.any => of.fold(0, (m, c) => c._cost > m ? c._cost : m),
       };
@@ -76,6 +79,7 @@ class RitualCondition {
         ConditionKind.weather => base.copyWith(weather: Weather.parse(value)),
         ConditionKind.climate => base.copyWith(climates: {...base.climates, value}),
         ConditionKind.twilight => base.copyWith(sunAltDeg: 0),
+        ConditionKind.place => base.copyWith(places: {...base.places, value}),
         ConditionKind.all => of.fold(base, (w, c) => c.satisfying(w)),
         ConditionKind.any => of.first.satisfying(base),
       };
@@ -84,7 +88,7 @@ class RitualCondition {
 /// O mundo no lugar e no instante do ritual: hora local (0 a 23), chave do bioma da célula, fase da lua, clima de quatro
 /// estados, o clima e os eventos da célula ([climates], a pilha `storm+vigil` aberta) e a altura do sol.
 class WorldCondition {
-  const WorldCondition({required this.hour, required this.biome, required this.moon, required this.weather, this.climates = const {}, this.sunAltDeg = 45});
+  const WorldCondition({required this.hour, required this.biome, required this.moon, required this.weather, this.climates = const {}, this.sunAltDeg = 45, this.places = const {}});
 
   final int hour;
   final String biome;
@@ -93,22 +97,27 @@ class WorldCondition {
   final Set<String> climates;
   final double sunAltDeg;
 
-  WorldCondition copyWith({int? hour, String? biome, MoonPhase? moon, Weather? weather, Set<String>? climates, double? sunAltDeg}) => WorldCondition(
+  /// `hill` e `rift_scar`.
+  final Set<String> places;
+
+  WorldCondition copyWith({int? hour, String? biome, MoonPhase? moon, Weather? weather, Set<String>? climates, double? sunAltDeg, Set<String>? places}) => WorldCondition(
       hour: hour ?? this.hour,
       biome: biome ?? this.biome,
       moon: moon ?? this.moon,
       weather: weather ?? this.weather,
       climates: climates ?? this.climates,
-      sunAltDeg: sunAltDeg ?? this.sunAltDeg);
+      sunAltDeg: sunAltDeg ?? this.sunAltDeg,
+      places: places ?? this.places);
 }
 
 /// O mundo de uma condição, perguntado aos poucos ([RitualCondition.holdsLazy]); [WorldProbe.of] embrulha um
 /// [WorldCondition] pronto.
 class WorldProbe {
-  WorldProbe({required this.hour, required this.biome, required this.moon, required this.weather, required this.climates, required this.sunAltDeg});
+  WorldProbe({required this.hour, required this.biome, required this.moon, required this.weather, required this.climates, required this.sunAltDeg, this.places = _nowhere});
+  static Set<String> _nowhere() => const {};
 
   factory WorldProbe.of(WorldCondition w) =>
-      WorldProbe(hour: () => w.hour, biome: () => w.biome, moon: () => w.moon, weather: () => w.weather, climates: () => w.climates, sunAltDeg: () => w.sunAltDeg);
+      WorldProbe(hour: () => w.hour, biome: () => w.biome, moon: () => w.moon, weather: () => w.weather, climates: () => w.climates, sunAltDeg: () => w.sunAltDeg, places: () => w.places);
 
   final int Function() hour;
   final String Function() biome;
@@ -116,6 +125,7 @@ class WorldProbe {
   final Weather Function() weather;
   final Set<String> Function() climates;
   final double Function() sunAltDeg;
+  final Set<String> Function() places;
 }
 
 /// A hora local (0 a 23) do instante UTC. [offset] só existe para testar sem depender do fuso da máquina.

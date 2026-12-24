@@ -177,6 +177,11 @@
     {"id": "gadget_combine", "from": "mentor", "page": "page.gadgets", "requires": {"event": "level_10", "min": 1}, "text": "Fone num bolso, lanterna no outro, e você só tem duas mãos. Na Oficina, dois aparelhos viram um, e o que cada um fazia continua lá dentro. Comece pelo fone e pela lanterna. Depois há um terceiro, que eu não vou descrever. O que você prefere: ver, ouvir, ou não precisar escolher?"}
   ],
   "phone_unlock": {
+    "veil": "*O Familiar encosta no ícone novo e recua meio passo, com o contorno arrepiado. Depois volta e fica na frente dele. Parece dizer: tem um rasgo por perto, e eu vou junto.*",
+    "build": "*O Familiar puxa três fios do ícone novo e segura um só, olhando para você. Parece dizer: escolhe um, que os outros esperam.*",
+    "grimoire": "*O Familiar vira o ícone novo como quem vira página, molhando a ponta do contorno. Faltam folhas. Parece dizer: o resto está espalhado por aí.*",
+    "school": "*O Familiar entra no ícone novo e sai de lá medindo você de cima a baixo, como alfaiate. Parece dizer: agora dá para fazer um do nosso jeito.*",
+    "fishing": "*O Familiar pendura a ponta do contorno no ícone novo e fica olhando para baixo, quieto, por muito tempo. Parece dizer: espera, que morde.*",
     "instrument": "*O Familiar sopra o ícone novo e nenhum som sai. Tenta de novo, com o contorno todo, e sai uma nota torta. Parece dizer: agora você.*",
     "dig": "*O Familiar encosta o ouvido no ícone novo e bate no chão com a ponta do contorno, três vezes. Parece dizer: tem coisa embaixo.*",
     "radar": "*O Familiar encosta no ícone novo e uma onda fraca sai dele, em círculo. Parece dizer: agora eu alcanço mais longe.*",

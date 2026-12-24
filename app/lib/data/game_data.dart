@@ -23,6 +23,7 @@ import '../patrol/patrol_balance.dart';
 import '../player/progress_balance.dart';
 import '../story/forum_data.dart';
 import '../world/high_tiers_driver.dart' show RumorTexts;
+import '../veil/veil_data.dart';
 import '../travel/notification_parser.dart';
 import '../travel/travel_balance.dart';
 import '../core/weather.dart';
@@ -153,6 +154,7 @@ class GameData {
       npc: await json('npc').then<Map<String, dynamic>?>((j) => j).catchError((_) => null), // sem o arquivo, NPCs sem texto
       field: await json('campo').then<Map<String, dynamic>?>((j) => j).catchError((_) => null), // sem o arquivo, o mundo sem pontos
       songs: await json('cancoes').then<Map<String, dynamic>?>((j) => j).catchError((_) => null),
+      fase3: await json('fase3').then<Map<String, dynamic>?>((j) => j).catchError((_) => null), // sem o arquivo, o jogo sem o fim de jogo
       home: await json('home').then<Map<String, dynamic>?>((j) => j).catchError((_) => null), // sem o arquivo, a Casa sem estações
     )..remember();
   }
@@ -175,6 +177,7 @@ class GameData {
     Map<String, dynamic>? home,
     Map<String, dynamic>? field,
     Map<String, dynamic>? songs,
+    Map<String, dynamic>? fase3,
   }) =>
       GameData(
         home: HomeData.fromJson(home),
@@ -239,11 +242,11 @@ class GameData {
               worldStation: r['station'] == 'bench' ? null : r['station'] as String?,
               discovery: r['discovery'] == null ? Discovery.start : Discovery.values.byName(r['discovery'] as String),
               page: r['page'] as String?,
-              needs: Needs.fromJson(r['needs'] as Map<String, dynamic>?),
+              needs: Needs.fromJson(r['needs'] as Map<String, dynamic>?, window: r['window'] as String?, bottled: r['bottled'] as List<dynamic>?),
               hint: (r['hint'] as String?) ?? '',
             ),
         },
-        craft: CraftingBook.fromJson(items: items, recipes: recipes, balance: balance),
+        craft: CraftingBook.fromJson(items: items, recipes: recipes, balance: balance, fase3: fase3 == null ? null : VeilData(fase3)),
       );
 
   final TuningData tuning;
@@ -264,6 +267,9 @@ class GameData {
 
   /// Itens, páginas e tabelas do crafting da fase 1.
   final CraftingBook craft;
+
+  /// `fase3.json` (1.0): Exposição, Fendas, Incursões, Soberanos, build, escolas, ofícios e grandes obras.
+  VeilData get veil => craft.veil;
 
   /// 0.28.0: as estações da Casa e os textos do app (`home.json`).
   final HomeData home;

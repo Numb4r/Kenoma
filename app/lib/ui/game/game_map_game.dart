@@ -26,7 +26,10 @@ import '../../core/astro.dart';
 import '../../core/weather.dart';
 import '../../world/companion.dart';
 import '../../world/field_driver.dart' show FieldMark;
+import '../../veil/veil_driver.dart' show VeilMark;
+import '../../veil/visitors.dart' show Visitor;
 import '../field/field_layer.dart';
+import '../veil/veil_layer.dart';
 import '../../world/creature_wind.dart';
 import '../../world/debug_creatures.dart' show isDebugUid;
 import '../../core/tiles.dart';
@@ -238,6 +241,9 @@ class GameMapGame extends FlameGame {
 
   /// 1.0: as estações, os moradores, os pontos de escavação e quem anda ao lado. `null` até o mapa ligar.
   FieldLayer? field;
+
+  /// 1.0 (M6): Fendas, entradas, o Mercador e o que o jogador deixou no chão.
+  VeilLayer? rift;
   bool _familiarFacingLeft = false;
 
   /// Se os nomes de rua estão ligados nos Ajustes (lido a cada quadro).
@@ -595,7 +601,7 @@ class GameMapGame extends FlameGame {
       ..dpr = dpr;
     if (traffic) {
       final tc = rainFx() ? climateGround.trafficCover(wv.field.seed, climateShown(), wv.climate) : null; // barcos, dunas, gelo
-      final mult = wv.climate.trafficMult <= 0 ? 1.0 : wv.climate.trafficMult; // 0 é o Silêncio: pausa, não lentidão
+      final mult = (wv.climate.trafficMult <= 0 ? 1.0 : wv.climate.trafficMult) * (rift?.driver.trafficMult(nowUtc()) ?? 1); // 0 é o Silêncio: pausa, não lentidão
       _traffic.prepare(view, cam, seed: wv.field.seed, tUtc: nowUtc(), tUtcExact: _exactUtc(), lonDeg: _lon, metersPerCell: mpc, light: light, px: avatar.x, py: avatar.y, dt: _frameDt, paused: _trafficPaused(), speedMult: mult, walkMult: mult * wv.climate.walkerMult, streetState: tc?.state, coverKey: tc?.key, skid: tc?.skid ?? false, outfit: climateShown().outfit, climateId: rainFx() ? climateShown().id : null, windRad: wv.climate.windHeadingRad, forcedDensity: trafficDensity());
     _traffic.sim?.busShareOverride = manyBuses() ? 1 : null;
       climateGround.cover
@@ -659,6 +665,7 @@ class GameMapGame extends FlameGame {
           _paintSpawns(canvas, view, cam, wv, center, (s) => !s.isEco && !s.isSpark);
           _paintHome(canvas, view, cam, wv);
           _paintCollectors(canvas, view, cam, wv);
+          rift?.paint(canvas, view, cam, nowUtc(), _time, playerSizePx / mapPlayerPx, exact: _exactUtc());
           field?.paint(canvas, view, cam, nowUtc(), playerSizePx / mapPlayerPx);
           if (_works.isNotEmpty) {
             worksPainter.paintUpright(canvas, view, cam, _works, mpc: mpc, night: light.night, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, revision: cityTiles.revision, cityPx: CityRenderer.pixelSize(balance.artPixelDp, dpr) / dpr);
@@ -1510,6 +1517,12 @@ class GameMapGame extends FlameGame {
 
   /// 1.0: o ponto do campo (estação, morador, escavação) sob [screen], ou `null`.
   FieldMark? fieldAt(Offset screen) => size.x <= 0 ? null : field?.at(screen, Size(size.x, size.y), follow.camera, nowUtc(), playerSizePx / mapPlayerPx);
+
+  Visitor? visitorAt(Offset screen) => size.x <= 0 ? null : rift?.visitorAt(screen, Size(size.x, size.y), follow.camera, _exactUtc(), playerSizePx / mapPlayerPx);
+  VeilMark? veilAt(Offset screen) => size.x <= 0 ? null : rift?.at(screen, Size(size.x, size.y), follow.camera, nowUtc(), playerSizePx / mapPlayerPx);
+
+  /// O dedo está no Conjurador.
+  bool playerAt(Offset screen) => (screen - screenCenter - Offset(0, -playerSizePx / 2)).distance <= math.max(24, playerSizePx / 2);
 
   /// O coletor plantado desenhado em [screen], ou `null`.
   Vessel? collectorAt(Offset screen) {

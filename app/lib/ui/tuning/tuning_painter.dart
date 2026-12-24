@@ -38,7 +38,11 @@ class TuningView {
     this.hidden = false,
     this.fx,
     this.typeFx = TypeFx.none,
+    this.blind = false,
   });
+
+  /// O dial apagou por um instante (a regra de um Soberano): só a criatura e o som ficam.
+  final bool blind;
 
   final double dial;
   final double target;
@@ -79,7 +83,7 @@ void paintTuning(Canvas canvas, Size size, TuningView v, EcoSprite? sprite, {Cre
   _hud(canvas, layout, v);
   art?.portrait != null ? _animatedCreature(canvas, layout, v, art!) : _creature(canvas, layout, v, sprite);
   _waves(canvas, layout, v);
-  _dial(canvas, layout, v);
+  if (!v.blind) _dial(canvas, layout, v);
 }
 
 Paint _stroke(Color c, double w) => Paint()

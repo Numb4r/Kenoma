@@ -64,7 +64,7 @@
   },
   "xp": {
     "player_curve": { "a": 60, "exponent": 1.25, "round_to": 10 },
-    "player_level_cap": 20,
+    "player_level_cap": 40,
     "tuning_base": 20, "tuning_per_eco_level": 2, "tuning_max": 60,
     "first_capture": 100, "spark": 2, "material": 5,
     "rest": { "daily_doubled_xp": 350, "max_banked_xp": 1050 },
@@ -78,7 +78,7 @@
     "ritual_level": 8,
     "spirit_spawn_level": 8,
     "major_fusion_level": 12,
-    "aura_bonus": [ { "level": 10, "m": 1 }, { "level": 20, "m": 1 } ]
+    "aura_bonus": [ { "level": 10, "m": 1 }, { "level": 20, "m": 1 }, { "level": 30, "m": 1 }, { "level": 40, "m": 1 } ]
   },
   "school": {
     "technomancer": { "tolerance_mult": 1.10 },
@@ -91,7 +91,32 @@
   "power": { "base": { "eco": 10, "spirit": 40, "major": 100, "archetype": 220 }, "per_level": { "eco": 2, "spirit": 3, "major": 4, "archetype": 5 } },
   "talent": { "points_per_level": 1 },
   "distill": { "eco_yield": [ { "from": 1, "to": 7, "value": 3 }, { "from": 8, "to": 14, "value": 4 }, { "from": 15, "to": 20, "value": 5 } ] },
-  "phone": { "apps": [ { "id": "vision", "unlock_level": 1 }, { "id": "radar", "unlock_level": 5 }, { "id": "bestiary", "unlock_level": 1 }, { "id": "circle", "unlock_level": 1 }, { "id": "bag", "unlock_level": 1 }, { "id": "loadout", "unlock_level": 1 },{ "id": "bench", "unlock_level": 2 }, { "id": "home", "unlock_level": 10 }, { "id": "works", "unlock_level": 15 }, { "id": "instrument", "unlock_level": 4 }, { "id": "dig", "unlock_level": 6 }, { "id": "expeditions", "unlock_level": 10 }, { "id": "chat", "unlock_level": 2 }, { "id": "forum", "unlock_level": 2 }, { "id": "profile", "unlock_level": 1 }, { "id": "routes", "unlock_level": 1 }, { "id": "patrol", "unlock_level": 1 }, { "id": "sky", "unlock_level": 1 }, { "id": "settings", "unlock_level": 1 } ] },
+  "phone": { "apps": [
+      {"id": "vision", "unlock_level": 1},
+      {"id": "radar", "unlock_level": 5},
+      {"id": "bestiary", "unlock_level": 1},
+      {"id": "circle", "unlock_level": 1},
+      {"id": "bag", "unlock_level": 1},
+      {"id": "loadout", "unlock_level": 1},
+      {"id": "bench", "unlock_level": 2},
+      {"id": "home", "unlock_level": 10},
+      {"id": "chat", "unlock_level": 2},
+      {"id": "forum", "unlock_level": 2},
+      {"id": "profile", "unlock_level": 1},
+      {"id": "routes", "unlock_level": 1},
+      {"id": "instrument", "unlock_level": 4},
+      {"id": "dig", "unlock_level": 6},
+      {"id": "expeditions", "unlock_level": 10},
+      {"id": "build", "unlock_level": 3},
+      {"id": "grimoire", "unlock_level": 5},
+      {"id": "veil", "unlock_level": 8},
+      {"id": "fishing", "unlock_level": 8},
+      {"id": "school", "unlock_level": 12},
+      {"id": "works", "unlock_level": 15},
+      {"id": "patrol", "unlock_level": 1},
+      {"id": "sky", "unlock_level": 1},
+      {"id": "settings", "unlock_level": 1}
+    ] },
   "steps": { "per_spark": 1000, "max_jump": 20000, "daily_cap": 12000, "milestones": [5000, 10000], "boot_tolerance_s": 120 },
   "patrol": {
     "gps_interval_s": 10, "gps_distance_m": 15, "max_hours_default": 2, "max_hours_limit": 4, "battery_min_pct": 20, "gps_timeout_s": 600,

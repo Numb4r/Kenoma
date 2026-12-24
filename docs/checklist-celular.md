@@ -9,6 +9,21 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## 0.33.0
+
+O campo e o fim de jogo: Instrumento, estações, escavação, Fendas, Incursões e Soberanos. Para ver o que é do nível 20 em diante, use
+"Dar os itens do Véu", "Ir a uma Fenda ou dungeon" e "Entrar numa Incursão" no debug.
+
+- [ ] `0330-ocarina` **Ocarina.** Tocar uma canção pelos símbolos responde na hora do toque e o som agrada no alto-falante e no fone.
+- [ ] `0330-subsolo` **Escavação.** Com o detector, o celular vibra mais perto do ponto; as batidas na parede têm peso.
+- [ ] `0330-sigilos` **Sigilos.** Os traços pegam de primeira com o dedo, andando ou parado, e o falso se distingue do verdadeiro a tempo.
+- [ ] `0330-costura` **Exposição.** Junto de uma Fenda, a borda da tela ganha a costura aos poucos, sem atrapalhar o mapa.
+- [ ] `0330-fenda` **Fenda na rua.** O Radar acusa a Fenda e a direção bate com a rua; ela fica num lugar público a que se chega a pé.
+- [ ] `0330-incursao` **Incursão.** Começa na entrada e continua de casa; uma dungeon leva de 10 a 20 min e uma Fenda de 15 a 30.
+- [ ] `0330-soberano` **Soberano.** As fases alternam sem travar, e o retrato lê bem na tela do celular.
+- [ ] `0330-pesca` **Pescaria.** A mordida vibra com clareza e segurar/soltar responde sem atraso.
+- [ ] `0330-bateria` **Bateria.** Uma hora de caminhada com uma Fenda por perto gasta o mesmo que sem.
+
 ## 0.32.0
 
 Interface refeita no mesmo tamanho de pixel do mapa (2 dp), primeira versão da execução do lançamento.

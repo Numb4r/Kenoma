@@ -130,7 +130,7 @@ Future<void> showPhoneMenu(
       PhoneAppId.patrol => patrol?.call(),
       PhoneAppId.sky => sky?.call(),
       PhoneAppId.works => works?.call(),
-      PhoneAppId.instrument || PhoneAppId.dig || PhoneAppId.expeditions => field?.call(id),
+      PhoneAppId.instrument || PhoneAppId.dig || PhoneAppId.expeditions || PhoneAppId.build || PhoneAppId.grimoire || PhoneAppId.fishing || PhoneAppId.veil || PhoneAppId.school => field?.call(id),
       _ => null, // vision
     };
     if (screen == null) {

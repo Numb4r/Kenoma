@@ -544,7 +544,11 @@
      "item.tool.pick.iron",
      "item.tool.pick.lead"
     ]
-   }
+   },
+      {"n": 4, "level": 18, "ores": ["item.ore.silver", "item.ore.tungsten"], "tools": ["item.tool.pick.silver", "item.tool.pick.tungsten"]},
+      {"n": 5, "level": 25, "ores": ["item.ore.gold", "item.ore.platinum"], "tools": ["item.tool.pick.gold", "item.tool.pick.platinum"]},
+      {"n": 6, "level": 32, "ores": ["item.ore.aerolite"], "tools": ["item.tool.pick.aerolite"], "dig": false},
+      {"n": 7, "level": 37, "ores": ["item.ore.zax"], "tools": ["item.tool.pick.zax"], "dig": false}
   ],
   "tables": {
    "urban": [

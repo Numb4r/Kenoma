@@ -19,6 +19,22 @@ enum EcoType {
   /// Os tipos do MVP (fase 0), na ordem dos sorteios de antes da 0.20.0.
   static const List<EcoType> mvp = [fire, water, plant];
 
+  /// O nome do tipo, como a interface escreve.
+  String get label => switch (this) {
+        fire => 'Fogo',
+        water => 'Água',
+        plant => 'Planta',
+        earth => 'Terra',
+        electric => 'Elétrico',
+        metal => 'Metal',
+        light => 'Luz',
+        shadow => 'Sombra',
+        spectral => 'Espectral',
+        digital => 'Digital',
+        fae => 'Feérico',
+        draconic => 'Dracônico',
+      };
+
   /// Contra quem este tipo é forte.
   Set<EcoType> get strongAgainst => switch (this) {
         fire => const {plant, metal},

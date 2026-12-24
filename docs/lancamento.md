@@ -1,6 +1,6 @@
 # Lançamento: memória da execução
 
-**Próximo passo:** M6 em andamento na árvore (`lib/veil/`, `fase3.json`, `docs/fase3-spec.md`): ligar os efeitos da build, escrever `veil_driver.dart` e as telas. Em seguida, conferir o M5 no emulador (`player.field_kit`, `pos.field`, `player.app`) e contra o GDD, e fechar o M2 (mapa, casa, tráfego, clima, folhas, régua, perf) na 0.33.0.
+**Próximo passo:** M3 em andamento (kit em todas as telas, Ajustes, `test/ui/all_screens_test.dart`). Em seguida, conferir M5 e M6 no emulador, fechar o M2 (mapa, casa, tráfego, clima, folhas, régua, perf) e o M4, e lançar a 0.33.0.
 
 O pedido inteiro está em `docs/prompt-lancamento.md`. As decisões tomadas no lugar do dono estão em
 `docs/decisoes-lancamento.md`. Depois de queda ou compactação: leia este arquivo, `git status`, `git log -15` e siga do
@@ -19,6 +19,7 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M4 | 1,5 h | em paralelo com o M2 | | |
 | M5 | 3 h | em paralelo com o M2 | | |
 | M6 | 4 h | em paralelo com o M2 | | |
+| M3 | 3 h | 2026-12-24 02:55 | | |
 
 ## Linha de base (0.30.4+68, `dba50c6`)
 
@@ -135,28 +136,28 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M5.10 | escavação: detector, grade, faixas 1 a 3, par de minério, mesa de fósseis | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
 | M5.11 | fechar horta, mina, forja e observatório | em andamento | commit do M5 | horta fechada; mina, forja e observatório a conferir contra o GDD |
 | M5.12 | santuário, represa, antena e estação meteorológica | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.13 | viagem com rota e veículos especiais | pendente | | |
-| M6.1 | Exposição ao Véu | pendente | | |
-| M6.2 | Fendas com seis estados, entorno, Radar, selamento, cicatriz e loot | pendente | | |
-| M6.3 | Incursões de dungeon e de Fenda, 5 salas de cada tipo | pendente | | |
-| M6.4 | fase de pressão do ritual com sigilos falsos | pendente | | |
-| M6.5 | sete Soberanos, com arte, regra e fases | pendente | | |
-| M6.6 | captura de Arquétipo por vínculo ou Incursão | pendente | | |
-| M6.7 | Conjurador até 40 e bônus diário | pendente | | |
-| M6.8 | magias: 1 de estabilização, 6 utilitárias, 3 elite; build travada na rua | pendente | | |
-| M6.9 | linhas de especialização, transcrição, avançadas, troca de escola no 30 | pendente | | |
-| M6.10 | Tecnomante: Artificiais, Implantes, Sentinelas | pendente | | |
-| M6.11 | Xamã: Guardiões de Lugar, Incorporação | pendente | | |
-| M6.12 | Selador: Quimeras, Relicários, armadilhas | pendente | | |
-| M6.13 | Corrompidas e purificação | pendente | | |
-| M6.14 | grimórios com páginas e livros | pendente | | |
-| M6.15 | rituais de mundo | pendente | | |
-| M6.16 | grandes obras do crafting | pendente | | |
-| M6.17 | receitas de janela | pendente | | |
-| M6.18 | altares efêmeros | pendente | | |
-| M6.19 | Mercador Errante | pendente | | |
-| M6.20 | pescaria | pendente | | |
-| M6.21 | minérios das faixas 4 a 7, gemas e ofícios | pendente | | |
+| M5.13 | viagem com rota e veículos especiais | em andamento | commit do M6 | código e testes prontos: rota em `ui/travel/`; Carroça, carro funerário e fugitivo em `veil/visitors.dart` (`visitors_test`: mesma rota para o grupo, prêmio só de quem toca); falta conferir no emulador |
+| M6.1 | Exposição ao Véu | em andamento | commit do M6 | código e testes prontos: `veil/exposure.dart`; `veil_rules_test`; falta conferir no emulador |
+| M6.2 | Fendas com seis estados, entorno, Radar, selamento, cicatriz e loot | em andamento | commit do M6 | código e testes prontos: `veil/rift.dart`, folha e Radar; `veil_driver_test`, `veil_screens_test`; falta conferir no emulador |
+| M6.3 | Incursões de dungeon e de Fenda, 5 salas de cada tipo | em andamento | commit do M6 | código e testes prontos: `veil/incursion.dart`, `ui/veil/incursion_screen.dart`; `veil_rules_test`, `veil_screens_test`; falta conferir no emulador |
+| M6.4 | fase de pressão do ritual com sigilos falsos | em andamento | commit do M6 | código e testes prontos: `ritual_test` (pressão e sigilos falsos); falta conferir no emulador |
+| M6.5 | sete Soberanos, com arte, regra e fases | em andamento | commit do M6 | código e testes prontos: `tools/art/creatures/soberano_*`, folha `m6-soberanos`; `veil_rules_test`; falta conferir no emulador |
+| M6.6 | captura de Arquétipo por vínculo ou Incursão | em andamento | commit do M6 | código e testes prontos: `veil/rites.dart` e Incursão; `veil_driver_test`; falta conferir no emulador |
+| M6.7 | Conjurador até 40 e bônus diário | em andamento | commit do M6 | código e testes prontos: `progression_test` (teto 40), `debug_commands_test`; falta conferir no emulador |
+| M6.8 | magias: 1 de estabilização, 6 utilitárias, 3 elite; build travada na rua | em andamento | commit do M6 | código e testes prontos: `veil/build.dart`, `ui/veil/build_screen.dart`; `veil_rules_test`; falta conferir no emulador |
+| M6.9 | linhas de especialização, transcrição, avançadas, troca de escola no 30 | em andamento | commit do M6 | código e testes prontos: `veil/build.dart`, Ateliê; `veil_screens_test`; falta conferir no emulador |
+| M6.10 | Tecnomante: Artificiais, Implantes, Sentinelas | em andamento | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; falta conferir no emulador |
+| M6.11 | Xamã: Guardiões de Lugar, Incorporação | em andamento | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; falta conferir no emulador |
+| M6.12 | Selador: Quimeras, Relicários, armadilhas | em andamento | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; falta conferir no emulador |
+| M6.13 | Corrompidas e purificação | em andamento | commit do M6 | código e testes prontos: `veil_driver_test`; falta conferir no emulador |
+| M6.14 | grimórios com páginas e livros | em andamento | commit do M6 | código e testes prontos: app Grimórios; `veil_screens_test`; falta conferir no emulador |
+| M6.15 | rituais de mundo | em andamento | commit do M6 | código e testes prontos: `veil_driver_test`; falta conferir no emulador |
+| M6.16 | grandes obras do crafting | em andamento | commit do M6 | código e testes prontos: app Grimórios, aba das obras; `veil_screens_test`; falta conferir no emulador |
+| M6.17 | receitas de janela | em andamento | commit do M6 | código e testes prontos: `veil_rules_test`; falta conferir no emulador |
+| M6.18 | altares efêmeros | em andamento | commit do M6 | código e testes prontos: `veil_driver_test`, `veil_map_test`; falta conferir no emulador |
+| M6.19 | Mercador Errante | em andamento | commit do M6 | código e testes prontos: `veil_map_test`; falta conferir no emulador |
+| M6.20 | pescaria | em andamento | commit do M6 | código e testes prontos: app Pescaria; `veil_screens_test`; falta conferir no emulador |
+| M6.21 | minérios das faixas 4 a 7, gemas e ofícios | em andamento | commit do M6 | código e testes prontos: `fase3.json`, `items.json`; `veil_rules_test`; falta conferir no emulador |
 | M7.1 | quatro atos do 1 ao 40 por chat e fórum | pendente | | |
 | M7.2 | semanal do mentor e rumores | pendente | | |
 | M7.3 | Máscara sem boca e escolha final do nível 40 | pendente | | |

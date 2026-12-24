@@ -11,10 +11,10 @@ import '../core/tiles.dart';
 import '../core/walkable.dart';
 
 class PointKind {
-  const PointKind({required this.id, required this.blockShift, required this.chance, this.windowS = 0});
+  const PointKind({required this.id, required this.blockShift, required this.chance, this.windowS = 0, this.phased = false});
 
   factory PointKind.fromJson(String id, Map<String, dynamic> j) =>
-      PointKind(id: id, blockShift: j['block_shift'] as int, chance: (j['chance'] as num).toDouble(), windowS: (j['window_s'] as int?) ?? 0);
+      PointKind(id: id, blockShift: j['block_shift'] as int, chance: (j['chance'] as num).toDouble(), windowS: (j['window_s'] as int?) ?? 0, phased: (j['phased'] as bool?) ?? false);
 
   final String id;
 
@@ -24,6 +24,9 @@ class PointKind {
 
   /// De quanto em quanto tempo o sorteio muda; 0 é fixo.
   final int windowS;
+
+  /// Cada bloco troca de janela num instante diferente (as Fendas não nascem todas juntas).
+  final bool phased;
 }
 
 class WorldPoint {
@@ -76,17 +79,18 @@ class WorldPoints {
       _rev = revision();
       _cache.clear();
     }
-    final window = kind.windowS == 0 ? 0 : t ~/ kind.windowS;
+    final shift = !kind.phased || kind.windowS == 0 ? 0 : hashMod(fnv1a64([seed, ...kind.id.codeUnits, bx, by]), kind.windowS);
+    final window = kind.windowS == 0 ? 0 : (t + shift) ~/ kind.windowS;
     final epoch = epochIdAt(t);
     final key = (kind.id, bx, by, window, epoch);
     if (_cache.containsKey(key)) return _cache[key];
-    final p = _build(kind, bx, by, window, epoch);
+    final p = _build(kind, bx, by, window, epoch, shift);
     if (_cache.length >= _cacheSize) _cache.remove(_cache.keys.first);
     return _cache[key] = p;
   }
 
   /// O tipo entra pelo id inteiro: um salt só guarda 8 caracteres, e `station.bench` e `station.still` dariam o mesmo.
-  WorldPoint? _build(PointKind kind, int bx, int by, int window, int epoch) {
+  WorldPoint? _build(PointKind kind, int bx, int by, int window, int epoch, int shift) {
     final h = fnv1a64([seed, epoch, ...kind.id.codeUnits, bx, by, window]);
     if (hashMod(fnv1a64([h, 1]), 1000000) >= kind.chance * 1000000) return null;
     final side = 1 << kind.blockShift;
@@ -101,8 +105,8 @@ class WorldPoints {
         x: (cx + s.px) * 2,
         y: (cy + s.py) * 2,
         window: window,
-        startUtc: window * kind.windowS,
-        endUtc: kind.windowS == 0 ? null : (window + 1) * kind.windowS,
+        startUtc: window * kind.windowS - shift,
+        endUtc: kind.windowS == 0 ? null : (window + 1) * kind.windowS - shift,
       );
     }
     return null;

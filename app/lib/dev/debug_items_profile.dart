@@ -70,7 +70,7 @@ List<DebugEntry> profileEntries(DebugEnv env) {
       keywords: const ['nível', 'level', 'override', 'conjurador', 'forçar'],
       info: '0 usa o nível real. Um valor aqui manda nos Ecos do mapa, na resistência e nos apps do celular. Vale na próxima vez que abrir o mapa.',
       min: 0,
-      max: 20,
+      max: 40,
       read: () => '${tools.levelOverride}',
       run: (c) => setLevel(c.intOf('')),
       offReal: () => tools.levelOverride == 0 ? null : 'nível ${tools.levelOverride}',

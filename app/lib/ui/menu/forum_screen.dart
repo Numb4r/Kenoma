@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart';
 import '../../story/daily_quests.dart';
+import '../../player/progression.dart' show localDay;
+import '../../veil/trades.dart' show fishPost;
 import '../../world/high_tiers_driver.dart' show ForumRumor;
 import '../colors.dart';
 import '../kit.dart' show KitBar;
@@ -38,6 +40,8 @@ class ForumScreen extends StatelessWidget {
           subtitle: 'Pedidos de hoje · renovam à meia-noite${daily.canReroll ? ' · 1 troca' : ' · troca usada'}',
           children: [
             for (final (i, r) in (rumors?.call() ?? const <ForumRumor>[]).indexed) _Rumor(key: Key('forum-rumor-$i'), user: r.user, text: r.text),
+            // 1.0: o pedido de peixe se entrega no app Pescaria.
+            if (fishPost(state, data, localDay(nowUtc())) case final p? when !p.done) _Rumor(key: const Key('forum-fish'), user: p.user, text: '${p.text}\n(Entregue no app Pescaria.)'),
             if (daily.quests.isEmpty) const Text('SEM PEDIDOS AINDA. ABRA O MAPA UMA VEZ.', style: TextStyle(fontSize: 8, color: kDim)),
             for (final q in daily.quests) _Post(quest: q, reward: _reward(q), state: state, data: data, nowUtc: nowUtc, epochId: epochId),
           ],

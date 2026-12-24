@@ -77,3 +77,40 @@ Uma entrada por decisão: o que era, o que escolhi, por quê e onde se troca.
   solta outro. Troca: `player/world_stations.dart`.
 - **Quem anda ao lado é a primeira do Círculo.** Tocar noutra a põe na frente; não há um espaço separado de companheiro.
 - **Subsolo:** a terra remexida só aparece a até 18 m; antes disso só o detector sente, e sem dizer a direção. Troca: `campo.json`, `dig`.
+
+## M6
+
+A spec é `docs/fase3-spec.md` e os números ficam em `app/assets/data/fase3.json`.
+
+- **Save 20.** Entra `veil`. Tudo o que guarda lugar (Fendas seladas, dungeons pagas, Sentinelas, armadilhas, Guardiões, altares) fica em
+  `veil_at`, fora do backup e do QR.
+- **Teto no nível 40.** Os testes do teto antigo (20) passaram a cobrar o 40; o caso do XP guardado continua com um teto baixo próprio.
+- **Magias do mapa ao tocar no próprio Conjurador**, sem peça nova no HUD. Troca: `_tapSelf` em `ui/game/game_map_screen.dart`.
+- **Build só se troca em casa.** Quem ainda não fixou a casa troca em qualquer lugar.
+- **Magias `widen` e `hush` não existem:** o efeito delas já vem do Eco afinado e do Círculo.
+- **Voltar a Fita** devolve 60% do que se perdeu nos últimos 6 s da sintonia. O Selador tem 10% a mais de tempo nos sigilos.
+- **Fase de pressão só contra Eco de nível 12 em diante**, com sigilos falsos nos fortes. Perder a rodada é a mesma fuga de sempre.
+- **Morro** é estar 12 m acima da média do terreno a 500 m (`world/hills.dart`). Sem relevo carregado a condição não vale.
+- **Condição de morro e de cicatriz só nas criaturas de ritual** (Clod e Wyrm), sempre como alternativa. As receitas da Entidade solta
+  não mudaram, e o teste que as comparava passou a ignorar a alternativa de lugar.
+- **Dungeon paga na entrada da semana:** sair no meio não dá outra tentativa com o mesmo prêmio. Três falhas expulsam da Incursão, com o
+  que já foi ganho.
+- **Sala de Incursão e Soberano não gastam selo.** O pacto do Soberano pede três tipos diferentes no Círculo e um forte contra ele.
+- **Choronzon e o minério ZAX** usam o tipo Sombra: não há um 13º tipo.
+- **Arquétipo por vínculo** pede cinco laços da família (um por Incursão vencida), a oferenda e uma sintonia que deriva.
+- **Purificação** se aprende com um livro completo; não há missão própria.
+- **Faixas 6 e 7 de minério só saem das Fendas.** Nenhuma gema nova. Engastes entram no amuleto e nos dois aparelhos.
+- **Constelações:** uma por Círculo, mais o bônus da build.
+- **Entidade Maior destila em Núcleo Maior** (`item.core_major`).
+- **Dois ofícios:** Pesca e Escavação. A coleta comum continua sem nível.
+- **Pesca fora da água desce no Véu:** ninguém precisa de um lago por perto. O que morde muda a cada hora e é igual para os amigos no mesmo
+  ponto. Troca: `kBiteWindowS` (`ui/veil/fishing_screen.dart`).
+- **Quimera consome a segunda criatura.** A tela avisa e pede confirmação.
+- **Scanner do Radar:** o bônus do equipamento agora soma no nível dele. Antes não fazia nada.
+- **Arte:** o Choronzon ficou com pouco emissivo (0,025; o piso do Arquétipo é 0,16), porque o vão no meio é o que o identifica. É o mais
+  fraco dos sete. As Artificiais têm piso próprio (0,04), por serem máquinas. Troca: `tools/art/creatures/soberano_choronzon`.
+- **Tráfego do Véu (M5.13):** a Van do Mercador é o próprio Mercador, parado. O Trem fantasma fica de fora: precisa de um dado de ferrovia
+  desativada que os pacotes não têm. A Carroça, o carro funerário e o fugitivo vão e voltam na mesma rota do OSM, igual para o grupo; o
+  que deixam é de cada um. Troca: `fase3.json`, `visitors`.
+- **Celular em duas páginas de doze** (os 24 apps), com os do dia a dia na primeira. Os ícones de 12×12 desenhados em código saíram.
+  Troca: ordem em `balance.json`, `phone.apps`.

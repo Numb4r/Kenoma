@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import '../data/game_data.dart';
 import '../player/game_state.dart';
 import '../player/progression.dart' show localDay;
+import '../veil/build.dart' show lucky;
 import 'bag.dart';
 import 'collectors.dart';
 import 'conditions.dart';
@@ -73,6 +74,29 @@ class CraftPlan {
   final List<String> limiting;
 }
 
+/// Paga um custo que não é receita (rituais de mundo, etapas de grandes obras), com `any:essence` e conteúdo engarrafado.
+/// `null` se falta algo; `pay` gasta tudo de uma vez.
+({bool Function(GameState s) pay})? carriedPlan(GameState s, Map<String, int> cost, CraftingBook book) {
+  final plan = planCraft(
+      s,
+      Recipe(
+        id: '', outId: '', outQty: 0,
+        inputs: {for (final e in cost.entries) if (!e.key.startsWith('any:')) e.key: e.value},
+        anyOf: {for (final e in cost.entries) if (e.key.startsWith('any:')) e.key.substring(4): e.value},
+      ),
+      book);
+  if (plan == null) return null;
+  return (
+    pay: (s) {
+      if (plan.stacks.isNotEmpty && !s.spend(plan.stacks)) return false;
+      for (final v in plan.vessels) {
+        useContent(s, v);
+      }
+      return true;
+    }
+  );
+}
+
 /// O plano de [times] vezes [r] com a escolha de qualidade [pick] (id -> qualidade; sem escolha, a pior primeiro).
 /// `null` se falta algum ingrediente.
 CraftPlan? planCraft(GameState s, Recipe r, CraftingBook book, {Map<String, Quality> pick = const {}, int times = 1, int freeEcto = 0}) {
@@ -123,12 +147,25 @@ CraftPlan? planCraft(GameState s, Recipe r, CraftingBook book, {Map<String, Qual
   return CraftPlan(stacks: stacks, vessels: vessels, quality: q, limiting: [for (final e in used.entries) if (e.value == q) e.key]);
 }
 
+/// O item engarrafado que [r] gasta no lugar da janela rara fechada, ou vazio (a janela está aberta, ou falta o item).
+Map<String, int> bottledFor(GameState s, Recipe r, Here h, {int times = 1}) {
+  final n = r.needs;
+  if (n.window == null || h.open(n.window!) || n.bottled.isEmpty || n.bottled.entries.any((e) => s.count(e.key) < e.value * times)) return const {};
+  return {for (final e in n.bottled.entries) e.key: e.value * times};
+}
+
+/// O que falta de [r] em [h], contando o que substitui a janela rara.
+List<Unmet> missingFor(GameState s, Recipe r, Here h, CraftingBalance b, {int times = 1, String Function(String climate)? climateName}) {
+  final unmet = unmetNeeds(r.needs, h, b, climateName: climateName);
+  return bottledFor(s, r, h, times: times).isEmpty ? unmet : [for (final u in unmet) if (u.kind != 'window') u];
+}
+
 /// Por que não dá para fazer [r] agora em [h], ou `null`.
 String? craftBlocker(GameState s, Recipe r, CraftingBook book, Here h, {Map<String, Quality> pick = const {}, int times = 1}) {
   if (!isKnown(s, r)) return 'Receita desconhecida';
   final lv = levelBlocker(s, r, book.balance);
   if (lv != null) return lv;
-  final unmet = unmetNeeds(r.needs, h, book.balance);
+  final unmet = missingFor(s, r, h, book.balance, times: times);
   if (unmet.isNotEmpty) return 'Pede ${unmet.first.what} (${unmet.first.when})';
   if (!usableHere(r, h)) return 'Pede outra estação';
   final plan = planCraft(s, r, book, pick: pick, times: times, freeEcto: ectoLeft(s, book, h.utc));
@@ -142,12 +179,18 @@ Quality? craftAt(GameState s, Recipe r, CraftingBook book, Here h, {Map<String, 
   if (craftBlocker(s, r, book, h, pick: pick, times: times) != null) return null;
   final free = ectoLeft(s, book, h.utc);
   final plan = planCraft(s, r, book, pick: pick, times: times, freeEcto: free)!;
-  final q = outQuality(plan, r, h);
+  var q = outQuality(plan, r, h);
+  // 1.0: a mão boa (linhas, ofícios): às vezes sai um nível melhor, se couber na Bolsa.
+  if (q != Quality.perfect && lucky(loadoutEffects(s, book, h.utc)['quality_pct'], [s.seed, s.story.count('craft'), ...r.id.codeUnits])) {
+    if (fitsAfter(s, book, h.utc, add: {stackKey(r.outId, q.up()): r.outQty * times}, remove: plan.stacks)) q = q.up();
+  }
   final ecto = book.items[r.outId]?.kind == 'seal' ? math.min(free, (r.inputs[kEctoplasm] ?? 0) * times) : 0;
   if (ecto > 0) s.field.useEcto(localDay(h.utc), ecto);
   for (final v in plan.vessels) {
     useContent(s, v);
   }
+  final bottled = bottledFor(s, r, h, times: times);
+  if (bottled.isNotEmpty) s.spend(bottled);
   s.craft(plan.stacks, r.outId, r.outQty * times, q: q);
   s.recordEvent('craft', r.id, times);
   if (book.items[r.outId]?.kind == 'vessel') s.recordEvent('vessel_made', r.outId, times);
@@ -170,7 +213,7 @@ RecipeGroups groupRecipes(GameState s, Iterable<Recipe> recipes, CraftingBook bo
   for (final r in recipes) {
     if (r.worldStation != station || (station == null && r.bench != bench) || !isKnown(s, r) || levelBlocker(s, r, book.balance) != null) continue;
     final plan = planCraft(s, r, book, freeEcto: free);
-    final unmet = plan == null ? const <Unmet>[] : unmetNeeds(r.needs, h, book.balance);
+    final unmet = plan == null ? const <Unmet>[] : missingFor(s, r, h, book.balance);
     final rank = plan == null ? 2 : (unmet.isEmpty ? 0 : 1);
     final old = best[r.outId];
     final better = old == null || rank < old.$1 || (rank == 0 && old.$1 == 0 && outQuality(plan!, r, h).index > old.$3!.index);

@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../crafting/crafting.dart';
+import '../../core/species_ids.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart';
 import '../colors.dart';
@@ -55,7 +56,7 @@ class _DistillScreenState extends State<DistillScreen> {
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kEssence, width: 3)),
         title: Text('DESTILAR ${sp.name.toUpperCase()}?', style: const TextStyle(color: kEssence)),
-        content: Text('Vira $qty × ${d.itemName('item.essence.${sp.type.name}')}. A criatura sai da coleção.', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+        content: Text('Vira ${tierOfId(c.speciesId) == SpeciesTier.major ? '1 × ${d.itemName(kMajorCore)}' : '$qty × ${d.itemName('item.essence.${sp.type.name}')}'}. A criatura sai da coleção.', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('CANCELAR', style: TextStyle(fontSize: 8, color: kDim))),
           TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('DESTILAR', style: TextStyle(fontSize: 8, color: kEssence))),

@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import '../../capture/eco_type.dart';
 import '../../player/game_state.dart';
+import '../../veil/rift.dart' show Rift;
 import '../../world/radar.dart';
 import '../../world/street_life_balance.dart';
 import '../colors.dart';
@@ -31,7 +32,13 @@ String radarSummary(RadarOutcome o) {
 }
 
 class RadarScreen extends StatefulWidget {
-  const RadarScreen({required this.state, required this.street, required this.nowUtc, required this.onSweep, required this.echoes, required this.rotation, this.planted, super.key});
+  const RadarScreen({required this.state, required this.street, required this.nowUtc, required this.onSweep, required this.echoes, required this.rotation, this.planted, this.bonus, this.rift, this.falseEcho, this.riftColor, super.key});
+
+  /// 1.0: os níveis a mais do scanner (aparelhos, relíquia), a Fenda ao alcance dele e o eco que não existe (Exposição no alto).
+  final int Function()? bonus;
+  final ({Rift rift, double m, double angle})? Function()? rift;
+  final ({double angle, double m})? Function()? falseEcho;
+  final Color Function(Rift rift)? riftColor;
 
   final GameState state;
   final StreetLifeBalance street;
@@ -91,7 +98,8 @@ class _RadarScreenState extends State<RadarScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final b = widget.street;
-    final level = scannerLevel(widget.state.playerLevel, b);
+    final level = scannerLevel(widget.state.playerLevel, b) + (widget.bonus?.call() ?? 0);
+    final signal = widget.rift?.call();
     final wait = radarWaitS(lastUtc: widget.state.radarLastUtc, nowUtc: widget.nowUtc(), balance: b);
     final last = _last;
     return ScreenFrame(
@@ -109,12 +117,18 @@ class _RadarScreenState extends State<RadarScreen> with SingleTickerProviderStat
               balance: b,
               level: level,
               spin: _spin,
+              rift: signal == null ? null : (angle: signal.angle, m: signal.m, color: widget.riftColor?.call(signal.rift) ?? kVeil),
+              falseEcho: widget.falseEcho?.call(),
             ),
           ),
         ),
         const SizedBox(height: 12),
         PixelButton(label: wait > 0 ? 'Recarregando ${_clock(wait)}' : 'Pulso', color: wait > 0 ? kDim : kSignal, onTap: _sweep),
         const SizedBox(height: 12),
+        if (signal != null) ...[
+          Text('Fenda a ${(signal.m / 10).round() * 10} m. O losango na borda aponta para ela.', key: const Key('radar-rift'), style: KTexto.corpo),
+          const SizedBox(height: 12),
+        ],
         if (last != null)
           Container(
             key: const Key('radar-result'),
@@ -137,7 +151,7 @@ class _RadarScreenState extends State<RadarScreen> with SingleTickerProviderStat
 
 /// O sonar: anéis de distância, o norte do mapa, o feixe girando, a onda do pulso e os ecos que ela já alcançou.
 class SonarPainter extends CustomPainter {
-  SonarPainter({required this.echoes, required this.rotation, required this.pulseAge, required this.balance, required this.level, required Animation<double> spin})
+  SonarPainter({required this.echoes, required this.rotation, required this.pulseAge, required this.balance, required this.level, required Animation<double> spin, this.rift, this.falseEcho})
       : _spin = spin,
         super(repaint: spin);
 
@@ -147,6 +161,8 @@ class SonarPainter extends CustomPainter {
   final StreetLifeBalance balance;
   final int level;
   final Animation<double> _spin;
+  final ({double angle, double m, Color color})? rift;
+  final ({double angle, double m})? falseEcho;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -171,6 +187,21 @@ class SonarPainter extends CustomPainter {
     // A onda do pulso.
     final waveM = pulseAge() * balance.pulseSpeedMps;
     if (waveM <= balance.traceRangeM) canvas.drawCircle(c, waveM * scale, line..strokeWidth = 3..color = kSignal);
+    if (rift case final f?) {
+      // A Fenda ouve-se de longe: um losango na cor do tipo dela, preso à borda enquanto está fora do sonar.
+      final a = f.angle + rot, at = c + Offset(math.cos(a), math.sin(a)) * math.min(f.m * scale, r - 10);
+      Path diamond(double k) => Path()..moveTo(at.dx, at.dy - k)..lineTo(at.dx + k, at.dy)..lineTo(at.dx, at.dy + k)..lineTo(at.dx - k, at.dy)..close();
+      canvas
+        ..drawPath(diamond(10), p..color = kOutline..style = PaintingStyle.fill)
+        ..drawPath(diamond(8), p..color = f.color)
+        ..drawRect(Rect.fromCenter(center: at, width: 4, height: 8), p..color = kOutline);
+    }
+    if (falseEcho case final f? when f.m <= waveM) {
+      final box = Rect.fromCircle(center: c, radius: f.m * scale);
+      for (final (w, alpha) in const [(14.0, 0.18), (8.0, 0.35), (3.0, 0.9)]) {
+        canvas.drawArc(box, f.angle + rot - 0.35, 0.7, false, line..strokeWidth = w..color = kText.withValues(alpha: alpha));
+      }
+    }
     for (final e in echoes()) {
       final a = e.angleRad + rot;
       if (e.pinned) {

@@ -6,7 +6,6 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../crafting/collectors.dart';
-import '../../crafting/conditions.dart';
 import '../../crafting/crafting_data.dart';
 import '../../crafting/grimoire.dart';
 import '../../crafting/quality.dart';
@@ -74,7 +73,7 @@ class _RecipeSheetState extends State<_RecipeSheet> {
           final s = widget.state, d = widget.data, r = _r;
           final paths = alternativesOf(s, d.recipes.values, widget.recipe);
           final h = widget.ctx.here();
-          final unmet = unmetNeeds(r.needs, h, _book.balance, climateName: widget.ctx.climateName);
+          final unmet = missingFor(s, r, h, _book.balance, climateName: widget.ctx.climateName);
           final plan = planCraft(s, r, _book, pick: _pick, times: _times);
           final blocker = craftBlocker(s, r, _book, h, pick: _pick, times: _times);
           final maxT = _maxTimes();
@@ -112,8 +111,8 @@ class _RecipeSheetState extends State<_RecipeSheet> {
                 _Ingredient(data: d, id: r.outId, need: r.outQty * _times, result: true),
               ]),
               const SizedBox(height: 12),
-              if (r.needs.none) const Text('SEM CONDIÇÃO: VALE A QUALQUER HORA.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
-              if (!r.needs.none && unmet.isEmpty) const Text('CONDIÇÃO CUMPRIDA AGORA, AQUI.', key: Key('recipe-condition-ok'), style: TextStyle(fontSize: 8, color: kSignal, height: 1.8)),
+              if (r.needs.isNone) const Text('SEM CONDIÇÃO: VALE A QUALQUER HORA.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+              if (!r.needs.isNone && unmet.isEmpty) const Text('CONDIÇÃO CUMPRIDA AGORA, AQUI.', key: Key('recipe-condition-ok'), style: TextStyle(fontSize: 8, color: kSignal, height: 1.8)),
               for (final u in unmet) Text('PEDE ${u.what} · ${u.when}'.toUpperCase(), style: const TextStyle(fontSize: 8, color: KCores.textoMudo, height: 1.8)),
               const SizedBox(height: 12),
               for (final id in r.inputs.keys)

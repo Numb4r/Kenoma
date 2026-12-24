@@ -72,6 +72,7 @@ GameData loadGameData() => GameData.fromJson(
       home: loadJson('assets/data/home.json'),
       field: loadJson('assets/data/campo.json'),
       songs: loadJson('assets/data/cancoes.json'),
+      fase3: loadJson('assets/data/fase3.json'),
     );
 
 /// O visual dos climas e dos eventos (`clima.json` e `eventos.json`, época 12).

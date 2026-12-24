@@ -23,7 +23,13 @@ import '../../player/songs.dart' show useSongEffect;
 import '../../world/debug_creatures.dart' show isDebugUid;
 import '../../world/spawn_field.dart';
 import '../../world/world_view.dart';
+import '../../veil/build.dart';
+import '../../veil/pressure.dart';
+import '../../veil/rites.dart' show maybeCorrupt, saboteur;
+import '../../veil/veil_data.dart' show Spell;
+import '../../veil/veil_driver.dart';
 import '../colors.dart';
+import '../tema.dart';
 import '../tuning/tuning_game.dart' show TuningRun;
 import '../tuning/tuning_screen.dart';
 import '../tuning/vibration_driver.dart';
@@ -33,7 +39,7 @@ import '../game_notice.dart' show NoticeKind;
 
 
 /// O que o jogador escolheu na folha de preparo.
-typedef Prep = ({Seal seal, bool tonic});
+typedef Prep = ({Seal seal, bool tonic, bool copy});
 
 Future<void> runEncounter(
   BuildContext context, {
@@ -45,11 +51,15 @@ Future<void> runEncounter(
   VibrationPlayer? vibration,
   void Function(String message, NoticeKind kind)? onMessage,
   void Function(WorldSpawn eco, {required bool tuned})? onExit,
+  VeilDriver? veil,
 }) async {
   final species = data.species(eco.entryId);
   if (species == null) return;
   final level = (eco.level ?? 1).clamp(1, state.balance.levelCapFor(species.id)); // o Espírito vai ao teto 30, o Eco ao 20
   final navigator = Navigator.of(context);
+  // 1.0: a técnica que esta criatura carrega, para o Selo de Transcrição.
+  final technique = veil == null || eco.uid == 0 ? null : techniqueOf(state, veil.d, eco.uid, high: species.isSpirit);
+  var started = 0;
   while (context.mounted) {
     final seals = [for (final s in data.tuning.seals) if (state.count(s.id) > 0) s];
     final best = bestTonic(state, data.craft, data.tuning.tonics, nowUtc());
@@ -71,6 +81,8 @@ Future<void> runEncounter(
         tonicSeconds: best?.seconds ?? 0,
         behavior: eco.behavior,
         variant: data.variantInfo(biome: eco.variant, shiny: eco.shiny),
+        technique: technique,
+        canCopy: state.count(kTranscriptionSeal) > 0,
       ),
     );
     if (prep == null || !context.mounted) return; // cancelar não custa nada
@@ -83,11 +95,16 @@ Future<void> runEncounter(
     // 1.0: a Constelação do Círculo e a canção que vale para a próxima sintonia.
     final stars = constellationTuning(state, data, species.type.name);
     final lullaby = useSongEffect(state, SongEffectKind.lullaby, nowUtc());
+    final fx = veil?.fx(nowUtc()) ?? const <String, double>{};
     final run = await navigator.push<TuningRun>(MaterialPageRoute(
       builder: (_) => TuningScreen(
         encounter: true,
         pool: [species],
-        buildSetup: (_) => TuningSetup(
+        spells: veil == null ? const [] : readySpells(state, veil.d, 'tuning'),
+        spellMissing: (sp) => !sp.elite ? 0 : (eliteNeeds(sp, fx) - state.veil.eliteCharge).clamp(0, 99),
+        onCast: (sp) => veil != null && castSpell(state, veil.d, sp, fx, nowUtc()),
+        sabotageNote: veil == null ? null : () => veil.d.text('corruption', 'on_sabotage').replaceAll('{nome}', data.species(state.creature(saboteur(state, veil.d, eco.uid, started) ?? '')?.speciesId ?? '')?.name ?? 'Uma Corrompida'),
+        buildSetup: (_) => _veiled(veil, eco.uid, started = nowUtc(), TuningSetup(
           type: species.type,
           ecoLevel: level,
           playerLevel: state.playerLevel,
@@ -108,16 +125,28 @@ Future<void> runEncounter(
               } *
               stars.wanderMult *
               world.climate.wanderFor(state.conjurer.school?.id), // Estática: ruído, menos para o Tecnomante
-        ),
+        )),
         balance: data.tuning.balance,
         balanceVersion: data.tuning.balanceVersion,
         appBuild: '',
         vibration: vibration,
-        resultNote: (run) => run.outcome.success ? '${species.name} NV $level vai para a sua coleção' : '',
+        resultNote: (run) => run.outcome.success && prep.copy ? '${technique!.name} foi copiada' : run.outcome.success ? '${species.name} NV $level vai para a sua coleção' : '',
       ),
     ));
     if (run == null) return; // saiu no meio: o selo já foi gasto
     final o = run.outcome;
+    if (veil != null) {
+      if (o.success) chargeElite(state, veil.d);
+      final torn = maybeCorrupt(state, veil.d, veil.exposure(nowUtc()), nowUtc());
+      if (torn != null) onMessage?.call(veil.d.text('corruption', 'on_corrupt').replaceAll('{nome}', data.species(state.creature(torn)!.speciesId)?.name ?? ''), NoticeKind.alert);
+    }
+    if (o.success && prep.copy && technique != null && transcribe(state, veil!.d, technique)) {
+      onMessage?.call('Técnica copiada: ${technique.name}', NoticeKind.success);
+      state.markDone(eco.uid, nowUtc());
+      onExit?.call(eco, tuned: true);
+      world.remove(eco);
+      return;
+    }
     if (o.success && (isDebugUid(eco.uid) || world.sandbox())) {
       // Criatura do "Criar criatura", ou pega com o GPS simulado sem recompensa: vai para a coleção marcada, sem bestiário,
       // XP, Ectoplasma nem estatística.
@@ -142,6 +171,7 @@ Future<void> runEncounter(
         personal: eco.personal,
         hidden: eco.behavior == EcoBehavior.hidden,
       );
+      veil?.noteCapture(eco);
       state.add('item.ectoplasm', o.ectoplasm);
       state.recordEvent('capture', species.type.name, 1);
       final b = state.balance;
@@ -157,7 +187,7 @@ Future<void> runEncounter(
       return;
     }
     // Rustling no Círculo: na falha, uma chance de o selo não ser gasto.
-    if (!o.success && sealSaved(eco.uid, nowUtc(), world.abilities().of('seal_save_pct'))) {
+    if (!o.success && sealSaved(eco.uid, nowUtc(), world.abilities().of('seal_save_pct') + (fx['seal_save_pct'] ?? 0))) {
       state.add(prep.seal.id, 1, q: sealQ);
       onMessage?.call('${prep.seal.name} não foi gasto', NoticeKind.success);
     }
@@ -175,6 +205,8 @@ Future<void> runEncounter(
   }
 }
 
+TuningSetup _veiled(VeilDriver? v, int uid, int now, TuningSetup s) => v == null ? s : veilTuning(v, s, uid: uid, now: now);
+
 /// A folha de preparo: o Eco, os selos que o jogador tem e o tônico, se houver.
 class PrepSheet extends StatefulWidget {
   const PrepSheet({
@@ -187,8 +219,14 @@ class PrepSheet extends StatefulWidget {
     this.tonicSeconds = 0,
     this.behavior = EcoBehavior.passive,
     this.variant,
+    this.technique,
+    this.canCopy = false,
     super.key,
   });
+
+  /// 1.0: a técnica que ela carrega, e se há um Selo de Transcrição na Bolsa.
+  final Spell? technique;
+  final bool canCopy;
 
   final EcoSpecies species;
   final int level;
@@ -210,7 +248,7 @@ class PrepSheet extends StatefulWidget {
 
 class _PrepSheetState extends State<PrepSheet> {
   late Seal? _seal = widget.seals.isEmpty ? null : widget.seals.first;
-  bool _tonic = false;
+  bool _tonic = false, _copy = false;
 
   @override
   Widget build(BuildContext context) {
@@ -258,8 +296,18 @@ class _PrepSheetState extends State<PrepSheet> {
                   onChanged: (v) => setState(() => _tonic = v),
                 ),
             ],
+            if (widget.technique case final sp?)
+              KitSwitchTile(
+                key: const Key('prep-technique'),
+                contentPadding: EdgeInsets.zero,
+                title: Text('Copiar a técnica: ${sp.name}', style: KTexto.corpo),
+                subtitle: Text(widget.canCopy ? '${sp.about} A criatura vai embora.' : '${sp.about} Pede um Selo de Transcrição.', style: KTexto.corpoPequeno),
+                value: _copy,
+                activeThumbColor: kSignal,
+                onChanged: widget.canCopy ? (v) => setState(() => _copy = v) : null,
+              ),
             const SizedBox(height: 12),
-            if (_seal != null) PixelButton(label: 'Sintonizar', color: kSignal, onTap: () => Navigator.of(context).pop((seal: _seal!, tonic: _tonic))),
+            if (_seal != null) PixelButton(label: 'Sintonizar', color: kSignal, onTap: () => Navigator.of(context).pop((seal: _seal!, tonic: _tonic, copy: _copy))),
             if (_seal != null) const SizedBox(height: 8),
             PixelButton(label: 'Cancelar', color: kDim, onTap: () => Navigator.of(context).pop()),
           ],

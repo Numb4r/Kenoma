@@ -12,7 +12,11 @@ import '../../crafting/ritual_data.dart';
 import '../../data/game_data.dart';
 import '../../data/tuning_data.dart';
 import '../../player/game_state.dart';
+import '../../veil/build.dart' show castSpell, chargeElite, readySpells;
+import '../../veil/pressure.dart' show ritualPresses;
+import '../../veil/veil_driver.dart';
 import '../menu/phone_shell.dart';
+import '../veil/sigil_screen.dart';
 import '../sprites/sprite_image.dart';
 import '../menu/screen_frame.dart' show SpeciesImage;
 import '../tema.dart';
@@ -34,6 +38,7 @@ Future<RitualStatus?> runRitual(
   required int Function() nowUtc,
   String? variant,
   bool shiny = false,
+  VeilDriver? veil,
 }) =>
     Navigator.of(context).push(phoneRoute<RitualStatus>(RitualScreen(
       state: state,
@@ -45,6 +50,7 @@ Future<RitualStatus?> runRitual(
       nowUtc: nowUtc,
       variant: variant,
       shiny: shiny,
+      veil: veil,
     )));
 
 enum _Phase { build, sealing, sealed, escaped }
@@ -60,8 +66,12 @@ class RitualScreen extends StatefulWidget {
     required this.nowUtc,
     this.variant,
     this.shiny = false,
+    this.veil,
     super.key,
   });
+
+  /// 1.0: o Véu em volta do jogador, para a fase de pressão e as magias. `null`: sem elas (testes, laboratório).
+  final VeilDriver? veil;
 
   final GameState state;
   final GameData data;
@@ -112,8 +122,14 @@ class _RitualScreenState extends State<RitualScreen> with SingleTickerProviderSt
     super.dispose();
   }
 
-  void _perform() {
+  bool _busy = false;
+  int _peek = 0; // espaços que a Luz Rasante abriu só neste ritual
+
+  Future<void> _perform([bool? pressed]) async {
+    if (_busy) return;
+    final v = widget.veil, presses = v != null && ritualPresses(v, widget.level);
     final out = performRitual(
+      pressed: presses ? pressed : true,
       state: widget.state,
       data: widget.data,
       recipe: widget.recipe,
@@ -127,6 +143,16 @@ class _RitualScreenState extends State<RitualScreen> with SingleTickerProviderSt
     if (out.status == RitualStatus.blocked) {
       setState(() => _note = out.blockedReason);
       return;
+    }
+    if (out.status == RitualStatus.pressure) {
+      _busy = true;
+      final won = await runSigils(context, v!, level: widget.level, uid: widget.uid, title: _species.name, hint: 'O círculo aceitou. Agora ele resiste: risque cada sigilo.');
+      _busy = false;
+      if (mounted) return _perform(won);
+      return;
+    }
+    if (v != null) {
+      out.success ? chargeElite(widget.state, v.d) : v.expose(v.d.exposure.failGain, widget.nowUtc());
     }
     _status = out.status;
     setState(() => _phase = out.success ? _Phase.sealing : _Phase.escaped);
@@ -173,7 +199,8 @@ class _RitualScreenState extends State<RitualScreen> with SingleTickerProviderSt
 
   Widget _body() {
     final done = _phase == _Phase.sealed || _phase == _Phase.escaped;
-    final revealed = ritualRevealed(widget.state, widget.recipe);
+    final revealed = (ritualRevealed(widget.state, widget.recipe) + _peek).clamp(0, widget.recipe.slotCount), v = widget.veil;
+    final light = v == null || _peek > 0 || revealed >= widget.recipe.slotCount ? null : readySpells(widget.state, v.d, 'ritual').where((s) => s.effect == 'reveal_slot').firstOrNull;
     return ListView(padding: const EdgeInsets.fromLTRB(KEspaco.s2, 0, KEspaco.s2, KEspaco.s4), children: [
       Text('${_species.name.toUpperCase()} · ${typeLabel(_species.type).toUpperCase()} · NV ${widget.level}', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
       const SizedBox(height: KEspaco.s1),
@@ -187,6 +214,17 @@ class _RitualScreenState extends State<RitualScreen> with SingleTickerProviderSt
         Text('Agora: ${worldText(widget.world(), climateName: (id) => widget.data.climates.of(id).name)}', key: const Key('ritual-world'), style: KTexto.corpoPequeno),
         const SizedBox(height: KEspaco.s2),
         if (_note.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: KEspaco.s1), child: Text(_note, key: const Key('ritual-note'), style: KTexto.corpo.copyWith(color: KCores.brasaLaranja))),
+        if (light != null) ...[
+          _Button(
+            key: const Key('ritual-light'),
+            label: light.name,
+            color: KCores.veuClaro,
+            onTap: () {
+              if (castSpell(widget.state, v!.d, light, v.fx(), widget.nowUtc())) setState(() => _peek = light.value.round());
+            },
+          ),
+          const SizedBox(height: KEspaco.s1),
+        ],
         _Button(key: const Key('ritual-go'), label: 'Realizar ritual', color: KCores.veuVioleta, onTap: _perform),
       ],
       if (_phase == _Phase.sealing) Text('Toque para pular', key: const Key('ritual-skip'), textAlign: TextAlign.center, style: KTexto.corpoPequeno),

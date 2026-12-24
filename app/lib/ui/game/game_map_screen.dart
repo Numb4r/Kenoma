@@ -71,6 +71,19 @@ import '../../core/climate.dart' show ClimateSource;
 import '../../world/field_driver.dart';
 import '../../world/world_points.dart';
 import '../craft/bench_screen.dart';
+import '../../veil/build.dart' show readySpells;
+import '../../capture/eco_type.dart';
+import '../../veil/trades.dart' show kMerchantPoint;
+import '../../veil/visitors.dart' show Visitor;
+import '../../veil/veil_driver.dart';
+import '../veil/build_screen.dart' show BuildScreen, showMapSpells;
+import '../veil/fishing_screen.dart';
+import '../veil/grimoire_screen.dart';
+import '../veil/school_screen.dart';
+import '../veil/veil_screen.dart';
+import '../veil/rift_sheet.dart';
+import '../veil/veil_layer.dart';
+import '../veil/veil_seams.dart';
 import '../field/dig_screen.dart';
 import '../field/field_layer.dart';
 import '../field/field_sheets.dart';
@@ -188,10 +201,13 @@ class GameMapScreen extends StatefulWidget {
 }
 
 class _Ready {
-  _Ready(this.assets, this.game, this.tracker, this.sub, this.data, this.session, this.world, this.layers, this.travel, this.field);
+  _Ready(this.assets, this.game, this.tracker, this.sub, this.data, this.session, this.world, this.layers, this.travel, this.field, this.rift);
 
   /// 1.0: o campo em volta do jogador (estações, moradores, escavação, canções).
   final FieldDriver field;
+
+  /// 1.0 (M6): o Véu em volta dele (Fendas, Exposição, build).
+  final VeilDriver rift;
 
   final GameData data;
   final GameSession session;
@@ -399,6 +415,10 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
         for (final line in r.field.tick(now)) {
           _toast(line, NoticeKind.success, seconds: 5);
         }
+        for (final line in r.rift.tick(now)) {
+          _toast(line, NoticeKind.info, seconds: 6);
+        }
+        _veilNews(r, now);
       }
       _tickCollectors(r, st, now);
     }
@@ -409,6 +429,52 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       _updateWeather();
       if (tools.force.simulating) setState(() {}); // a fase da simulação nos avisos
     }
+  }
+
+  final _band = ValueNotifier<int>(0);
+  int _whisperTurn = -1, _riftSaid = 0;
+
+  /// A costura da borda, o sussurro (uma vez a cada 10 minutos, no máximo) e a primeira notícia de uma Fenda no Radar.
+  void _veilNews(_Ready r, int now) {
+    _band.value = r.rift.band(now);
+    if (r.travel.quiet) return;
+    if (r.rift.riftSignal(now) case final s? when s.rift.point.uid != _riftSaid) {
+      _riftSaid = s.rift.point.uid;
+      if (r.session.state.veil.once('radar_first', 1)) return _toast(r.data.veil.text('ui', 'veil.radar_first'), NoticeKind.info, seconds: 8);
+      _toast('O Radar ouve uma Fenda a ${(s.m / 10).round() * 10} m, para o ${compassPoint((s.angle * 180 / math.pi + 450) % 360)}.', NoticeKind.info, seconds: 6);
+    } else if (r.rift.marks(now).any((m) => m.kind == kMerchantPoint) && r.session.state.veil.once('merchant_first', 1)) {
+      _toast(r.data.veil.text('ui', 'merchant.first_sight'), NoticeKind.info, seconds: 8);
+    } else if (now ~/ 600 != _whisperTurn) {
+      _whisperTurn = now ~/ 600;
+      if (r.rift.whisper(now) case final w?) _toast(w, NoticeKind.info, seconds: 5);
+    }
+  }
+
+  /// Toque numa Fenda, numa entrada, no Mercador ou no que o jogador deixou no chão: a folha dele.
+  Future<void> _tapVeil(_Ready r, VeilMark m) async {
+    if (r.game.avatar.speedMps > r.data.patrol.walkMaxMps) return _toast('Pare antes de chegar perto.', NoticeKind.alert);
+    _busy = true;
+    try {
+      await openVeilMark(context, r.rift, m, biome: r.game.rift!.biomeAt(m.x, m.y), vibration: widget.vibration);
+    } finally {
+      _busy = false;
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// Toque num veículo do Véu: a pé, e com ele passando perto.
+  void _tapVisitor(_Ready r, Visitor v) {
+    if (r.game.avatar.speedMps > r.data.patrol.walkMaxMps) return _toast('Pare antes de chegar perto.', NoticeKind.alert);
+    _toast(r.rift.touchVisitor(v, tools.clock.nowMs / 1000), NoticeKind.info, seconds: 5);
+  }
+
+  /// Toque no próprio Conjurador: as magias que valem no mapa.
+  Future<void> _tapSelf(_Ready r) async {
+    final spells = readySpells(r.session.state, r.data.veil, 'map');
+    if (spells.isEmpty) return;
+    final sp = await showMapSpells(context, r.rift, spells);
+    if (sp == null || !mounted) return;
+    _toast(r.rift.castOnMap(sp) ?? 'A magia ainda não carregou.', NoticeKind.info, seconds: 5);
   }
 
   String? _radioSaid;
@@ -734,6 +800,11 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
         PhoneAppId.instrument => InstrumentScreen(state: r.session.state, data: r.data, nowUtc: () => tools.clock.nowUtc, onSong: (s) => _playSong(r, s)),
         PhoneAppId.dig => DigScreen(driver: r.field),
         PhoneAppId.expeditions => ExpeditionsScreen(driver: r.field),
+        PhoneAppId.build => BuildScreen(driver: r.rift),
+        PhoneAppId.veil => VeilScreen(driver: r.rift, vibration: widget.vibration),
+        PhoneAppId.grimoire => GrimoireScreen(driver: r.rift, here: () => r.world.hereNow(tools.clock.nowUtc)),
+        PhoneAppId.school => SchoolScreen(driver: r.rift),
+        PhoneAppId.fishing => FishingScreen(driver: r.rift, nearWater: () => r.world.here(r.game.playerLat, r.game.playerLon, tools.clock.nowUtc, waterSearchM: r.data.craft.balance.waterNearM).waterM != null, vibration: widget.vibration),
         _ => null,
       };
 
@@ -829,6 +900,9 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final spawn = r.game.spawnAt(at);
     if (spawn == null) {
       if (r.game.fieldAt(at) case final m?) return _tapField(r, m);
+      if (r.game.veilAt(at) case final m?) return _tapVeil(r, m);
+      if (r.game.visitorAt(at) case final v?) return _tapVisitor(r, v);
+      if (r.game.playerAt(at) && readySpells(r.session.state, r.data.veil, 'map').isNotEmpty) return _tapSelf(r);
       return _touchMap(r, at);
     }
     switch (r.world.touch(spawn, tools.clock.nowUtc)) {
@@ -857,7 +931,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     if (capturedByRitualOnly(spawn.entryId)) return _startRitual(spawn); // não responde à sintonia
     _busy = true;
     try {
-      await runEncounter(context, eco: spawn, world: r.world, state: r.session.state, data: r.data, nowUtc: () => tools.clock.nowUtc, vibration: widget.vibration, onMessage: _toast, onExit: (eco, {required tuned}) => r.game.fx.exit(eco, tuned: tuned, facingLeft: r.game.facingLeftOfEco(eco.uid)));
+      await runEncounter(context, veil: r.rift, eco: spawn, world: r.world, state: r.session.state, data: r.data, nowUtc: () => tools.clock.nowUtc, vibration: widget.vibration, onMessage: _toast, onExit: (eco, {required tuned}) => r.game.fx.exit(eco, tuned: tuned, facingLeft: r.game.facingLeftOfEco(eco.uid)));
     } finally {
       _busy = false;
     }
@@ -866,7 +940,8 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
 
   /// O mundo na célula do Eco: hora local do relógio do jogo, bioma da célula, lua e o clima determinístico.
   WorldCondition _ritualWorld(_Ready r, WorldSpawn eco) =>
-      worldConditionAt(data: r.data, assets: r.assets, climate: _climate!.world, cx20: eco.cellX, cy20: eco.cellY, x21: eco.x, y21: eco.y, t: tools.clock.nowUtc);
+      worldConditionAt(data: r.data, assets: r.assets, climate: _climate!.world, cx20: eco.cellX, cy20: eco.cellY, x21: eco.x, y21: eco.y, t: tools.clock.nowUtc)
+          .copyWith(places: r.rift.placesAt(r.assets.world?.heightAt ?? (_, _) => null, eco.x, eco.y, tools.clock.nowUtc));
 
   /// 0.27.0: a Entidade Maior solta e o Arquétipo no auge dos eventos (`world/high_tiers_driver.dart`). `null` sem o
   /// bloco `high_tiers` na época.
@@ -927,7 +1002,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     try {
       final st = r.session.state;
       final status = await runRitual(context,
-          state: st, data: r.data, recipe: recipe, uid: spawn.uid, level: spawn.level ?? 1, world: () => _ritualWorld(r, spawn), nowUtc: () => tools.clock.nowUtc, variant: spawn.variant, shiny: spawn.shiny);
+          state: st, data: r.data, recipe: recipe, uid: spawn.uid, level: spawn.level ?? 1, world: () => _ritualWorld(r, spawn), nowUtc: () => tools.clock.nowUtc, variant: spawn.variant, shiny: spawn.shiny, veil: r.rift);
       if (status != null) r.world.remove(spawn); // selou ou escapou: o Eco sai do mapa
     } finally {
       _busy = false;
@@ -1404,11 +1479,17 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       points: WorldPoints(seed: world.field.seed, epochIdAt: (t) => data.schedule.select(t).epoch.id, snapper: world.field.snapper!),
       nowUtc: () => tools.clock.nowUtc,
     );
+    final rift = VeilDriver(state: session.state, data: data, world: world, points: field.points, nowUtc: () => tools.clock.nowUtc, field: field);
     world
-      ..dressHere = field.dress
-      ..extraPickupM = field.pickupM
-      ..aids = field.aids;
+      ..dressHere = rift.dress
+      ..extraPickupM = (() => field.pickupM() + rift.pickupM())
+      ..aids = rift.aids
+      ..sparkExtra = rift.sparkExtra
+      ..extraSpawns = rift.spawns;
     game.field = FieldLayer(field);
+    rift.graph = travel.graph;
+    game.rift = VeilLayer(rift);
+    unawaited(VeilLayer.load(widget.bundle));
     unawaited(FieldLayer.load(data.field.stationTypes.keys, widget.bundle));
     runRelay(session.state, data, tools.clock.nowUtc);
     _climate = ClimateDriver(data: data, world: climate, online: () => session.state.setting('weather_online'))..bubble = field.bubbleAt;
@@ -1447,7 +1528,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
         },
         rumors: data.rumors,
       );
-      world.extraSpawns = (t) => _highTierSpawns(world, game, data, t);
+      world.extraSpawns = (t) => [..._highTierSpawns(world, game, data, t), ...rift.spawns(t)];
       world.onArchetype = _onArchetype;
       // Debug: a uns 15 m ao norte do Conjurador (o Arquétipo a 25 m), agora.
       (String, double, double) here(double metersNorth) {
@@ -1523,7 +1604,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     if (known != null) world.warm(lat: start.$1, lon: start.$2, tUtc: tools.clock.nowUtc);
     await artF;
     if (!mounted) return 'fechado';
-    _ready = _Ready(assets, game, tracker, sub, data, session, world, layers, travel, field);
+    _ready = _Ready(assets, game, tracker, sub, data, session, world, layers, travel, field, rift);
     if (tools.pickTeleport) _toast('Toque longo no mapa: o simulador vai até lá', NoticeKind.info, seconds: 5);
     _progress.value = 1;
     _revealAfterFrames(game);
@@ -1720,6 +1801,10 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
             nowUtc: () => tools.clock.nowUtc,
             onSweep: () => r.world.radar(tools.clock.nowUtc),
             echoes: r.world.sonar,
+            bonus: () => r.rift.aids(tools.clock.nowUtc).scannerBonus,
+            rift: () => r.rift.riftSignal(tools.clock.nowUtc),
+            falseEcho: () => r.rift.falseEcho(tools.clock.nowUtc),
+            riftColor: (rift) => typeColor(EcoType.values.byName(r.data.veil.aethyrs[rift.aethyr].type)),
             rotation: () => r.game.follow.rotation,
             planted: PlantedList(state: r.session.state, data: r.data, ctx: _craftContext(r)),
           ),
@@ -1978,6 +2063,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
             child: ClipRect(child: GameWidget(game: game)), // o Flame não recorta: sem isto o mapa passa por cima da barra
           ),
         )),
+        Positioned(left: 0, right: 0, top: mapTop, bottom: 0, child: ValueListenableBuilder(valueListenable: _band, builder: (_, band, _) => VeilSeams(band: band))),
         // As zonas fixas do HUD (`hud_layout.dart`): nada aqui cobre outra peça em nenhum tamanho de tela comum.
         Positioned.fromRect(
           rect: hud.bar,
@@ -2219,6 +2305,9 @@ GameState? liveGameState() => _live?._ready?.session.state;
 
 /// 1.0: o campo do mapa aberto agora, ou `null` (debug).
 FieldDriver? liveField() => _live?._ready?.field;
+
+/// 1.0: o Véu do mapa aberto agora, ou `null` (debug).
+VeilDriver? liveVeil() => _live?._ready?.rift;
 
 /// 1.0: abre o app [id] por cima do mapa aberto (debug). `false` sem mapa.
 bool liveOpenApp(String id) {

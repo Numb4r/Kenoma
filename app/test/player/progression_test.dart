@@ -74,20 +74,25 @@ void main() {
       expect(p.fraction, closeTo(5 / 340, 1e-9));
     });
 
-    test('o teto é 20: o XP além dele fica guardado, e o nível não passa', () {
+    test('o teto é 40 (1.0, GDD): o XP além dele fica guardado, e o nível não passa', () {
+      final b = ProgressBalance(loadJson('assets/data/balance.json'));
+      final all = [for (var n = 1; n < 40; n++) xpToNext(n, b)].fold(0, (a, x) => a + x);
       final p = fresh()..restBalance = 0;
-      p.gain(21360, noon, offset: utcOnly); // 21290 chegam ao 20
-      expect(p.level, 20);
+      p.gain(all + 70, noon, offset: utcOnly);
+      expect(p.level, 40);
       expect(p.atCap, isTrue);
       expect((p.xp, p.bankedXp), (0, 70));
       p.gain(500, noon, offset: utcOnly);
       expect(p.bankedXp, 570);
-      expect(p.level, 20);
+      expect(p.level, 40);
     });
 
     test('com o teto mais alto, o XP guardado entra', () {
-      final p = fresh()..restBalance = 0;
-      p.gain(21360, noon, offset: utcOnly);
+      final low = {...loadJson('assets/data/balance.json')};
+      low['xp'] = {...(low['xp'] as Map<String, dynamic>), 'player_level_cap': 20};
+      final p = PlayerProgress(balance: ProgressBalance(low))..restBalance = 0;
+      p.gain(21360, noon, offset: utcOnly); // 21290 chegam ao 20
+      expect((p.level, p.xp, p.bankedXp), (20, 0, 70));
       final raised = {...loadJson('assets/data/balance.json')};
       raised['xp'] = {...(raised['xp'] as Map<String, dynamic>), 'player_level_cap': 21};
       final q = PlayerProgress(level: p.level, xp: p.xp, bankedXp: p.bankedXp, restBalance: 0, balance: ProgressBalance(raised));

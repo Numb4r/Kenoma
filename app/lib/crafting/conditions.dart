@@ -52,7 +52,7 @@ const kSunnyClimates = {'clear', 'strong_sun', 'heat_wave'};
 
 /// O momento e o lugar do jogador (ou de um coletor plantado).
 class Here {
-  const Here({required this.utc, required this.lat, required this.lon, required this.sunAltDeg, required this.climate, this.events = const [], this.waterM, this.biome, this.stations = const {'bench'}, this.atStation});
+  const Here({required this.utc, required this.lat, required this.lon, required this.sunAltDeg, required this.climate, this.events = const [], this.waterM, this.biome, this.stations = const {'bench'}, this.atStation, this.windows = const {}});
 
   final int utc;
   final double lat;
@@ -78,17 +78,32 @@ class Here {
   /// A estação do mundo em que o jogador está: o que se faz nela sai um nível melhor.
   final String? atStation;
 
-  Here withStations(Set<String> usable, String? at) =>
-      Here(utc: utc, lat: lat, lon: lon, sunAltDeg: sunAltDeg, climate: climate, events: events, waterM: waterM, biome: biome, stations: usable, atStation: at);
+  /// 1.0 (M6): as janelas raras abertas aqui, das que dependem do jogador ou de uma Fenda (as do céu saem do relógio).
+  final Set<String> windows;
+
+  Here _with({String? climate, double? waterM, String? biome, Set<String>? stations, String? at, Set<String>? windows, double? sunAltDeg}) => Here(
+      utc: utc, lat: lat, lon: lon, sunAltDeg: sunAltDeg ?? this.sunAltDeg, events: events, climate: climate ?? this.climate, waterM: waterM ?? this.waterM,
+      biome: biome ?? this.biome, stations: stations ?? this.stations, atStation: at ?? atStation, windows: windows ?? this.windows);
+
+  Here withStations(Set<String> usable, String? at) => _with(stations: usable, at: at);
 
   /// O lugar com as obras do jogador em volta: o Santuário vira o lugar em Sagrado e a Represa põe água perto.
-  Here withWorks({required bool sacred, double? damM}) => Here(
-      utc: utc, lat: lat, lon: lon, sunAltDeg: sunAltDeg, climate: climate, events: events, stations: stations, atStation: atStation,
-      waterM: damM == null ? waterM : (waterM == null || damM < waterM! ? damM : waterM), biome: sacred ? 'sacred' : biome);
+  Here withWorks({required bool sacred, double? damM}) =>
+      _with(waterM: damM == null ? waterM : (waterM == null || damM < waterM! ? damM : waterM), biome: sacred ? 'sacred' : biome);
 
   /// O clima tocado no instrumento (a bolha pessoal) no lugar do clima do mundo.
-  Here withClimate(String id) =>
-      Here(utc: utc, lat: lat, lon: lon, sunAltDeg: sunAltDeg, climate: id, events: events, waterM: waterM, biome: biome, stations: stations, atStation: atStation);
+  Here withClimate(String id) => _with(climate: id);
+
+  /// O lugar com as janelas raras e o altar efêmero do jogador (o bioma e a água que ele imita).
+  Here withVeil({Set<String> windows = const {}, String? biome, bool water = false, double? sunAltDeg}) =>
+      _with(windows: windows, biome: biome, waterM: water ? 0 : null, sunAltDeg: sunAltDeg);
+
+  /// A janela rara [w] está aberta: a Lua Carmim e o solstício saem do calendário; as outras, de [windows].
+  bool open(String w) => switch (w) {
+        'crimson_moon' => events.contains(w) || windows.contains(w),
+        'solstice' => solsticeAt(utc),
+        _ => windows.contains(w),
+      };
 
   List<String> get climates => climate.split('+');
   MoonGroup get moon => moonGroupAt(utc);
@@ -110,6 +125,22 @@ const _biomePlace = {
   'residential': 'num bairro residencial',
   'lit': 'numa rua iluminada',
 };
+
+/// As janelas raras: o que pedem e quando.
+const _windowPlace = {
+  'crimson_moon': ('Lua Carmim', 'quando a lua sangrar'),
+  'near_rift': ('perto de uma Fenda', 'junto de uma no mapa'),
+  'rift_unstable': ('ao lado de uma Fenda instável', 'nos dois últimos dias dela'),
+  'constellation': ('com uma Constelação ativa', 'forme uma no Círculo'),
+  'exposure_high': ('com a Exposição alta', 'a partir da terceira faixa'),
+  'solstice': ('no dia do solstício', 'em junho e em dezembro'),
+};
+
+/// O dia mais comprido ou o mais curto do ano: até 12 h do instante do solstício.
+bool solsticeAt(int utc) {
+  final year = DateTime.fromMillisecondsSinceEpoch(utc * 1000, isUtc: true).year;
+  return const [SeasonPoint.juneSolstice, SeasonPoint.decemberSolstice].any((p) => (seasonInstantUtc(year, p) - utc).abs() <= 43200);
+}
 
 String _inTime(int s) {
   if (s < 3600) return 'em ${(s / 60).ceil()} min';
@@ -141,6 +172,7 @@ List<Unmet> unmetNeeds(Needs n, Here h, CraftingBalance b, {String Function(Stri
     final rain = n.climates.any((c) => c.contains('rain') || c.contains('drizzle') || c.contains('storm') || c == 'deluge');
     out.add((kind: rain ? 'rain' : 'climate', what: n.climates.map(climateName ?? (c) => c).join(' ou '), when: 'quando o tempo virar'));
   }
+  if (n.window case final w? when !h.open(w)) out.add((kind: 'window', what: _windowPlace[w]!.$1, when: _windowPlace[w]!.$2));
   return out;
 }
 

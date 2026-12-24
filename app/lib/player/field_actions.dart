@@ -6,9 +6,11 @@ import 'dart:math' as math;
 
 import '../core/fnv.dart';
 import '../core/species_ids.dart';
+import '../crafting/loadout.dart' show loadoutEffects;
 import '../crafting/quality.dart';
 import '../data/field_data.dart';
 import '../data/game_data.dart';
+import '../veil/build.dart' show lucky;
 import '../world/world_points.dart';
 import 'circle.dart';
 import 'field_state.dart';
@@ -20,11 +22,14 @@ import 'game_state.dart';
 List<Constellation> activeConstellations(GameState s, GameData data) {
   final m = circleMembers(s, data);
   if (m.length < 2) return const [];
-  final families = [for (final x in m) familyOfId(x.species.id)], types = {for (final x in m) x.species.type.name};
+  final families = [for (final x in m) familyOfId(x.species.id)];
+  // 1.0: a Quimera conta também pelo tipo enxertado. Um Círculo aguenta uma Constelação; os traços e o Astrolábio, mais uma.
+  final types = {for (final x in m) x.species.type.name, for (final uid in s.circle) ?s.veil.grafts[uid]};
+  final max = 1 + (loadoutEffects(s, data.craft, 0)['constellation_max'] ?? 0).round();
   return [
     for (final c in data.field.constellations)
       if (c.family != null ? families.where((f) => f == c.family).length == circleSlots : c.types.isNotEmpty && c.types.every(types.contains)) c,
-  ];
+  ].take(max).toList();
 }
 
 /// As habilidades de mapa do Círculo com o que as Constelações de família acrescentam.
@@ -134,7 +139,7 @@ OfferResult offer(GameState s, GameData data, WorldPoint p, String speciesId, St
   if (!data.field.offerings.contains(item) || !s.take(item)) return OfferResult.missing;
   b
     ..lastDay = day
-    ..affinity = math.min(data.field.bondDays, b.affinity + (dwellerWish(data.field, p, speciesId, day) == item ? 2 : 1));
+    ..affinity = math.min(data.field.bondDays, b.affinity + (dwellerWish(data.field, p, speciesId, day) == item || lucky(loadoutEffects(s, data.craft, now)['bond_pct'], [p.uid, day]) ? 2 : 1));
   s.field.bonds[GameState.uidKey(p.uid)] = b;
   s.recordEvent('offering', item, 1);
   if (b.affinity < data.field.bondDays) {

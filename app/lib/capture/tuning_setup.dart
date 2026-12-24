@@ -22,7 +22,37 @@ class TuningSetup {
     this.wanderScale = 1,
     this.toleranceMult = 1,
     this.progressUpMult = 1,
+    this.timeAddS = 0,
+    this.timeMult = 1,
+    this.calmStartS = 0,
+    this.tideRule = false,
+    this.blindRule = false,
+    this.dialScale = 1,
+    this.sabotageAtS,
   });
+
+  /// Esta sintonia com o que a build, a escola, a Exposição e a regra de um encontro acrescentam. Os fatores multiplicam, os
+  /// segundos somam.
+  TuningSetup plus({double tolerance = 1, double progress = 1, double wander = 1, double timeAdd = 0, double time = 1, double calmStart = 0, bool tide = false, bool blind = false, double dial = 1, double? sabotageAt}) =>
+      TuningSetup(
+        type: type,
+        ecoLevel: ecoLevel,
+        playerLevel: playerLevel,
+        seal: seal,
+        tonic: tonic,
+        circleStrong: circleStrong,
+        intensityAdd: intensityAdd,
+        wanderScale: wanderScale * wander,
+        toleranceMult: toleranceMult * tolerance,
+        progressUpMult: progressUpMult * progress,
+        timeAddS: timeAddS + timeAdd,
+        timeMult: timeMult * time,
+        calmStartS: calmStartS + calmStart,
+        tideRule: tideRule || tide,
+        blindRule: blindRule || blind,
+        dialScale: dialScale * dial,
+        sabotageAtS: sabotageAt ?? sabotageAtS,
+      );
 
   final EcoType type;
   final int ecoLevel;
@@ -41,6 +71,18 @@ class TuningSetup {
   final double toleranceMult;
   final double progressUpMult;
 
+  /// 1.0: segundos a mais (traços e gemas), o tempo vezes isto e quanto o sinal fica preso no começo.
+  final double timeAddS, timeMult, calmStartS;
+
+  /// 1.0, as regras de um Soberano: a tolerância que vai e volta, e o dial que some por instantes (só a tela).
+  final bool tideRule, blindRule;
+
+  /// Quanto o dial gira por volta do dedo (as raízes de um Soberano o seguram).
+  final double dialScale;
+
+  /// Quando uma Corrompida do Círculo puxa o dial, em segundos, ou `null`.
+  final double? sabotageAtS;
+
   /// Diferença de nível: Eco menos Conjurador.
   int get gap => levelGap(playerLevel: playerLevel, ecoLevel: ecoLevel);
 
@@ -54,7 +96,7 @@ class TuningSetup {
       tuningTolerance(seal: seal, target: type, balance: b, circleStrong: circleStrong) * toleranceMult;
 
   /// 20 s, ou 25 s com tônico.
-  double timeLimitS(TuningBalance b) => b.timeLimitS + (tonic?.extraTimeS ?? 0);
+  double timeLimitS(TuningBalance b) => (b.timeLimitS + (tonic?.extraTimeS ?? 0) + timeAddS) * timeMult;
 
   /// Começa uma sintonia. O [rng] define o sinal, então a mesma semente repete a sintonia.
   TuningSession start(TuningBalance b, Pcg32 rng) => TuningSession(
@@ -64,5 +106,7 @@ class TuningSetup {
         timeLimitS: timeLimitS(b),
         overlevel: overlevel(b),
         progressUpMult: progressUpMult,
+        calmStartS: calmStartS,
+        tideRule: tideRule,
       );
 }

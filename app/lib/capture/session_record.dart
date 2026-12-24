@@ -48,7 +48,7 @@ class SessionRecord {
         tonic: setup.tonic != null,
         tolerance: setup.tolerance(balance),
         resistance: setup.intensity(balance),
-        durationS: session.t,
+        durationS: session.clock,
         success: session.phase == TuningPhase.success,
         alignedTimeS: session.alignedTimeS,
         alignmentLosses: session.alignmentLosses,

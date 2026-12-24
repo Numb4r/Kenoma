@@ -1,7 +1,8 @@
 /// O ritual básico (GDD, "Ritual"): tentar a receita de uma espécie `ritual_only` com materiais, uma criatura do Círculo e
 /// a condição do mundo. Acertou, a criatura é selada; errou, ela escapa e os materiais se perdem. Dart puro.
 ///
-/// A fase de pressão com sigilos desenhados NÃO existe aqui (fase 3).
+/// 1.0: a combinação certa contra uma força do meio do jogo em diante abre a fase de pressão ([RitualStatus.pressure]): a tela
+/// faz a rodada de sigilos (`veil/sigils.dart`) e volta com o resultado.
 ///
 /// Pesquisa dos espaços (`conjurer.ritualResearch[espécie]` = quantos espaços estão revelados, na ordem fixa condição,
 /// materiais, Círculo): cada avistamento de um Eco de ritual diferente (um spawn novo, em outra janela) revela
@@ -18,7 +19,7 @@ import 'ritual_data.dart';
 /// O que errou. Só para teste e telemetria: a tela nunca diz qual espaço está errado.
 enum RitualMiss { material, quantity, condition, circle }
 
-enum RitualStatus { success, wrong, blocked }
+enum RitualStatus { success, wrong, blocked, pressure }
 
 class PlacedMaterial {
   const PlacedMaterial(this.item, this.qty);
@@ -70,7 +71,8 @@ Set<RitualMiss> judgeRitual(RitualRecipe r, RitualAttempt a, {required EcoType t
 }
 
 /// Tenta o ritual de [recipe] contra o Eco [uid] de nível [level]. Atômico: ou nada acontece (`blocked`), ou os
-/// materiais colocados são gastos e a criatura é selada (`success`) ou foge (`wrong`).
+/// materiais colocados são gastos e a criatura é selada (`success`) ou foge (`wrong`). [pressed] é o fim da fase de pressão:
+/// `null` ainda não se fez (a combinação certa devolve `pressure` sem gastar nada), `false` os sigilos falharam.
 RitualOutcome performRitual({
   required GameState state,
   required GameData data,
@@ -81,6 +83,7 @@ RitualOutcome performRitual({
   required int nowUtc,
   String? variant,
   bool shiny = false,
+  bool? pressed = true,
 }) {
   final species = data.species(recipe.speciesId);
   if (species == null) return const RitualOutcome(RitualStatus.blocked, blockedReason: 'Espécie desconhecida');
@@ -102,8 +105,9 @@ RitualOutcome performRitual({
   final misses = judgeRitual(recipe, attempt, target: species.type, circleType: circleSpecies?.type, circleLevel: circle?.level ?? 0);
 
   if (state.isDone(uid)) return const RitualOutcome(RitualStatus.blocked, blockedReason: 'Esse Eco já se foi');
+  if (misses.isEmpty && pressed == null) return const RitualOutcome(RitualStatus.pressure);
   state.spend(cost);
-  if (misses.isNotEmpty) {
+  if (misses.isNotEmpty || pressed == false) {
     state.markDone(uid, nowUtc); // a criatura escapou: entra no registro de feitos como fuga
     state.recordEvent('ritual_failed', recipe.speciesId, 1);
     return RitualOutcome(RitualStatus.wrong, misses: misses);

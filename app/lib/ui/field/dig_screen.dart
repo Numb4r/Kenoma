@@ -5,9 +5,11 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../core/plural.dart';
+import '../../crafting/loadout.dart' show loadoutEffects;
 import '../../data/game_data.dart';
 import '../../player/dig.dart';
 import '../../player/game_state.dart';
+import '../../veil/build.dart' show practice;
 import '../../world/field_driver.dart';
 import '../../world/world_points.dart';
 import '../game_notice.dart';
@@ -140,7 +142,11 @@ class _DigWallScreenState extends State<DigWallScreen> {
 
   void _finish() {
     final all = _w.finds.every((f) => f.found);
-    _loot = finishDig(widget.driver.state, widget.point, _w, widget.driver.nowUtc());
+    final s = widget.driver.state, now = widget.driver.nowUtc();
+    _loot = finishDig(s, widget.point, _w, now, fx: loadoutEffects(s, _d.craft, now));
+    if (practice(s, _d.veil, 'digging', 8 + 4 * _loot!.length) case final level?) {
+      showGameNotice(context, 'Escavação nível $level: ${_d.veil.trade('digging')?.titles[level - 1] ?? ''}', kind: NoticeKind.success);
+    }
     _said = _loot!.isEmpty ? _t('dig.collapse') : '${all ? 'Parede limpa.' : _t('dig.collapse')} Na Bolsa: ${itemList(_d, _loot!)}.';
   }
 

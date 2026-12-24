@@ -41,6 +41,7 @@ Pisos no mapa (`tools/art/creatures/conceitos/_conceito.lua` traz a mesma tabela
 | Espírito | 12 | 3 | 0,75 | 0,28 | 0,09 a 0,18 | 3 |
 | Entidade Maior | 14 | 3 | 0,70 | 0,26 | 0,12 a 0,24 | 3 |
 | Arquétipo | 14 | 3 | 0,65 | 0,24 | 0,16 a 0,40 | 4 |
+| Artificial | — | — | — | — | 0,04 a 0,12 | 2 |
 
 Pisos no retrato: contorno no máximo 0,22 em toda etapa; o teto de emissivo é o do mapa.
 

@@ -878,7 +878,7 @@ void main() {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       expect(find.text('BANCADA'), findsNothing, reason: 'nível 2');
-      expect(find.text('???'), findsNWidgets(9), reason: 'Radar, Bancada, Chat, Fórum, Casa e Obras');
+      expect(find.text('???'), findsNWidgets(14), reason: 'todos os apps que pedem do nível 2 em diante');
       await tester.tap(find.text('CÍRCULO'));
       await env.settle(20);
       expect(find.byType(CircleScreen), findsOneWidget);

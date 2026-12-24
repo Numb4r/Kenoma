@@ -136,7 +136,7 @@ class FieldDriver {
   /// O ponto de escavação mais perto que o detector sente, e a quantos metros está. Só com o detector ligado e na Bolsa.
   ({WorldPoint point, double m})? detected(int t) {
     if (!state.field.detectorOn || !_digOpen || state.count(kDetectorItem) == 0) return null;
-    final p = near(kDigPoint, _f.dig.detectorM, t).where((p) => !state.isDone(p.uid)).firstOrNull;
+    final p = near(kDigPoint, _f.dig.detectorM + (loadoutEffects(state, data.craft, t)['detector_m'] ?? 0), t).where((p) => !state.isDone(p.uid)).firstOrNull;
     return p == null ? null : (point: p, m: p.distanceM(_x, _y));
   }
 
@@ -144,7 +144,7 @@ class FieldDriver {
   WorldPoint? digHere(int t) => !_digOpen ? null : near(kDigPoint, _f.dig.revealM, t).where((p) => !state.isDone(p.uid)).firstOrNull;
 
   /// A parede do ponto [p] para este jogador.
-  DigWall wallOf(WorldPoint p) => DigWall.of(p, _f.dig, seed: state.seed, biome: biomeOf(p), tier: reachableTier(state, _f.dig), power: pickTier(state, _f.dig));
+  DigWall wallOf(WorldPoint p) => DigWall.of(p, _f.dig, seed: state.seed, biome: biomeOf(p), tier: reachableTier(state, _f.dig), power: pickTier(state, _f.dig), firmer: loadoutEffects(state, data.craft, nowUtc())['dig_firmness'] ?? 0);
 
   // ── Canções ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 

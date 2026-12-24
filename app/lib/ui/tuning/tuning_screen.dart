@@ -6,7 +6,10 @@ import '../../capture/tuning_balance.dart';
 import '../../capture/tuning_setup.dart';
 import '../../data/session_log_store.dart';
 import '../../data/tuning_data.dart';
+import '../../veil/veil_data.dart' show Spell;
 import '../colors.dart';
+import '../tema.dart';
+import '../veil/spell_bar.dart';
 import '../type_label.dart';
 import '../kit_controls.dart';
 import 'run_logger.dart';
@@ -31,8 +34,25 @@ class TuningScreen extends StatefulWidget {
     this.hidden = false,
     this.showTarget = false,
     this.vibration,
+    this.spells = const [],
+    this.onCast,
+    this.spellMissing,
+    this.sabotageNote,
+    this.hint,
+    this.capture = true,
     super.key,
   });
+
+  /// 1.0: as magias da build que se usam aqui, quem as gasta (`false`: a elite não está carregada) e o que dizer quando uma
+  /// Corrompida puxa o dial. [hint]: a regra do encontro, escrita no alto.
+  final List<Spell> spells;
+  final bool Function(Spell spell)? onCast;
+  final int Function(Spell spell)? spellMissing;
+  final String Function()? sabotageNote;
+  final String? hint;
+
+  /// `false`: uma sala ou um Soberano. Nada se prende: o resultado não fala de selo, Ectoplasma nem fuga.
+  final bool capture;
 
   final List<EcoSpecies> pool;
   final TuningSetup Function(EcoSpecies species) buildSetup;
@@ -90,7 +110,34 @@ class _TuningScreenState extends State<TuningScreen> {
       hidden: widget.hidden,
       showTarget: widget.showTarget,
       onFinished: _finished,
-    );
+    )..onSabotage = () {
+        if (mounted && widget.sabotageNote != null) setState(() => _said = widget.sabotageNote!());
+      };
+  }
+
+  /// O que a tela diz agora, e as magias já usadas nesta sintonia.
+  late String? _said = widget.hint;
+  final _cast = <String>{};
+
+  void _use(Spell sp) {
+    if (_run != null || _cast.contains(sp.id) || !(widget.onCast?.call(sp) ?? false)) return;
+    final s = _game.session;
+    switch (sp.effect) {
+      case 'hold':
+        s.still(sp.seconds);
+      case 'freeze':
+        s.freeze(sp.seconds);
+      case 'rewind':
+        s.rewind(sp.value);
+      case 'veilbreak':
+        s.pierce(sp.value);
+      case 'stillness':
+        s.still(s.timeLimitS);
+    }
+    setState(() {
+      _cast.add(sp.id);
+      _said = sp.name;
+    });
   }
 
   void _finished(TuningRun run) {
@@ -144,6 +191,20 @@ class _TuningScreenState extends State<TuningScreen> {
                 child: const Center(child: Text('<', style: TextStyle(fontSize: 24, color: kText))),
               ),
             ),
+            if (_said != null && run == null)
+              Positioned(
+                left: 16,
+                right: 16,
+                top: TuningLayout.hudLeft + 12,
+                child: IgnorePointer(child: Text(_said!, key: const Key('tuning-said'), textAlign: TextAlign.center, style: KTexto.corpoPequeno.copyWith(color: KCores.texto))),
+              ),
+            if (widget.spells.isNotEmpty && run == null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: SpellBar(spells: widget.spells, used: _cast, missing: widget.spellMissing ?? (_) => 0, onTap: _use),
+              ),
             if (run != null)
               TuningResultPanel(
                 run: run,
@@ -152,6 +213,7 @@ class _TuningScreenState extends State<TuningScreen> {
                 onMenu: () => Navigator.of(context).pop(widget.encounter ? run : null),
                 menuLabel: widget.encounter ? 'Continuar' : 'Menu',
                 note: widget.resultNote?.call(run),
+                capture: widget.capture,
               ),
           ],
         ),
@@ -169,10 +231,12 @@ class TuningResultPanel extends StatelessWidget {
     this.menuLabel = 'Menu',
     this.note,
     this.guess,
+    this.capture = true,
     super.key,
   });
 
   final TuningRun run;
+  final bool capture;
 
   /// Palpite do jogador no modo de tipo oculto. `null` fora desse modo.
   final EcoType? guess;
@@ -197,11 +261,13 @@ class TuningResultPanel extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(o.success ? 'SELADO!' : 'SINAL PERDIDO', style: TextStyle(fontSize: 24, color: color)),
+            Text(!o.success ? 'SINAL PERDIDO' : capture ? 'SELADO!' : 'EM SINTONIA', style: TextStyle(fontSize: 24, color: color)),
             const SizedBox(height: 16),
             Text('${o.durationS.toStringAsFixed(1)}s', style: line),
             const SizedBox(height: 8),
-            if (o.success)
+            if (!capture)
+              const SizedBox.shrink()
+            else if (o.success)
               Text('+${o.ectoplasm} Ectoplasma', style: line)
             else
               Text(o.fled ? 'A criatura fugiu' : 'Ela ainda está aqui', style: line),

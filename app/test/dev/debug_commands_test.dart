@@ -77,7 +77,7 @@ void main() {
     expect(await cmd('world.weather granizo_azul'), [startsWith('erro world.weather: um de clear|cloudy|rain')]);
     expect(await cmd('pos.teleport 99,0'), [startsWith('erro pos.teleport: lat,lon ou um lugar')]);
     expect(await cmd('pos.simulator talvez'), ['erro pos.simulator: on ou off, não "talvez"']);
-    expect(await cmd('player.level 99'), [startsWith('erro player.level: número de 0 a 20')]);
+    expect(await cmd('player.level 99'), [startsWith('erro player.level: número de 0 a 40')]);
     expect(await cmd('testepoch on; devopts on'), ['erro testepoch: não existe (cmd list)', 'erro devopts: não existe (cmd list)']);
     expect((tools.force.weather, tools.useSimulator, tools.levelOverride), (null, false, 0));
     await cmd('visual.relief on');

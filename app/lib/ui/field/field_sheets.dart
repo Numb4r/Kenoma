@@ -10,6 +10,7 @@ import '../../player/attributes.dart' show powerOf;
 import '../../player/field_actions.dart';
 import '../../player/game_state.dart';
 import '../../player/progression.dart' show localDay;
+import '../../veil/rites.dart' show corruptPower;
 import '../../world/field_driver.dart';
 import '../craft/ui_art.dart';
 import '../game_notice.dart';
@@ -154,7 +155,7 @@ class _ExpeditionsScreenState extends State<ExpeditionsScreen> {
 
   void _receive(String uid, String biome) {
     final c = _s.creature(uid), name = _name(uid);
-    final loot = receiveExpedition(_s, _d, uid, widget.driver.nowUtc(), power: c == null ? 0 : powerOf(c, _d));
+    final loot = receiveExpedition(_s, _d, uid, widget.driver.nowUtc(), power: c == null ? 0 : (powerOf(c, _d) * corruptPower(_s, _d.veil, uid)).round());
     if (loot == null) return;
     showGameNotice(context, _d.field.text('expedition.back').replaceAll('{nome}', name).replaceAll('{lugar}', _places[biome] ?? 'longe').replaceAll('{itens}', itemList(_d, loot)), kind: NoticeKind.collect, seconds: 5);
   }
@@ -202,7 +203,7 @@ class _ExpeditionsScreenState extends State<ExpeditionsScreen> {
                     key: Key('expedition-pick-${c.uid}'),
                     leading: SpeciesImage(sprite: null, speciesId: c.speciesId, variant: c.variant, size: 48),
                     title: _name(c.uid),
-                    subtitle: 'Nível ${c.level} · Poder ${powerOf(c, _d)}',
+                    subtitle: 'Nível ${c.level} · Poder ${(powerOf(c, _d) * corruptPower(_s, _d.veil, c.uid)).round()}',
                     selected: c.uid == _uid,
                     onTap: () => setState(() => _uid = c.uid),
                   ),

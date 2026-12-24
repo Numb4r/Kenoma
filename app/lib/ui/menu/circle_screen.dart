@@ -11,6 +11,7 @@ import '../../player/attributes.dart' as attr;
 import '../../player/circle.dart';
 import '../../player/field_actions.dart';
 import '../../player/game_state.dart';
+import '../../veil/school.dart' show creatureTitle;
 import '../collection/collection_screen.dart';
 import '../colors.dart';
 import '../kit_controls.dart';
@@ -50,7 +51,7 @@ class _CircleScreenState extends State<CircleScreen> {
     });
   }
 
-  String _name(GameState s, CreatureInstance c) => widget.data.species(c.speciesId)?.name ?? c.speciesId;
+  String _name(GameState s, CreatureInstance c) => creatureTitle(s, widget.data, c);
 
   /// 1.0: as Constelações: as que valem agora em cima, as descobertas com o efeito e as outras só com a pista.
   List<Widget> _constellations(GameState s) {
@@ -200,7 +201,7 @@ class _Tile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(sp?.name ?? creature.speciesId, style: const TextStyle(fontSize: 16, color: kText)),
+              Text(creatureTitle(state, data, creature), style: const TextStyle(fontSize: 16, color: kText)),
               const SizedBox(height: 4),
               Text(
                 'NV ${creature.level}${sp == null ? '' : ' · ${typeLabel(sp.type).toUpperCase()}'}'

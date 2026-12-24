@@ -2,6 +2,7 @@
 /// validade), as condições das receitas, as páginas de grimório e as tabelas do `balance.json` (`crafting`). Dart puro.
 library;
 
+import '../veil/veil_data.dart';
 import 'quality.dart';
 
 /// O degrau de um material (docs/GDD.md, "Degraus de material").
@@ -85,8 +86,7 @@ class ItemDef {
     this.season,
     this.inSeasonMult = 1,
     this.feminine = false,
-    this.perishVerb,
-  });
+    this.perishVerb, this.imitates});
 
   factory ItemDef.fromJson(Map<String, dynamic> j) {
     final kind = j['kind'] as String;
@@ -105,6 +105,7 @@ class ItemDef {
       inSeasonMult: ((j['in_season_mult'] as num?) ?? 1).toDouble(),
       feminine: j['gender'] == 'f',
       perishVerb: j['perish_verb'] as String?,
+      imitates: j['imitates'] as String?,
     );
   }
 
@@ -137,6 +138,9 @@ class ItemDef {
   /// O nome é feminino (`gender: f`): a interface concorda ("garrafa cheia", "frasco cheio").
   final bool feminine;
 
+  /// O altar efêmero: que lugar ele imita (`sacred`, `cemetery`, `water`, `green`, `industrial`, `telecom`).
+  final String? imitates;
+
   /// O verbo da validade (`derrete`, `apaga`, `estraga`); sem ele, `estraga`.
   final String? perishVerb;
 
@@ -145,8 +149,9 @@ class ItemDef {
 
   BagTab get tab => switch (kind) {
         'vessel' || 'condition' => BagTab.conditions,
-        'seal' || 'tonic' || 'tool' || 'lure' || 'furniture' || 'offering' || 'field_tool' || 'core' => BagTab.use,
+        'seal' || 'tonic' || 'tool' || 'lure' || 'furniture' || 'offering' || 'field_tool' || 'core' || 'rod' || 'bait' || 'tackle' || 'altar' || 'transcription' => BagTab.use,
         'bag' || 'belt' || 'grimoire' || 'amulet' || 'jewel' || 'gadget' || 'vehicle_bike' || 'vehicle_car' => BagTab.equip,
+        'relic' => BagTab.quest,
         'quest' => BagTab.quest,
         _ => BagTab.materials,
       };
@@ -156,11 +161,14 @@ class ItemDef {
 
 /// O que uma receita pede do momento e do lugar (`needs` em `recipes.json`). Todo campo vazio não pede nada.
 class Needs {
-  const Needs({this.night = false, this.daySun = false, this.waterM, this.biomes = const [], this.moon = const [], this.season, this.climates = const []});
+  const Needs({this.night = false, this.daySun = false, this.waterM, this.biomes = const [], this.moon = const [], this.season, this.climates = const [], this.window, this.bottled = const {}});
 
-  factory Needs.fromJson(Map<String, dynamic>? j) => j == null
+  /// [window] e [bottled] vêm da própria receita (1.0): a janela rara e o item que a substitui.
+  factory Needs.fromJson(Map<String, dynamic>? j, {String? window, List<dynamic>? bottled}) => j == null && window == null
       ? const Needs()
-      : Needs(
+      : Needs._of(j ?? const {}, window, bottled);
+
+  factory Needs._of(Map<String, dynamic> j, String? window, List<dynamic>? bottled) => Needs(
           night: (j['night'] as bool?) ?? false,
           daySun: (j['day_sun'] as bool?) ?? false,
           waterM: (j['water_m'] as num?)?.toDouble(),
@@ -168,10 +176,12 @@ class Needs {
           moon: [for (final m in ((j['moon'] as List<dynamic>?) ?? const []).cast<String>()) MoonGroup.byKey(m)],
           season: j['season'] == null ? null : YearSeason.values.byName(j['season'] as String),
           climates: [...((j['climates'] as List<dynamic>?) ?? const []).cast<String>()],
+          window: window,
+          bottled: {if (bottled != null) bottled[0] as String: bottled[1] as int},
         );
 
   /// Não pede nada do momento nem do lugar.
-  bool get isNone => !night && !daySun && waterM == null && biomes.isEmpty && moon.isEmpty && season == null && climates.isEmpty;
+  bool get isNone => !night && !daySun && waterM == null && biomes.isEmpty && moon.isEmpty && season == null && climates.isEmpty && window == null;
 
   final bool night;
 
@@ -189,7 +199,11 @@ class Needs {
   /// Climas (ids de `clima.json`): basta um.
   final List<String> climates;
 
-  bool get none => !night && !daySun && waterM == null && biomes.isEmpty && moon.isEmpty && season == null && climates.isEmpty;
+  /// 1.0: a janela rara: `crimson_moon`, `near_rift`, `rift_unstable`, `constellation`, `exposure_high` ou `solstice`.
+  final String? window;
+
+  /// O que vale no lugar da janela, gasto junto.
+  final Map<String, int> bottled;
 }
 
 /// Como a receita entra no grimório.
@@ -334,9 +348,10 @@ class CraftingBalance {
 
 /// O livro do crafting: itens, páginas e balanço.
 class CraftingBook {
-  const CraftingBook({this.items = const {}, this.pages = const {}, this.balance = const CraftingBalance()});
+  const CraftingBook({this.items = const {}, this.pages = const {}, this.balance = const CraftingBalance(), this.fase3});
 
-  factory CraftingBook.fromJson({required Map<String, dynamic> items, required Map<String, dynamic> recipes, Map<String, dynamic>? balance}) => CraftingBook(
+  factory CraftingBook.fromJson({required Map<String, dynamic> items, required Map<String, dynamic> recipes, Map<String, dynamic>? balance, VeilData? fase3}) => CraftingBook(
+        fase3: fase3,
         items: {for (final i in items['items'] as List<dynamic>) (i as Map<String, dynamic>)['id'] as String: ItemDef.fromJson(i)},
         pages: {
           for (final p in (recipes['pages'] as List<dynamic>?) ?? const [])
@@ -348,6 +363,13 @@ class CraftingBook {
   final Map<String, ItemDef> items;
   final Map<String, GrimoirePage> pages;
   final CraftingBalance balance;
+
+  /// 1.0 (M6): os dados do fim de jogo: os traços, as gemas e as relíquias somam efeitos ao loadout.
+  final VeilData? fase3;
+  VeilData get veil => fase3 ?? VeilData.empty;
+
+  /// As relíquias (as peças finais das grandes obras): valem enquanto estão na Bolsa.
+  Iterable<String> get relics => items.values.where((i) => i.kind == 'relic').map((i) => i.id);
 
   /// A definição do item de uma chave de pilha (ou de um id puro).
   ItemDef? item(String key) => items[parseStack(key).id];

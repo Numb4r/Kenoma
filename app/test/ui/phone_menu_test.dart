@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenoma/ui/menu/phone_apps.dart' show PhoneAppId;
@@ -8,7 +9,7 @@ import 'package:kenoma/data/climate_catalog.dart';
 import 'package:kenoma/player/game_state.dart';
 import 'package:kenoma/ui/menu/chat_screen.dart';
 import 'package:kenoma/ui/menu/forum_screen.dart';
-import 'package:kenoma/ui/menu/phone_icons.dart';
+import 'package:kenoma/ui/menu/phone_grid.dart' show phoneFormDuration;
 import 'package:kenoma/ui/menu/phone_menu.dart';
 import 'package:kenoma/ui/menu/works_screen.dart';
 import 'package:kenoma/ui/menu/phone_shell.dart';
@@ -20,7 +21,7 @@ import '../support/fixtures.dart';
 void main() {
   final data = loadGameData();
   const t = 1790040000;
-  const order = ['vision', 'radar', 'bestiary', 'circle', 'bag', 'loadout', 'bench', 'home', 'works', 'instrument', 'dig', 'expeditions', 'chat', 'forum', 'profile', 'routes', 'patrol', 'sky', 'settings'];
+  const order = ['vision', 'radar', 'bestiary', 'circle', 'bag', 'loadout', 'bench', 'home', 'chat', 'forum', 'profile', 'routes', 'instrument', 'dig', 'expeditions', 'build', 'grimoire', 'veil', 'fishing', 'school', 'works', 'patrol', 'sky', 'settings'];
 
   GameState state(int level) => GameState(groupCode: 'KENOMA-TESTE', balance: data.progress)..levelOverride = level;
 
@@ -71,40 +72,45 @@ void main() {
     await settle(tester);
   }
 
-  test('a tabela vem do balance.json e os ícones são todos de 12 x 12', () {
+  test('a tabela vem do balance.json, e cada app tem o ícone de 24 px e a fala de quando chega', () {
     expect([for (final a in data.phone.apps) a.id], order);
-    expect({for (final a in data.phone.apps) a.id: a.unlockLevel}, {'vision': 1, 'radar': 5, 'bestiary': 1, 'circle': 1, 'bag': 1, 'loadout': 1, 'bench': 2, 'home': 10, 'works': 15, 'instrument': 4, 'dig': 6, 'expeditions': 10, 'chat': 2, 'forum': 2, 'profile': 1, 'routes': 1, 'patrol': 1, 'sky': 1, 'settings': 1});
+    expect({for (final a in data.phone.apps) a.id: a.unlockLevel}, {'vision': 1, 'radar': 5, 'bestiary': 1, 'circle': 1, 'bag': 1, 'loadout': 1, 'bench': 2, 'home': 10, 'works': 15, 'instrument': 4, 'dig': 6, 'expeditions': 10, 'build': 3, 'grimoire': 5, 'fishing': 8, 'veil': 8, 'school': 12, 'chat': 2, 'forum': 2, 'profile': 1, 'routes': 1, 'patrol': 1, 'sky': 1, 'settings': 1});
     for (final id in order) {
-      final art = phoneIconArt[id]!;
-      expect(art.length, 12, reason: id);
-      for (final row in art) {
-        expect(row.length, 12, reason: id);
-      }
+      final png = File('assets/art/ui/apps/$id.png').readAsBytesSync();
+      expect((png[19], png[23]), (24, 24), reason: '$id: largura e altura no cabeçalho do PNG');
     }
-    for (final id in ['radar', 'bench', 'home', 'works', 'instrument', 'dig', 'expeditions', 'chat', 'forum']) {
+    for (final id in ['radar', 'bench', 'home', 'works', 'instrument', 'dig', 'expeditions', 'build', 'grimoire', 'fishing', 'veil', 'school', 'chat', 'forum']) {
       expect(data.mentor.phoneUnlock[id], isNotNull, reason: id);
     }
   });
 
-  testWidgets('a grade lista os 19 apps na ordem e todos têm toque de pelo menos 48 dp', (tester) async {
-    await openPhone(tester, state(5)..setSetting('phone_seen_radar', true)..setSetting('phone_seen_instrument', true));
+  testWidgets('os 24 apps em duas páginas, na ordem, todos com toque de pelo menos 48 dp, e os pontos levam à outra', (tester) async {
+    await openPhone(tester, state(5)..setSetting('phone_seen_radar', true)..setSetting('phone_seen_instrument', true)..setSetting('phone_seen_build', true)..setSetting('phone_seen_grimoire', true));
+    final width = tester.getSize(find.byKey(const Key('phone-pages'))).width, left = tester.getTopLeft(find.byKey(const Key('phone-pages'))).dx;
     final pos = <double>[];
     for (final id in order) {
       final f = find.byKey(Key('app-$id'));
       expect(f, findsOneWidget, reason: id);
       expect(tester.getSize(f).width, greaterThanOrEqualTo(48));
       expect(tester.getSize(f).height, greaterThanOrEqualTo(48));
-      pos.add(tester.getTopLeft(f).dy * 1000 + tester.getTopLeft(f).dx);
+      final at = tester.getTopLeft(f), page = (at.dx - left) ~/ width;
+      expect(page, order.indexOf(id) ~/ 12, reason: id);
+      pos.add(page * 1e7 + at.dy * 1000 + at.dx - page * width);
     }
     expect(pos, [...pos]..sort(), reason: 'ordem de leitura');
     expect(find.text('VISÃO ESPECTRAL'), findsOneWidget);
-    expect(find.text('???'), findsNWidgets(4), reason: 'o Subsolo (nível 6), a Casa e as Expedições (10) e as Obras (15)');
+    expect(find.text('???'), findsNWidgets(7), reason: 'o Subsolo (6), a Pescaria e as Fendas (8), a Casa e as Expedições (10), o Ateliê (12) e as Obras (15)');
+    expect(find.byKey(const Key('app-settings')).hitTestable(), findsNothing);
+    await tester.tap(find.byKey(const Key('phone-dots')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('app-settings')).hitTestable(), findsOneWidget);
   });
 
   testWidgets('apps acima do nível mostram ??? e não abrem; os do nível 1 abrem', (tester) async {
     final s = state(1);
     await openPhone(tester, s);
-    expect(find.text('???'), findsNWidgets(9));
+    expect(find.text('???'), findsNWidgets(14));
     expect(find.text('CHAT'), findsNothing);
     await tester.tap(find.byKey(const Key('app-chat')));
     await settle(tester);
@@ -160,7 +166,7 @@ void main() {
 
   testWidgets('o Radar fica bloqueado com ??? até o nível 5 e abre a partir dele', (tester) async {
     await openPhone(tester, state(4));
-    expect(find.text('???'), findsNWidgets(5), reason: 'o Radar, o Subsolo, a Casa, as Expedições e as Obras ainda não vieram');
+    expect(find.text('???'), findsNWidgets(9), reason: 'os 13 acima do nível 1, menos Bancada, Chat, Fórum, Linhas e Instrumento');
     expect(find.text('RADAR'), findsNothing);
     await tester.tap(find.byKey(const Key('app-radar')));
     await settle(tester);

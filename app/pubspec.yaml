@@ -36,8 +36,12 @@ flutter:
   assets:
     - assets/data/
     - assets/art/map/
+    - assets/art/map/veil/
+    - assets/art/veil/
     - assets/art/ui/
     - assets/art/ui/icons/
+    - assets/art/ui/spells/
+    - assets/art/ui/grimoires/
     - assets/art/ui/lot/
     - assets/art/ui/apps/
     - assets/art/ui/moon/

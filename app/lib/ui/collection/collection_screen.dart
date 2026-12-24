@@ -9,6 +9,7 @@ import '../../core/species_ids.dart';
 import '../../player/attributes.dart';
 import '../../player/field_actions.dart';
 import '../../player/game_state.dart';
+import '../../veil/school.dart' show creatureTitle;
 import '../colors.dart';
 import '../game_notice.dart';
 import '../kit_controls.dart';
@@ -113,7 +114,7 @@ class _CreatureTile extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(species?.name ?? creature.speciesId, style: const TextStyle(fontSize: 16, color: kText)),
+            Text(creatureTitle(state, data, creature), style: const TextStyle(fontSize: 16, color: kText)),
             if (creature.debug) Text('DEBUG · NÃO CONTA PARA O PROGRESSO', key: Key('debug-${creature.uid}'), style: const TextStyle(fontSize: 8, color: kEssence, height: 1.8)),
             const SizedBox(height: 4),
             Text(

@@ -10,6 +10,7 @@ import '../core/fnv.dart';
 import '../core/pcg32.dart';
 import '../data/game_data.dart';
 import '../data/tuning_data.dart';
+import '../veil/school.dart' show relicCreature;
 import 'game_state.dart';
 import 'progress_balance.dart';
 
@@ -122,10 +123,18 @@ List<({EcoSpecies species, int level})> circleMembers(GameState s, GameData data
     ];
 
 /// As habilidades de mapa do Círculo de agora.
-MapAbilities abilitiesOf(GameState s, GameData data) => circleAbilities(circleMembers(s, data), data.tuning.abilityBands);
+MapAbilities abilitiesOf(GameState s, GameData data) => circleAbilities([
+      ...circleMembers(s, data),
+      // 1.0: a criatura do Relicário (Selador) vale como se estivesse no Círculo.
+      if (relicCreature(s) case final c? when data.species(c.speciesId) != null) (species: data.species(c.speciesId)!, level: c.level),
+    ], data.tuning.abilityBands);
 
 /// Quantas criaturas do Círculo vencem o tipo [target], para o bônus de tolerância.
-int strongInCircle(GameState s, GameData data, EcoType target) => circleStrongCount([for (final m in circleMembers(s, data)) m.species.type], target);
+int strongInCircle(GameState s, GameData data, EcoType target) => circleStrongCount([
+      for (final uid in s.circle)
+        if (data.species(s.creature(uid)?.speciesId ?? '')?.type case final own?)
+          if (EcoType.values.asNameMap()[s.veil.grafts[uid]] case final graft? when graft.beats(target)) graft else own, // a Quimera vale pelo melhor dos dois tipos
+    ], target);
 
 /// XP de sintonia concluída para cada criatura do Círculo. Devolve as que subiram de nível.
 List<CreatureInstance> awardCircleXp(GameState s) {

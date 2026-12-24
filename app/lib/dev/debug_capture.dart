@@ -119,7 +119,7 @@ List<DebugEntry> captureEntries(CaptureDebug c) {
         aliases: [if (id == 'eco_level') 'cap.levels'],
         keywords: const ['sintonia', 'nível', 'level'],
         min: 1,
-        max: 20,
+        max: 40,
         read: () => '${get()}',
         run: (call) => c.update(() => set(call.intOf(''))),
       );

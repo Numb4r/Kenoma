@@ -8,6 +8,8 @@ import '../data/game_data.dart';
 import '../player/circle.dart';
 import '../player/game_state.dart';
 import '../player/progress_balance.dart';
+import '../veil/build.dart' show lucky;
+import 'loadout.dart';
 import 'quality.dart';
 
 /// As Essências de tipo, na ordem usada para desempatar: as três do MVP na ordem de sempre e depois as nove da fase 1.
@@ -51,6 +53,8 @@ bool craftRecipe(GameState s, Recipe r) {
   return true;
 }
 
+const String kMajorCore = 'item.core_major';
+
 /// Essência que um Eco de nível [level] rende: 3 do 1 ao 7, 4 do 8 ao 14, 5 do 15 ao 20.
 /// O que a destilação de um Eco de nível [level] rende agora: a faixa do nível mais o bônus do Círculo (o Wyrmlet) e, se
 /// ele era Oculto ([hidden]) e há um Bit no Círculo, a Essência a mais do Bit.
@@ -72,7 +76,8 @@ String? distillBlocker(GameState s, String uid) {
   if (s.inCircle(uid)) return 'Tire do Círculo antes de destilar';
   if (s.home.holds(uid)) return 'Está em casa: traga de volta antes de destilar';
   if (s.works.holds(uid)) return 'Está numa obra: tire de lá antes de destilar';
-  if (tierOfId(s.creature(uid)!.speciesId) != SpeciesTier.eco) return 'Só Ecos se destilam: um Espírito custou 5 Ecos e Essência';
+  final tier = tierOfId(s.creature(uid)!.speciesId);
+  if (tier != SpeciesTier.eco && tier != SpeciesTier.major) return 'Só Ecos e Entidades Maiores se destilam: um Espírito custou 5 Ecos e Essência';
   return null;
 }
 
@@ -82,7 +87,15 @@ String? distillBlocker(GameState s, String uid) {
   final c = s.creature(uid);
   final species = c == null ? null : data.species(c.speciesId);
   if (c == null || species == null || distillBlocker(s, uid) != null) return null;
-  final qty = distillQty(s, c.level, data, hidden: c.hidden);
+  if (tierOfId(c.speciesId) == SpeciesTier.major) {
+    // 1.0: a Entidade Maior rende o núcleo dela, que as grandes obras pedem.
+    s.removeCreature(uid);
+    s.add(kMajorCore, 1);
+    s.recordEvent('distill', '', 1);
+    return (itemId: kMajorCore, qty: 1);
+  }
+  final extra = lucky(loadoutEffects(s, data.craft, 0)['distill_pct'], [s.seed, ...uid.codeUnits]) ? 1 : 0;
+  final qty = distillQty(s, c.level, data, hidden: c.hidden) + extra;
   s.removeCreature(uid);
   // A Brilhante rende Essência prismática; a variante de bioma, Essência com o traço do bioma; as outras, a do tipo.
   final id = c.shiny ? 'item.essence.prismatic' : (c.variant != null ? 'item.essence.trait.${c.variant}' : 'item.essence.${species.type.name}');

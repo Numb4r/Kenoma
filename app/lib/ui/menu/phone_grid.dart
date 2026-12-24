@@ -12,10 +12,12 @@ import '../../player/game_state.dart';
 import '../pressable.dart';
 import '../tema.dart';
 import 'phone_apps.dart';
-import 'phone_icons.dart';
 import 'phone_status.dart';
 import '../craft/ui_art.dart' show UiFrame;
 import '../kit.dart';
+import '../kit_controls.dart' show KitPageDots;
+
+const Duration phoneFormDuration = Duration(milliseconds: 600);
 
 class PhoneSheet extends StatefulWidget {
   const PhoneSheet({required this.state, required this.data, required this.status, required this.onOpen, super.key});
@@ -33,6 +35,9 @@ class PhoneSheet extends StatefulWidget {
 
 class _PhoneSheetState extends State<PhoneSheet> with SingleTickerProviderStateMixin {
   late final AnimationController _form = AnimationController(vsync: this, duration: phoneFormDuration);
+  /// Quatro linhas de três por página. A ordem dos apps é a do `balance.json`: na primeira página, os do dia a dia.
+  static const _perPage = 12;
+  final _pages = ScrollController();
   late final Set<String> _forming = {for (final a in widget.data.phone.unseen(widget.state)) a.id};
   late final List<String> _lines = [for (final a in widget.data.phone.unseen(widget.state)) if (widget.data.mentor.phoneUnlock[a.id] != null) widget.data.mentor.phoneUnlock[a.id]!];
 
@@ -47,17 +52,23 @@ class _PhoneSheetState extends State<PhoneSheet> with SingleTickerProviderStateM
       }
     });
     _form.forward();
+    // O app que acabou de chegar está à vista: o celular abre na página dele.
+    final at = _apps.indexWhere((a) => _forming.contains(a.id)) ~/ _perPage;
+    if (at > 0) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _pages.jumpTo(at * _pages.position.viewportDimension) : null);
   }
+
+  List<PhoneApp> get _apps => [for (final a in widget.data.phone.apps) if (a.id != PhoneAppId.radar || streetLifeEnabled) a];
 
   @override
   void dispose() {
     _form.dispose();
+    _pages.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final apps = [for (final a in widget.data.phone.apps) if (a.id != PhoneAppId.radar || streetLifeEnabled) a];
+    final apps = _apps;
     return SafeArea(
       child: Align(
         alignment: Alignment.bottomCenter,
@@ -87,21 +98,36 @@ class _PhoneSheetState extends State<PhoneSheet> with SingleTickerProviderStateM
                     // 0.30.0: com o 16º app (Obras) as linhas passam de cinco: o ladrilho achata o bastante para todas caberem
                     // sem rolar (o conteúdo dele já encolhe sozinho); com folga, fica no 0,95 de antes.
                     child: LayoutBuilder(builder: (context, box) {
-                      final cols = apps.length > 16 ? 4 : 3; // 1.0: com 19 apps, quatro colunas de uns 75 dp
-                      const pad = KEspaco.s2, gap = KEspaco.s1;
-                      final rows = (apps.length / cols).ceil();
+                      const pad = KEspaco.s2, gap = KEspaco.s1, cols = 3, rows = _perPage ~/ cols;
                       final tileW = (box.maxWidth - 2 * pad - (cols - 1) * gap) / cols;
                       final fitH = (box.maxHeight - 2 * pad - (rows - 1) * gap) / rows;
-                      return GridView.count(
-                        padding: const EdgeInsets.all(pad),
-                        crossAxisCount: cols,
-                        mainAxisSpacing: gap,
-                        crossAxisSpacing: gap,
-                        childAspectRatio: fitH <= 0 ? 0.95 : math.max(0.95, tileW / fitH),
-                        children: [for (final a in apps) _AppTile(app: a, state: widget.state, forming: _forming.contains(a.id), t: _form.value, onOpen: widget.onOpen)],
+                      // As páginas ficam todas montadas (são duas), lado a lado, e o dedo arrasta de uma para a outra.
+                      return SingleChildScrollView(
+                        key: const Key('phone-pages'),
+                        controller: _pages,
+                        scrollDirection: Axis.horizontal,
+                        physics: const PageScrollPhysics(),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          for (var p = 0; p * _perPage < apps.length; p++)
+                            SizedBox(
+                              width: box.maxWidth,
+                              height: box.maxHeight,
+                              child: GridView.count(
+                                padding: const EdgeInsets.all(pad),
+                                crossAxisCount: cols,
+                                mainAxisSpacing: gap,
+                                crossAxisSpacing: gap,
+                                childAspectRatio: fitH <= 0 ? 0.95 : math.max(0.95, tileW / fitH),
+                                children: [
+                                  for (final a in apps.skip(p * _perPage).take(_perPage)) _AppTile(app: a, state: widget.state, forming: _forming.contains(a.id), t: _form.value, onOpen: widget.onOpen),
+                                ],
+                              ),
+                            ),
+                        ]),
                       );
                     }),
                   ),
+                  if (apps.length > _perPage) _Dots(controller: _pages, pages: (apps.length / _perPage).ceil()),
                   if (_lines.isNotEmpty) _Balloon(text: _lines.first, more: _lines.length - 1, onTap: () => setState(() => _lines.removeAt(0))),
                 ]),
               ),
@@ -126,7 +152,6 @@ class _AppTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locked = !app.unlockedAt(state.playerLevel);
-    final mode = locked ? PhoneIconMode.locked : (forming ? PhoneIconMode.forming : PhoneIconMode.normal);
     return Pressable(
       key: Key('app-${app.id}'),
       onTap: locked ? null : () => onOpen(app.id),
@@ -143,11 +168,11 @@ class _AppTile extends StatelessWidget {
               fallbackFill: KCores.superficie1,
               fallbackLine: KCores.contorno,
               child: Center(
-                child: mode == PhoneIconMode.normal
-                    ? UiIcon('apps/${app.id}', size: 48, fallback: CustomPaint(painter: PhoneIconPainter(app.id, mode: mode, t: t)))
-                    : mode == PhoneIconMode.locked
-                        ? UiIcon('apps/locked', size: 48, fallback: CustomPaint(size: const Size(48, 48), painter: PhoneIconPainter(app.id, mode: mode, t: t)))
-                        : CustomPaint(size: const Size(48, 48), painter: PhoneIconPainter(app.id, mode: mode, t: t)),
+                child: locked
+                    ? const UiIcon('apps/locked', size: 48)
+                    : forming && t < 1
+                        ? _Forming(id: app.id, t: t)
+                        : UiIcon('apps/${app.id}', size: 48),
               ),
             ),
           ),
@@ -174,6 +199,58 @@ class _AppTile extends StatelessWidget {
       ])), // em telas estreitas o nome em duas linhas não cabe: o ícone encolhe um pouco
     );
   }
+}
+
+/// O app que acabou de ser liberado: o ícone se costura de cima para baixo, com a linha do Véu na altura em que está.
+class _Forming extends StatelessWidget {
+  const _Forming({required this.id, required this.t});
+
+  final String id;
+  final double t;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 48,
+        height: 48,
+        child: Stack(children: [
+          const Opacity(opacity: 0.35, child: UiIcon('apps/locked', size: 48)),
+          ClipRect(clipper: _Above(t), child: UiIcon('apps/$id', size: 48)),
+          Positioned(left: 0, right: 0, top: (t * 24).floor() * 2.0, child: Container(height: kContornoDp, color: KCores.veuVioleta)),
+        ]),
+      );
+}
+
+class _Above extends CustomClipper<Rect> {
+  const _Above(this.t);
+
+  final double t;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width, (t * 24).floor() * size.height / 24);
+
+  @override
+  bool shouldReclip(_Above old) => old.t != t;
+}
+
+/// Em que página do celular o jogador está; tocar passa para a seguinte.
+class _Dots extends StatelessWidget {
+  const _Dots({required this.controller, required this.pages});
+
+  final ScrollController controller;
+  final int pages;
+
+  int get _page => !controller.hasClients || controller.position.viewportDimension <= 0 ? 0 : (controller.offset / controller.position.viewportDimension).round().clamp(0, pages - 1);
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Outra página de apps',
+        child: Pressable(
+          key: const Key('phone-dots'),
+          onTap: () => controller.animateTo((_page + 1) % pages * controller.position.viewportDimension, duration: const Duration(milliseconds: 220), curve: Curves.easeOut),
+          child: SizedBox(height: kToqueMinDp, width: double.infinity, child: Center(child: ListenableBuilder(listenable: controller, builder: (context, _) => KitPageDots(count: pages, index: _page)))),
+        ),
+      );
 }
 
 /// O balão do Familiar dentro do celular; tocar passa para a próxima fala (ou fecha).

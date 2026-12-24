@@ -1,0 +1,4321 @@
+{
+ "format": 1,
+ "ui": {
+  "veil.empty": "Nenhuma Fenda ao alcance. Ande com o Radar aberto: ele acusa uma a até 1,5 km.",
+  "build.empty": "Nenhuma linha escolhida. Vá para casa e escolha a primeira; fora de lá a build não muda.",
+  "grimoire.empty": "Nenhuma página ainda. Elas saem das Incursões, do Mercador e do rito que acalma uma Corrompida.",
+  "school.empty": "O ateliê está vazio. Monte aqui a primeira peça da sua escola.",
+  "fishing.empty": "Sem vara não tem lance. Faça uma Vara de galho na Bancada e volte.",
+  "veil.radar_first": "O Radar pegou uma Fenda. Ela muda com os dias: quanto antes você chegar, menor ela está.",
+  "merchant.first_sight": "Tem alguém parado ali, com uma lanterna e carga demais: é o Mercador Errante, que só troca e vai embora em poucas horas."
+ },
+ "exposure": {
+  "rest_per_hour": 8,
+  "home_mult": 3,
+  "steps": [
+   0,
+   25,
+   50,
+   75
+  ],
+  "radar_m": [
+   0,
+   20,
+   45,
+   80
+  ],
+  "hidden_m": [
+   0,
+   0,
+   12,
+   25
+  ],
+  "crimson_pct": 6,
+  "wander": [
+   0,
+   0.06,
+   0.14,
+   0.24
+  ],
+  "rift_per_min": 1.2,
+  "song_gain": 2,
+  "fail_gain": 6,
+  "sigil_gain": 2,
+  "night_per_min": 0.05,
+  "tonic_relief": 20,
+  "bands": [
+   {
+    "name": "Véu quieto",
+    "text": "A tela está inteira e o Radar diz a verdade. Nada do outro lado repara em você."
+   },
+   {
+    "name": "Chiado",
+    "text": "O Radar alcança mais longe. Em troca, costuras começam a aparecer na borda da tela."
+   },
+   {
+    "name": "Costura aberta",
+    "text": "Ocultos por perto ficam à vista. O Radar mostra ecos que não existem e o celular sussurra mentiras."
+   },
+   {
+    "name": "Do outro lado",
+    "text": "Um Carmesim pode aparecer só para você. O sinal fica solto no dial e nada na tela é de confiança."
+   }
+  ],
+  "whispers": [
+   "Tem um Oculto atrás de você. Dois passos.",
+   "Esta Fenda já foi selada. Pode ir embora.",
+   "Este Eco é Brilhante. Use o melhor selo.",
+   "O sigilo falso é o terceiro.",
+   "Desta vez o Radar está certo.",
+   "Material raro a 40 m, ao norte.",
+   "O sinal parou em 62. Pode soltar o dial.",
+   "Seu Familiar saiu faz dez minutos.",
+   "A Exposição já baixou. Pode usar magia.",
+   "Chegou mensagem do número desconhecido.",
+   "Este selo está rachado. Troque antes.",
+   "A sala de descanso é a da esquerda."
+  ],
+  "up": "Exposição em {faixa}. O celular enxerga mais e mente mais.",
+  "down": "Exposição de volta a {faixa}. A tela assenta."
+ },
+ "points": {
+  "rift": {
+   "block_shift": 6,
+   "chance": 0.9,
+   "window_s": 1209600,
+   "phased": true
+  },
+  "dungeon": {
+   "block_shift": 5,
+   "chance": 0.6
+  },
+  "merchant": {
+   "block_shift": 6,
+   "chance": 0.35,
+   "window_s": 21600,
+   "phased": true
+  },
+  "visitor.cart": {
+   "block_shift": 5,
+   "chance": 0.45,
+   "window_s": 3600,
+   "phased": true
+  },
+  "visitor.hearse": {
+   "block_shift": 5,
+   "chance": 0.35,
+   "window_s": 3600,
+   "phased": true
+  },
+  "visitor.fugitive": {
+   "block_shift": 6,
+   "chance": 0.5,
+   "window_s": 10800,
+   "phased": true
+  }
+ },
+ "rift": {
+  "level": 8,
+  "seal_level": 20,
+  "stage_h": [
+   12,
+   48,
+   72,
+   48,
+   6,
+   24
+  ],
+  "levels": [
+   12,
+   34
+  ],
+  "grow_max": 3,
+  "touch_m": 40,
+  "near_m": 120,
+  "radar_m": 1500,
+  "seal_xp": 1500,
+  "seal_cost": {
+   "item.ref.consecrated_chalk": 4,
+   "item.salt": 6,
+   "item.wax": 4
+  },
+  "seal_essence": 6,
+  "loot_materials": 3,
+  "aerolite": 2,
+  "scar_materials": 2,
+  "collapse_corrupt_pct": 60,
+  "stages": {
+   "nascent": {
+    "name": "Nascente",
+    "text": "Abriu há pouco. A borda ainda está fria e o nível é o base. É a hora mais barata de selar."
+   },
+   "stable": {
+    "name": "Estável",
+    "text": "Parou de se mexer. Nível base, entorno já mudado. Dá tempo de juntar o que o ritual pede."
+   },
+   "growing": {
+    "name": "Crescendo",
+    "text": "Ganha força a cada dia e empurra o entorno mais longe. Cada dia de espera encarece o selo."
+   },
+   "unstable": {
+    "name": "Instável",
+    "text": "Chegou ao teto e treme. O que há dentro nunca valeu tanto, e falta pouco para ceder."
+   },
+   "collapse": {
+    "name": "Colapso",
+    "text": "Cedeu. Por algumas horas, Ecos corrompidos saem em onda pelas ruas em volta. O núcleo já não abre."
+   },
+   "scar": {
+    "name": "Cicatriz",
+    "text": "Fechou e deixou resto. Os materiais residuais ficam no chão por um dia; depois a rua esquece."
+   }
+  },
+  "aethyrs": [
+   {
+    "id": "rift.tex",
+    "aethyr": 30,
+    "code": "TEX",
+    "type": "plant",
+    "name": "Fenda do Carvalho",
+    "surround": "Raízes levantam a calçada e brota semente no asfalto em volta.",
+    "materials": [
+     "item.rift.seed",
+     "item.rift.thread"
+    ]
+   },
+   {
+    "id": "rift.rii",
+    "aethyr": 29,
+    "code": "RII",
+    "type": "water",
+    "name": "Fenda da Maré",
+    "surround": "As sarjetas correm cheias sem chuva e a água sobe o meio-fio.",
+    "materials": [
+     "item.rift.brine",
+     "item.rift.thread"
+    ]
+   },
+   {
+    "id": "rift.bag",
+    "aethyr": 28,
+    "code": "BAG",
+    "type": "fire",
+    "name": "Fenda da Brasa",
+    "surround": "O asfalto amolece e o ar treme como em cima de um fogão.",
+    "materials": [
+     "item.rift.slag",
+     "item.rift.thread"
+    ]
+   },
+   {
+    "id": "rift.deo",
+    "aethyr": 7,
+    "code": "DEO",
+    "type": "digital",
+    "name": "Fenda do Segredo",
+    "surround": "As telas da rua piscam a mesma linha e as redes mudam de nome.",
+    "materials": [
+     "item.rift.static",
+     "item.rift.glass"
+    ]
+   },
+   {
+    "id": "rift.arn",
+    "aethyr": 2,
+    "code": "ARN",
+    "type": "draconic",
+    "name": "Fenda da Queda",
+    "surround": "O chão racha em escamas e brasas sobem devagar, como quem respira.",
+    "materials": [
+     "item.rift.scale",
+     "item.rift.glass"
+    ]
+   },
+   {
+    "id": "rift.lil",
+    "aethyr": 1,
+    "code": "LIL",
+    "type": "light",
+    "name": "Fenda da Primeira Luz",
+    "surround": "Tudo fica claro e sem sombra, e os postes acesos não iluminam nada.",
+    "materials": [
+     "item.rift.glint",
+     "item.rift.glass"
+    ]
+   },
+   {
+    "id": "rift.zax",
+    "aethyr": 10,
+    "code": "ZAX",
+    "type": "shadow",
+    "name": "Fenda do Abismo",
+    "surround": "O som some por um quarteirão; nem o próprio passo se ouve.",
+    "materials": [
+     "item.rift.silence",
+     "item.rift.glass"
+    ]
+   },
+   {
+    "id": "rift.zaa",
+    "aethyr": 27,
+    "code": "ZAA",
+    "type": "electric",
+    "name": "Fenda dos Fios",
+    "surround": "Os postes acendem de dia e os fios zunem alto, sem vento.",
+    "materials": [
+     "item.rift.static",
+     "item.rift.thread"
+    ]
+   },
+   {
+    "id": "rift.lin",
+    "aethyr": 22,
+    "code": "LIN",
+    "type": "metal",
+    "name": "Fenda das Engrenagens",
+    "surround": "Portões abrem sozinhos e os parafusos giram no lugar.",
+    "materials": [
+     "item.rift.slag",
+     "item.rift.thread"
+    ]
+   },
+   {
+    "id": "rift.tor",
+    "aethyr": 23,
+    "code": "TOR",
+    "type": "earth",
+    "name": "Fenda da Calçada",
+    "surround": "Os paralelepípedos sobem e descem devagar, como peito de quem dorme.",
+    "materials": [
+     "item.rift.cobble",
+     "item.rift.thread"
+    ]
+   },
+   {
+    "id": "rift.zen",
+    "aethyr": 18,
+    "code": "ZEN",
+    "type": "spectral",
+    "name": "Fenda das Velas",
+    "surround": "Chamas pequenas se enfileiram nos muros e não esquentam a mão.",
+    "materials": [
+     "item.rift.wax",
+     "item.rift.thread"
+    ]
+   },
+   {
+    "id": "rift.zip",
+    "aethyr": 9,
+    "code": "ZIP",
+    "type": "fae",
+    "name": "Fenda do Crepúsculo",
+    "surround": "A luz fica de fim de tarde a qualquer hora e vultos alados cruzam o alto.",
+    "materials": [
+     "item.rift.dusk",
+     "item.rift.glass"
+    ]
+   }
+  ],
+  "collapse_ecos": 6,
+  "jam_mult": 0.2
+ },
+ "incursion": {
+  "level": 20,
+  "touch_m": 40,
+  "dungeon_xp": 500,
+  "rift_xp": 800,
+  "room_xp": 40,
+  "fail_exposure": 10,
+  "choice_exposure": [
+   6,
+   10,
+   16
+  ],
+  "choice_ok_pct": [
+   80,
+   65,
+   50
+  ],
+  "rest_relief": 30,
+  "ties": 5,
+  "tie_essence": 20,
+  "treasure": [
+   [
+    "item.ref.essence_salt",
+    4
+   ],
+   [
+    "item.comp.sigil_ink",
+    2
+   ],
+   [
+    "item.ectoplasm",
+    5
+   ],
+   [
+    "item.comp.ether_filament",
+    2
+   ],
+   [
+    "item.comp.cold_setting",
+    1
+   ],
+   [
+    "item.gem.amethyst.raw",
+    1
+   ],
+   [
+    "item.gem.diamond.raw",
+    1
+   ],
+   [
+    "page:any",
+    3
+   ]
+  ],
+  "rooms": {
+   "tuning": [
+    {
+     "id": "room.tuning.nest",
+     "title": "Ninho de Ecos",
+     "text": "Três sinais dormem amontoados. Um acorda quando você entra. Sintonize antes que acorde os outros."
+    },
+    {
+     "id": "room.tuning.long_hall",
+     "title": "Corredor comprido",
+     "text": "O sinal vem do fundo e volta em eco pelas paredes. Só o primeiro é o verdadeiro."
+    },
+    {
+     "id": "room.tuning.ceiling",
+     "title": "Teto baixo",
+     "text": "Algo anda no forro, de um lado para o outro. O dial acompanha, se você não tiver pressa."
+    },
+    {
+     "id": "room.tuning.flooded",
+     "title": "Passagem alagada",
+     "text": "A água pelo tornozelo treme no ritmo de um sinal. Ele está embaixo, parado, ouvindo você."
+    },
+    {
+     "id": "room.tuning.door_ajar",
+     "title": "Porta entreaberta",
+     "text": "Um Eco segura a porta por dentro. Não quer briga, quer ser ouvido. Sintonize e ele solta."
+    }
+   ],
+   "sigils": [
+    {
+     "id": "room.sigils.chalk_wall",
+     "title": "Parede riscada",
+     "text": "Alguém cobriu a parede de sigilos a giz e errou alguns de propósito. Refaça só os certos."
+    },
+    {
+     "id": "room.sigils.sewn_door",
+     "title": "Porta costurada",
+     "text": "A porta está fechada por costura violeta. Cada sigilo certo solta um ponto."
+    },
+    {
+     "id": "room.sigils.circle",
+     "title": "Círculo no chão",
+     "text": "Um círculo pela metade, com o giz ainda ao lado. Quem começou não voltou. Termine."
+    },
+    {
+     "id": "room.sigils.mirror",
+     "title": "Espelho embaçado",
+     "text": "Os sigilos aparecem no vidro e somem depressa. Um deles nunca esteve certo."
+    },
+    {
+     "id": "room.sigils.lamps",
+     "title": "Sete lamparinas",
+     "text": "Cada lamparina acende com um traço. As de costura trocada, deixe apagadas."
+    }
+   ],
+   "choice": [
+    {
+     "id": "room.choice.two_doors",
+     "title": "Duas portas",
+     "text": "Uma porta está morna e zune. A outra está fria e calada.",
+     "options": [
+      {
+       "label": "Abrir a morna",
+       "risk": "high",
+       "ok": "Atrás dela, um Eco dormia em cima de material bom. Você levou o material e fechou devagar.",
+       "fail": "O zunido era o Véu fino. A Exposição subiu antes de você conseguir fechar a porta."
+      },
+      {
+       "label": "Abrir a fria",
+       "risk": "low",
+       "ok": "Um corredor curto e vazio. No chão, um resto que alguém deixou cair.",
+       "fail": "A porta fria emperra. Você força, faz barulho, e a Exposição sobe um pouco."
+      }
+     ]
+    },
+    {
+     "id": "room.choice.plate",
+     "title": "Prato no chão",
+     "text": "Um prato com giz, ervas e uma vela apagada. Alguém deixou para alguém.",
+     "options": [
+      {
+       "label": "Levar o que está no prato",
+       "risk": "mid",
+       "ok": "Ninguém reclamou. O giz é bom e as ervas ainda estão frescas.",
+       "fail": "A vela acendeu sozinha quando você tocou no prato. Algo viu, e a Exposição subiu."
+      },
+      {
+       "label": "Acender a vela",
+       "risk": "low",
+       "ok": "A chama firmou e a tela parou de tremer. A Exposição baixou um pouco.",
+       "fail": "A chama saiu violeta e apagou. Algo notou a luz, e a Exposição subiu um pouco."
+      }
+     ]
+    },
+    {
+     "id": "room.choice.crack",
+     "title": "Fresta na parede",
+     "text": "Uma fresta estreita corta caminho. Do outro lado, um chiado que não é de Eco.",
+     "options": [
+      {
+       "label": "Passar pela fresta",
+       "risk": "high",
+       "ok": "Você saiu uma sala adiante. O chiado era um cano furado.",
+       "fail": "O chiado era o Véu. Você atravessou mesmo assim e saiu com a tela costurada."
+      },
+      {
+       "label": "Seguir pelo corredor",
+       "risk": "low",
+       "ok": "O caminho longo estava vazio, e alguém largou material num canto.",
+       "fail": "O caminho longo tinha dono. Ele seguiu você até a porta, e a Exposição subiu."
+      }
+     ]
+    },
+    {
+     "id": "room.choice.sleeper",
+     "title": "Algo dormindo",
+     "text": "Uma coisa grande dorme atravessada na sala. Embaixo dela, um brilho.",
+     "options": [
+      {
+       "label": "Puxar o brilho devagar",
+       "risk": "high",
+       "ok": "Saiu inteiro, sem um ruído. A coisa virou de lado e continuou dormindo.",
+       "fail": "Ela abriu um olho. Você largou o brilho e correu; a Exposição veio junto."
+      },
+      {
+       "label": "Contornar sem tocar",
+       "risk": "low",
+       "ok": "Você passou rente à parede e achou, atrás dela, o que ela derrubou dormindo.",
+       "fail": "Seu pé achou a única tábua solta. Ela não acordou, mas o susto ficou na Exposição."
+      }
+     ]
+    },
+    {
+     "id": "room.choice.phone",
+     "title": "O celular vibra",
+     "text": "O celular vibra sozinho: número sem dígitos. A sala inteira parece esperar.",
+     "options": [
+      {
+       "label": "Atender",
+       "risk": "high",
+       "ok": "Do outro lado, só estática. Quando acabou, o mapa mostrava um atalho.",
+       "fail": "Do outro lado, a sua própria voz, atrasada. A Exposição subiu de uma vez."
+      },
+      {
+       "label": "Deixar tocar",
+       "risk": "low",
+       "ok": "Parou no sétimo toque. A sala soltou o ar e a Exposição baixou um pouco.",
+       "fail": "Não parou. Você seguiu com o celular vibrando no bolso, e a Exposição subiu a cada toque."
+      }
+     ]
+    }
+   ],
+   "rest": [
+    {
+     "id": "room.rest.dry_corner",
+     "title": "Canto seco",
+     "text": "Um canto sem costura nenhuma. O celular esfria na mão. Sente um pouco: a Exposição baixa."
+    },
+    {
+     "id": "room.rest.candle",
+     "title": "Vela de alguém",
+     "text": "Uma vela acesa há muito tempo, quase sem gastar. Perto dela a tela para de tremer."
+    },
+    {
+     "id": "room.rest.bench",
+     "title": "Banco de praça",
+     "text": "Um banco de praça que não devia caber aqui dentro. Serve igual. O Familiar deita embaixo."
+    },
+    {
+     "id": "room.rest.tap",
+     "title": "Torneira pingando",
+     "text": "Água limpa, de cano comum. Lave o rosto. Por um minuto, nada do outro lado olha para cá."
+    },
+    {
+     "id": "room.rest.no_echo",
+     "title": "Sala sem eco",
+     "text": "Você bate palma e o som acaba na hora certa. Aqui o Véu está inteiro. Descanse."
+    }
+   ],
+   "treasure": [
+    {
+     "id": "room.treasure.cache",
+     "title": "Esconderijo antigo",
+     "text": "Atrás de um tijolo solto, um embrulho de pano. Quem guardou não voltou para buscar."
+    },
+    {
+     "id": "room.treasure.scar",
+     "title": "Poça de cicatriz",
+     "text": "O Véu fechou aqui faz tempo e deixou resto no chão. Dá para raspar com a unha."
+    },
+    {
+     "id": "room.treasure.nest",
+     "title": "Ninho abandonado",
+     "text": "Um ninho feito de fio, tampinha e material bom. O dono foi embora e deixou tudo."
+    },
+    {
+     "id": "room.treasure.page",
+     "title": "Página presa",
+     "text": "Uma folha de grimório pregada na parede por uma costura. Solte o ponto com cuidado."
+    },
+    {
+     "id": "room.treasure.locker",
+     "title": "Armário sem chave",
+     "text": "A porta abre com um toque. Dentro, material separado em montinhos, como quem ia voltar."
+    }
+   ],
+   "guardian": [
+    {
+     "id": "room.guardian.threshold",
+     "title": "O que guarda a porta",
+     "text": "Ele ocupa a porta inteira e não se mexe. Não quer passar: quer que você não passe."
+    },
+    {
+     "id": "room.guardian.pile",
+     "title": "O amontoado",
+     "text": "Vários sinais num corpo só, cada um puxando para um lado. Segure todos ou nenhum."
+    },
+    {
+     "id": "room.guardian.last",
+     "title": "O que ficou por último",
+     "text": "Os outros saíram quando você entrou. Este esperou. A sala é dele há mais tempo que a rua."
+    },
+    {
+     "id": "room.guardian.core",
+     "title": "Na beira do núcleo",
+     "text": "O ar aqui puxa para dentro. O guardião está de costas para você, olhando a costura."
+    },
+    {
+     "id": "room.guardian.sovereign",
+     "title": "A sala do Soberano",
+     "text": "Ele refez aqui um pedaço do lugar de onde veio. Você está pisando nele."
+    }
+   ]
+  },
+  "themes": [
+   {
+    "biome": "urban",
+    "id": "dungeon.urban",
+    "name": "Garagem Sem Saída",
+    "enter": "Rampas que só descem, vagas numeradas até onde a luz não chega."
+   },
+   {
+    "biome": "green",
+    "id": "dungeon.green",
+    "name": "Mata de Dentro",
+    "enter": "As árvores da praça continuam para baixo, e a trilha passa entre as raízes."
+   },
+   {
+    "biome": "water",
+    "id": "dungeon.water",
+    "name": "Galeria da Cheia",
+    "enter": "Um túnel de drenagem com água pelo tornozelo, correndo para o lado errado."
+   },
+   {
+    "biome": "residential",
+    "id": "dungeon.residential",
+    "name": "Casa dos Fundos",
+    "enter": "Um corredor de portas iguais, todas com a luz acesa por baixo."
+   },
+   {
+    "biome": "lit",
+    "id": "dungeon.lit",
+    "name": "Galeria das Vitrines",
+    "enter": "Lojas fechadas com tudo aceso. Os manequins estão virados para a entrada."
+   },
+   {
+    "biome": "sacred",
+    "id": "dungeon.sacred",
+    "name": "Nave Calada",
+    "enter": "Bancos enfileirados, velas que não gastam e um silêncio que pede licença."
+   }
+  ],
+  "fails_max": 3
+ },
+ "sovereigns": [
+  {
+   "id": "sovereign.oquor",
+   "name": "Oquor",
+   "epithet": "a raiz virada para cima",
+   "type": "plant",
+   "intro": "Uma árvore anda de copa para baixo, com as raízes abertas no ar. Por onde passa, o asfalto racha e brota.",
+   "phases": [
+    {
+     "kind": "tuning",
+     "rule": "roots",
+     "text": "As raízes descem e agarram o dial. Gire com força e sem pressa: ele cede aos poucos."
+    },
+    {
+     "kind": "sigils",
+     "rule": "swarm",
+     "text": "Ele sacode a copa e chovem sementes. Cada uma é um sigilo pequeno. Risque antes que finquem."
+    },
+    {
+     "kind": "circle",
+     "rule": "pact",
+     "text": "Oquor para e espera. Quer ver quem anda com você. Mostre o Círculo que ele pede."
+    }
+   ],
+   "contained": "As raízes dobram para dentro e a árvore senta no chão, do lado certo. Fica uma gota de Essência Divina na casca.",
+   "failed": "Oquor passa por cima de você como por cima de um muro. Atrás dele a rua já é mato. A Fenda continua aberta.",
+   "level": 20
+  },
+  {
+   "id": "sovereign.nalvoth",
+   "name": "Nalvoth",
+   "epithet": "a maré sem chuva",
+   "type": "water",
+   "intro": "A água sobe pela rua sem chover. Não tem onda nem margem. No meio dela, algo conta o tempo.",
+   "phases": [
+    {
+     "kind": "tuning",
+     "rule": "tide",
+     "text": "A maré enche e a faixa do dial aperta. Espere a vazante para acertar o sinal."
+    },
+    {
+     "kind": "sigils",
+     "rule": "swarm",
+     "text": "Gotas sobem do chão em vez de cair. Cada uma traz um traço. São muitas e pequenas."
+    },
+    {
+     "kind": "circle",
+     "rule": "pact",
+     "text": "A água para na altura do joelho e reflete rostos que não são o seu. Ela pede o seu Círculo."
+    },
+    {
+     "kind": "tuning",
+     "rule": "drift",
+     "text": "Nalvoth recua para os bueiros e o sinal vai junto, fugindo rua abaixo. Siga."
+    }
+   ],
+   "contained": "A água desce de uma vez e a rua fica seca, com cheiro de mar. Numa poça que não seca, Essência Divina.",
+   "failed": "A maré fecha por cima do sinal e leva tudo o que você riscou. Quando baixa, a Fenda está no mesmo lugar.",
+   "level": 24
+  },
+  {
+   "id": "sovereign.carmaz",
+   "name": "Carmaz",
+   "epithet": "a fornalha andante",
+   "type": "fire",
+   "intro": "Uma fornalha anda sobre quatro pés de ferro. A boca está aberta, e a rua amolece atrás dela.",
+   "phases": [
+    {
+     "kind": "tuning",
+     "rule": "heat",
+     "text": "Perto da boca o tempo queima mais depressa. Sintonize antes que o relógio derreta."
+    },
+    {
+     "kind": "sigils",
+     "rule": "heat",
+     "text": "Ele cospe brasas com um traço dentro. Elas esfriam rápido: risque enquanto ainda brilham."
+    },
+    {
+     "kind": "tuning",
+     "rule": "roots",
+     "text": "O asfalto mole gruda no dial. Cada volta custa o dobro. Não pare de girar."
+    },
+    {
+     "kind": "circle",
+     "rule": "pact",
+     "text": "A boca fecha e a fornalha estala, esperando. Quer saber quem você trouxe para apagar o fogo."
+    }
+   ],
+   "contained": "A fornalha senta, fecha a boca e esfria até dar para encostar a mão. Na cinza do fundo, Essência Divina.",
+   "failed": "O calor sobe até a tela apagar sozinha. Quando o celular volta, Carmaz já vai longe, e o chão ainda cede sob o pé.",
+   "level": 28
+  },
+  {
+   "id": "sovereign.ixlaid",
+   "name": "Ixlaid",
+   "epithet": "o coro das telas",
+   "type": "digital",
+   "intro": "Todas as telas da rua acendem na mesma linha. Não há corpo. Há vozes, e todas dizem que são a verdadeira.",
+   "phases": [
+    {
+     "kind": "sigils",
+     "rule": "chorus",
+     "text": "O coro mostra sigilos em dobro, e metade é mentira. Olhe a costura antes de riscar."
+    },
+    {
+     "kind": "tuning",
+     "rule": "blind",
+     "text": "A sua tela apaga e volta, apaga e volta. Guarde na mão onde o dial estava."
+    },
+    {
+     "kind": "sigils",
+     "rule": "swarm",
+     "text": "As vozes falam todas de uma vez, em traços miúdos e rápidos. Não escolha: responda."
+    },
+    {
+     "kind": "tuning",
+     "rule": "split",
+     "text": "Sobram duas vozes, uma atrás da outra. Sintonize a primeira e não solte: a segunda já vem."
+    }
+   ],
+   "contained": "As telas apagam uma por uma até sobrar a sua. Nela, uma linha só, parada. É Essência Divina.",
+   "failed": "O coro aprende o seu traço e passa a riscar por você. O celular reinicia sozinho. As telas da rua continuam acesas.",
+   "level": 31
+  },
+  {
+   "id": "sovereign.telocvovim",
+   "name": "Telocvovim",
+   "epithet": "aquele que caiu",
+   "type": "draconic",
+   "intro": "A cratera é do tamanho de um quarteirão e respira. O que está no fundo caiu primeiro e não morreu.",
+   "phases": [
+    {
+     "kind": "tuning",
+     "rule": "drift",
+     "text": "Ele ergue a cabeça e o sinal dispara para longe, como asa abrindo. Vá atrás."
+    },
+    {
+     "kind": "sigils",
+     "rule": "heat",
+     "text": "Cada escama que ele solta traz um sigilo em brasa. Esfriam antes de tocar o chão."
+    },
+    {
+     "kind": "circle",
+     "rule": "pact",
+     "text": "Ele olha o seu Círculo, um por um. Lembra de coisas mais velhas. Mostre o que ele pede."
+    },
+    {
+     "kind": "tuning",
+     "rule": "split",
+     "text": "Dois sinais: o dragão e a queda dele, que ainda não acabou. Um depois do outro, sem respiro."
+    },
+    {
+     "kind": "tuning",
+     "rule": "tide",
+     "text": "Ele puxa o ar e a faixa do dial fecha. Solta, e ela abre. Acerte no fôlego dele."
+    }
+   ],
+   "contained": "Ele deita a cabeça na borda da cratera e fecha os olhos pela primeira vez deste lado. Uma escama fria vira Essência Divina.",
+   "failed": "Telocvovim não ataca. Vira o rosto, e o sinal vai com ele para o fundo. Você fica na borda, com a tela rachada de brasa.",
+   "level": 34
+  },
+  {
+   "id": "sovereign.o_que_vela",
+   "name": "O Que Vela",
+   "epithet": "a luz que não ilumina",
+   "type": "light",
+   "intro": "Há uma luz no meio da Fenda e nada em volta fica mais claro. Ela está virada para você. Não pisca.",
+   "phases": [
+    {
+     "kind": "tuning",
+     "rule": "blind",
+     "text": "Olhar para ela apaga o dial por um instante. Gire de memória e confira quando ele voltar."
+    },
+    {
+     "kind": "sigils",
+     "rule": "chorus",
+     "text": "Cada sigilo vem com um reflexo ao lado. O reflexo é igual, menos na costura."
+    },
+    {
+     "kind": "tuning",
+     "rule": "tide",
+     "text": "A luz estreita e abre devagar, como pálpebra que não chega a fechar. A faixa do dial vai junto."
+    },
+    {
+     "kind": "circle",
+     "rule": "pact",
+     "text": "Ela passa pelo seu Círculo e nenhum deles faz sombra. Pede alguns. Não diz para quê."
+    },
+    {
+     "kind": "tuning",
+     "rule": "split",
+     "text": "Agora são duas luzes, e uma é a lembrança da outra. Sintonize as duas, em seguida."
+    }
+   ],
+   "contained": "A luz baixa até caber na palma e, pela primeira vez desde a queda, apaga. No escuro que fica, Essência Divina.",
+   "failed": "Ela continua olhando. Você é que desvia. Quando olha de novo, a Fenda está mais clara e nada dentro dela se vê.",
+   "level": 37
+  },
+  {
+   "id": "sovereign.choronzon",
+   "name": "Choronzon",
+   "epithet": "a podridão do Véu",
+   "type": "shadow",
+   "intro": "Não é um, são muitos, e nenhum fica parado. O Véu aqui tem cheiro. Cada pedaço que você olha já é outro.",
+   "phases": [
+    {
+     "kind": "sigils",
+     "rule": "swarm",
+     "text": "Ele se espalha em pedaços e cada um risca um traço miúdo no ar. Feche os que puder, depressa."
+    },
+    {
+     "kind": "tuning",
+     "rule": "split",
+     "text": "Dois pedaços se juntam e viram dois sinais. Sintonize um, depois o outro, antes que se soltem."
+    },
+    {
+     "kind": "sigils",
+     "rule": "chorus",
+     "text": "Os pedaços imitam os sigilos uns dos outros. Metade tem a costura trocada. Deixe esses passarem."
+    },
+    {
+     "kind": "circle",
+     "rule": "pact",
+     "text": "A multidão se abre em roda, com você no meio. Pede o seu Círculo, tipo por tipo."
+    },
+    {
+     "kind": "tuning",
+     "rule": "blind",
+     "text": "Ele se refaz inteiro, e o dial some junto com o som. Gire no silêncio até a tela voltar."
+    }
+   ],
+   "contained": "Os pedaços param de se procurar. O Véu fica fino e limpo por um quarteirão. No chão, Essência Divina, e nenhum ruído.",
+   "failed": "Você fecha um e abrem três. Ele não vence: só continua. A Fenda fica onde estava, e o silêncio em volta está maior.",
+   "level": 40
+  }
+ ],
+ "sovereign_xp": 1200,
+ "sovereign_repeat_days": 7,
+ "sigil_rules": {
+  "count_base": 3,
+  "count_per_levels": 10,
+  "count_max": 7,
+  "seconds": 5,
+  "seconds_per_level": 0.055,
+  "seconds_min": 2.4,
+  "fake_level": 20,
+  "fake_per_levels": 10,
+  "fake_seconds": 1.6,
+  "errors_max": 2,
+  "pressure_level": 12,
+  "sealer_time": 0.1,
+  "swarm_extra": 3,
+  "swarm_time": 0.6,
+  "heat_time": 0.75
+ },
+ "sigils": [
+  {
+   "id": "sigil.vaom",
+   "name": "Vaom",
+   "points": [
+    [
+     0.15,
+     0.15
+    ],
+    [
+     0.85,
+     0.15
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.15,
+     0.85
+    ],
+    [
+     0.85,
+     0.85
+    ]
+   ]
+  },
+  {
+   "id": "sigil.idrel",
+   "name": "Idrel",
+   "points": [
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.7,
+     0.475
+    ],
+    [
+     0.9,
+     0.85
+    ],
+    [
+     0.1,
+     0.85
+    ],
+    [
+     0.3,
+     0.475
+    ],
+    [
+     0.5,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "sigil.oxar",
+   "name": "Oxar",
+   "points": [
+    [
+     0.1,
+     0.1
+    ],
+    [
+     0.9,
+     0.1
+    ],
+    [
+     0.9,
+     0.9
+    ],
+    [
+     0.1,
+     0.9
+    ],
+    [
+     0.1,
+     0.35
+    ],
+    [
+     0.65,
+     0.35
+    ],
+    [
+     0.65,
+     0.65
+    ],
+    [
+     0.4,
+     0.65
+    ]
+   ]
+  },
+  {
+   "id": "sigil.zumel",
+   "name": "Zumel",
+   "points": [
+    [
+     0.1,
+     0.2
+    ],
+    [
+     0.3,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.7,
+     0.85
+    ],
+    [
+     0.9,
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "sigil.tabrin",
+   "name": "Tabrin",
+   "points": [
+    [
+     0.5,
+     0.08
+    ],
+    [
+     0.76,
+     0.9
+    ],
+    [
+     0.08,
+     0.39
+    ],
+    [
+     0.92,
+     0.39
+    ],
+    [
+     0.24,
+     0.9
+    ],
+    [
+     0.5,
+     0.08
+    ]
+   ]
+  },
+  {
+   "id": "sigil.ulzeth",
+   "name": "Ulzeth",
+   "points": [
+    [
+     0.7,
+     0.1
+    ],
+    [
+     0.7,
+     0.5
+    ],
+    [
+     0.7,
+     0.75
+    ],
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.3,
+     0.75
+    ],
+    [
+     0.3,
+     0.55
+    ]
+   ]
+  },
+  {
+   "id": "sigil.garmon",
+   "name": "Garmon",
+   "points": [
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.85,
+     0.4
+    ],
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.15,
+     0.4
+    ],
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.5,
+     0.95
+    ]
+   ]
+  },
+  {
+   "id": "sigil.peoth",
+   "name": "Peoth",
+   "points": [
+    [
+     0.1,
+     0.9
+    ],
+    [
+     0.3,
+     0.9
+    ],
+    [
+     0.3,
+     0.4
+    ],
+    [
+     0.5,
+     0.15
+    ],
+    [
+     0.7,
+     0.4
+    ],
+    [
+     0.7,
+     0.9
+    ],
+    [
+     0.9,
+     0.9
+    ]
+   ]
+  },
+  {
+   "id": "sigil.naxiv",
+   "name": "Naxiv",
+   "points": [
+    [
+     0.1,
+     0.9
+    ],
+    [
+     0.1,
+     0.63
+    ],
+    [
+     0.37,
+     0.63
+    ],
+    [
+     0.37,
+     0.37
+    ],
+    [
+     0.63,
+     0.37
+    ],
+    [
+     0.63,
+     0.1
+    ],
+    [
+     0.9,
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "sigil.corza",
+   "name": "Corza",
+   "points": [
+    [
+     0.85,
+     0.15
+    ],
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.2,
+     0.3
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.8,
+     0.7
+    ],
+    [
+     0.5,
+     0.9
+    ],
+    [
+     0.15,
+     0.85
+    ]
+   ]
+  }
+ ],
+ "build": {
+  "line_levels": [
+   3,
+   12,
+   20
+  ],
+  "advanced_level": 30,
+  "minor_cost": 1,
+  "major_cost": 3,
+  "elite_level": 25,
+  "utility_levels": [
+   8,
+   15
+  ],
+  "technique_pct": 12,
+  "technique_ahead": 5,
+  "world_ritual_level": 16
+ },
+ "lines": [
+  {
+   "id": "circuits",
+   "name": "Circuitos",
+   "school": "technomancer",
+   "about": "Sintonia e estabilização: o sinal obedece a quem sabe soldar.",
+   "minors": [
+    {
+     "name": "Solda Fria",
+     "effect": "tolerance",
+     "value": 0.02
+    },
+    {
+     "name": "Filtro de Ruído",
+     "effect": "wander",
+     "value": -0.05
+    },
+    {
+     "name": "Terra Firme",
+     "effect": "time_s",
+     "value": 1
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Partida Limpa",
+      "effect": "calm_start_s",
+      "value": 1
+     },
+     {
+      "name": "Banda Larga",
+      "effect": "tolerance",
+      "value": 0.03
+     },
+     {
+      "name": "Capacitor de Bolso",
+      "effect": "spell_cost_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Malha Fechada",
+      "effect": "wander",
+      "value": -0.08
+     },
+     {
+      "name": "Ganho Alto",
+      "effect": "progress",
+      "value": 0.04
+     },
+     {
+      "name": "Fusível",
+      "effect": "expo_less_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Pico Anulado",
+      "effect": "calm_start_s",
+      "value": 3
+     },
+     {
+      "name": "Sintonia Fina",
+      "effect": "tolerance",
+      "value": 0.05
+     },
+     {
+      "name": "Sobrecarga Contida",
+      "effect": "elite_charge",
+      "value": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "automata",
+   "name": "Autômatos",
+   "school": "technomancer",
+   "about": "Artificiais e módulos: o que você monta na bancada trabalha melhor e cabe mais.",
+   "minors": [
+    {
+     "name": "Mãos de Oficina",
+     "effect": "quality_pct",
+     "value": 5
+    },
+    {
+     "name": "Encaixe Padrão",
+     "effect": "tune_metal",
+     "value": 0.03
+    },
+    {
+     "name": "Sucata Boa",
+     "effect": "spark_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Chassi Reforçado",
+      "effect": "seal_save_pct",
+      "value": 10
+     },
+     {
+      "name": "Olho de Lente",
+      "effect": "radar_m",
+      "value": 30
+     },
+     {
+      "name": "Núcleo Quente",
+      "effect": "progress",
+      "value": 0.03
+     }
+    ],
+    [
+     {
+      "name": "Peça Sobressalente",
+      "effect": "quality_pct",
+      "value": 10
+     },
+     {
+      "name": "Barramento Duplo",
+      "effect": "tune_digital",
+      "value": 0.04
+     },
+     {
+      "name": "Braço Coletor",
+      "effect": "pickup_m",
+      "value": 3
+     }
+    ],
+    [
+     {
+      "name": "Quarto Encaixe",
+      "effect": "module_max",
+      "value": 1
+     },
+     {
+      "name": "Liga Viva",
+      "effect": "tune_metal",
+      "value": 0.05
+     },
+     {
+      "name": "Linha de Montagem",
+      "effect": "distill_pct",
+      "value": 15
+     }
+    ]
+   ]
+  },
+  {
+   "id": "network",
+   "name": "Rede",
+   "school": "technomancer",
+   "about": "Sentinelas, scanner e mapa: a cidade inteira vira antena sua.",
+   "minors": [
+    {
+     "name": "Antena Curta",
+     "effect": "radar_m",
+     "value": 20
+    },
+    {
+     "name": "Escuta de Linha",
+     "effect": "whisper_m",
+     "value": 2
+    },
+    {
+     "name": "Ping",
+     "effect": "xp_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Repetidor",
+      "effect": "radar_m",
+      "value": 40
+     },
+     {
+      "name": "Banda Morta",
+      "effect": "expo_less_pct",
+      "value": 10
+     },
+     {
+      "name": "Varredura Larga",
+      "effect": "aura_m",
+      "value": 2
+     }
+    ],
+    [
+     {
+      "name": "Escuta Funda",
+      "effect": "whisper_m",
+      "value": 5
+     },
+     {
+      "name": "Triangulação",
+      "effect": "tune_digital",
+      "value": 0.04
+     },
+     {
+      "name": "Pacote Duplo",
+      "effect": "spark_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Mais uma Baliza",
+      "effect": "sentinel_max",
+      "value": 1
+     },
+     {
+      "name": "Malha da Cidade",
+      "effect": "radar_m",
+      "value": 60
+     },
+     {
+      "name": "Rastro Maior",
+      "effect": "xp_pct",
+      "value": 15
+     }
+    ]
+   ]
+  },
+  {
+   "id": "roots",
+   "name": "Raízes",
+   "school": "shaman",
+   "about": "Vínculo e Guardiões: o lugar que conhece você trabalha a seu favor.",
+   "minors": [
+    {
+     "name": "Mão Aberta",
+     "effect": "bond_pct",
+     "value": 5
+    },
+    {
+     "name": "Chão Conhecido",
+     "effect": "expo_rest_pct",
+     "value": 10
+    },
+    {
+     "name": "Pé no Barro",
+     "effect": "tune_earth",
+     "value": 0.03
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Oferenda Farta",
+      "effect": "bond_pct",
+      "value": 10
+     },
+     {
+      "name": "Sombra de Árvore",
+      "effect": "calm_start_s",
+      "value": 1
+     },
+     {
+      "name": "Seiva",
+      "effect": "tune_plant",
+      "value": 0.04
+     }
+    ],
+    [
+     {
+      "name": "Chuva Benta",
+      "effect": "bond_pct",
+      "value": 15
+     },
+     {
+      "name": "Raiz Funda",
+      "effect": "expo_rest_pct",
+      "value": 20
+     },
+     {
+      "name": "Paciência",
+      "effect": "time_s",
+      "value": 2
+     }
+    ],
+    [
+     {
+      "name": "Mais um Lugar",
+      "effect": "guardian_max",
+      "value": 1
+     },
+     {
+      "name": "Pacto de Chão",
+      "effect": "bond_pct",
+      "value": 25
+     },
+     {
+      "name": "Terra Viva",
+      "effect": "spark_pct",
+      "value": 15
+     }
+    ]
+   ]
+  },
+  {
+   "id": "steps",
+   "name": "Passos",
+   "school": "shaman",
+   "about": "Caminhada, companheiro e Aura: quem anda mais enxerga e colhe mais longe.",
+   "minors": [
+    {
+     "name": "Passo Largo",
+     "effect": "aura_m",
+     "value": 1
+    },
+    {
+     "name": "Alcance",
+     "effect": "pickup_m",
+     "value": 1
+    },
+    {
+     "name": "Fôlego",
+     "effect": "xp_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Trilha Batida",
+      "effect": "aura_m",
+      "value": 2
+     },
+     {
+      "name": "Bolso Fundo",
+      "effect": "pickup_m",
+      "value": 3
+     },
+     {
+      "name": "Rua Mansa",
+      "effect": "wander",
+      "value": -0.05
+     }
+    ],
+    [
+     {
+      "name": "Companhia",
+      "effect": "spark_pct",
+      "value": 10
+     },
+     {
+      "name": "Faro",
+      "effect": "whisper_m",
+      "value": 4
+     },
+     {
+      "name": "Sola Gasta",
+      "effect": "expo_rest_pct",
+      "value": 15
+     }
+    ],
+    [
+     {
+      "name": "Léguas",
+      "effect": "aura_m",
+      "value": 4
+     },
+     {
+      "name": "Colheita Andante",
+      "effect": "pickup_m",
+      "value": 5
+     },
+     {
+      "name": "Andarilho",
+      "effect": "xp_pct",
+      "value": 15
+     }
+    ]
+   ]
+  },
+  {
+   "id": "embodiment",
+   "name": "Incorporação",
+   "school": "shaman",
+   "about": "Círculo e Constelações: você empresta o corpo e a sintonia se alarga.",
+   "minors": [
+    {
+     "name": "Meia Voz",
+     "effect": "tolerance",
+     "value": 0.02
+    },
+    {
+     "name": "Pele Emprestada",
+     "effect": "progress",
+     "value": 0.03
+    },
+    {
+     "name": "Roda Fechada",
+     "effect": "seal_save_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Outra Garganta",
+      "effect": "tolerance",
+      "value": 0.03
+     },
+     {
+      "name": "Pulso Dobrado",
+      "effect": "progress",
+      "value": 0.04
+     },
+     {
+      "name": "Véu Raso",
+      "effect": "expo_less_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Dois Fôlegos",
+      "effect": "time_s",
+      "value": 2
+     },
+     {
+      "name": "Olho do Bicho",
+      "effect": "radar_m",
+      "value": 40
+     },
+     {
+      "name": "Voz de Dentro",
+      "effect": "spell_cost_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Céu a Mais",
+      "effect": "constellation_max",
+      "value": 1
+     },
+     {
+      "name": "Corpo Inteiro",
+      "effect": "tolerance",
+      "value": 0.05
+     },
+     {
+      "name": "Transe Curto",
+      "effect": "elite_charge",
+      "value": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "sigils",
+   "name": "Sigilos",
+   "school": "sealer",
+   "about": "Ritual e fase de pressão: mais tempo no traço e menos selo perdido.",
+   "minors": [
+    {
+     "name": "Pulso Firme",
+     "effect": "sigil_time",
+     "value": 0.05
+    },
+    {
+     "name": "Giz Bom",
+     "effect": "seal_save_pct",
+     "value": 5
+    },
+    {
+     "name": "Traço Limpo",
+     "effect": "time_s",
+     "value": 1
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Traço Demorado",
+      "effect": "sigil_time",
+      "value": 0.1
+     },
+     {
+      "name": "Costura à Vista",
+      "effect": "sigil_reveal",
+      "value": 1
+     },
+     {
+      "name": "Tinta Poupada",
+      "effect": "seal_save_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Borrão Perdoado",
+      "effect": "sigil_forgive",
+      "value": 1
+     },
+     {
+      "name": "Ponto Apertado",
+      "effect": "progress",
+      "value": 0.04
+     },
+     {
+      "name": "Traço Calado",
+      "effect": "expo_less_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Molde de Cor",
+      "effect": "sigil_time",
+      "value": 0.15
+     },
+     {
+      "name": "Selo que Volta",
+      "effect": "seal_save_pct",
+      "value": 20
+     },
+     {
+      "name": "Última Volta",
+      "effect": "elite_charge",
+      "value": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "reliquaries",
+   "name": "Relicários",
+   "school": "sealer",
+   "about": "Relicários e Quimeras: o que você sela num objeto rende mais e se perde menos.",
+   "minors": [
+    {
+     "name": "Engaste Justo",
+     "effect": "quality_pct",
+     "value": 5
+    },
+    {
+     "name": "Nada se Perde",
+     "effect": "distill_pct",
+     "value": 5
+    },
+    {
+     "name": "Fio Duplo",
+     "effect": "seal_save_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Lapidação",
+      "effect": "quality_pct",
+      "value": 10
+     },
+     {
+      "name": "Resto que Rende",
+      "effect": "distill_pct",
+      "value": 10
+     },
+     {
+      "name": "Emenda",
+      "effect": "tolerance",
+      "value": 0.03
+     }
+    ],
+    [
+     {
+      "name": "Relíquia Viva",
+      "effect": "aura_m",
+      "value": 3
+     },
+     {
+      "name": "Dois Sangues",
+      "effect": "progress",
+      "value": 0.04
+     },
+     {
+      "name": "Cofre",
+      "effect": "seal_save_pct",
+      "value": 15
+     }
+    ],
+    [
+     {
+      "name": "Obra-Prima",
+      "effect": "quality_pct",
+      "value": 20
+     },
+     {
+      "name": "Herança",
+      "effect": "distill_pct",
+      "value": 20
+     },
+     {
+      "name": "Relíquia Atenta",
+      "effect": "radar_m",
+      "value": 50
+     }
+    ]
+   ]
+  },
+  {
+   "id": "containment",
+   "name": "Contenção",
+   "school": "sealer",
+   "about": "Armadilhas, Fendas e Soberanos: você segura o que os outros só espantam.",
+   "minors": [
+    {
+     "name": "Laço Pronto",
+     "effect": "time_s",
+     "value": 1
+    },
+    {
+     "name": "Borda Firme",
+     "effect": "expo_less_pct",
+     "value": 5
+    },
+    {
+     "name": "Nó Cego",
+     "effect": "wander",
+     "value": -0.05
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Cerca de Giz",
+      "effect": "calm_start_s",
+      "value": 1
+     },
+     {
+      "name": "Pele Grossa",
+      "effect": "expo_less_pct",
+      "value": 10
+     },
+     {
+      "name": "Sono Curto",
+      "effect": "expo_rest_pct",
+      "value": 15
+     }
+    ],
+    [
+     {
+      "name": "Mais uma Armadilha",
+      "effect": "trap_max",
+      "value": 1
+     },
+     {
+      "name": "Mordaça",
+      "effect": "wander",
+      "value": -0.08
+     },
+     {
+      "name": "Prazo",
+      "effect": "time_s",
+      "value": 2
+     }
+    ],
+    [
+     {
+      "name": "Laço para Espírito",
+      "effect": "trap_spirit",
+      "value": 1
+     },
+     {
+      "name": "Muralha",
+      "effect": "expo_less_pct",
+      "value": 20
+     },
+     {
+      "name": "Cerco",
+      "effect": "progress",
+      "value": 0.06
+     }
+    ]
+   ]
+  },
+  {
+   "id": "crafting",
+   "name": "Criação",
+   "school": "universal",
+   "about": "Bancada e ofícios: qualidade melhor, destilação mais farta, selo que não se gasta.",
+   "minors": [
+    {
+     "name": "Mão Boa",
+     "effect": "quality_pct",
+     "value": 5
+    },
+    {
+     "name": "Alambique Limpo",
+     "effect": "distill_pct",
+     "value": 5
+    },
+    {
+     "name": "Molde Guardado",
+     "effect": "seal_save_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Refino Atento",
+      "effect": "quality_pct",
+      "value": 10
+     },
+     {
+      "name": "Segunda Gota",
+      "effect": "distill_pct",
+      "value": 10
+     },
+     {
+      "name": "Escora",
+      "effect": "dig_firmness",
+      "value": 0.1
+     }
+    ],
+    [
+     {
+      "name": "Selo Poupado",
+      "effect": "seal_save_pct",
+      "value": 15
+     },
+     {
+      "name": "Linha Firme",
+      "effect": "fish_pull",
+      "value": 0.1
+     },
+     {
+      "name": "Bancada Quente",
+      "effect": "xp_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Mão de Mestre",
+      "effect": "quality_pct",
+      "value": 20
+     },
+     {
+      "name": "Nada Sobra",
+      "effect": "distill_pct",
+      "value": 20
+     },
+     {
+      "name": "Molde Eterno",
+      "effect": "seal_save_pct",
+      "value": 25
+     }
+    ]
+   ]
+  },
+  {
+   "id": "veil",
+   "name": "Véu",
+   "school": "universal",
+   "about": "Exposição e magias: menos Véu entra, sai mais depressa, e a magia custa menos.",
+   "minors": [
+    {
+     "name": "Pele de Véu",
+     "effect": "expo_less_pct",
+     "value": 5
+    },
+    {
+     "name": "Sono Limpo",
+     "effect": "expo_rest_pct",
+     "value": 10
+    },
+    {
+     "name": "Voz Baixa",
+     "effect": "spell_cost_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Véu Fino",
+      "effect": "expo_less_pct",
+      "value": 10
+     },
+     {
+      "name": "Palavra Curta",
+      "effect": "spell_cost_pct",
+      "value": 10
+     },
+     {
+      "name": "Olho Aberto",
+      "effect": "radar_m",
+      "value": 30
+     }
+    ],
+    [
+     {
+      "name": "Casa Quieta",
+      "effect": "expo_rest_pct",
+      "value": 20
+     },
+     {
+      "name": "Fôlego de Elite",
+      "effect": "elite_charge",
+      "value": 1
+     },
+     {
+      "name": "Costura Calma",
+      "effect": "wander",
+      "value": -0.06
+     }
+    ],
+    [
+     {
+      "name": "Sussurro",
+      "effect": "spell_cost_pct",
+      "value": 20
+     },
+     {
+      "name": "Casca",
+      "effect": "expo_less_pct",
+      "value": 20
+     },
+     {
+      "name": "Fala do Outro Lado",
+      "effect": "whisper_m",
+      "value": 6
+     }
+    ]
+   ]
+  },
+  {
+   "id": "city",
+   "name": "Cidade",
+   "school": "universal",
+   "about": "Exploração e coleta: Fagulhas de mais longe, em dobro, e um Radar que vai além.",
+   "minors": [
+    {
+     "name": "Olho de Rua",
+     "effect": "pickup_m",
+     "value": 1
+    },
+    {
+     "name": "Bolso Cheio",
+     "effect": "spark_pct",
+     "value": 5
+    },
+    {
+     "name": "Atalho",
+     "effect": "aura_m",
+     "value": 1
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Braço Longo",
+      "effect": "pickup_m",
+      "value": 3
+     },
+     {
+      "name": "Fagulha Gêmea",
+      "effect": "spark_pct",
+      "value": 10
+     },
+     {
+      "name": "Esquina",
+      "effect": "radar_m",
+      "value": 30
+     }
+    ],
+    [
+     {
+      "name": "Quarteirão",
+      "effect": "aura_m",
+      "value": 3
+     },
+     {
+      "name": "Diário de Rua",
+      "effect": "xp_pct",
+      "value": 10
+     },
+     {
+      "name": "Vara Curta",
+      "effect": "fish_pull",
+      "value": 0.1
+     }
+    ],
+    [
+     {
+      "name": "De Mais Longe",
+      "effect": "pickup_m",
+      "value": 6
+     },
+     {
+      "name": "Chuva de Fagulhas",
+      "effect": "spark_pct",
+      "value": 20
+     },
+     {
+      "name": "Mapa de Cabeça",
+      "effect": "radar_m",
+      "value": 60
+     }
+    ]
+   ]
+  },
+  {
+   "id": "oracle",
+   "name": "Oráculo",
+   "school": "technomancer",
+   "advanced": true,
+   "replaces": "network",
+   "about": "Lê a Crença das Lendas Urbanas e aponta quais rumores sobre elas são falsos.",
+   "minors": [
+    {
+     "name": "Ouvido de Boato",
+     "effect": "whisper_m",
+     "value": 3
+    },
+    {
+     "name": "Leitura Fria",
+     "effect": "tolerance",
+     "value": 0.02
+    },
+    {
+     "name": "Fio da Meada",
+     "effect": "bond_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Boato Cruzado",
+      "effect": "whisper_m",
+      "value": 5
+     },
+     {
+      "name": "Crença Medida",
+      "effect": "xp_pct",
+      "value": 10
+     },
+     {
+      "name": "Sinal Manso",
+      "effect": "wander",
+      "value": -0.06
+     }
+    ],
+    [
+     {
+      "name": "Mentira Marcada",
+      "effect": "sigil_reveal",
+      "value": 1
+     },
+     {
+      "name": "Fé Emprestada",
+      "effect": "bond_pct",
+      "value": 15
+     },
+     {
+      "name": "Antena de Rua",
+      "effect": "radar_m",
+      "value": 50
+     }
+    ],
+    [
+     {
+      "name": "Verdade Nua",
+      "effect": "expo_less_pct",
+      "value": 20
+     },
+     {
+      "name": "Augúrio",
+      "effect": "calm_start_s",
+      "value": 3
+     },
+     {
+      "name": "Voz da Cidade",
+      "effect": "aura_m",
+      "value": 4
+     }
+    ]
+   ]
+  },
+  {
+   "id": "seal_engineer",
+   "name": "Engenheiro de Selos",
+   "school": "technomancer",
+   "advanced": true,
+   "replaces": "automata",
+   "about": "Selos mecânicos: dê corda e eles sintonizam sozinhos os Ecos que você marcou.",
+   "minors": [
+    {
+     "name": "Mola de Selo",
+     "effect": "seal_save_pct",
+     "value": 5
+    },
+    {
+     "name": "Corda Dada",
+     "effect": "time_s",
+     "value": 1
+    },
+    {
+     "name": "Rebite",
+     "effect": "quality_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Selo de Corda",
+      "effect": "seal_save_pct",
+      "value": 15
+     },
+     {
+      "name": "Engrenagem Fina",
+      "effect": "tolerance",
+      "value": 0.03
+     },
+     {
+      "name": "Gatilho",
+      "effect": "sigil_forgive",
+      "value": 1
+     }
+    ],
+    [
+     {
+      "name": "Relojoaria",
+      "effect": "progress",
+      "value": 0.05
+     },
+     {
+      "name": "Molde de Aço",
+      "effect": "quality_pct",
+      "value": 15
+     },
+     {
+      "name": "Pantógrafo",
+      "effect": "sigil_time",
+      "value": 0.1
+     }
+    ],
+    [
+     {
+      "name": "Autossintonia",
+      "effect": "calm_start_s",
+      "value": 3
+     },
+     {
+      "name": "Selo Perpétuo",
+      "effect": "seal_save_pct",
+      "value": 25
+     },
+     {
+      "name": "Bancada Dupla",
+      "effect": "module_max",
+      "value": 1
+     }
+    ]
+   ]
+  },
+  {
+   "id": "medium",
+   "name": "Médium",
+   "school": "shaman",
+   "advanced": true,
+   "replaces": "embodiment",
+   "about": "Incorpora Espectrais e lê os sinais fantasmas do dial em vez de cair neles.",
+   "minors": [
+    {
+     "name": "Ouvido Frio",
+     "effect": "tune_spectral",
+     "value": 0.03
+    },
+    {
+     "name": "Arrepio",
+     "effect": "whisper_m",
+     "value": 3
+    },
+    {
+     "name": "Casa Vazia",
+     "effect": "expo_less_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Voz de Quem Foi",
+      "effect": "tune_spectral",
+      "value": 0.05
+     },
+     {
+      "name": "Vela Acesa",
+      "effect": "sigil_time",
+      "value": 0.1
+     },
+     {
+      "name": "Mesa Posta",
+      "effect": "bond_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Fantasma Lido",
+      "effect": "sigil_reveal",
+      "value": 1
+     },
+     {
+      "name": "Sombra Amiga",
+      "effect": "tune_shadow",
+      "value": 0.04
+     },
+     {
+      "name": "Luto Leve",
+      "effect": "expo_rest_pct",
+      "value": 20
+     }
+    ],
+    [
+     {
+      "name": "Corpo Aberto",
+      "effect": "tolerance",
+      "value": 0.05
+     },
+     {
+      "name": "Roda dos Mortos",
+      "effect": "constellation_max",
+      "value": 1
+     },
+     {
+      "name": "Olho do Outro Lado",
+      "effect": "radar_m",
+      "value": 60
+     }
+    ]
+   ]
+  },
+  {
+   "id": "living_antenna",
+   "name": "Antena Viva",
+   "school": "shaman",
+   "advanced": true,
+   "replaces": "steps",
+   "about": "Seus Guardiões de Lugar passam a escutar como Sentinelas: revelam e avisam de longe.",
+   "minors": [
+    {
+     "name": "Raiz Ligada",
+     "effect": "radar_m",
+     "value": 30
+    },
+    {
+     "name": "Zumbido",
+     "effect": "tune_electric",
+     "value": 0.03
+    },
+    {
+     "name": "Chão que Escuta",
+     "effect": "whisper_m",
+     "value": 2
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Poste Vivo",
+      "effect": "radar_m",
+      "value": 50
+     },
+     {
+      "name": "Fio Terra",
+      "effect": "wander",
+      "value": -0.06
+     },
+     {
+      "name": "Seiva e Cobre",
+      "effect": "tune_digital",
+      "value": 0.04
+     }
+    ],
+    [
+     {
+      "name": "Lugar Desperto",
+      "effect": "spark_pct",
+      "value": 10
+     },
+     {
+      "name": "Estática Mansa",
+      "effect": "expo_less_pct",
+      "value": 15
+     },
+     {
+      "name": "Rede de Raízes",
+      "effect": "aura_m",
+      "value": 3
+     }
+    ],
+    [
+     {
+      "name": "Baliza Enraizada",
+      "effect": "guardian_max",
+      "value": 1
+     },
+     {
+      "name": "Onda Larga",
+      "effect": "tolerance",
+      "value": 0.05
+     },
+     {
+      "name": "Cidade Ouvida",
+      "effect": "xp_pct",
+      "value": 15
+     }
+    ]
+   ]
+  },
+  {
+   "id": "archivist",
+   "name": "Arquivista",
+   "school": "sealer",
+   "advanced": true,
+   "replaces": "reliquaries",
+   "about": "Condições engarrafadas não perecem: chuva, luar e neblina duram na sua estante.",
+   "minors": [
+    {
+     "name": "Etiqueta",
+     "effect": "quality_pct",
+     "value": 5
+    },
+    {
+     "name": "Rolha Justa",
+     "effect": "distill_pct",
+     "value": 5
+    },
+    {
+     "name": "Ficha",
+     "effect": "xp_pct",
+     "value": 5
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Catálogo",
+      "effect": "quality_pct",
+      "value": 10
+     },
+     {
+      "name": "Lacre",
+      "effect": "seal_save_pct",
+      "value": 10
+     },
+     {
+      "name": "Índice",
+      "effect": "radar_m",
+      "value": 30
+     }
+    ],
+    [
+     {
+      "name": "Cópia Fiel",
+      "effect": "distill_pct",
+      "value": 15
+     },
+     {
+      "name": "Nota de Rodapé",
+      "effect": "sigil_reveal",
+      "value": 1
+     },
+     {
+      "name": "Gaveta Fria",
+      "effect": "expo_less_pct",
+      "value": 10
+     }
+    ],
+    [
+     {
+      "name": "Acervo",
+      "effect": "quality_pct",
+      "value": 25
+     },
+     {
+      "name": "Leitura Lenta",
+      "effect": "sigil_time",
+      "value": 0.15
+     },
+     {
+      "name": "Tombo",
+      "effect": "xp_pct",
+      "value": 20
+     }
+    ]
+   ]
+  },
+  {
+   "id": "exorcist",
+   "name": "Exorcista",
+   "school": "sealer",
+   "advanced": true,
+   "replaces": "containment",
+   "about": "Purifica Corrompidas no campo, só com a mão, sem montar o ritual.",
+   "minors": [
+    {
+     "name": "Sal na Soleira",
+     "effect": "expo_less_pct",
+     "value": 5
+    },
+    {
+     "name": "Sombra Varrida",
+     "effect": "tune_shadow",
+     "value": 0.03
+    },
+    {
+     "name": "Reza Curta",
+     "effect": "time_s",
+     "value": 1
+    }
+   ],
+   "majors": [
+    [
+     {
+      "name": "Água Benta",
+      "effect": "expo_rest_pct",
+      "value": 15
+     },
+     {
+      "name": "Nome Dito",
+      "effect": "calm_start_s",
+      "value": 2
+     },
+     {
+      "name": "Fumaça Branca",
+      "effect": "tune_spectral",
+      "value": 0.04
+     }
+    ],
+    [
+     {
+      "name": "Mão Estendida",
+      "effect": "bond_pct",
+      "value": 15
+     },
+     {
+      "name": "Círculo de Sal",
+      "effect": "expo_less_pct",
+      "value": 15
+     },
+     {
+      "name": "Borrão Absolvido",
+      "effect": "sigil_forgive",
+      "value": 1
+     }
+    ],
+    [
+     {
+      "name": "Casa Varrida",
+      "effect": "expo_rest_pct",
+      "value": 25
+     },
+     {
+      "name": "Expulsão",
+      "effect": "progress",
+      "value": 0.07
+     },
+     {
+      "name": "Luz na Fresta",
+      "effect": "wander",
+      "value": -0.1
+     }
+    ]
+   ]
+  }
+ ],
+ "spells": [
+  {
+   "id": "sustained_note",
+   "slot": "stabilize",
+   "name": "Nota Sustentada",
+   "about": "Segura o sinal no lugar por 4 segundos. A resistência continua, mas ele não anda.",
+   "use": "tuning",
+   "effect": "hold",
+   "value": 1,
+   "seconds": 4,
+   "exposure": 3,
+   "level": 1,
+   "mentor": "Segure a nota e o sinal espera. Quatro segundos. Você sabe o que fazer com quatro segundos?"
+  },
+  {
+   "id": "dead_point",
+   "slot": "utility",
+   "name": "Ponto Morto",
+   "about": "Congela a resistência da criatura por 5 segundos. O progresso não cai nesse tempo.",
+   "use": "tuning",
+   "effect": "freeze",
+   "value": 1,
+   "seconds": 5,
+   "exposure": 6,
+   "level": 8,
+   "mentor": "Todo dial tem um ponto em que nada empurra. Ache-o e a resistência para. Por que ela deixaria?"
+  },
+  {
+   "id": "spark_whistle",
+   "slot": "utility",
+   "name": "Assobio de Fagulha",
+   "about": "Traz de uma vez todas as Fagulhas que estão dentro do seu alcance de coleta.",
+   "use": "map",
+   "effect": "pull",
+   "value": 1,
+   "seconds": 0,
+   "exposure": 4,
+   "level": 10,
+   "mentor": "Assobie baixo. As Fagulhas do seu alcance vêm sozinhas. Quem ensinou esse som a elas?"
+  },
+  {
+   "id": "raking_light",
+   "slot": "utility",
+   "name": "Luz Rasante",
+   "about": "Abre um espaço ??? do ritual desta criatura. Vale só para este ritual.",
+   "use": "ritual",
+   "effect": "reveal_slot",
+   "value": 1,
+   "seconds": 0,
+   "exposure": 7,
+   "level": 12,
+   "mentor": "Luz de lado mostra o que a luz de frente esconde. Um espaço se abre. Só um. Qual você escolhe?"
+  },
+  {
+   "id": "rewind_tape",
+   "slot": "utility",
+   "name": "Voltar a Fita",
+   "about": "Devolve 60% do progresso que você perdeu nos últimos 6 segundos da sintonia.",
+   "use": "tuning",
+   "effect": "rewind",
+   "value": 0.6,
+   "seconds": 6,
+   "exposure": 8,
+   "level": 15,
+   "mentor": "O que você perdeu ainda está na fita. Volte um pouco. Só não volte demais: a fita lembra de tudo."
+  },
+  {
+   "id": "slit_lantern",
+   "slot": "utility",
+   "name": "Lanterna de Fresta",
+   "about": "Mostra por 30 segundos os Ocultos que estão a até 80 metros de você.",
+   "use": "map",
+   "effect": "lantern",
+   "value": 80,
+   "seconds": 30,
+   "exposure": 5,
+   "level": 18,
+   "mentor": "Abra só uma fresta. Os Ocultos por perto aparecem. Eles também veem a fresta, sabia?"
+  },
+  {
+   "id": "wide_hour",
+   "slot": "utility",
+   "name": "Hora Larga",
+   "about": "Dá 25% a mais de tempo em cada sigilo da rodada atual.",
+   "use": "ritual",
+   "effect": "slow_sigils",
+   "value": 0.25,
+   "seconds": 0,
+   "exposure": 6,
+   "level": 22,
+   "mentor": "A hora não estica, mas alarga. Desenhe com calma. De quem é o tempo que sobra?"
+  },
+  {
+   "id": "rend",
+   "slot": "elite",
+   "name": "Rasgão",
+   "about": "Completa um terço do Véu de uma vez. Carrega com 6 sintonias bem-sucedidas.",
+   "use": "tuning",
+   "effect": "veilbreak",
+   "value": 0.33,
+   "seconds": 0,
+   "exposure": 20,
+   "uses_per": 6,
+   "level": 25,
+   "mentor": "Isto não se pede, se rasga. Um terço do Véu de uma vez. Ele costura de volta em você. Vale?"
+  },
+  {
+   "id": "false_choir",
+   "slot": "elite",
+   "name": "Coro dos Falsos",
+   "about": "Todos os sigilos falsos da rodada se mostram. Carrega com 8 ações.",
+   "use": "ritual",
+   "effect": "chorus",
+   "value": 1,
+   "seconds": 0,
+   "exposure": 15,
+   "uses_per": 8,
+   "level": 28,
+   "mentor": "Peça que cantem e os falsos desafinam. Você reconheceria a sua própria costura, se a trocassem?"
+  },
+  {
+   "id": "still_water",
+   "slot": "elite",
+   "name": "Água Parada",
+   "about": "Uma sintonia inteira sem resistência. Carrega com 10 ações. Vem de um grimório.",
+   "use": "tuning",
+   "effect": "stillness",
+   "value": 1,
+   "seconds": 0,
+   "exposure": 25,
+   "uses_per": 10,
+   "level": 30,
+   "source": "grimoire.still_water",
+   "mentor": "Esta não fui eu que ensinei. Foi o livro. Uma sintonia inteira sem luta. Você aguenta tanto silêncio?"
+  }
+ ],
+ "school": {
+  "technomancer": {
+   "bodies": [
+    {
+     "id": "cogmule",
+     "name": "Cogmule",
+     "type": "metal",
+     "about": "Mula de sucata com lampião no lugar da cabeça. Carrega mais do que pensa e reclama em estalos.",
+     "cost": {
+      "item.scrap": 12,
+      "item.ingot.iron": 3,
+      "item.comp.seal_core": 1,
+      "item.essence.metal": 4
+     }
+    },
+    {
+     "id": "fusewren",
+     "name": "Fusewren",
+     "type": "electric",
+     "about": "Passarinho de ampola e arame. O filamento do peito acende quando há sinal por perto.",
+     "cost": {
+      "item.scrap": 10,
+      "item.ingot.copper": 4,
+      "item.comp.ether_filament": 2,
+      "item.essence.electric": 4
+     }
+    },
+    {
+     "id": "nullkite",
+     "name": "Nullkite",
+     "type": "digital",
+     "about": "Pipa de tela trincada que não precisa de vento. A rabiola são pixels que ela vai soltando.",
+     "cost": {
+      "item.scrap": 8,
+      "item.ref.tin_mirror": 2,
+      "item.glass_shard": 4,
+      "item.comp.ether_filament": 1,
+      "item.essence.digital": 4
+     }
+    }
+   ],
+   "modules": [
+    {
+     "id": "module.spark_core",
+     "name": "Núcleo de Fagulha",
+     "effect": "progress",
+     "value": 0.04,
+     "slot": "core"
+    },
+    {
+     "id": "module.cold_cell",
+     "name": "Pilha Fria",
+     "effect": "expo_less_pct",
+     "value": 10,
+     "slot": "core"
+    },
+    {
+     "id": "module.gyro",
+     "name": "Giroscópio",
+     "effect": "wander",
+     "value": -0.06,
+     "slot": "core"
+    },
+    {
+     "id": "module.tin_hull",
+     "name": "Casco de Lata",
+     "effect": "seal_save_pct",
+     "value": 10,
+     "slot": "frame"
+    },
+    {
+     "id": "module.spring_legs",
+     "name": "Pernas de Mola",
+     "effect": "aura_m",
+     "value": 2,
+     "slot": "frame"
+    },
+    {
+     "id": "module.magnet_claw",
+     "name": "Garra Ímã",
+     "effect": "pickup_m",
+     "value": 3,
+     "slot": "tool"
+    },
+    {
+     "id": "module.fold_antenna",
+     "name": "Antena Dobrável",
+     "effect": "radar_m",
+     "value": 40,
+     "slot": "tool"
+    },
+    {
+     "id": "module.sun_lens",
+     "name": "Lente de Sol",
+     "effect": "tolerance",
+     "value": 0.03,
+     "slot": "tool"
+    }
+   ],
+   "implants": [
+    {
+     "id": "implant.veil_pacer",
+     "name": "Marca-passo de Véu",
+     "effect": "time_s",
+     "value": 1
+    },
+    {
+     "id": "implant.glass_eye",
+     "name": "Olho de Vidro",
+     "effect": "radar_m",
+     "value": 30
+    },
+    {
+     "id": "implant.copper_thread",
+     "name": "Fio de Cobre",
+     "effect": "tune_electric",
+     "value": 0.03
+    }
+   ],
+   "sentinel": {
+    "name": "Sentinela",
+    "about": "Baliza fincada numa célula. Mostra Ecos ocultos em volta e avisa de rastros, mesmo com você longe."
+   }
+  },
+  "shaman": {
+   "guardian": {
+    "name": "Guardião de Lugar",
+    "about": "Espírito de um lugar que você frequenta. Cresce a cada visita e pesa mais nos rituais perto dele.",
+    "grades": [
+     "Visita",
+     "Conhecido",
+     "Da Casa",
+     "Enraizado",
+     "Dono do Lugar"
+    ]
+   },
+   "embodiment": {
+    "name": "Incorporação",
+    "about": "Empreste o corpo a uma criatura do Círculo: por uma sintonia, a tolerância dela soma à sua."
+   }
+  },
+  "sealer": {
+   "chimera": {
+    "name": "Quimera",
+    "about": "Duas criaturas de famílias diferentes no mesmo selo. O corpo é de uma; a cor e o adorno, da outra.",
+    "name_rule": "{prefixo do tipo da segunda}-{nome da primeira}",
+    "prefixes": {
+     "fire": "Brasa",
+     "water": "Maré",
+     "plant": "Rama",
+     "earth": "Barro",
+     "electric": "Faísca",
+     "metal": "Ferro",
+     "light": "Alva",
+     "shadow": "Breu",
+     "spectral": "Vulto",
+     "digital": "Glitch",
+     "fae": "Fada",
+     "draconic": "Draco"
+    }
+   },
+   "reliquary": {
+    "name": "Relicário",
+    "about": "Sela uma criatura num objeto. Ela sai do Círculo e vira equipamento com a habilidade dela."
+   },
+   "trap": {
+    "name": "Armadilha de Selo",
+    "about": "Selo armado no chão. Captura sozinho um Eco que passar, com você longe. Volte para recolher."
+   }
+  },
+  "texts": {
+   "sentinel.placed": "Sentinela fincada. Ela escuta esta célula por você.",
+   "sentinel.ping": "Uma Sentinela ouviu um rastro em {lugar}.",
+   "sentinel.limit": "Você já tem {n:Sentinela} de pé. Recolha uma antes de fincar outra.",
+   "sentinel.too_far": "Longe demais. A Sentinela só se finca dentro da sua Aura.",
+   "trap.placed": "Armadilha armada. O selo espera sozinho, com você aqui ou não.",
+   "trap.full": "A armadilha de {lugar} fechou. {nome} está lá dentro, esperando você.",
+   "trap.limit": "Só {n:armadilha} por vez. Recolha uma antes de armar outra.",
+   "trap.too_far": "Longe demais. Chegue até a armadilha para recolher o que ela pegou.",
+   "guardian.placed": "{nome} aceitou o lugar. O altar fica; volte para ele crescer.",
+   "guardian.grade_up": "{nome} cresceu com as suas visitas. Agora é {grau}.",
+   "guardian.limit": "Já respondem a você {n:lugar|lugares}. Despeça-se de um antes de chamar outro.",
+   "guardian.too_far": "Longe demais. Um Guardião só se chama pisando no lugar dele.",
+   "artificial.limit": "Só cabe uma Artificial no Círculo. Tire a outra antes.",
+   "module.full": "Todos os encaixes de {nome} estão ocupados. Solte um módulo antes.",
+   "reliquary.done": "{nome} agora mora em {item}. Saiu do Círculo e não reclama."
+  },
+  "levels": {
+   "first": 12,
+   "second": 16,
+   "third": 20,
+   "fourth": 24
+  },
+  "sentinel_max": 2,
+  "sentinel_m": 120,
+  "sentinel_h": 72,
+  "trap_max": 1,
+  "trap_h": 8,
+  "guardian_max": 3,
+  "guardian_visits": [
+   1,
+   3,
+   7,
+   14,
+   25
+  ],
+  "guardian_m": 150,
+  "module_max": 3,
+  "sentinel_cost": {
+   "item.ref.cold_iron": 3,
+   "item.ref.tin_mirror": 1,
+   "item.essence.electric": 2
+  },
+  "trap_cost": {
+   "item.comp.seal_core": 1,
+   "item.chalk": 3
+  },
+  "guardian_cost": {
+   "item.herbs": 5,
+   "item.wax": 2,
+   "item.pure_water": 2
+  },
+  "module_cost": {
+   "item.scrap": 6,
+   "item.ref.cold_iron": 1,
+   "item.comp.ether_filament": 1
+  },
+  "implant_cost": {
+   "item.comp.cold_setting": 1,
+   "item.comp.ether_filament": 1
+  },
+  "chimera_cost": {
+   "item.comp.seal_core": 1,
+   "item.comp.white_wax": 1
+  },
+  "reliquary_cost": {
+   "item.comp.cold_setting": 1,
+   "item.comp.seal_core": 1
+  },
+  "embodiment_tolerance": 0.15,
+  "reliquary_tolerance": 0.03,
+  "reliquary_tune": 0.08,
+  "touch_m": 30,
+  "guardian_step": 0.02
+ },
+ "corruption": {
+  "on_corrupt": "{nome} voltou com a costura torta. Está mais forte, e já não olha para você do mesmo jeito.",
+  "on_sabotage": "{nome} puxou o dial para o lado errado. Foi de propósito.",
+  "on_flee_try": "{nome} tentou sair do Círculo esta noite. A porta estava fechada. Por enquanto.",
+  "on_purify": "A costura de {nome} assentou e ela dormiu. O que saiu dela ficou com você: Conhecimento +{n}.",
+  "name": "Corrompida",
+  "power_pct": 25,
+  "sabotage_pct": 10,
+  "exposure_min": 90,
+  "chance_pct": 20,
+  "knowledge": 1,
+  "ritual": {
+   "id": "world_rite.purify",
+   "name": "Rito do Sal Minguante",
+   "line": "Sal numa palma, água lustral na outra. Diga o nome dela três vezes, baixo.",
+   "materials": {
+    "item.comp.waning_salt": 1,
+    "item.ref.lustral_water": 1,
+    "item.ref.consecrated_chalk": 2
+   }
+  }
+ },
+ "grimoires": [
+  {
+   "id": "grimoire.rumors",
+   "name": "Livro dos Boatos",
+   "about": "Cinco gerações anotando o que a cidade repete, e o que acontece com o que se repete.",
+   "unlocks": {
+    "line": "oracle"
+   },
+   "pages": [
+    {
+     "id": "rumors.1",
+     "hand": "1798, tropeiro",
+     "text": "Na venda juram que a mula sem dono passa à meia-noite. Contei sete que juram. Nenhum viu. Mesmo assim, o rastro estava lá de manhã."
+    },
+    {
+     "id": "rumors.2",
+     "hand": "1887, tipógrafo",
+     "text": "Imprimi o boato por encomenda, sem crer. Na semana seguinte ele já tinha endereço. O que se repete muito aprende a andar."
+    },
+    {
+     "id": "rumors.3",
+     "hand": "1931, telefonista",
+     "text": "Três linhas contaram a mesma história com três finais. Só um final faz a linha chiar. O chiado não mente; quem conta é que enfeita."
+    },
+    {
+     "id": "rumors.4",
+     "hand": "1978, locutor",
+     "text": "Li a carta do ouvinte no ar. De madrugada ligaram vinte confirmando. Antes do programa ninguém tinha visto nada. Fui eu que fiz?"
+    },
+    {
+     "id": "rumors.5",
+     "hand": "2009, moderador",
+     "text": "Regra do tópico: boato sem lugar e sem hora é falso. Boato com hora exata também. O verdadeiro sempre erra por uns dez minutos."
+    }
+   ]
+  },
+  {
+   "id": "grimoire.clockmaker",
+   "name": "Caderno do Relojoeiro",
+   "about": "Uma bancada passada de mão em mão, e o selo que aprendeu a trabalhar sem dono.",
+   "unlocks": {
+    "line": "seal_engineer"
+   },
+   "pages": [
+    {
+     "id": "clockmaker.1",
+     "hand": "1842, relojoeiro",
+     "text": "O selo comum pede mão. Dei-lhe corda em vez de mão. Trabalhou sozinho uma noite e de manhã tinha um hóspede dentro, quieto."
+    },
+    {
+     "id": "clockmaker.2",
+     "hand": "1869, aprendiz",
+     "text": "Não aperte a mola até o fim. Selo sem folga morde o próprio dono. Perdi a unha do polegar aprendendo isso."
+    },
+    {
+     "id": "clockmaker.3",
+     "hand": "1904, ferroviário",
+     "text": "A estação nova tem relógio de quatro faces e nenhuma concorda. Marquei os bichos pela face que atrasa. É a única que eles obedecem."
+    },
+    {
+     "id": "clockmaker.4",
+     "hand": "1956, técnico de rádio",
+     "text": "Troquei a mola por um motorzinho de vitrola. Funciona, mas o selo canta baixinho enquanto espera. Os vizinhos reclamaram."
+    },
+    {
+     "id": "clockmaker.5",
+     "hand": "1993, última dona",
+     "text": "Para quem herdar a bancada: marque primeiro, dê corda depois, e nunca deixe dois selos de corda ouvindo o mesmo Eco."
+    }
+   ]
+  },
+  {
+   "id": "grimoire.white_table",
+   "name": "Atas da Mesa Branca",
+   "about": "Atas de sessões de terça-feira, mantidas por quem emprestava a voz.",
+   "unlocks": {
+    "line": "medium"
+   },
+   "pages": [
+    {
+     "id": "white_table.1",
+     "hand": "1871, secretário",
+     "text": "Sessão de terça. A mesa bateu duas vezes sem que ninguém perguntasse. Anotei: quem responde antes da pergunta não é dos nossos mortos."
+    },
+    {
+     "id": "white_table.2",
+     "hand": "1899, médium",
+     "text": "Emprestei a garganta por um minuto. Voltou rouca e sabendo o nome de uma rua que ainda não existe. Guardei o nome. Não digo."
+    },
+    {
+     "id": "white_table.3",
+     "hand": "1924, professora",
+     "text": "Há sinal que parece gente e é só eco de gente. Distingue-se assim: o eco repete o fim das frases. O morto começa frase nova."
+    },
+    {
+     "id": "white_table.4",
+     "hand": "1962, visitante",
+     "text": "A senhora da cabeceira pede que não se acenda a luz elétrica. Diz que eles se confundem com ela. Acho que é o contrário."
+    },
+    {
+     "id": "white_table.5",
+     "hand": "1988, última ata",
+     "text": "Incorporar não é abrir a porta, é ficar na soleira com eles. Quem entra de vez esquece de qual lado morava."
+    }
+   ]
+  },
+  {
+   "id": "grimoire.tower",
+   "name": "Diário da Torre",
+   "about": "Gente de fio e de galena que descobriu que os lugares também recebem.",
+   "unlocks": {
+    "line": "living_antenna"
+   },
+   "pages": [
+    {
+     "id": "tower.1",
+     "hand": "1893, telegrafista",
+     "text": "O poste da esquina recebe antes do fio. Encostei o ouvido: havia recado, e não era da Companhia. Era do próprio lugar."
+    },
+    {
+     "id": "tower.2",
+     "hand": "1927, radioamador",
+     "text": "Montei a galena debaixo da figueira. Pega mais longe ali do que no telhado. A árvore não é antena. A árvore tem uma."
+    },
+    {
+     "id": "tower.3",
+     "hand": "1954, guarda-noturno",
+     "text": "Todo lugar muito visitado aprende a escutar. A praça escuta melhor que eu. Passei a perguntar a ela onde anda o que procuro."
+    },
+    {
+     "id": "tower.4",
+     "hand": "1981, eletricista",
+     "text": "Liguei o cobre na raiz por teimosia. O guardião do terreno não se ofendeu. Agora ele me avisa quando um estranho sintoniza."
+    },
+    {
+     "id": "tower.5",
+     "hand": "2003, sem assinatura",
+     "text": "Sem torre, sem conta de luz, sem licença. Três lugares que gostam de mim cobrem o bairro inteiro. Não conte à operadora."
+    }
+   ]
+  },
+  {
+   "id": "grimoire.bottles",
+   "name": "Tombo das Garrafas",
+   "about": "O inventário de uma estante onde chuva, luar e neblina nunca venceram.",
+   "unlocks": {
+    "line": "archivist"
+   },
+   "pages": [
+    {
+     "id": "bottles.1",
+     "hand": "1812, boticário",
+     "text": "Engarrafei o sereno de junho e ele azedou em julho. Engarrafei outro com a data escrita à mão. Esse durou. A data segura."
+    },
+    {
+     "id": "bottles.2",
+     "hand": "1866, viúva do boticário",
+     "text": "Luar não se guarda em vidro claro, foge pelo lado. Vidro escuro, rolha de cera, etiqueta com a fase. Sem etiqueta, é só água."
+    },
+    {
+     "id": "bottles.3",
+     "hand": "1919, bibliotecário",
+     "text": "Prateleira três: chuvas. Prateleira quatro: neblinas. Não misture. Uma neblina ao lado de uma chuva forte perde a coragem."
+    },
+    {
+     "id": "bottles.4",
+     "hand": "1967, arquivista",
+     "text": "O arquivo não é das coisas, é das horas em que foram colhidas. Catalogue a hora e a coisa não tem para onde vencer."
+    },
+    {
+     "id": "bottles.5",
+     "hand": "1998, estagiário",
+     "text": "Digitalizei as fichas. As garrafas das fichas apagadas estragaram na mesma semana. Refiz tudo à mão. Não repita o meu erro."
+    }
+   ]
+  },
+  {
+   "id": "grimoire.salt",
+   "name": "Breviário do Sal",
+   "about": "Rezas curtas para o que adoeceu de Véu, escritas por quem preferia curar a expulsar.",
+   "unlocks": {
+    "line": "exorcist"
+   },
+   "pages": [
+    {
+     "id": "salt.1",
+     "hand": "1756, padre",
+     "text": "Não se expulsa o que adoeceu, cura-se. O bicho torto de Véu não é demônio: é hóspede que pegou friagem na fresta."
+    },
+    {
+     "id": "salt.2",
+     "hand": "1834, benzedeira",
+     "text": "Sal de minguante numa palma, água lustral na outra. Fala-se baixo, o nome dele três vezes. Se ele quiser fugir, deixe a porta aberta."
+    },
+    {
+     "id": "salt.3",
+     "hand": "1902, sacristão",
+     "text": "Corrompido rende mais e obedece menos. Já vi gente boa demorar a curar o seu por gosto da força. O bicho percebe."
+    },
+    {
+     "id": "salt.4",
+     "hand": "1949, enfermeira",
+     "text": "Na rua, sem giz e sem vela, usei só a mão e o costume. Deu certo. O rito é para quem ainda duvida; o bicho só precisa de companhia."
+    },
+    {
+     "id": "salt.5",
+     "hand": "1996, neta da benzedeira",
+     "text": "Depois de limpo ele dorme um dia inteiro. Não acorde. O que ele sonha nessa hora é o que a gente chama de Conhecimento."
+    }
+   ]
+  },
+  {
+   "id": "grimoire.still_water",
+   "name": "Livro da Água Parada",
+   "about": "Cinco tentativas de explicar uma calma que não se força.",
+   "unlocks": {
+    "spell": "still_water"
+   },
+   "pages": [
+    {
+     "id": "still_water.1",
+     "hand": "1789, barqueiro",
+     "text": "O açude fica liso antes da trovoada. Nessa hora nada resiste a nada. Aprendi a pedir essa hora emprestada, e ela cobra."
+    },
+    {
+     "id": "still_water.2",
+     "hand": "1858, lavadeira",
+     "text": "Não é força, é o contrário. Quem empurra o sinal ganha a briga. Quem para junto com ele ganha o sinal inteiro."
+    },
+    {
+     "id": "still_water.3",
+     "hand": "1915, seminarista",
+     "text": "Tentei três vezes seguidas e na terceira vi costura no canto do olho. A calma grande se gasta. Faça outra coisa antes de pedir de novo."
+    },
+    {
+     "id": "still_water.4",
+     "hand": "1973, a lápis, na margem",
+     "text": "Funciona melhor depois de um dia de trabalho comum. A quietude precisa ter de onde vir."
+    },
+    {
+     "id": "still_water.5",
+     "hand": "2011, pescador de represa",
+     "text": "Uma sintonia inteira sem que ele lute. Parece trapaça. Não é: ele também estava cansado de resistir. Só ninguém tinha perguntado."
+    }
+   ]
+  },
+  {
+   "id": "grimoire.rifts",
+   "name": "Roteiro das Fendas",
+   "about": "Quem mediu, vigiou e ninou os rasgos da cidade, um depois do outro.",
+   "unlocks": {
+    "world_rite": "world_rite.calm_rift"
+   },
+   "pages": [
+    {
+     "id": "rifts.1",
+     "hand": "1777, agrimensor",
+     "text": "Medi o rasgo ao meio-dia e outra vez à tarde. Cresceu um palmo. Risquei giz em volta e ele parou de crescer até a noite."
+    },
+    {
+     "id": "rifts.2",
+     "hand": "1851, parteira",
+     "text": "A fenda nova é mansa. A de dois dias engorda. A que treme está para cair, e o que sai dela na queda sai doente."
+    },
+    {
+     "id": "rifts.3",
+     "hand": "1908, coveiro",
+     "text": "Sal na borda, vela a cada passo, giz fechando o círculo. Não se cose o rasgo: canta-se baixo até ele ter sono."
+    },
+    {
+     "id": "rifts.4",
+     "hand": "1964, guarda-linha",
+     "text": "Acalmei a da linha do trem por nove dias seguidos. No décimo faltei. Ela não cresceu por mágoa, cresceu por hábito."
+    },
+    {
+     "id": "rifts.5",
+     "hand": "2016, sem assinatura",
+     "text": "Ninguém sabe quem abriu a primeira. Todos que escreveram aqui antes de mim achavam que sabiam. Risquei os nomes. Fica melhor assim."
+    }
+   ]
+  }
+ ],
+ "reconsecration": {
+  "name": "Rito de Reconsagração",
+  "level": 30,
+  "cooldown_days": 14,
+  "mentor": "Trinta. Existe um rito para desaprender. Você troca de escola e a antiga dorme, não morre. Custa caro e pede duas semanas entre uma vez e outra. Eu nunca disse qual das três prefiro. Você reparou?",
+  "texts": {
+   "confirm": "Trocar {de} por {para}? O que é só de {de} adormece e os talentos ficam guardados. Nova troca só em 14 dias.",
+   "done": "Feito. Você agora é {para}. O Familiar vai mudar aos poucos, nos próximos dias.",
+   "return": "Você voltou a {para}. Os talentos estavam onde você deixou.",
+   "wait": "O rito ainda não assentou. Faltam {tempo} para trocar de novo.",
+   "only_home": "O rito só se faz em casa, com a porta fechada."
+  },
+  "cost": {
+   "item.essence.prismatic": 3,
+   "item.meteorite": 1,
+   "item.comp.veil_weave": 2,
+   "item.ref.consecrated_chalk": 4,
+   "item.moonlight.new": 1
+  }
+ },
+ "works": [
+  {
+   "id": "work.aethyr_seal",
+   "name": "Selo de Aethyr",
+   "about": "Um selo que não prende Eco: prende a atenção de um Aethyr. Diante dele, os sigilos param de mentir.",
+   "steps": [
+    {
+     "id": "ink",
+     "name": "Tinta prismática",
+     "needs": [],
+     "items": [
+      [
+       "item.comp.sigil_ink",
+       3
+      ],
+      [
+       "item.essence.prismatic",
+       1
+      ]
+     ],
+     "station": "sigil"
+    },
+    {
+     "id": "moon",
+     "name": "Luz inteira",
+     "needs": [],
+     "items": [
+      [
+       "item.moonlight.full",
+       2
+      ]
+     ],
+     "condition": "night"
+    },
+    {
+     "id": "key",
+     "name": "Chave do Aethyr",
+     "needs": [
+      "moon"
+     ],
+     "items": [
+      [
+       "any:essence",
+       20
+      ],
+      [
+       "item.core_major",
+       1
+      ]
+     ],
+     "station": "sanctuary"
+    },
+    {
+     "id": "matrix",
+     "name": "Matriz de aerólito",
+     "needs": [],
+     "items": [
+      [
+       "item.ingot.aerolite",
+       4
+      ],
+      [
+       "item.comp.seal_core",
+       2
+      ]
+     ],
+     "station": "sigil"
+    },
+    {
+     "id": "sealing",
+     "name": "Selagem na cicatriz",
+     "needs": [
+      "ink",
+      "key",
+      "matrix"
+     ],
+     "items": [
+      [
+       "item.rift_smoke",
+       1
+      ]
+     ],
+     "condition": "rift_scar"
+    }
+   ],
+   "final": {
+    "item": "item.relic.aethyr_seal",
+    "effects": {
+     "sigil_reveal": 1,
+     "sigil_forgive": 1,
+     "sigil_time": 0.1
+    }
+   }
+  },
+  {
+   "id": "work.shroud",
+   "name": "Mortalha cerzida",
+   "about": "Um pano para vestir entre você e o Véu. Não tira a Exposição do mundo, só escolhe onde ela pousa.",
+   "steps": [
+    {
+     "id": "cloth",
+     "name": "Pano de fundo",
+     "needs": [],
+     "items": [
+      [
+       "item.comp.veil_weave",
+       4
+      ],
+      [
+       "item.comp.ether_filament",
+       2
+      ]
+     ],
+     "station": "bench"
+    },
+    {
+     "id": "dye",
+     "name": "Tintura de lua nova",
+     "needs": [
+      "cloth"
+     ],
+     "items": [
+      [
+       "item.moonlight.new",
+       2
+      ],
+      [
+       "item.comp.hidden_ink",
+       1
+      ]
+     ],
+     "condition": "night"
+    },
+    {
+     "id": "hem",
+     "name": "Barra de ametistas",
+     "needs": [],
+     "items": [
+      [
+       "item.gem.amethyst.cut",
+       3
+      ],
+      [
+       "item.comp.cold_setting",
+       3
+      ]
+     ],
+     "station": "workshop"
+    },
+    {
+     "id": "thread",
+     "name": "Fio de enguia",
+     "needs": [],
+     "items": [
+      [
+       "item.fish.neon_eel",
+       2
+      ],
+      [
+       "item.line.ether",
+       1
+      ]
+     ],
+     "station": "still"
+    },
+    {
+     "id": "blessing",
+     "name": "Bênção pelo avesso",
+     "needs": [
+      "dye",
+      "hem",
+      "thread"
+     ],
+     "items": [
+      [
+       "item.essence.divine",
+       1
+      ],
+      [
+       "item.salt",
+       6
+      ],
+      [
+       "item.wax",
+       4
+      ]
+     ],
+     "station": "sanctuary"
+    }
+   ],
+   "final": {
+    "item": "item.relic.shroud",
+    "effects": {
+     "expo_less_pct": 20,
+     "expo_rest_pct": 25
+    }
+   }
+  },
+  {
+   "id": "work.astrolabe",
+   "name": "Astrolábio de rua",
+   "about": "Um instrumento de céu apontado para o chão. Com ele o Círculo aguenta mais uma Constelação, e o Radar enxerga mais longe.",
+   "steps": [
+    {
+     "id": "disc",
+     "name": "Disco de aerólito",
+     "needs": [],
+     "items": [
+      [
+       "item.ingot.aerolite",
+       6
+      ],
+      [
+       "item.ref.tin_mirror",
+       2
+      ]
+     ],
+     "station": "sigil"
+    },
+    {
+     "id": "net",
+     "name": "Rede de estrelas",
+     "needs": [],
+     "items": [
+      [
+       "item.comp.ether_filament",
+       3
+      ],
+      [
+       "item.prism_shard",
+       3
+      ]
+     ],
+     "condition": "constellation"
+    },
+    {
+     "id": "eye",
+     "name": "Olho de diamante",
+     "needs": [],
+     "items": [
+      [
+       "item.gem.diamond.cut",
+       1
+      ],
+      [
+       "item.comp.sun_lens",
+       2
+      ]
+     ],
+     "station": "workshop"
+    },
+    {
+     "id": "pointer",
+     "name": "Ponteiro de ZAX",
+     "needs": [
+      "disc"
+     ],
+     "items": [
+      [
+       "item.ingot.zax",
+       2
+      ],
+      [
+       "item.essence.fire",
+       3
+      ]
+     ],
+     "station": "sigil"
+    },
+    {
+     "id": "axis",
+     "name": "Eixo de âmbar",
+     "needs": [],
+     "items": [
+      [
+       "item.gem.amber.cut",
+       2
+      ],
+      [
+       "item.ingot.bone",
+       3
+      ]
+     ],
+     "station": "bench"
+    },
+    {
+     "id": "gauging",
+     "name": "Aferição",
+     "needs": [
+      "net",
+      "eye",
+      "pointer",
+      "axis"
+     ],
+     "items": [
+      [
+       "item.meteorite",
+       1
+      ]
+     ],
+     "condition": "night"
+    }
+   ],
+   "final": {
+    "item": "item.relic.astrolabe",
+    "effects": {
+     "constellation_max": 1,
+     "radar_m": 80,
+     "tolerance": 0.03
+    }
+   }
+  }
+ ],
+ "world_rituals": [
+  {
+   "id": "ritual.world.summon",
+   "name": "Chamado de espécie",
+   "about": "Um círculo de giz com velas nos cantos. A Essência gasta decide o tipo; quem vem é uma espécie dele que você já registrou.",
+   "materials": [
+    [
+     "item.ref.consecrated_chalk",
+     3
+    ],
+    [
+     "item.wax",
+     2
+    ],
+    [
+     "any:essence",
+     5
+    ]
+   ],
+   "duration_min": 30,
+   "radius_m": 60,
+   "line": "O giz esquentou sob a mão. {especie} já sabe o caminho até aqui."
+  },
+  {
+   "id": "ritual.world.banish",
+   "name": "Banimento",
+   "about": "Sal em linha fechada e lacre nos quatro lados. As Corrompidas que um colapso deixou não cruzam, e as de dentro vão embora.",
+   "materials": [
+    [
+     "item.salt",
+     6
+    ],
+    [
+     "item.wax",
+     2
+    ],
+    [
+     "item.comp.white_wax",
+     1
+    ]
+   ],
+   "duration_min": 60,
+   "radius_m": 120,
+   "line": "O sal escureceu de uma vez. As Corrompidas largaram a rua."
+  },
+  {
+   "id": "ritual.world.invert",
+   "name": "Avesso do dia",
+   "about": "Uma lente de sol e um frasco de lua nova, frente a frente. Dentro do círculo, o dia vira noite e a noite vira dia.",
+   "materials": [
+    [
+     "item.comp.sun_lens",
+     1
+    ],
+    [
+     "item.moonlight.new",
+     1
+    ],
+    [
+     "item.ref.consecrated_chalk",
+     4
+    ],
+    [
+     "item.wax",
+     3
+    ]
+   ],
+   "duration_min": 20,
+   "radius_m": 40,
+   "line": "A luz virou do avesso dentro do círculo. Do lado de fora, a hora continua a mesma."
+  },
+  {
+   "id": "ritual.world.calm",
+   "name": "Acalanto de Fenda",
+   "about": "Sal, água lustral e velas na borda de uma Fenda. Enquanto durar, ela não cresce nem passa de estado.",
+   "materials": [
+    [
+     "item.salt",
+     8
+    ],
+    [
+     "item.ref.lustral_water",
+     2
+    ],
+    [
+     "item.comp.waning_salt",
+     1
+    ],
+    [
+     "item.wax",
+     3
+    ]
+   ],
+   "duration_min": 1440,
+   "radius_m": 80,
+   "line": "A Fenda parou de respirar fundo. Por um dia, ela fica do tamanho que está."
+  }
+ ],
+ "merchant": {
+  "arrive": [
+   "Tenho o que falta no seu mundo. Custa o que sobra nele.",
+   "Não aceito moeda. Moeda é promessa, e eu já carrego promessa demais.",
+   "Fico até a lanterna baixar. Escolha depressa, que esta rua não é minha."
+  ],
+  "leave": [
+   "Você saiu perdendo. É assim que se sabe que foi troca, e não presente.",
+   "Volto quando o Véu abrir de novo para estes lados. Eu não sei o dia; ele sabe.",
+   "Leve. O peso agora é seu, e a pressa também."
+  ],
+  "offers": [
+   {
+    "give": [
+     "item.herbs",
+     10
+    ],
+    "get": [
+     "item.sap",
+     2
+    ],
+    "biome": "green",
+    "level": 3
+   },
+   {
+    "give": [
+     "item.pure_water",
+     12
+    ],
+    "get": [
+     "item.ref.lustral_water",
+     2
+    ],
+    "biome": "urban",
+    "level": 4
+   },
+   {
+    "give": [
+     "item.glass_shard",
+     10
+    ],
+    "get": [
+     "item.vessel.dark",
+     1
+    ],
+    "level": 4
+   },
+   {
+    "give": [
+     "item.herbs",
+     14
+    ],
+    "get": [
+     "item.ref.braided_fiber",
+     2
+    ],
+    "biome": "residential",
+    "level": 5
+   },
+   {
+    "give": [
+     "item.ectoplasm",
+     12
+    ],
+    "get": [
+     "page:any",
+     1
+    ],
+    "level": 6
+   },
+   {
+    "give": [
+     "item.bone",
+     12
+    ],
+    "get": [
+     "other_ore:2",
+     2
+    ],
+    "level": 6
+   },
+   {
+    "give": [
+     "item.fish.tetra",
+     6
+    ],
+    "get": [
+     "item.bait.fly",
+     3
+    ],
+    "biome": "water",
+    "level": 8
+   },
+   {
+    "give": [
+     "item.ref.cold_iron",
+     8
+    ],
+    "get": [
+     "other_ore:3",
+     2
+    ],
+    "level": 11
+   },
+   {
+    "give": [
+     "item.comp.sigil_ink",
+     4
+    ],
+    "get": [
+     "page:any",
+     1
+    ],
+    "level": 12
+   },
+   {
+    "give": [
+     "item.ref.tin_mirror",
+     10
+    ],
+    "get": [
+     "item.gadget.whisper.mundane",
+     1
+    ],
+    "biome": "lit",
+    "level": 12
+   },
+   {
+    "give": [
+     "item.comp.cold_setting",
+     3
+    ],
+    "get": [
+     "item.gem.amethyst.raw",
+     1
+    ],
+    "biome": "sacred",
+    "level": 14
+   },
+   {
+    "give": [
+     "item.ref.essence_salt",
+     8
+    ],
+    "get": [
+     "other_ore:4",
+     2
+    ],
+    "level": 18
+   },
+   {
+    "give": [
+     "item.comp.white_wax",
+     5
+    ],
+    "get": [
+     "item.altar.dark",
+     1
+    ],
+    "level": 20
+   },
+   {
+    "give": [
+     "item.comp.cold_setting",
+     4
+    ],
+    "get": [
+     "other_ore:5",
+     2
+    ],
+    "level": 25
+   }
+  ],
+  "level": 3,
+  "touch_m": 40,
+  "offers_n": 3,
+  "trades_max": 3
+ },
+ "fishing": {
+  "fish": {
+   "item.fish.tetra": {
+    "where": "water",
+    "weight": 1,
+    "rarity": 1,
+    "pull": "steady",
+    "level": 8
+   },
+   "item.fish.tilapia": {
+    "where": "water",
+    "weight": 3,
+    "rarity": 1,
+    "pull": "steady",
+    "level": 8
+   },
+   "item.fish.pleco": {
+    "where": "water",
+    "weight": 4,
+    "rarity": 2,
+    "pull": "heavy",
+    "level": 12
+   },
+   "item.fish.wolf": {
+    "where": "water",
+    "weight": 6,
+    "rarity": 3,
+    "pull": "runs",
+    "level": 16
+   },
+   "item.fish.carp": {
+    "where": "water",
+    "weight": 8,
+    "rarity": 5,
+    "pull": "heavy",
+    "level": 24
+   },
+   "item.fish.static": {
+    "where": "veil",
+    "weight": 1,
+    "rarity": 1,
+    "pull": "erratic",
+    "level": 8
+   },
+   "item.fish.shade_sardine": {
+    "where": "veil",
+    "weight": 2,
+    "rarity": 1,
+    "pull": "steady",
+    "level": 10
+   },
+   "item.fish.lamp": {
+    "where": "veil",
+    "weight": 3,
+    "rarity": 2,
+    "pull": "steady",
+    "level": 12
+   },
+   "item.fish.wire_catfish": {
+    "where": "veil",
+    "weight": 4,
+    "rarity": 2,
+    "pull": "runs",
+    "level": 14
+   },
+   "item.fish.neon_eel": {
+    "where": "veil",
+    "weight": 5,
+    "rarity": 3,
+    "pull": "erratic",
+    "level": 18
+   },
+   "item.fish.ecto_puffer": {
+    "where": "veil",
+    "weight": 6,
+    "rarity": 3,
+    "pull": "heavy",
+    "level": 20
+   },
+   "item.fish.key": {
+    "where": "veil",
+    "weight": 7,
+    "rarity": 4,
+    "pull": "runs",
+    "level": 26
+   },
+   "item.fish.asphalt_ray": {
+    "where": "veil",
+    "weight": 9,
+    "rarity": 4,
+    "pull": "heavy",
+    "level": 28
+   },
+   "item.fish.coelacanth": {
+    "where": "veil",
+    "weight": 10,
+    "rarity": 5,
+    "pull": "runs",
+    "level": 32
+   }
+  },
+  "rods": {
+   "item.rod.reed": {
+    "max_weight": 3,
+    "level": 8
+   },
+   "item.rod.cold": {
+    "max_weight": 6,
+    "level": 14
+   },
+   "item.rod.deep": {
+    "max_weight": 10,
+    "level": 20
+   }
+  },
+  "baits": {
+   "item.bait.dough": {
+    "where": "water",
+    "rarity_shift": 0
+   },
+   "item.bait.glow": {
+    "where": "veil",
+    "rarity_shift": 0
+   },
+   "item.bait.fly": {
+    "where": "any",
+    "rarity_shift": 1
+   },
+   "item.bait.call": {
+    "where": "any",
+    "miniboss": true
+   }
+  },
+  "tackle": {
+   "item.line.ether": {
+    "fish_pull": 0.15
+   },
+   "item.float.bell": {
+    "warn_s": 2
+   }
+  },
+  "bycatch": {
+   "water": [
+    "item.pure_water",
+    "item.glass_shard",
+    "item.gem.sapphire.raw"
+   ],
+   "veil": [
+    "item.ectoplasm",
+    "ore:4",
+    "item.gem.amethyst.raw"
+   ]
+  },
+  "texts": {
+   "fish.bite": [
+    "Mordeu. A linha desceu um palmo sozinha.",
+    "Algo pegou a isca e não soltou.",
+    "A boia sumiu sem fazer onda.",
+    "Um tranco curto. Tem alguém do outro lado.",
+    "A vara pesou na sua mão, de repente.",
+    "A linha esticou para o lado errado. Isso é do Véu."
+   ],
+   "fish.pull": [
+    "Ele corre. Solte um pouco, antes que a linha cante.",
+    "Cansou. Agora puxe.",
+    "A linha está no limite. Alivie.",
+    "Está subindo. Mantenha assim.",
+    "Afundou de novo e levou linha junto.",
+    "Falta pouco. Já dá para ver a sombra dele."
+   ],
+   "fish.snap": [
+    "A linha partiu. O que era seu por um instante voltou a ser dele.",
+    "Um estalo, e a vara ficou leve demais.",
+    "Arrebentou no nó. A isca foi junto.",
+    "Você segurou um segundo a mais do que a linha aguentava.",
+    "Partiu. Lá embaixo, alguma coisa ainda carrega o seu anzol.",
+    "A tensão passou do ponto. Sobrou meio fio na ponteira."
+   ],
+   "fish.nothing": [
+    "Nada. A isca voltou do jeito que desceu.",
+    "A linha ficou parada o tempo todo. Hoje, aqui, não mora ninguém.",
+    "Algo beliscou e desistiu.",
+    "Só água. Tente outra isca ou outra hora.",
+    "O Véu aqui é fundo demais para esta vara.",
+    "Levaram a isca sem mexer a boia."
+   ]
+  },
+  "request": {
+   "user": "low_tide",
+   "posts": [
+    "hoje preciso de {peixe}. não perguntem para quê. pago com {premio}.",
+    "alguém tirou {peixe} esta semana? troco por {premio}, sem conversa. tem que ser de hoje.",
+    "sonhei com {peixe} de novo. quem me trouxer leva {premio} e a minha gratidão, que vale menos.",
+    "lista de hoje: {peixe}. uma unidade, inteira, sem marca de anzol na boca. deixei {premio} separado.",
+    "dizem que {peixe} só morde para quem não está querendo. então não queiram, pesquem, e venham buscar {premio}."
+   ]
+  },
+  "level": 8,
+  "xp": 12,
+  "bycatch_pct": 18
+ },
+ "trades": {
+  "fishing": {
+   "name": "Pesca",
+   "titles": [
+    "Molha-linha",
+    "Pescador de balde",
+    "Pescador de margem",
+    "Iscador",
+    "Linheiro",
+    "Pescador de bueiro",
+    "Tarrafeiro",
+    "Prumeiro",
+    "Pescador do Véu",
+    "Mestre de fundo"
+   ],
+   "choice_5": [
+    {
+     "id": "trade.fishing.light_hand",
+     "name": "Mão leve",
+     "desc": "A tensão sobe mais devagar quando você segura.",
+     "effects": {
+      "fish_pull": 0.15
+     }
+    },
+    {
+     "id": "trade.fishing.baiter",
+     "name": "Ceveiro",
+     "desc": "Uma em cada quatro mordidas não gasta a isca.",
+     "effects": {
+      "bait_save_pct": 25
+     }
+    }
+   ],
+   "choice_10": [
+    {
+     "id": "trade.fishing.deep",
+     "name": "Pescador de fundo",
+     "desc": "Mais chance de o peixe subir uma estrela acima.",
+     "effects": {
+      "quality_pct": 15
+     }
+    },
+    {
+     "id": "trade.fishing.caller",
+     "name": "Chamador",
+     "desc": "O que a Isca de chamado traz cede com uma ação a menos.",
+     "effects": {
+      "elite_charge": 1
+     }
+    }
+   ]
+  },
+  "digging": {
+   "name": "Escavação",
+   "titles": [
+    "Cisca-chão",
+    "Cavador",
+    "Furador de calçada",
+    "Tatu de rua",
+    "Garimpeiro",
+    "Poceiro",
+    "Mineiro de galeria",
+    "Lavrador de pedra",
+    "Sondador de fundo",
+    "Mestre de lavra"
+   ],
+   "choice_5": [
+    {
+     "id": "trade.digging.shorer",
+     "name": "Escorador",
+     "desc": "A parede aguenta mais golpes antes de ceder.",
+     "effects": {
+      "dig_firmness": 0.2
+     }
+    },
+    {
+     "id": "trade.digging.panner",
+     "name": "Faiscador",
+     "desc": "Mais chance de minério e gema saírem uma estrela acima.",
+     "effects": {
+      "quality_pct": 10
+     }
+    }
+   ],
+   "choice_10": [
+    {
+     "id": "trade.digging.veiner",
+     "name": "Veeiro",
+     "desc": "O detector sente o ponto de mais longe.",
+     "effects": {
+      "detector_m": 60
+     }
+    },
+    {
+     "id": "trade.digging.bonekeeper",
+     "name": "Paleontólogo de calçada",
+     "desc": "Uma em cada quatro lascas de fóssil vem em dobro.",
+     "effects": {
+      "fossil_pct": 25
+     }
+    }
+   ]
+  }
+ },
+ "trade_curve": 60,
+ "gems": [
+  {
+   "id": "item.gem.ruby.cut",
+   "effects": {
+    "tune_fire": 0.04
+   },
+   "text": "Engastado, o Fogo cede um pouco mais fácil no dial."
+  },
+  {
+   "id": "item.gem.sapphire.cut",
+   "effects": {
+    "tune_water": 0.04
+   },
+   "text": "Engastada, a Água para de escorrer da sua mão."
+  },
+  {
+   "id": "item.gem.emerald.cut",
+   "effects": {
+    "tune_plant": 0.04
+   },
+   "text": "Engastada, a Planta deixa você chegar mais perto."
+  },
+  {
+   "id": "item.gem.topaz.cut",
+   "effects": {
+    "tune_electric": 0.04
+   },
+   "text": "Engastado, o Elétrico salta menos entre um pico e outro."
+  },
+  {
+   "id": "item.gem.onyx.cut",
+   "effects": {
+    "tune_shadow": 0.04
+   },
+   "text": "Engastado, a Sombra demora a notar que foi achada."
+  },
+  {
+   "id": "item.gem.diamond.cut",
+   "effects": {
+    "tune_light": 0.04
+   },
+   "text": "Engastado, a Luz não ofusca tanto na hora de fechar."
+  },
+  {
+   "id": "item.gem.amethyst.cut",
+   "effects": {
+    "tune_spectral": 0.04,
+    "expo_less_pct": 10
+   },
+   "text": "Engastada, parte da Exposição fica na pedra e não em você."
+  },
+  {
+   "id": "item.gem.amber.cut",
+   "effects": {
+    "tune_earth": 0.04,
+    "dig_firmness": 0.1
+   },
+   "text": "Engastado, a parede da escavação aguenta alguns golpes a mais."
+  }
+ ],
+ "visitors": {
+  "visitor.cart": {
+   "level": 3,
+   "speed_mps": 1.6,
+   "run_m": 450,
+   "touch_m": 30,
+   "name": "Carroça de Essência",
+   "dust": [
+    3,
+    6
+   ],
+   "texts": {
+    "got": "A Carroça passou rente e deixou {n}× {item}.",
+    "far": "A Carroça de Essência passa ao largo. Espere ela chegar mais perto.",
+    "done": "Esta Carroça já deixou o que tinha."
+   }
+  },
+  "visitor.hearse": {
+   "level": 10,
+   "speed_mps": 2.2,
+   "run_m": 500,
+   "night": true,
+   "ecos": 5,
+   "touch_m": 30,
+   "name": "Carro funerário",
+   "texts": {
+    "look": "Ninguém ao volante. Quem vem atrás dele vem devagar, e fica por onde ele passou."
+   }
+  },
+  "visitor.fugitive": {
+   "level": 12,
+   "speed_mps": 5,
+   "run_m": 700,
+   "touch_m": 18,
+   "name": "Carro fugitivo",
+   "texts": {
+    "stop": "O carro freou em cima de você e algo pulou do porta-malas: {nome}.",
+    "far": "Ele não para para quem corre atrás. Escolha um cruzamento da rota e chegue antes.",
+    "done": "O porta-malas já está vazio."
+   }
+  }
+ }
+}

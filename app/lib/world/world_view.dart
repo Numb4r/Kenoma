@@ -119,6 +119,10 @@ class WorldView {
   /// 1.0: metros a mais na coleta (quem anda ao lado, a Canção do Vento).
   double Function() extraPickupM = _noPickup;
 
+  /// 1.0: unidades a mais de uma Fagulha coletada (os traços da build).
+  int Function(WorldSpawn spark) sparkExtra = _noExtra;
+  static int _noExtra(WorldSpawn s) => 0;
+
   /// 1.0: o que o equipamento e as obras fazem com o Radar e os Ocultos agora.
   RadarAids Function(int tUtc) aids = _noAids;
 
@@ -434,16 +438,11 @@ class WorldView {
         visible.add(s);
         continue;
       }
-      if (!_pick(s.entryId, s.quantity, tUtc)) {
+      if (!_takeSpark(s, tUtc)) {
         visible.add(s);
         continue;
       }
-      state.markDone(s.uid, tUtc);
-      _gainXp(state.balance.spark, tUtc);
-      _record('spark', s.entryId.replaceFirst('item.dust.', ''), s.quantity);
       collected.add(s);
-      onCollected?.call(s);
-      onMessage?.call('+${countText(s.quantity, itemName(s.entryId), plural: itemPlural?.call(s.entryId))}${sandbox() ? ' (debug, fora da Bolsa)' : ''}', NoticeKind.collect);
     }
     _inAura
       ..clear()
@@ -451,6 +450,25 @@ class WorldView {
     spawns = visible;
     allEcos = [for (final s in allEcos) if (!state.isDone(s.uid)) s]; // o que fugiu ou foi pego neste quadro sai
     return collected;
+  }
+
+  /// Pega a Fagulha [s]. `false` se a bolsa está cheia.
+  bool _takeSpark(WorldSpawn s, int tUtc) {
+    final n = s.quantity + sparkExtra(s);
+    if (!_pick(s.entryId, n, tUtc)) return false;
+    state.markDone(s.uid, tUtc);
+    _gainXp(state.balance.spark, tUtc);
+    _record('spark', s.entryId.replaceFirst('item.dust.', ''), n);
+    onCollected?.call(s);
+    onMessage?.call('+${countText(n, itemName(s.entryId), plural: itemPlural?.call(s.entryId))}${sandbox() ? ' (debug, fora da Bolsa)' : ''}', NoticeKind.collect);
+    return true;
+  }
+
+  /// 1.0 (Assobio de Fagulha): as Fagulhas à vista a até [radiusM] vêm todas. Devolve quantas.
+  int collectSparks(double radiusM, int tUtc) {
+    final got = {for (final s in spawns) if (s.isSpark && distanceM(s) <= radiusM && _takeSpark(s, tUtc)) s.uid};
+    spawns = [for (final s in spawns) if (!got.contains(s.uid)) s];
+    return got.length;
   }
 
   /// As distorções vencidas saem; as que o jogador alcançou viram Eco no mapa (o Oculto fica revelado por

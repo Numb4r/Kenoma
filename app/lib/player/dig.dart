@@ -10,6 +10,8 @@ import '../core/fnv.dart';
 import '../core/pcg32.dart';
 import '../data/field_data.dart';
 import '../data/game_data.dart' show Recipe;
+import '../crafting/quality.dart';
+import '../veil/build.dart' show lucky;
 import '../world/world_points.dart';
 import 'field_actions.dart' show kAncientVariant;
 import 'game_state.dart';
@@ -36,11 +38,11 @@ bool oreExists(int seed, DigBalance b, Recipe r) {
   return true;
 }
 
-/// O degrau da melhor ferramenta de cavar do jogador (1 a 3), ou 0 sem nenhuma.
+/// O degrau da melhor ferramenta de cavar do jogador (1 a 7), ou 0 sem nenhuma.
 int pickTier(GameState s, DigBalance b) => b.tiers.reversed.where((t) => t.tools.any((i) => s.count(i) > 0)).firstOrNull?.n ?? 0;
 
 /// A faixa que o jogador alcança: a maior do nível dele cuja faixa anterior já deu uma ferramenta.
-OreTier reachableTier(GameState s, DigBalance b) => b.tiers.lastWhere((t) => s.playerLevel >= t.level && pickTier(s, b) >= t.n - 1, orElse: () => b.tiers.first);
+OreTier reachableTier(GameState s, DigBalance b) => b.tiers.lastWhere((t) => t.dug && s.playerLevel >= t.level && pickTier(s, b) >= t.n - 1, orElse: () => b.tiers.first);
 
 class DigFind {
   DigFind({required this.item, required this.col, required this.row});
@@ -58,7 +60,7 @@ class DigWall {
   DigWall._(this._b, this._h, this.power, this.depth, this.hard, this.finds, this.firmness);
 
   /// A parede do ponto [p] para quem alcança a faixa [tier] com uma picareta de degrau [power].
-  factory DigWall.of(WorldPoint p, DigBalance b, {required int seed, required String? biome, required OreTier tier, required int power}) {
+  factory DigWall.of(WorldPoint p, DigBalance b, {required int seed, required String? biome, required OreTier tier, required int power, double firmer = 0}) {
     final rng = Pcg32(fnv1a64([p.uid, salt('wall')]), saltKenoma);
     int roll(int n) => (rng.nextFloat() * n).floor().clamp(0, n - 1);
     final n = b.cols * b.rows;
@@ -79,7 +81,7 @@ class DigWall {
       final id = switch (item) { 'ore' => oreOf(seed, tier), 'fossil' => fossilChip(kFossils[roll(kFossils.length)]), _ => item };
       finds.add(DigFind(item: id, col: c % b.cols, row: c ~/ b.cols));
     }
-    return DigWall._(b, p.uid, power, depth, hard, finds, b.firmness);
+    return DigWall._(b, p.uid, power, depth, hard, finds, (b.firmness * (1 + firmer)).round());
   }
 
   final DigBalance _b;
@@ -145,11 +147,13 @@ class DigWall {
 }
 
 /// Fecha a escavação do ponto [p]: o que se achou entra na Bolsa e o ponto some para este jogador.
-Map<String, int> finishDig(GameState s, WorldPoint p, DigWall w, int now) {
+/// [fx]: os efeitos da build e do ofício (`quality_pct`, `fossil_pct`).
+Map<String, int> finishDig(GameState s, WorldPoint p, DigWall w, int now, {Map<String, double> fx = const {}}) {
   if (s.isDone(p.uid)) return const {};
   final loot = w.loot();
-  for (final e in loot.entries) {
-    s.add(e.key, e.value);
+  for (final (i, e) in [...loot.entries].indexed) {
+    if (e.key.endsWith('.chip') && lucky(fx['fossil_pct'], [p.uid, i])) loot[e.key] = e.value * 2;
+    s.add(e.key, loot[e.key]!, q: lucky(fx['quality_pct'], [p.uid, i, 1]) ? Quality.good : Quality.common);
   }
   s.markDone(p.uid, now);
   s.recordEvent('dig', '', 1);

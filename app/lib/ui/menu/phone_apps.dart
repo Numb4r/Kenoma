@@ -19,6 +19,11 @@ abstract final class PhoneAppId {
   static const instrument = 'instrument';
   static const dig = 'dig';
   static const expeditions = 'expeditions';
+  static const build = 'build';
+  static const grimoire = 'grimoire';
+  static const fishing = 'fishing';
+  static const veil = 'veil';
+  static const school = 'school';
   static const loadout = 'loadout';
   static const chat = 'chat';
   static const forum = 'forum';
@@ -42,6 +47,11 @@ const Map<String, String> phoneAppLabels = {
   PhoneAppId.instrument: 'Ocarina',
   PhoneAppId.dig: 'Subsolo',
   PhoneAppId.expeditions: 'Expedições',
+  PhoneAppId.build: 'Linhas',
+  PhoneAppId.grimoire: 'Grimórios',
+  PhoneAppId.fishing: 'Pescaria',
+  PhoneAppId.veil: 'Fendas',
+  PhoneAppId.school: 'Ateliê',
   PhoneAppId.loadout: 'Loadout',
   PhoneAppId.chat: 'Chat',
   PhoneAppId.forum: 'Fórum',
