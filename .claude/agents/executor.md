@@ -26,8 +26,8 @@ hooks:
             case "$f" in
               *..*) echo "caminho com '..' recusado: $f" >&2; exit 2 ;;
               */app/assets/data/epochs.json) echo "epochs.json muda o mundo: só a thread principal edita" >&2; exit 2 ;;
-              */docs/textos-*.md|*/docs/art/*|*/app/lib/ui/sprites/*|*/tools/art/*|*/app/assets/data/*|*/workbench/catalog/catalog.json) exit 0 ;;
-              *) echo "executor só edita docs/textos-*.md, docs/art/, app/lib/ui/sprites/, tools/art/, app/assets/data/ (menos epochs.json) e workbench/catalog/catalog.json (pedido: $f)" >&2; exit 2 ;;
+              */docs/textos-*.md|*/docs/art/*|*/app/lib/ui/sprites/*|*/tools/art/*|*/tools/audio/*|*/app/assets/audio/*|*/app/assets/data/*|*/workbench/catalog/catalog.json) exit 0 ;;
+              *) echo "executor só edita docs/textos-*.md, docs/art/, app/lib/ui/sprites/, tools/art/, tools/audio/, app/assets/audio/, app/assets/data/ (menos epochs.json) e workbench/catalog/catalog.json (pedido: $f)" >&2; exit 2 ;;
             esac
     - matcher: "Bash"
       hooks:

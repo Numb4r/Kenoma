@@ -2,6 +2,11 @@
 
 **Kenoma: Veilbreakers** (repo `kenoma`): RPG mobile de exploração por GPS em pixel art 2D. A cidade real vira fantasia urbana; o Conjurador coleta materiais do ambiente, fabrica selos e captura criaturas sintonizando o sinal num dial. Não existe batalha (`docs/plano-b-batalha.md` só se pedido).
 
+## Execução do lançamento (temporária, sai no M10)
+- Pedido: `docs/prompt-lancamento.md`. Estado, tabela e "Próximo passo": `docs/lancamento.md` (ler primeiro, sempre). Decisões: `docs/decisoes-lancamento.md`.
+- Branch `lancamento`; commit por passo com analyze limpo e a suíte principal com saída 0; push só dela, no fim de cada versão, com a de perf passando também.
+- Vários marcos em sequência, sem pergunta. Seguem proibidos: push na `main`, publicar, ler `~/.kenoma-signing/`, tocar no celular.
+
 ## Referências
 - `docs/GDD.md` é o norte, não o escopo. `docs/marcos.md` é o roadmap: um marco por vez. `docs/fase0-spec.md` é o escopo e a spec de hash, PRNG e células (seção 3). Algo do GDD fora da spec e dos marcos: pergunte antes.
 - Clima `docs/clima-auditoria.md`, chave e feed `docs/assinatura.md`, pacotes de região e SHAs `pipeline/README.md`, arte `docs/referencias-de-arte.md`, issues `docs/agents/`.
