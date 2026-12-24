@@ -6,7 +6,7 @@ import '../player/game_state.dart' show kVisitedCellsKey, saveSchemaVersion;
 
 typedef _Step = Map<String, dynamic> Function(Map<String, dynamic>);
 
-final Map<int, _Step> _steps = {1: _v1ToV2, 2: _v2ToV3, 3: _v3ToV4, 4: _v4ToV5, 5: _v5ToV6, 6: _v6ToV7, 7: _v7ToV8, 8: _v8ToV9, 9: _v9ToV10, 10: _v10ToV11, 11: _v11ToV12, 12: _v12ToV13, 13: _v13ToV14, 14: _v14ToV15, 15: _v15ToV16, 16: _v16ToV17, 17: _v17ToV18, 18: _v18ToV19, 19: _v19ToV20};
+final Map<int, _Step> _steps = {1: _v1ToV2, 2: _v2ToV3, 3: _v3ToV4, 4: _v4ToV5, 5: _v5ToV6, 6: _v6ToV7, 7: _v7ToV8, 8: _v8ToV9, 9: _v9ToV10, 10: _v10ToV11, 11: _v11ToV12, 12: _v12ToV13, 13: _v13ToV14, 14: _v14ToV15, 15: _v15ToV16, 16: _v16ToV17, 17: _v17ToV18, 18: _v18ToV19, 19: _v19ToV20, 20: _v20ToV21};
 
 /// Leva [json] ao schema atual. Um save de versão futura passa sem mudar.
 Map<String, dynamic> migrateSave(Map<String, dynamic> json) {
@@ -244,3 +244,6 @@ Map<String, dynamic> _v18ToV19(Map<String, dynamic> j) => {...j};
 
 /// 1.0 (M6): o fim de jogo (`veil`, e `veil_at` só no aparelho). Um save antigo abre com tudo vazio.
 Map<String, dynamic> _v19ToV20(Map<String, dynamic> j) => {...j};
+
+/// v20 não tinha o desafio da semana (1.0, `story.weekly`): ele entra vazio e o primeiro sai na abertura.
+Map<String, dynamic> _v20ToV21(Map<String, dynamic> j) => {...j};

@@ -65,10 +65,29 @@ class ChatState {
     final next = script.tutorial[mentorDelivered(script)];
     waitS += dt;
     final req = next.requires;
-    if (waitS < next.afterS || (req != null && eventCount(req.event) < req.min)) return null;
+    if (waitS < next.afterS || (req != null && !req.met(eventCount))) return null;
     delivered.add(ChatEntry(id: next.id, utc: nowUtc));
     waitS = 0;
     return next;
+  }
+
+  /// Segundos entre duas mensagens dos atos: quem chega de um save adiantado lê a história em fila, não de uma vez.
+  static const double actGapS = 45;
+  double _actWaitS = actGapS;
+
+  /// Avança [dt] segundos e entrega no máximo uma mensagem dos atos (`MentorScript.acts`). O tutorial vem antes.
+  MentorMessage? tickActs(double dt, int nowUtc, MentorScript script, int Function(String event) eventCount) {
+    _actWaitS += dt;
+    if (_actWaitS < actGapS || script.acts.isEmpty) return null;
+    final seen = {for (final e in delivered) e.id};
+    for (final m in script.acts) {
+      final req = m.requires;
+      if (seen.contains(m.id) || (req != null && !req.met(eventCount))) continue;
+      delivered.add(ChatEntry(id: m.id, utc: nowUtc));
+      _actWaitS = 0;
+      return m;
+    }
+    return null;
   }
 
   /// As falas do Familiar cujo acontecimento já houve e que ainda não saíram. Saem na hora, todas de uma vez, e só uma
@@ -84,7 +103,7 @@ class ChatState {
     final out = <MentorMessage>[];
     for (final m in list) {
       final req = m.requires;
-      if (delivered.any((e) => e.id == m.id) || (req != null && eventCount(req.event) < req.min)) continue;
+      if (delivered.any((e) => e.id == m.id) || (req != null && !req.met(eventCount))) continue;
       delivered.add(ChatEntry(id: m.id, utc: nowUtc));
       out.add(m);
     }

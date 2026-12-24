@@ -20,6 +20,10 @@ void main() {
   Map<String, dynamic> richSave() {
     final s = GameState(groupCode: kTestGroup, balance: data.progress)..levelOverride = 40;
     s.conjurer.school = School.technomancer;
+    // A história inteira no Chat, com a escolha final em aberto (o Chat mostra os dois botões).
+    for (final m in data.mentor.acts.where((m) => !(m.requires?.event.startsWith('choice_') ?? false) && m.requires?.event != 'mask_given')) {
+      s.deliverMessage(m.id, kTestUtc);
+    }
     for (final i in data.craft.items.keys) {
       s.add(i, 12);
     }
@@ -40,7 +44,7 @@ void main() {
     'bag': [('ficha do item', 'bag-cell-')],
     'bench': [('receita', 'recipe-'), ('destilar', 'bench-distill'), ('experimentar', 'bench-experiment')],
     'circle': [('coleção', 'circle-open-collection')],
-    'bestiary': [('espécie', 'form-soot.eco')],
+    'bestiary': [('espécie', 'form-soot.eco'), ('Atlas', 'seg-2'), ('verbete de lugar', 'atlas-rift')],
     'settings': [('créditos', 'credits'), ('recomeçar', 'fresh-start')],
     'grimoire': [('livro', 'book-')],
   };
@@ -90,6 +94,7 @@ void main() {
           await env.settle(12);
           audit.check(tester, name);
           await audit.toEnd(tester, name);
+          if (name == 'Atlas') continue; // é uma aba: fica nela para abrir o verbete
           tester.state<NavigatorState>(find.byType(Navigator).first).pop();
           await env.settle(12);
         }

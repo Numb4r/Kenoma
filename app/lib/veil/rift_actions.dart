@@ -210,6 +210,7 @@ Map<String, int> resolveRoom(GameState s, GameData data, int now, {required bool
   final loot = roomLoot(r, data);
   if (r.room.kind == RoomKind.guardian) {
     if (runSovereign(s, r, d, now) case final sv?) {
+      if (!s.veil.sovereigns.containsKey(sv.id)) s.recordEvent('sovereign_first', sv.id, 1); // a história conta cada um uma vez
       s.veil.sovereigns[sv.id] = now;
       loot[kDivineEssence] = 1;
       s.gainXp(d.integer('', 'sovereign_xp', 1200), now);

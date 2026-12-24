@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../sound.dart';
 import '../tema.dart';
 
 class FusionAnimation extends StatefulWidget {
@@ -37,6 +38,12 @@ class _FusionAnimationState extends State<FusionAnimation> with SingleTickerProv
     if (_done) return;
     _done = true;
     widget.onDone();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    playFx(Fx.fusao);
   }
 
   @override

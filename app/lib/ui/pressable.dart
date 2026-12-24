@@ -4,6 +4,8 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import 'sound.dart';
+
 const Duration pressDuration = Duration(milliseconds: 80);
 const double pressDepth = 2;
 
@@ -28,13 +30,18 @@ class _PressableState extends State<Pressable> {
     if (_down != v && mounted) setState(() => _down = v);
   }
 
+  void _tap() {
+    playFx(Fx.toque);
+    widget.onTap!();
+  }
+
   @override
   Widget build(BuildContext context) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => _set(widget.onTap != null),
         onTapUp: (_) => _set(false),
         onTapCancel: () => _set(false),
-        onTap: widget.onTap,
+        onTap: widget.onTap == null ? null : _tap,
         onDoubleTap: widget.onDoubleTap,
         child: AnimatedContainer(
           duration: pressDuration,

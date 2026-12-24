@@ -54,6 +54,9 @@ flutter:
     - assets/art/creatures/
     - assets/art/creatures/atlas/
     - assets/audio/instrumento/
+    - assets/audio/fx/
+    - assets/audio/amb/
+    - assets/audio/mus/
     - assets/lab/
     # Só do dono (0.31.0): o laboratório de som do debug. Sai com o menu de debug da build dos amigos (docs/distribuicao.md, 5).
     # É um link para docs/audio (só as pastas dos instrumentos; docs/audio/referencia fica fora do git e do APK).

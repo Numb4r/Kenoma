@@ -16,6 +16,7 @@ import '../../veil/build.dart' show castSpell, chargeElite, readySpells;
 import '../../veil/pressure.dart' show ritualPresses;
 import '../../veil/veil_driver.dart';
 import '../menu/phone_shell.dart';
+import '../sound.dart';
 import '../veil/sigil_screen.dart';
 import '../sprites/sprite_image.dart';
 import '../menu/screen_frame.dart' show SpeciesImage;
@@ -40,7 +41,7 @@ Future<RitualStatus?> runRitual(
   bool shiny = false,
   VeilDriver? veil,
 }) =>
-    Navigator.of(context).push(phoneRoute<RitualStatus>(RitualScreen(
+    withMusic(Music.ritual, () => Navigator.of(context).push(phoneRoute<RitualStatus>(RitualScreen(
       state: state,
       data: data,
       recipe: recipe,
@@ -51,7 +52,7 @@ Future<RitualStatus?> runRitual(
       variant: variant,
       shiny: shiny,
       veil: veil,
-    )));
+    ))));
 
 enum _Phase { build, sealing, sealed, escaped }
 
@@ -156,6 +157,7 @@ class _RitualScreenState extends State<RitualScreen> with SingleTickerProviderSt
     }
     _status = out.status;
     setState(() => _phase = out.success ? _Phase.sealing : _Phase.escaped);
+    playFx(out.success ? Fx.ritual : Fx.falha);
     if (out.success) _anim.forward(from: 0);
   }
 

@@ -100,5 +100,50 @@ for t in forum["templates"]:
     for tx in t["texts"]:
         out.append(f"- {tx}")
     out.append("")
+# 1.0 (M7): os quatro atos, a escolha final, o desafio da semana, a conversa do fórum e o Atlas.
+items = json.loads((ROOT / "app/assets/data/items.json").read_text())["items"]
+atlas = json.loads((ROOT / "app/assets/data/fase3.json").read_text())["atlas"]
+
+
+def when(req):
+    return "-" if not req else f"nível {req['event'][6:]}" if req["event"].startswith("level_") else f"{req['event']} ≥ {req['min']}"
+
+
+out.append("## Os quatro atos (1.0)\n")
+out.append("Saem no Chat uma de cada vez, com 45 s entre elas, depois do tutorial. `{aklo}` vira os glifos do alfabeto da família na tela.\n")
+out.append("| Id | Quem | Quando | Texto |\n| --- | --- | --- | --- |")
+for m in mentor["acts"]:
+    out.append(f"| `{m['id']}` | {'Familiar' if m.get('from') == 'familiar' else 'mentor'} | {when(m.get('requires'))} | {m['text']} |")
+out.append("\n### A escolha do nível 40 e a Máscara\n")
+for k, c in mentor["choice"].items():
+    out.append(f"- `{k}`: botão \"{c['label']}\", título \"{c['title']}\"")
+out.append(f"- {mentor['mask']['name']}: {mentor['mask']['about']}\n")
+out.append("## Desafio da semana (1.0)\n")
+out.append("| Id | Conta | Meta | Níveis | Texto | Ao entregar |\n| --- | --- | --- | --- | --- | --- |")
+for w in mentor["weekly"]:
+    out.append(f"| `{w['id']}` | `{w['kind']}` | {w['target']} | {w['min_level']} a {w['max_level']} | {w['text']} | {w['done']} |")
+out.append(f"\n## Fórum {forum['forum']}: a conversa (1.0)\n")
+out.append("| Id | Usuário | Quando | Texto |\n| --- | --- | --- | --- |")
+for t in forum["story_posts"]:
+    out.append(f"| `{t['id']}` | {t['user']} | {when(t.get('requires'))} | {t['text']} |")
+out.append("")
 (ROOT / "docs/textos-mentor.md").write_text("\n".join(out))
 print("docs/textos-mentor.md")
+
+
+def section(path, title, lines):
+    """Troca (ou acrescenta no fim) a seção gerada [title] de um arquivo escrito à mão."""
+    f = ROOT / path
+    head = f.read_text().split(f"\n## {title}\n")[0].rstrip()
+    f.write_text(head + f"\n\n## {title}\n\n" + "\n".join(lines) + "\n")
+    print(path)
+
+
+section("docs/textos-bestiario.md", "Atlas: lugares e Soberanos (1.0, gerado por scripts/mentor_md.py)", [
+    "Da lista `atlas` do `fase3.json`. O verbete se abre no nível indicado; antes dele aparece só o nome apagado.\n",
+    "| Id | Nome | Nível | O que é | Dica |\n| --- | --- | --- | --- | --- |",
+    *[f"| `{a['id']}` | {a['name']} | {a['level']} | {a['about']} | {a['hint']} |" for a in atlas],
+])
+section("docs/textos-crafting.md", "Descrição de cada item (1.0, gerado por scripts/mentor_md.py)", [
+    "Do campo `desc` do `items.json`, na ordem do arquivo.\n", "| Id | Nome | Descrição |\n| --- | --- | --- |", *[f"| `{i['id']}` | {i['name']} | {i['desc']} |" for i in items],
+])

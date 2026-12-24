@@ -18,6 +18,7 @@ import '../kit.dart';
 import '../kit_controls.dart';
 import '../menu/phone_shell.dart';
 import '../menu/screen_frame.dart';
+import '../sound.dart';
 import '../tema.dart';
 import '../tuning/vibration_driver.dart';
 import 'incursion_screen.dart';
@@ -71,7 +72,7 @@ class VeilScreen extends StatelessWidget {
                 leading: UiIcon('icons/room_${run.room.kind.name}'),
                 title: runName(run, _d),
                 subtitle: 'Sala ${run.room.column + 1} de ${run.columns}${run.endUtc == null ? '' : ', fecha em ${spanText(run.endUtc! - now)}'}',
-                onTap: () => Navigator.of(context).push(phoneRoute<void>(IncursionScreen(driver: driver, vibration: vibration))),
+                onTap: () => withMusic(Music.fenda, () => Navigator.of(context).push(phoneRoute<void>(IncursionScreen(driver: driver, vibration: vibration)))),
               ),
             ],
             if (_s.veil.corrupted.isNotEmpty) ...[

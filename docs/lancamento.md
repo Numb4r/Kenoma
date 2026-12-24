@@ -1,6 +1,6 @@
 # Lançamento: memória da execução
 
-**Próximo passo:** M7 e M8 em andamento na árvore (história, Atlas, máscara, som). Em seguida, uma sessão de emulador confere M3.7, M5 e M6, fecha o mapa do M2 (2.5 a 2.8, 2.10, 2.11), roda a perf e lança a 0.33.0.
+**Próximo passo:** sessão de emulador em curso (M3.7, M5, M6); fechar o mapa do M2 (2.5 a 2.8, 2.10, 2.11), rodar a perf, lançar a 0.33.0 e dar push. Depois M9 e M10.
 
 O pedido inteiro está em `docs/prompt-lancamento.md`. As decisões tomadas no lugar do dono estão em
 `docs/decisoes-lancamento.md`. Depois de queda ou compactação: leia este arquivo, `git status`, `git log -15` e siga do
@@ -158,15 +158,15 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M6.19 | Mercador Errante | em andamento | commit do M6 | código e testes prontos: `veil_map_test`; falta conferir no emulador |
 | M6.20 | pescaria | em andamento | commit do M6 | código e testes prontos: app Pescaria; `veil_screens_test`; falta conferir no emulador |
 | M6.21 | minérios das faixas 4 a 7, gemas e ofícios | em andamento | commit do M6 | código e testes prontos: `fase3.json`, `items.json`; `veil_rules_test`; falta conferir no emulador |
-| M7.1 | quatro atos do 1 ao 40 por chat e fórum | pendente | | |
-| M7.2 | semanal do mentor e rumores | pendente | | |
-| M7.3 | Máscara sem boca e escolha final do nível 40 | pendente | | |
-| M7.4 | verbete e dica de toda espécie, item, Soberano e lugar, com teste | pendente | | |
-| M7.5 | textos novos nos `docs/textos-*.md` | pendente | | |
-| M8.1 | efeitos com 3 variações | pendente | | |
-| M8.2 | ambientes: cidade, chuva, vento, noite | pendente | | |
-| M8.3 | sete músicas em laço, com troca suave | pendente | | |
-| M8.4 | modo silencioso, foco de áudio e música do jogador | pendente | | |
+| M7.1 | quatro atos do 1 ao 40 por chat e fórum | feito | commit do M7 e M8 | 52 mensagens nos quatro atos e 39 posts; `lore_complete_test` (sem buraco de mais de 3 níveis), `weekly_test` |
+| M7.2 | semanal do mentor e rumores | feito | commit do M7 e M8 | 10 desafios da semana e a conversa do fórum; `weekly_test`; save 21 |
+| M7.3 | Máscara sem boca e escolha final do nível 40 | feito | commit do M7 e M8 | escolha no Chat e máscara no Perfil; folha `m7-mascara.png`; `weekly_test` |
+| M7.4 | verbete e dica de toda espécie, item, Soberano e lugar, com teste | feito | commit do M7 e M8 | `lore_complete_test`: espécies, 290+ itens, 7 Soberanos e 16 lugares; aba Atlas no Bestiário |
+| M7.5 | textos novos nos `docs/textos-*.md` | feito | commit do M7 e M8 | `scripts/mentor_md.py` gera os três; `story_test` confere |
+| M8.1 | efeitos com 3 variações | feito | commit do M7 e M8 | 9 efeitos × 3 em `assets/audio/fx`; `sound_test`; falta confirmar (ouvido) |
+| M8.2 | ambientes: cidade, chuva, vento, noite | feito | commit do M7 e M8 | 4 laços em `assets/audio/amb`; `sound_test`; falta confirmar (ouvido) |
+| M8.3 | sete músicas em laço, com troca suave | feito | commit do M7 e M8 | 7 laços em `assets/audio/mus`, emenda medida pelo `trilha.py`; falta confirmar (ouvido) |
+| M8.4 | modo silencioso, foco de áudio e música do jogador | feito | commit do M7 e M8 | `GameAudio.kt` e `sound.dart`; falta confirmar no celular |
 | M9.1 | simulador de progressão e `docs/balanceamento.md` | pendente | | |
 | M9.2 | primeira hora sem beco sem saída e apresentação de cada sistema | pendente | | |
 | M9.3 | save: versões antigas, corrupção, disco cheio, morte na escrita, relógio | pendente | | |

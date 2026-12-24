@@ -20,9 +20,12 @@ int playerFrameAt(double t, {required bool moving}) =>
 ui.Image? idleFrameAt(List<ui.Image> frames, double t) =>
     frames.isEmpty ? null : frames[(t * kPlayerIdleFps).floor() % (frames.length < kPlayerIdleFrames ? frames.length : kPlayerIdleFrames)];
 
-Future<List<ui.Image>> loadPlayerFramesMap() async => [...await _strip('conjurador_idle'), ...await _strip('conjurador_walk')];
+/// Com [masked], o Conjurador de Máscara sem boca (o cosmético do nível 40).
+Future<List<ui.Image>> loadPlayerFramesMap({bool masked = false}) async => [...await _strip(_player('idle', masked)), ...await _strip(_player('walk', masked))];
 
-Future<List<ui.Image>> loadPlayerPortrait() => _strip('conjurador_portrait');
+Future<List<ui.Image>> loadPlayerPortrait({bool masked = false}) => _strip(_player('portrait', masked));
+
+String _player(String name, bool masked) => masked ? 'conjurador_mascara_$name' : 'conjurador_$name';
 
 /// Os quadros do Familiar na forma da [school] (sem escola, a forma neutra).
 Future<List<ui.Image>> loadFamiliarFrames({School? school}) => _strip('familiar_${school?.id ?? 'neutro'}_idle');

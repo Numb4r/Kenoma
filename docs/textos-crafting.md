@@ -753,3 +753,306 @@ Aparecem quando os ingredientes estão certos e falta a condição.
 - `ui.bag.next.open`: A próxima bolsa se fabrica: {nome}, na Bancada.
 - `ui.bag.next.none`: Esta é a maior bolsa que existe, por enquanto.
 - `ui.bag.discard`: Descartar rende 1 Pó de Essência a cada 5 itens.
+
+## Descrição de cada item (1.0, gerado por scripts/mentor_md.py)
+
+Do campo `desc` do `items.json`, na ordem do arquivo.
+
+| Id | Nome | Descrição |
+| --- | --- | --- |
+| `item.scrap` | Sucata | Parafuso, lata, pedaço de portão. A cidade larga ferro por onde passa. |
+| `item.chalk` | Giz | Risca calçada, muro e ar. Todo selo começa com um toco destes. |
+| `item.herbs` | Ervas | Mato de canteiro e de fresta de muro. Colhido andando, ainda com cheiro. |
+| `item.pure_water` | Água pura | Água que ainda não tocou em nada que tivesse nome. |
+| `item.ectoplasm` | Ectoplasma | O resto que toda escuta deixa. Frio, e treme um pouco na palma. |
+| `item.dust.fire` | Pó de Essência de Fogo | Cinza fina que continua morna. Soprada, acende por um instante. |
+| `item.dust.plant` | Pó de Essência de Planta | Pólen esverdeado que gruda na roupa e tenta pegar raiz. |
+| `item.dust.water` | Pó de Essência de Água | Grãos úmidos que nunca secam e escorrem para o canto do frasco. |
+| `item.dust.earth` | Pó de Essência de Terra | Areia grossa e pesada. Assenta no fundo antes de você fechar a tampa. |
+| `item.dust.electric` | Pó de Essência Elétrica | Pó que estala no vidro e arrepia o pelo do braço. |
+| `item.dust.metal` | Pó de Essência de Metal | Limalha cinzenta que se arruma em fila sem ímã por perto. |
+| `item.dust.light` | Pó de Essência de Luz | Poeira que só aparece contra o sol, e então não se vê mais nada. |
+| `item.dust.shadow` | Pó de Essência de Sombra | Pó escuro que não suja o dedo. Suja a sombra do dedo. |
+| `item.dust.spectral` | Pó de Essência Espectral | Cinza de vela que ninguém acendeu. Fria como mármore de manhã. |
+| `item.dust.digital` | Pó de Essência Digital | Pontinhos quadrados que piscam fora de ordem, como tela com defeito. |
+| `item.dust.fae` | Pó de Essência Feérica | Pó de asa, furta-cor. Some do frasco ao meio-dia e volta ao entardecer. |
+| `item.dust.draconic` | Pó de Essência Dracônica | Lascas miúdas de escama, cada uma com uma brasa no meio. |
+| `item.essence.fire` | Essência de Fogo | Uma chama do tamanho de uma unha, que arde sem pavio e sem pressa. |
+| `item.essence.plant` | Essência de Planta | Gota verde e espessa. Derramada na calçada, racha o cimento em um dia. |
+| `item.essence.water` | Essência de Água | Uma gota que não molha a mão e mesmo assim deixa sede. |
+| `item.essence.earth` | Essência de Terra | Um seixo morno e liso. Pesa como se ainda fizesse parte do morro. |
+| `item.essence.electric` | Essência Elétrica | Uma faísca que não apaga. Pula de um lado ao outro do frasco, contando. |
+| `item.essence.metal` | Essência de Metal | Gota de metal que não esfria nem endurece. Reflete o que não está lá. |
+| `item.essence.light` | Essência de Luz | Um brilho sem fonte. Dentro da bolsa, nada em volta fica mais claro. |
+| `item.essence.shadow` | Essência de Sombra | Um escuro que cabe na mão. Pesa nas pálpebras de quem olha muito. |
+| `item.essence.spectral` | Essência Espectral | Chama pálida que não queima. Inclina para quem sente falta de alguém. |
+| `item.essence.digital` | Essência Digital | Um ponto que guarda um segredo e muda de lugar quando você pisca. |
+| `item.essence.fae` | Essência Feérica | Luz de fim de tarde num frasco. Bate asa contra o vidro ao pôr do sol. |
+| `item.essence.draconic` | Essência Dracônica | Brasa que respira, devagar. Lembra de um céu anterior a este. |
+| `item.essence.trait.urban` | Essência de Traço Urbano | Cheira a asfalto quente e ônibus. Guarda o jeito de quem nasceu na rua. |
+| `item.essence.trait.green` | Essência de Traço Verde | Cheira a grama cortada. Guarda o costume de procurar praça. |
+| `item.essence.trait.water` | Essência de Traço Aquático | Fria, com gosto de margem. Guarda a mania de ficar perto de água. |
+| `item.essence.trait.residential` | Essência de Traço Residencial | Morna como janela acesa. Guarda o hábito de voltar à mesma porta. |
+| `item.essence.trait.lit` | Essência de Traço Iluminado | Zumbe como lâmpada de vitrine. Guarda a implicância com o escuro. |
+| `item.essence.trait.sacred` | Essência de Traço Sagrado | Cheira a cera e pedra fria. Guarda o silêncio de quem entra devagar. |
+| `item.essence.prismatic` | Essência Prismática | Todas as cores de uma vez, girando devagar. Rara, e as grandes obras pedem por ela. |
+| `item.essence.crimson` | Essência carmesim | Vermelho de lua errada. Só existe para quem já chegou perto demais do outro lado. |
+| `item.seal.simple` | Selo simples | Giz e ectoplasma num disco. Fecha, se a sua mão acertar o sinal de perto. |
+| `item.seal.reinforced` | Selo reforçado | Duas Essências no miolo. Aceita um erro que o simples não aceitaria. |
+| `item.seal.fire` | Selo de Fogo | Morno na palma. Eco de Fogo entra nele como quem volta para a brasa. |
+| `item.seal.plant` | Selo de Planta | Tem nervura no verso. Eco de Planta se deita nele sem estranhar. |
+| `item.seal.water` | Selo de Água | Sua frio na mão. Eco de Água escorre para dentro e fica. |
+| `item.seal.earth` | Selo de Terra | Pesado e áspero. Eco de Terra assenta nele como pedra em muro. |
+| `item.seal.electric` | Selo Elétrico | Dá um estalo ao sair da bolsa. Eco Elétrico pula nele antes de pensar. |
+| `item.seal.metal` | Selo de Metal | Borda fria e afiada. Eco de Metal encaixa nele com um clique. |
+| `item.seal.light` | Selo de Luz | Claro demais para olhar de frente. Eco de Luz pousa nele e sossega. |
+| `item.seal.shadow` | Selo de Sombra | Fosco, sem reflexo nenhum. Eco de Sombra entra achando que é um canto. |
+| `item.seal.spectral` | Selo Espectral | Cheira a vela apagada. Eco Espectral atende quando ele chama baixo. |
+| `item.seal.digital` | Selo Digital | A borda pisca em passos. Eco Digital para de saltar quando o vê. |
+| `item.seal.fae` | Selo Feérico | Só brilha no crepúsculo. Eco Feérico desce para ver de perto e não sobe mais. |
+| `item.seal.draconic` | Selo Dracônico | Uma escama gravada no giz. Eco Dracônico reconhece e baixa a cabeça. |
+| `item.tonic.focus` | Tônico de foco | Ervas e água pura. Cinco segundos a mais de sintonia, e não é placebo. |
+| `item.ice_crystal` | Cristal de gelo | Gelo que o Véu deixou no chão. Seis pontas, nenhuma igual à outra. |
+| `item.prism_shard` | Fragmento de luz | Um pedaço de arco-íris que ficou no chão quando o resto foi embora. |
+| `item.dew_prism` | Prisma de orvalho | Orvalho preso num vidro facetado. Abre a luz da manhã em cores. |
+| `item.meteorite` | Meteorito | Pedra que caiu ainda morna e não esfriou até hoje. |
+| `item.rune` | Runa caída | Um sinal que choveu inteiro e ninguém sabe ler. |
+| `item.wood` | Madeira | Galho seco e firme. A Horta corta aos poucos; a chuva congelante derruba de uma vez. |
+| `item.sap` | Seiva | Escorre devagar e gruda no dedo. Tudo que é vivo sente o cheiro. |
+| `item.glass_shard` | Caco de vidro | Resto de garrafa na calçada dos bares. Corta menos do que parece. |
+| `item.feather` | Pena | De pombo ou de maritaca. Leve o bastante para o Véu carregar. |
+| `item.dry_leaf` | Folha seca | Caiu no outono e ainda estala. Guarda o som da árvore que a soltou. |
+| `item.ipe_flower` | Flor de ipê | Só cai de ipê florido, poucas semanas por ano. No chão dura um dia. |
+| `item.vessel.glass` | Garrafa de vidro | Cacos de vidro refundidos, bons para guardar o que cai do céu. |
+| `item.vessel.dark` | Frasco escuro | Vidro que não deixa a luz sair depois que entra. |
+| `item.vessel.candle` | Pote de vela | Uma lata com cera de ectoplasma, que a fumaça errada acende sozinha. |
+| `item.vessel.thermal` | Frasco térmico | Garrafa agasalhada em fibra, onde a neve esquece de derreter. |
+| `item.rain_water` | Água de chuva | Chuva de verdade, guardada antes de tocar o chão. |
+| `item.snow` | Neve | Neve do Véu, que não é fria na mão e derrete assim mesmo. |
+| `item.snow_water` | Água de neve | O que sobra da neve quando ninguém a guardou direito. |
+| `item.moonlight.new` | Luz de lua nova | O frasco parece vazio, e pesa mais do que vazio. |
+| `item.moonlight.waxing` | Luz de lua crescente | Uma claridade fina que aumenta um pouco cada vez que você olha. |
+| `item.moonlight.full` | Luz de lua cheia | Luz inteira, que atravessa a tampa e faz sombra dentro da bolsa. |
+| `item.moonlight.waning` | Luz de lua minguante | Uma luz que vai embora devagar e leva junto o que estiver perto. |
+| `item.rift_smoke` | Fumaça de Fenda | Fumaça que sobe para o lado errado e cheira a lugar nenhum. |
+| `item.ref.consecrated_chalk` | Giz consagrado | Giz que passou a noite ao relento e agora risca até no ar. |
+| `item.ref.white_clay` | Barro branco | Giz amolecido na chuva, que guarda a forma do que encostar nele. |
+| `item.ref.quicklime` | Cal viva | Giz queimado de sol, que esquenta quando sente água por perto. |
+| `item.ref.lustral_water` | Água lustral | Água pura que ouviu outra água e ficou mais quieta. |
+| `item.ref.essence_salt` | Sal de Essência | Pó de Essência que a umidade juntou em grãos, todos do mesmo tamanho. |
+| `item.ref.dried_herbs` | Ervas secas | Ervas que o sol secou sem tirar o cheiro. |
+| `item.ref.braided_fiber` | Fibra trançada | Talos trançados no meio do mato, que apertam sozinhos o nó. |
+| `item.ref.green_infusion` | Infusão verde | Erva e água deixadas na sombra de uma árvore até a água mudar de ideia. |
+| `item.ref.cold_iron` | Ferro frio | Sucata que perdeu o calor do dia e não aceita outro. |
+| `item.ref.living_rust` | Ferrugem viva | Ferrugem que a chuva acordou e que tinge o que tocar. |
+| `item.ref.tin_mirror` | Espelho de lata | Lata polida ao sol até devolver mais luz do que recebeu. |
+| `item.ref.still_ectoplasm` | Ectoplasma sereno | Ectoplasma que o sereno assentou, e que para de tremer na mão. |
+| `item.comp.sigil_ink` | Tinta sigílica | Tinta que seca na forma do sinal, não na do traço. |
+| `item.comp.seal_core` | Núcleo de selo | Um miolo de barro que lembra a última coisa que escutou. |
+| `item.comp.ether_filament` | Filamento etéreo | Um fio que só aparece quando está esticado. |
+| `item.comp.veil_weave` | Trama do Véu | Pano tingido de ferrugem, com mais dentro do que fora. |
+| `item.comp.cold_setting` | Engaste de ferro frio | Uma garra de ferro que segura o que for posto nela, e não solta por educação. |
+| `item.comp.sun_lens` | Lente de sol | Água presa entre dois espelhos, que mostra o meio-dia a qualquer hora. |
+| `item.comp.focus_extract` | Extrato de foco | Três gotas escuras que deixam o resto do mundo mais devagar. |
+| `item.comp.white_wax` | Lacre branco | Cera de cal e ectoplasma, que fecha uma coisa e avisa quem a abriu. |
+| `item.comp.hidden_ink` | Tinta oculta | Escreve-se com ela no claro e só se lê no escuro. |
+| `item.comp.waning_salt` | Sal minguante | Sal que desmancha o que não precisa mais ficar inteiro. |
+| `item.amulet.summer.downpour` | Amuleto do Aguaceiro | Pinga sem parar e nunca molha o bolso. |
+| `item.amulet.spring.sprout` | Amuleto do Broto | Um broto que nunca vira planta, e faz crescer o que estiver em volta. |
+| `item.bag.satchel` | Bolsa de andarilho | Cabe mais do que parece, e pesa o mesmo. |
+| `item.bag.deep` | Alforje do Véu | O fundo fica um pouco depois de onde a mão alcança. |
+| `item.belt.bandolier` | Cinto de frascos | Quatro alças de pano, e nenhuma garrafa bate na outra. |
+| `item.grimoire.field` | Grimório de campo | Caderno de capa de pano que anota sozinho onde você deixou as coisas. |
+| `item.seal.sigil` | Selo sigílico | Selo de núcleo e tinta, que perdoa a mão que treme. |
+| `item.seal.umbral` | Selo umbral | Um selo que o Eco só percebe quando já fechou. |
+| `item.seal.moonlit` | Selo enluarado | Brilha fraco na mão, e os Feéricos vêm ver o que é. |
+| `item.seal.haunt` | Selo de assombro | Frio ao toque, como maçaneta de casa vazia. |
+| `item.tonic.vigil` | Tônico de vigília | Amargo, e o tempo passa mais devagar só de pensar em beber. |
+| `item.tonic.rift` | Tônico de fumaça | Bebe-se de olhos fechados, e a sintonia espera você abrir. |
+| `item.tonic.waxing` | Tônico crescente | Cada gole rende um pouco mais que o anterior. |
+| `item.amulet.summer.thunder` | Amuleto da Trovoada | Vibra um segundo antes de cada trovão, até dos que não vêm. |
+| `item.amulet.autumn.harvest` | Amuleto da Colheita | Um saquinho de pano que sempre tem lugar para mais um punhado. |
+| `item.amulet.autumn.leaf` | Amuleto da Folha Seca | Uma folha que caiu e ficou parada no ar, à espera de onde pousar. |
+| `item.amulet.winter.snow` | Amuleto de Neve | Neve que não derrete, presa em ferro, e que deixa o instante mais comprido. |
+| `item.amulet.winter.mist` | Amuleto da Bruma | Embaça por dentro nas manhãs frias, e o erro some junto. |
+| `item.amulet.spring.bloom` | Amuleto da Florada | Uma flor de ipê atrás de uma lente, aberta desde o dia em que foi fechada. |
+| `item.jewel.meteor` | Anel de meteorito | Uma lasca de céu num aro de ferro, ainda morna no dedo. |
+| `item.jewel.rune` | Pingente rúnico | Uma runa presa num galho, que muda de desenho quando ninguém olha. |
+| `item.vehicle.bike` | Bicicleta do Véu | Quadro de ferro frio e aros que chiam baixinho. Não te leva mais longe, só mais bonito. |
+| `item.vehicle.skate` | Skate do Véu | Tábua riscada de sigilos, rodas que soltam faísca no asfalto. Anda no seu passo, não no dele. |
+| `item.vehicle.cart` | Carroça do Véu | Madeira velha, lanterna na frente e nada puxando. Aparece quando a rua passa depressa demais. |
+| `item.furniture.shelf` | Estante de caixote | Caixotes de feira amarrados com fibra, onde o Armazém guarda mais do que cabia. |
+| `item.furniture.sanctum` | Santuário de selos | Um nicho de madeira onde os selos descansam virados para a parede, e quem está neles dorme sem pressa. |
+| `item.lot.floor_plank` | Piso de tábua | Tábuas de caixote aplainadas e encaixadas; rangem só onde você ainda não pisou. |
+| `item.lot.floor_tile` | Piso de ladrilho | Cacos de calçada assentados em quadrados claros, frios no pé e fáceis de varrer. |
+| `item.lot.wall` | Parede de cal | Entulho da rua rebocado com cal; segura um teto que a dobra não tem. |
+| `item.lot.door` | Porta de tábua | Uma porta comum, de dobradiça que range, para o Véu saber onde um cômodo acaba. |
+| `item.lot.window` | Janela de garrafa | Fundos de garrafa num caixilho de Sucata; do outro lado só tem lote, mas a luz atravessa. |
+| `item.lot.lamp` | Lampião | Lata, pavio e vidro: acende sozinho quando o sol some lá fora. |
+| `item.lot.candle` | Vela de pires | Três tocos de vela num pires, para o canto que o lampião não alcança. |
+| `item.lot.rug` | Tapete de fibra | Fibra trançada tingida de azul; abafa o passo e esconde o chão da dobra. |
+| `item.lot.vase` | Vaso de barro | Barro branco queimado com uma muda dentro, que cresce sem saber que não está na rua. |
+| `item.lot.picture` | Quadro | Uma vista da cidade pintada de memória; cada vez que você olha, falta uma rua. |
+| `item.lot.table` | Mesa de caixote | Tampo de tábua sobre dois caixotes, firme o bastante para um mapa aberto e um café. |
+| `item.furniture.chest` | Baú | Madeira e cinta de ferro, onde cabe o que a Bolsa não aguenta carregar. |
+| `item.work.garden` | Kit de horta | Galpão, cerca e canteiros desmontados. Plante numa praça ou num parque; firma em 24 h. |
+| `item.work.mine` | Kit de mina | Escoras e trilho. Abre uma boca de mina onde o chão for público. |
+| `item.work.forge` | Kit de forja | Tijolo e chaminé. A fumaça se vê de longe e a neve não fica por perto. |
+| `item.work.observatory` | Kit de observatório | Cúpula de zinco e luneta. De noite, o céu cai mais perto. |
+| `item.station.workbench` | Bancada | O tampo riscado de giz onde tudo que você fabrica começa. |
+| `item.station.forge` | Forja | Tijolo, brasa e fole: o lugar de um Soot que gosta de calor. |
+| `item.station.garden` | Horta | Um canteiro de terra da rua, que um Frond mantém verde sem chuva nenhuma. |
+| `item.station.still` | Destilaria | Caldeira de cobre e bico torto, onde um Rill conta a água gota a gota. |
+| `item.station.cellar` | Adega | Dois barris virados para o escuro, do jeito que um Shade prefere. |
+| `item.station.archive` | Arquivo | Gavetas de fichas que um Wisp folheia a noite inteira sem acender a luz. |
+| `item.station.sealworks` | Fábrica de selos | Uma prensa de ferro que um Rust opera sem errar o compasso. |
+| `item.gadget.whisper.mundane` | Fone de sussurros | Um lado só funciona. É o lado que escuta os rastros. |
+| `item.gadget.whisper.enchanted` | Fone de confidências | Repete baixinho o que passou por ali, e de que lado foi. |
+| `item.gadget.whisper.arcane` | Fone das coisas caladas | Ouve o rastro antes de ele existir. Não toca música. |
+| `item.gadget.powerbank.mundane` | Powerbank de ectoplasma | Guarda Ectoplasma para fazer selo simples na rua. Esquenta frio. |
+| `item.gadget.powerbank.enchanted` | Bateria assombrada | Cabe mais Ectoplasma do que carga. Faz selo reforçado em campo. |
+| `item.gadget.powerbank.arcane` | Pilha do outro lado | Nunca descarrega de todo. Faz qualquer selo que você saiba, na rua. |
+| `item.gadget.uv.mundane` | Lanterna UV | À noite, mostra Ecos escondidos bem de perto. De dia, só poeira. |
+| `item.gadget.uv.enchanted` | Lanterna de luz negra | A luz dela não ilumina nada, mas o que se esconde brilha de volta. |
+| `item.gadget.uv.arcane` | Lanterna de meia-noite | Acende uma meia-noite pequena na sua mão. Nada se esconde nela. |
+| `item.gadget.steps.mundane` | Relógio de passos | Conta os passos e devolve um pouco deles em Pó de Essência. |
+| `item.gadget.steps.enchanted` | Relógio de sola gasta | Não marca hora. Marca o chão, e o chão paga melhor. |
+| `item.gadget.steps.arcane` | Relógio de léguas | Lembra de cada passo que você deu, e cobra do Véu por todos. |
+| `item.gadget.scanner_adv` | Scanner avançado | Lê rastros mais velhos e mais fundos, e diz de quem eram. |
+| `item.gadget.echo_lantern` | Lanterna ecoante | Fone e lanterna num corpo só: o que ela ilumina, você também ouve. |
+| `item.gadget.veil_eye` | Olho do Véu | Fone, lanterna e scanner. Ele pisca sozinho, e nunca junto com você. |
+| `item.gem.ruby.raw` | Rubi bruto | Pedra turva e morna. Parece que tem alguém soprando dentro. |
+| `item.gem.sapphire.raw` | Safira bruta | Um seixo azul que continua molhado depois de seco. |
+| `item.gem.emerald.raw` | Esmeralda bruta | Verde por dentro da casca. Se ficar no escuro, tenta brotar. |
+| `item.gem.topaz.raw` | Topázio bruto | Dá um estalo no dedo de quem pega sem avisar. |
+| `item.gem.onyx.raw` | Ônix bruto | Uma pedra escura que faz sombra até debaixo do sol a pino. |
+| `item.gem.diamond.raw` | Diamante bruto | Parece caco de vidro, até a luz entrar e não achar a saída. |
+| `item.gem.amethyst.raw` | Ametista bruta | Roxa como o Véu. Fica mais fria quando ele chega perto. |
+| `item.gem.amber.raw` | Âmbar bruto | Resina velha de árvore que não existe mais. Tem algo dentro. |
+| `item.gem.ruby.cut` | Rubi lapidado | Cada faceta guarda uma brasa. Puxa para o Fogo. |
+| `item.gem.sapphire.cut` | Safira lapidada | Lapidada, parece funda. Puxa para a Água. |
+| `item.gem.emerald.cut` | Esmeralda lapidada | As facetas têm nervura, como folha. Puxa para a Planta. |
+| `item.gem.topaz.cut` | Topázio lapidado | Zumbe baixo quando encosta em metal. Puxa para o Elétrico. |
+| `item.gem.onyx.cut` | Ônix lapidado | Polido, não reflete ninguém. Puxa para a Sombra. |
+| `item.gem.diamond.cut` | Diamante lapidado | Devolve mais luz do que recebeu. Puxa para a Luz. |
+| `item.gem.amethyst.cut` | Ametista lapidada | Acalma o que o Véu deixa em você. Puxa para o Espectral. |
+| `item.gem.amber.cut` | Âmbar lapidado | Dá para ver o que ficou preso nele. Puxa para a Terra e os fósseis. |
+| `item.ring.ruby` | Anel de rubi | Aro de ferro frio que nunca esfria de todo. O Fogo escuta melhor. |
+| `item.ring.sapphire` | Anel de safira | Deixa o dedo úmido. A Água reconhece e chega mais perto. |
+| `item.ring.emerald` | Anel de esmeralda | Aperta um pouco na primavera. A Planta confia em quem usa. |
+| `item.ring.topaz` | Anel de topázio | Arrepia o pelo do braço. O Elétrico para de pular tanto. |
+| `item.ring.onyx` | Anel de ônix | No escuro não se acha o anel no dedo. A Sombra acha você. |
+| `item.ring.diamond` | Anel de diamante | Risca qualquer vidro e clareia o bolso. A Luz se demora nele. |
+| `item.ring.amethyst` | Anel de ametista | Esfria quando o Véu chega perto. O Espectral respeita o aviso. |
+| `item.ring.amber` | Anel de âmbar | Pesa mais perto de um fóssil. A Terra entrega o que guardou. |
+| `item.offering.herbs` | Ramo molhado | Ervas amarradas e borrifadas. Quem mora em lugar verde aceita. |
+| `item.offering.scrap` | Ex-voto de lata | Uma figurinha de sucata riscada a giz. Não se parece com ninguém. |
+| `item.offering.glass` | Lamparina de caco | Um caco com cera e pavio. Acende sozinha quando alguém chega. |
+| `item.lure.common` | Isca de quintal | Um cheiro de sinal preso num pote. Chama o que estiver por perto. |
+| `item.lure.vigil` | Isca de vigília | Fica acesa enquanto você dorme. O que vem de noite não faz barulho. |
+| `item.tool.detector` | Detector de subsolo | Treme mais depressa quando você anda para o lado certo. |
+| `item.tool.spade.scrap` | Pá de sucata | Cava o raso e nada mais. Entorta, e você desentorta. |
+| `item.tool.pick.copper` | Picareta de cobre | Abre a segunda camada. Fica verde se você demorar a voltar. |
+| `item.tool.pick.tin` | Picareta de estanho | Abre a segunda camada. Leve, e chora baixinho quando dobra. |
+| `item.tool.pick.iron` | Picareta de ferro | Abre a terceira camada. Bate forte e racha o que não devia. |
+| `item.tool.pick.lead` | Picareta de chumbo | Abre a terceira camada. Pesada e surda: nem o eco responde. |
+| `item.tool.brush` | Pincel de pena | Lento e seguro. Tira a terra sem acordar o que está nela. |
+| `item.bone` | Osso | Ninguém sabe de que bicho. A cidade tem mais disso do que admite. |
+| `item.ore.copper` | Minério de cobre | Pedra com veio alaranjado. Aparece logo abaixo da calçada. |
+| `item.ore.tin` | Minério de estanho | Cinza e sem graça por fora. É o que segura a solda da cidade. |
+| `item.ore.iron` | Minério de ferro | Vermelho de uma ferrugem que ainda não aconteceu. |
+| `item.ore.lead` | Minério de chumbo | Pesa o dobro do que parece e não deixa o sinal passar. |
+| `item.ingot.bone` | Osso calcinado | Osso queimado até ficar branco e leve. Risca como giz. |
+| `item.ingot.copper` | Lingote de cobre | Barra morna, cor de fio desencapado. Conduz o que você pedir. |
+| `item.ingot.tin` | Lingote de estanho | Barra clara e mole. Estala quando dobra, como se reclamasse. |
+| `item.ingot.iron` | Lingote de ferro | Barra escura e honesta. Enferruja se ninguém olhar para ela. |
+| `item.ingot.lead` | Lingote de chumbo | Barra fosca que afunda na bolsa. Guarda segredo melhor que cofre. |
+| `item.fossil.dickinsonia.chip` | Lasca de Dickinsonia | Pedaço de um oval riscado em gomos. Falta o resto do desenho. |
+| `item.fossil.dickinsonia` | Dickinsonia | Oval em gomos, sem boca nem olho. A primeira coisa que o Véu disse. |
+| `item.fossil.charnia.chip` | Lasca de Charnia | Um pedaço de pena de pedra. Nenhum pássaro existia ainda. |
+| `item.fossil.charnia` | Charnia | Uma fronde presa ao fundo de um mar sem luz. O Véu ensaiando folha. |
+| `item.fossil.tribrachidium.chip` | Lasca de Tribrachidium | Um braço curvo de três. Os outros dois ficaram na pedra. |
+| `item.fossil.tribrachidium` | Tribrachidium | Três braços em espiral num disco. Os Trinta assinando a pedra. |
+| `item.furniture.fossil_table` | Mesa de fósseis | Junta lascas até fechar o fóssil. Inteiro, ele acorda um Eco antigo. |
+| `item.core.bench` | Núcleo de bancada | Um nó da madeira que guardou todas as marcas de faca. |
+| `item.core.alembic` | Núcleo de alambique | A última gota, a que nunca caiu. |
+| `item.core.sigil_forge` | Núcleo de forja | Uma brasa que aprendeu a forma dos sigilos. |
+| `item.core.workshop` | Núcleo de oficina | O parafuso que sobra toda vez que você remonta. |
+| `item.core.oratory` | Núcleo de oratório | O toco de uma vela que alguém acendeu por você. |
+| `item.salt` | Sal grosso | Sal de porta e de canto. O que é ruim não passa por cima. |
+| `item.wax` | Cera | Sobra de vela de promessa. Guarda o pedido de quem acendeu. |
+| `item.station.generator` | Gerador | Uma caixa que zumbe na parede. Um Hum dentro, e tudo em volta anda mais depressa. |
+| `item.station.pit` | Lavra | Um buraco com escora e balde. Um Clod desce, e volta com o que o bairro tem embaixo. |
+| `item.station.lapidary` | Lapidação | Um rebolo e uma janela. Um Glare acha o ângulo em que a pedra aceita o corte. |
+| `item.station.relay` | Relé | Um trilho fino que passa atrás das outras estações. Um Bit leva tudo antes de você pedir. |
+| `item.station.veilgarden` | Jardim do Véu | Um canteiro que não obedece ao calendário. Um Sprig decide o que floresce. |
+| `item.station.oldfurnace` | Fornalha antiga | Uma boca de tijolo mais velha que a casa. Um Wyrm sopra, e um metal esquece que era outro. |
+| `item.work.shrine` | Kit de santuário | Nicho, sal e vela embrulhados num pano. Pesa menos do que devia. |
+| `item.work.dam` | Kit de represa | Tábuas, argila e uma comporta pequena. Molha a bolsa por dentro. |
+| `item.work.antenna` | Kit de antena | Um mastro em três partes e um rolo de fio. Já pega alguma coisa, dobrado. |
+| `item.work.weather` | Kit de estação | Cata-vento, biruta e um caderno de chuva em branco. |
+| `item.rift.thread` | Fio de cicatriz | Linha violeta que sobra quando o Véu fecha. Ainda puxa para o lado de lá. |
+| `item.rift.glass` | Vidro de Fenda | Caco escuro e frio. Olhando por ele, a rua aparece um pouco mais velha. |
+| `item.rift.seed` | Semente de asfalto | Brotou no piche e não quer terra. Racha o que estiver em cima. |
+| `item.rift.brine` | Sal de maré | Crosta branca deixada por água que nunca foi do mar. |
+| `item.rift.slag` | Escória mole | Metal e pedra que derreteram juntos e não terminaram de esfriar. |
+| `item.rift.static` | Estática presa | Um chiado que ficou sólido. Arrepia o braço de quem segura. |
+| `item.rift.scale` | Escama fria | Maior que a sua mão. Fria por fora, com uma brasa no meio que não apaga. |
+| `item.rift.glint` | Reflexo solto | Um brilho sem vidro nem água por trás. Não ilumina a mão que o segura. |
+| `item.rift.silence` | Silêncio coalhado | Pesa mais do que parece. Perto dele, a própria voz chega atrasada. |
+| `item.rift.cobble` | Pedra que respira | Um paralelepípedo morno. Deixado no chão, sobe e desce bem devagar. |
+| `item.rift.wax` | Cera sem chama | Cera que escorreu de vela nenhuma. Tem cheiro de pavio recém-apagado. |
+| `item.rift.dusk` | Pó de crepúsculo | Pó rosado que só se vê com o sol baixo. No resto do dia, o frasco parece vazio. |
+| `item.ore.silver` | Minério de prata | Veio claro em pedra escura. Embaça quando alguém mente por perto. |
+| `item.ore.tungsten` | Minério de tungstênio | Pedra cinza que pesa como culpa. A brasa comum nem a amorna. |
+| `item.ore.gold` | Minério de ouro | Pintas amarelas no cascalho. O único brilho da terra que não é do Véu. |
+| `item.ore.platinum` | Minério de platina | Grãos brancos e frios. Não mancham, não gastam e não aceitam apelido. |
+| `item.ore.aerolite` | Aerólito | Caiu onde uma Fenda foi fechada. Tem crosta queimada e miolo de céu. |
+| `item.ore.zax` | Ferro de ZAX bruto | Vem do fundo das Fendas. Fogo comum não o derrete; só Essência de Fogo. |
+| `item.ingot.silver` | Lingote de prata | Barra clara que escurece no ar. Polida, mostra o que estava atrás de você. |
+| `item.ingot.tungsten` | Lingote de tungstênio | Barra pequena e pesada demais. Aguenta o calor que desmancha as outras. |
+| `item.ingot.gold` | Lingote de ouro | Barra mole e morna. Nunca enferruja, por isso o Véu não a entende. |
+| `item.ingot.platinum` | Lingote de platina | Barra branca, fria até no bolso. Guarda o fio muito depois do último golpe. |
+| `item.ingot.aerolite` | Lingote de aerólito | Metal riscado por dentro em linhas cruzadas. Deitado, aponta sempre para cima. |
+| `item.ingot.zax` | Lingote de ferro de ZAX | Barra negra de veios acesos. Continua quente longe da forja, e sabe disso. |
+| `item.tool.pick.silver` | Picareta de prata | Abre a quarta camada. O golpe soa limpo, como sino pequeno. |
+| `item.tool.pick.tungsten` | Picareta de tungstênio | Desce até a quarta camada. Não perde o fio nem lascando pedra viva. |
+| `item.tool.pick.gold` | Picareta de ouro | Chega à quinta camada. Mole na mão, mas a terra cede por respeito. |
+| `item.tool.pick.platinum` | Picareta de platina | Alcança a quinta camada. Fria e exata: racha só onde você mirou. |
+| `item.tool.pick.aerolite` | Picareta de aerólito | Fura a sexta camada. Cai mais pesada do que sobe, lembrando de onde veio. |
+| `item.tool.pick.zax` | Picareta de ZAX | Rompe a sétima camada. A ponta fica em brasa e a parede se afasta dela. |
+| `item.rod.reed` | Vara de galho | Galho, fibra e um anzol de sucata. Tira da água e do Véu raso o que pesa pouco. |
+| `item.rod.cold` | Vara de ferro frio | Vergalhão fino que verga e não volta torto. Aguenta peso médio e desce mais no Véu. |
+| `item.rod.deep` | Vara de prumo | Ponteira de metal nobre e carretel de filamento. Alcança o fundo do Véu. |
+| `item.bait.dough` | Bolinha de erva | Erva amassada com água. Peixe de lagoa não resiste, e o do Véu ignora. |
+| `item.bait.glow` | Isca de sereno | Um pingo de ectoplasma com Pó dentro. Brilha debaixo do asfalto. |
+| `item.bait.fly` | Mosca de pena | Pena amarrada em fibra, com jeito de inseto. Chama o peixe mais raro do lugar. |
+| `item.bait.call` | Isca de chamado | Osso, Essência e extrato num nó só. O que morde é grande e vem em fases. |
+| `item.line.ether` | Linha etérea | Filamento encerado que estica antes de partir. Perdoa a mão pesada. |
+| `item.float.bell` | Boia de guizo | Bolota de cera com pena e um guizo de lata. Toca um instante antes da mordida. |
+| `item.fish.tetra` | Lambari de bueiro | Pequeno, prateado e ligeiro. Vive onde a enxurrada desemboca. |
+| `item.fish.tilapia` | Tilápia de lagoa | Gorda e desconfiada. Conhece de cor o horário de quem joga pão. |
+| `item.fish.pleco` | Cascudo de galeria | Couraça escura e boca de ventosa. Sobe a parede do canal em noite de chuva. |
+| `item.fish.wolf` | Traíra de represa | Dentes de serra e paciência nenhuma. Arranca de uma vez e depois cansa. |
+| `item.fish.carp` | Carpa de chafariz | Velha, dourada e lenta. Engoliu cada moeda e cada pedido que caíram ali. |
+| `item.fish.static` | Peixe-chiado | Escama de tela fora do ar. Faz o ruído de rádio entre duas estações. |
+| `item.fish.shade_sardine` | Sardinha de sombra | Nada em cardume na sombra dos postes. Ao sol, fica do tamanho de um risco. |
+| `item.fish.lamp` | Peixe-lanterna | Carrega uma luz de mercúrio na testa. Apaga quando percebe que foi visto. |
+| `item.fish.wire_catfish` | Bagre de fiação | Barbilhões de fio desencapado. Dá um choque pequeno em quem o segura errado. |
+| `item.fish.neon_eel` | Enguia de neon | Um tubo aceso que não para quieto. Cada volta pisca numa cor de letreiro. |
+| `item.fish.ecto_puffer` | Baiacu de ectoplasma | Incha quando sobe e fica quase transparente. Dentro dele flutua algo menor. |
+| `item.fish.key` | Peixe-chave | Espinha em dentes de chave. Serve numa porta que você ainda não encontrou. |
+| `item.fish.asphalt_ray` | Raia de asfalto | Larga, chata e pesada como tampa de bueiro. Dorme sob as faixas de pedestre. |
+| `item.fish.coelacanth` | Celacanto de outro céu | Resto vivo de um Aethyr que fechou. Olha para você como para algo recente. |
+| `item.altar.sacred` | Altar sagrado | Um pires de sal, três tocos de vela e um risco de giz. Dura uma prece, e basta. |
+| `item.altar.dark` | Altar sombrio | Ossos em cruz sobre lacre branco. Onde é armado, o chão lembra de ter sido cova. |
+| `item.altar.well` | Altar de poço | Tigela de barro que nunca enche. Enquanto durar, toda água por perto responde. |
+| `item.altar.garden` | Altar de canteiro | Um torrão com ervas fincadas de pé. Por um instante, a calçada cheira a mato. |
+| `item.altar.furnace` | Altar de fornalha | Tijolo de cal e ferro com uma brasa dentro. Estala como galpão de fábrica. |
+| `item.altar.antenna` | Altar de antena | Vareta de lata num pé de ferro. Pega um sinal que ninguém transmite. |
+| `item.seal.transcription` | Selo de Transcrição | Selo em branco, sem Eco dentro. Copia uma magia para o grimório e se desfaz. |
+| `item.essence.divine` | Essência Divina | O que sobra quando um Soberano é contido. Pesa na bolsa como um nome próprio. |
+| `item.core_major` | Núcleo de Entidade | O miolo de uma Entidade Maior destilada. Ainda bate, devagar e fora do ritmo. |
+| `item.relic.aethyr_seal` | Selo de Aethyr | Disco de aerólito e tinta prismática. Os sigilos falsos se entregam diante dele. |
+| `item.relic.shroud` | Mortalha cerzida | Pano do Véu costurado com fio de enguia. O que tenta entrar em você fica nela. |
+| `item.relic.astrolabe` | Astrolábio de rua | Aro de aerólito com ponteiro de ZAX. Mede a cidade como se ela fosse céu. |

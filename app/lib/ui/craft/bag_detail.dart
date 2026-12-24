@@ -53,7 +53,16 @@ String itemOrigin(GameData data, ItemDef? def, String id) {
     'condition' => 'Um coletor, numa condição do mundo.',
     _ => () {
         final r = data.recipes.values.where((r) => r.outId == id).firstOrNull;
-        return r == null ? '' : 'Receita: ${r.bench ? 'Bancada de casa' : 'improviso'}.';
+        if (r != null) return 'Receita: ${r.bench ? 'Bancada de casa' : 'improviso'}.';
+        return switch (def.kind) {
+          'core' => 'Vem de usar muitas vezes a mesma estação da rua.',
+          'fish' => 'Pescaria: o que morde muda a cada hora.',
+          'essence_divine' => 'Conter um Soberano.',
+          'core_major' => 'Destilar uma Entidade Maior.',
+          'relic' => 'Uma grande obra terminada, no app Grimórios.',
+          'piece' => id.startsWith('item.fossil.') ? 'Três lascas iguais, achadas no Subsolo.' : 'Veio de presente com a casa.',
+          _ => '',
+        };
       }(),
   };
 }

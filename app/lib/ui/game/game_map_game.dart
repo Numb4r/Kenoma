@@ -203,7 +203,8 @@ class GameMapGame extends FlameGame {
   final bool Function(int tx, int ty)? floorTile;
   final int floorGridCells;
   /// Os quadros do Conjurador: parado e os dois do passo.
-  final List<ui.Image> playerFrames;
+  /// Trocados quando o jogador põe ou tira a Máscara.
+  List<ui.Image> playerFrames;
 
   /// Sobreposições de debug, lidas a cada quadro: a grade de biomas e a grade das células de spawn (z20).
   final bool Function() overlayBiomes;

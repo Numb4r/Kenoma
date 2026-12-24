@@ -11,6 +11,7 @@ import '../../data/game_data.dart';
 import '../../player/game_state.dart';
 import '../../player/profile_stats.dart';
 import '../../player/progression.dart' show localDay;
+import '../../story/mentor_script.dart' show StoryChoice;
 import '../../world/steps.dart' show stepsToday;
 import '../sprites/player_art.dart';
 import '../sprites/strip_view.dart';
@@ -38,7 +39,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   GameState get s => widget.state;
-  final Future<List<ui.Image>> _portrait = loadPlayerPortrait();
+  late Future<List<ui.Image>> _portrait = loadPlayerPortrait(masked: s.masked);
   late final Future<List<ui.Image>> _familiar = loadFamiliarPortrait(school: s.conjurer.school);
 
   @override
@@ -91,6 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final certs = certificateIds(s.founder);
           return ListView(padding: const EdgeInsets.all(KEspaco.s2), children: [
             _name(),
+            if (s.hasMask) _mask(),
             _level(),
             _school(),
             _stats(),
@@ -113,12 +115,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Row(children: [
               StripView(frames: _portrait, sizeDp: 96),
               const SizedBox(width: KEspaco.s2),
-              Expanded(child: Text(s.conjurer.displayName, style: KTexto.titulo, overflow: TextOverflow.ellipsis)),
+              Expanded(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.conjurer.displayName, style: KTexto.titulo, overflow: TextOverflow.ellipsis),
+                  if (_choice case final c?) Text(c.title, key: const Key('profile-title'), style: KTexto.corpoPequeno.copyWith(color: KCores.veuClaro)),
+                ]),
+              ),
               Text('EDITAR', style: KTexto.rotulo.copyWith(color: KCores.sinalCiano)),
             ]),
           ),
         ),
       );
+
+  /// A resposta à pergunta do nível 40, que vira o título.
+  StoryChoice? get _choice => widget.data.mentor.choices.where((c) => s.story.count(c.event) > 0).firstOrNull;
+
+  /// A Máscara sem boca, no rosto ou guardada.
+  Widget _mask() {
+    final mask = widget.data.mentor.mask;
+    return ProfilePanel(
+      title: 'Aparência',
+      child: KitSwitchTile(
+        key: const Key('profile-mask'),
+        title: Text(mask.name),
+        subtitle: Text(mask.about),
+        value: s.masked,
+        onChanged: (on) {
+          s.setSetting(kMaskSetting, on);
+          setState(() => _portrait = loadPlayerPortrait(masked: s.masked));
+        },
+      ),
+    );
+  }
 
   Widget _level() {
     final p = s.progress;
@@ -158,7 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (school == null && s.canChooseSchool) Text('Os testes da escola esperam no Chat.', key: const Key('profile-school-hint'), style: KTexto.corpoPequeno),
             const SizedBox(height: KEspaco.s1),
             Text('Pontos de talento: ${s.conjurer.talentAvailable}', key: const Key('profile-talent'), style: KTexto.corpo),
-            Text('Ficam guardados. As árvores de talento chegam numa versão futura.', style: KTexto.corpoPequeno),
+            Text('Gaste nos caminhos do app Linhas.', style: KTexto.corpoPequeno),
           ]),
         ),
       ]),

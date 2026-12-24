@@ -53,6 +53,19 @@ class ForumTemplate {
   final List<String> texts;
 }
 
+/// Um post da história (`story_posts`): aparece no fórum quando o acontecimento já houve. Nada vai para o save.
+class ForumPost {
+  const ForumPost({required this.id, required this.user, required this.text, required this.event, required this.min});
+
+  factory ForumPost.fromJson(Map<String, dynamic> j) {
+    final req = j['requires'] as Map<String, dynamic>;
+    return ForumPost(id: j['id'] as String, user: j['user'] as String, text: j['text'] as String, event: req['event'] as String, min: req['min'] as int);
+  }
+
+  final String id, user, text, event;
+  final int min;
+}
+
 class ForumSlot {
   const ForumSlot({required this.slot, required this.categories});
 
@@ -61,7 +74,7 @@ class ForumSlot {
 }
 
 class ForumData {
-  const ForumData({required this.forum, required this.users, required this.slots, required this.levelScale, required this.templates});
+  const ForumData({required this.forum, required this.users, required this.slots, required this.levelScale, required this.templates, this.posts = const []});
 
   factory ForumData.fromJson(Map<String, dynamic> j) => ForumData(
         forum: j['forum'] as String,
@@ -72,6 +85,7 @@ class ForumData {
         ],
         levelScale: (j['level_scale_per_level'] as num).toDouble(),
         templates: [for (final t in j['templates'] as List<dynamic>) ForumTemplate.fromJson(t as Map<String, dynamic>)],
+        posts: [for (final p in (j['story_posts'] as List<dynamic>?) ?? const []) ForumPost.fromJson(p as Map<String, dynamic>)],
       );
 
   final String forum;
@@ -81,6 +95,12 @@ class ForumData {
   /// Quanto o alvo cresce por nível do Conjurador acima do 1.
   final double levelScale;
   final List<ForumTemplate> templates;
+
+  /// 1.0: a conversa do Limen ao longo dos quatro atos, na ordem em que acontece.
+  final List<ForumPost> posts;
+
+  /// Os posts que já saíram, do mais novo para o mais velho.
+  List<ForumPost> postsFor(int Function(String event) count) => [for (final p in posts.reversed) if (count(p.event) >= p.min) p];
 
   ForumTemplate? template(String id) {
     for (final t in templates) {

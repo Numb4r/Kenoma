@@ -124,6 +124,11 @@ Quando um app novo do celular se forma (o nível do Conjurador liberou), o Famil
 
 | App | Texto |
 | --- | --- |
+| `veil` | *O Familiar encosta no ícone novo e recua meio passo, com o contorno arrepiado. Depois volta e fica na frente dele. Parece dizer: tem um rasgo por perto, e eu vou junto.* |
+| `build` | *O Familiar puxa três fios do ícone novo e segura um só, olhando para você. Parece dizer: escolhe um, que os outros esperam.* |
+| `grimoire` | *O Familiar vira o ícone novo como quem vira página, molhando a ponta do contorno. Faltam folhas. Parece dizer: o resto está espalhado por aí.* |
+| `school` | *O Familiar entra no ícone novo e sai de lá medindo você de cima a baixo, como alfaiate. Parece dizer: agora dá para fazer um do nosso jeito.* |
+| `fishing` | *O Familiar pendura a ponta do contorno no ícone novo e fica olhando para baixo, quieto, por muito tempo. Parece dizer: espera, que morde.* |
 | `instrument` | *O Familiar sopra o ícone novo e nenhum som sai. Tenta de novo, com o contorno todo, e sai uma nota torta. Parece dizer: agora você.* |
 | `dig` | *O Familiar encosta o ouvido no ícone novo e bate no chão com a ponta do contorno, três vezes. Parece dizer: tem coisa embaixo.* |
 | `radar` | *O Familiar encosta no ícone novo e uma onda fraca sai dele, em círculo. Parece dizer: agora eu alcanço mais longe.* |
@@ -160,6 +165,12 @@ Falas curtas, em rodízio, no painel do Modo Viagem em moto, carro e ônibus, pa
 | `radio_08` | mentor | Este chiado é o trânsito ou sou eu? Você já sabe a resposta. |
 | `radio_09` | Familiar | *O Familiar dorme de um olho só. O outro acompanha um carro que não está ali.* |
 | `radio_10` | mentor | Falta pouco, ou falta tudo. Depende de quem pergunta. Quem está perguntando? |
+| `radio_11` | mentor | Você está sendo levado. Pouca gente admite isso. Dá para descansar os olhos um pouco? |
+| `radio_12` | Familiar | *O Familiar acompanha os fios de poste subindo e descendo na janela, e o contorno dele sobe e desce junto.* |
+| `radio_13` | mentor | Deixe o aparelho no colo. O que passar perto fica marcado, e ninguém precisa tocar em nada. Você confia em quem marca? |
+| `radio_14` | mentor | O motor cobre quase tudo. Quase. O que sobra é a cidade, ou é o que tem embaixo dela? |
+| `radio_15` | Familiar | *O Familiar se enrola no seu colo e chia baixinho numa nota só, a mesma do pneu no asfalto.* |
+| `radio_16` | mentor | Uma Fenda ficou para trás agora há pouco. Eu anotei. Nesta velocidade tudo fica para trás, não fica? |
 
 ## Mensagens com números (Patrulha e passos)
 
@@ -217,3 +228,132 @@ Conta o evento `distill`, meta de 1 a 1 (cresce com o nível). Recompensa: 160 X
 
 - pergunta moral, sem resposta certa: destilar {n:Eco} que não está no Círculo. como foi?
 - destilem {n:Eco} e contem o que sentiram. eu sei o que penso, quero saber o que vocês pensam.
+
+## Os quatro atos (1.0)
+
+Saem no Chat uma de cada vez, com 45 s entre elas, depois do tutorial. `{aklo}` vira os glifos do alfabeto da família na tela.
+
+| Id | Quem | Quando | Texto |
+| --- | --- | --- | --- |
+| `act1_m_night` | mentor | nível 2 | Dois. Naquela noite a estática respondeu, lembra? Você não era o único gravando. A cidade rachou em vários lugares ao mesmo tempo e quase ninguém ouviu. Por que você acha que ouviu? |
+| `act1_f_static` | Familiar | nível 2 | *O Familiar se arrepia inteiro quando o número desconhecido escreve. Um chiado seco sai dele e a tela treme junto. Fica entre você e o aparelho até a mensagem acabar. Parece dizer: esse eu já ouvi.* |
+| `act1_m_companion` | mentor | nível 3 | Aquilo que anda com você não gosta de mim. Reparou no chiado quando eu escrevo? Ele caiu na mesma noite que as outras coisas. Só não veio do mesmo lugar. Você já perguntou a ele de onde? |
+| `act1_f_awake` | Familiar | nível 3 | *O Familiar olha os postes, os fios, as janelas acesas, um por um, como quem acorda em casa alheia. Encosta no seu pulso e sente a batida. Parece dizer: eu fechei os olhos agora mesmo.* |
+| `act1_f_soft_step` | Familiar | nível 5 | *O Familiar anda na sua frente pisando só na borda do pé e olha para trás. Um pardal no fio não se mexe quando ele passa. Voa quando você passa. Parece dizer: de novo, mais leve.* |
+| `act1_m_marks` | mentor | nível 7 | Pergunte em casa se você chorou ao nascer. E esse zumbido no ouvido, é desde quando? Não responda para mim. Eu só queria saber se você já tinha reparado. Tinha? |
+| `act1_f_distill` | Familiar | nível 7 | *O Familiar vira de costas quando o Eco vira Essência e fica olhando a parede até acabar. Depois recolhe uma gota que caiu fora e guarda dentro de si. Parece dizer: essa não.* |
+| `act1_f_circle_hand` | Familiar | ritual_done ≥ 2 | *O Familiar apaga um risco torto do seu círculo e refaz, com a firmeza de quem já fez muitos. Olha o próprio traço, surpreso. Parece dizer: eu sabia fazer isso.* |
+| `act1_m_rifts` | mentor | nível 9 | Chamam de Fendas. Abriram todas na mesma hora, e desde então vaza. O que você prende no dial é o que vazou. No fórum ninguém pergunta do que aquilo é pedaço. Você pergunta? |
+| `act1_f_sky` | Familiar | nível 9 | *O Familiar para na calçada e ergue o contorno para o céu, contando alguma coisa lá em cima. Conta até onde consegue e recomeça. Abaixa devagar. Parece dizer: estavam todos lá.* |
+| `act2_m_memory` | mentor | fusion ≥ 2 | Você viu, na hora em que as costuras fecharam? Um lugar alto. Um rosto que não era rosto. Não foi sonho seu. Foi lembrança dele, de quando era maior e não cabia no seu bolso. De quem você acha que era a lembrança? |
+| `act2_f_memory` | Familiar | fusion ≥ 2 | *O Familiar recua quando o Espírito abre os olhos. Por um instante o contorno dele toma outra forma: alguém de joelhos, de cabeça baixa. Volta ao normal. Parece dizer: eu conheci o dono disso.* |
+| `act2_m_shloshim` | mentor | fusion ≥ 3 | Shloshim. É o nome certo, e quer dizer trinta dias de luto. No fórum dizem The Thirty, que dói menos. Eram trinta. Vinte e nove desceram na noite das Fendas para fechar o que rachou, e se partiram na travessia. O que vaza é o que sobrou deles. O que você anda juntando? |
+| `act2_m_count` | mentor | nível 12 | Trinta deuses, vinte e nove quedas. Você fez a conta? Um deles já não estava lá para descer. Faz muito tempo. Não deixou pedaço que se junte. O que você acha que ele deixou? |
+| `act2_f_first_word` | Familiar | nível 12 | *O número desconhecido escreve e o Familiar chia, como sempre. Desta vez o chiado afina, ganha borda e vira voz:* Quieto. |
+| `act2_m_distill` | mentor | nível 13 | O seu companheiro vira o rosto quando você destila. Reparou? Ele conheceu os donos desses pedaços, antes. Eu não acho errado o que você faz. Mas eu não acho nada errado. Isso te tranquiliza? |
+| `act2_m_circles` | mentor | ritual_done ≥ 5 | Cinco círculos fechados. O dial pede escuta. O ritual pede outra coisa: ficar quieto na hora certa. É um ofício, e é mais velho do que me agrada. Com quem você aprendeu a ficar quieto? |
+| `act2_f_cat` | Familiar | nível 14 | *Um gato atravessa a calçada rente ao seu pé e não vira a cabeça. O Familiar olha o gato, olha você, e o contorno dele estufa.* Leve. |
+| `act2_f_mold` | Familiar | nível 17 | *O Familiar segura o molde da Fusão antes de você fechar. Não impede. Só segura um instante, de cabeça baixa, falando para dentro do molde, e solta.* Licença. |
+| `act2_m_grimoire` | mentor | nível 19 | Uma coisa se acoplou ao seu aparelho e eu não mandei. Um caderno mais velho que o seu grimório de receitas, escrito por muitas mãos com a mesma letra torta. Passou gerações perdido e veio sozinho. Eu não toco nele. Você notou que eu não toco? |
+| `act2_f_handwriting` | Familiar | nível 19 | *O Familiar encosta no caderno velho que se acoplou ao celular e fica imóvel. Acompanha uma linha com a ponta do contorno, curva por curva, sem errar nenhuma.* Nossa. |
+| `act2_m_two_hands` | mentor | nível 20 | Vinte. O seu aparelho ganha uma função a cada degrau. Eu deixei algumas. O caderno deixou outras. Sobram umas que nenhum de nós dois assina. Quando aparecer uma nova, pergunte de quem veio. O seu companheiro conhece uma das letras. E a outra? |
+| `act2_m_seam` | mentor | nível 20 | Agora o aparelho deixa você chegar perto o bastante de uma Fenda para fechar. Selar é costurar. Costure com cuidado e não me pergunte quanto dura. Você prefere saber, ou prefere costurar? |
+| `act2_m_quiet_street` | mentor | rift_sealed ≥ 1 | Fechou. Ouviu como a rua ficou mais quieta? Guarde esse silêncio. Houve um tempo em que a cidade inteira soava assim. Quem você acha que sentia falta do barulho? |
+| `act2_f_rift_closed` | Familiar | rift_sealed ≥ 1 | *O Familiar passa o contorno pela Fenda fechada, de ponta a ponta, como quem alisa um lençol sobre alguém. Deixa a mão ali.* Dorme. |
+| `act3_m_whole` | mentor | fusion_major ≥ 1 | Uma Entidade inteira. Você juntou do jeito certo o que caiu partido. Há outros tentando juntar, do jeito errado, e são maiores que você. Chegaram tarde naquela noite e não acharam mais ninguém. O que faz um guarda sem ter o que guardar? |
+| `act3_f_bow` | Familiar | fusion_major ≥ 1 | *O Familiar se curva diante da Entidade inteira até o contorno tocar o chão, e demora a levantar.* Assim... eu ficava. Sem falar. Eles não... gostavam de voz. |
+| `act3_m_sovereigns` | mentor | nível 21 | Vinte e um. Cada deus tinha um arauto. Menores, mais densos, atravessaram inteiros. Chamam de Soberanos. Cada um se aninhou numa Fenda e tenta refazer ali a casa que perdeu. Por isso a rua muda em volta. Você entraria na casa de alguém em luto? |
+| `act3_f_nest` | Familiar | nível 21 | *O Familiar olha a rua em volta da Fenda, a calçada virando outra coisa.* Ele faz... casa. Casa de quem... não volta. |
+| `act3_m_inside` | mentor | incursion_done ≥ 1 | Você esteve do lado de dentro. Lá não tem som, reparou? Não é parede. É uma ausência, e foi feita de alguém. Não pergunte o nome. Foi raspado antes de existir esta cidade. O que sobra de alguém sem o nome? |
+| `act3_f_inside` | Familiar | incursion_done ≥ 1 | *Dentro do Véu o Familiar encosta a palma no vazio, e o vazio cede como pele. Ele tira a mão depressa e a esconde.* Aqui é... ele. |
+| `act3_m_contained` | mentor | sovereign_first ≥ 1 | Contido. Não morto: essas coisas não morrem junto com quem as mandava. Ele procurava os pedaços do próprio deus, e você tinha vários no bolso. Você notou para onde ele olhava? |
+| `act3_f_late` | Familiar | sovereign_first ≥ 1 | *O Familiar para diante do Soberano contido e baixa o contorno, sem raiva.* Chegou tarde... Eu também. Não tinha... mais ninguém. |
+| `act3_m_missing` | mentor | nível 23 | O Limen está mais vazio. Você contou quem falta? Não fui eu. Digo porque você ia perguntar, e porque é verdade. Isso não quer dizer que eu não saiba onde estão. Você quer mesmo saber? |
+| `act3_f_other_familiar` | Familiar | nível 23 | *Tem outro Familiar parado na esquina, sozinho, virado para a rua vazia. O seu vai até ele e fica ao lado, sem encostar.* Não tem... ninguém dentro. Espera... assim mesmo. |
+| `act3_m_watched` | mentor | nível 25 | Vire a tela para baixo quando for dormir. Não adianta, mas vire. Cada função nova do aparelho é uma fresta, e fresta serve para os dois lados. Você achava que só você olhava por ela? |
+| `act3_f_two_piles` | Familiar | nível 25 | *O Familiar separa os ícones do celular em dois montes com a ponta do contorno. Aponta um.* Esse... nossa letra. *Aponta o outro e chia.* Esse... olha de volta. |
+| `act3_m_silence` | mentor | nível 27 | Tenho escrito menos. Você notou, ou só agora? Falar faz barulho, e tem quem preste atenção em barulho. Se eu ficar calado por muito tempo, não me chame. Você consegue não chamar? |
+| `act3_m_lower_three` | mentor | sovereign_first ≥ 3 | Três contidos. Eram os de baixo, os que moravam perto de vocês. Os de cima são mais velhos que a ideia de rua. Um é feito de sussurro e mora em tela. Outro foi o primeiro a cair e nunca se levantou. Você ainda acha que está caçando? |
+| `act3_f_listening` | Familiar | nível 28 | *O número desconhecido passa dias calado e o Familiar chia assim mesmo, virado para o aparelho apagado.* Ele ouve... calado. É o pior... jeito de ouvir. |
+| `act4_m_old_ages` | mentor | nível 30 | Trinta. Os nove de cima eram as Eras Antigas. Lá ficavam os deuses que já eram velhos quando os outros nasceram. Os arautos deles estão acordando agora, na sua cidade. Você quer que eu diga o que os acordou? |
+| `act4_f_noise` | Familiar | nível 30 | *O Familiar olha do alto de um muro a cidade acesa, os carros, as antenas, as janelas.* Vocês fazem barulho demais. Eu calei um mundo inteiro. Durou menos do que eu pensava. |
+| `act4_m_listeners` | mentor | nível 32 | Existe quem ouça. Para eles, existir é fazer som, e o que cala não está lá. A sua cidade passou milênios debaixo de um silêncio. Depois vocês inventaram o rádio. Quanto barulho você fez hoje? |
+| `act4_f_mourning` | Familiar | nível 33 | *O Familiar junta três Fagulhas no chão e apaga uma por uma, devagar.* Eu servi a eles. Não gostavam de mim. Sinto falta assim mesmo. O luto tem trinta dias. Eu perdi a conta. |
+| `act4_m_lineage` | mentor | nível 34 | O caderno não chama você pelo nome. Chama por um ofício: guardar o silêncio, calar o que faz barulho demais. A sua família esqueceu o serviço e ficou só com o zumbido. Você grava estática desde criança por quê? |
+| `act4_f_no_hurry` | Familiar | nível 35 | *O Familiar segura o seu pulso antes da destilação e depois solta.* Era o corpo de quem eu servi. Você precisa, eu sei. Só não faça com pressa. |
+| `act4_m_choronzon` | mentor | nível 36 | O silêncio que cobria vocês está apodrecendo. A parte podre tem nome, Choronzon, e não é uma coisa só: espalha, junta, espalha de novo. O seu companheiro treme quando ela passa. É medo, ou é parentesco? |
+| `act4_m_last_one` | mentor | sovereign_first ≥ 6 | Falta um. Esse não guardava deus nenhum. É o que sobrou do que cobria a cidade, e não quer ser juntado. O seu companheiro pediu para ir na frente, não pediu? Você vai deixar? |
+| `act4_f_rot` | Familiar | sovereign_first ≥ 6 | *O Familiar para diante da podridão que se espalha e se junta, e o contorno dele treme na mesma batida.* Isso também sou eu. A parte que não aguentou. Eu vou na frente. |
+| `act4_m_name_heard` | mentor | nível 38 | Ele lembrou de um nome hoje. Eu ouvi. Não repita em voz alta perto do aparelho. Não é ameaça, é cuidado. Você sabe o que acontece com um nome depois que eu escuto? |
+| `act4_f_name` | Familiar | nível 38 | *O Familiar para no meio da calçada, como quem ouve chamarem de longe.* Eu tinha um nome antes deste. Gritavam da porta, na hora de comer. Era {aklo}. *Repete baixo, só para si.* Fico com o que você me deu. |
+| `act4_m_reveal` | mentor | nível 40 | Quarenta. Eu sou um dos que escutam, o que ouviu primeiro. O resto você já desconfiava. O Véu não tem conserto. Selar só ganha tempo, e tempo acaba. Você pode seguir costurando a cidade. Ou pode romper o Véu por dentro, por onde já entrou. Eu não vou dizer o que prefiro. Qual dos dois? |
+| `act4_m_seal` | mentor | choice_seal ≥ 1 | Costurar, então. Cada ponto compra uns dias, e você vai dar muitos. Eu fico por perto, calado. Você nunca perguntou por que isso me convém. Vai perguntar? |
+| `act4_f_seal` | Familiar | choice_seal ≥ 1 | *O Familiar encosta a testa na sua mão e fica assim um tempo.* Foi o que eu escolhi também. Comprei tempo. Você nasceu dentro dele. Valeu a pena. |
+| `act4_m_cross` | mentor | choice_cross ≥ 1 | Romper. As Incursões que você já conhece são o caminho. As Fendas da cidade continuam abrindo, e alguém ainda precisa fechar. Você vai fazer as duas coisas, não vai? Era o que eu queria ouvir. Não pergunte por quê. |
+| `act4_f_cross` | Familiar | choice_cross ≥ 1 | *O Familiar olha a própria mão por um tempo, depois a sua.* Eu fechei. Você abre. Não é traição. Eu vou junto, e desta vez eu falo. |
+| `act4_f_mask` | Familiar | mask_given ≥ 1 | *O Familiar ajusta a máscara no seu rosto com a ponta do contorno.* Eu usei uma igual. Não podia falar. Agora eu falo, e você usa. Está certo assim. |
+
+### A escolha do nível 40 e a Máscara
+
+- `seal`: botão "Continuar selando a cidade", título "Guarda do Silêncio"
+- `cross`: botão "Romper o Véu por dentro", título "Veilbreaker"
+- Máscara sem boca: Barro liso, dois olhos e nada embaixo. Os servos dos Trinta usavam para não falar diante deles. Esta esperou muito tempo por um rosto da família.
+
+## Desafio da semana (1.0)
+
+| Id | Conta | Meta | Níveis | Texto | Ao entregar |
+| --- | --- | --- | --- | --- | --- |
+| `weekly_capture` | `capture` | 12 | 3 a 40 | Devolva o sinal a {n:Eco|Ecos} esta semana. Não escolha só os fáceis. Você sabe quais são os fáceis? | Feito. Você contou quantos fugiram antes desses? Eu contei. |
+| `weekly_walk` | `walk_m` | 8000 | 3 a 40 | Ande {n} m esta semana, pela calçada, no seu passo. A cidade só fala com quem passa devagar. O que ela te disse da última vez? | Você andou. A Aura passou por ruas que não te conheciam. Agora conhecem. Isso é bom para quem? |
+| `weekly_craft` | `craft` | 8 | 3 a 40 | Faça {n:coisa|coisas} na Bancada esta semana. Qualquer coisa. Mão parada esquece o traço. A sua mão lembra de quem? | A Bancada ficou quente. O giz acabou mais depressa do que devia? Repare na próxima vez. |
+| `weekly_discover` | `discover` | 2 | 3 a 20 | O seu Bestiário tem páginas em branco. Preencha {n:página|páginas} esta semana. Não digo onde. Por que você passa sempre pelas mesmas ruas? | Página nova. Eles já estavam lá antes de você olhar. O que mais está? |
+| `weekly_song` | `song` | 5 | 5 a 40 | Toque {n:canção|canções} no barro oco esta semana. Depois repare em quem parou para ouvir. Você sabe para quem toca? | Ouvi todas. Uma saiu torta. Não digo qual. Você sabe qual? |
+| `weekly_dig` | `dig` | 3 | 7 a 40 | Abra o chão {n:vez|vezes} esta semana, onde o detector tremer. O que está embaixo foi enterrado, ou caiu? | O que você tirou é mais velho que a rua. Alguém pôs ali de propósito. Você devolveria? |
+| `weekly_fusion` | `fusion` | 1 | 7 a 25 | Funda {n:Espírito|Espíritos} esta semana. Escolha você os cinco que entram. Eu não escolheria por você. Quem escolheria? | Cinco entraram, um saiu. Olhe para ele um instante antes de guardar. Ele olhou para você primeiro? |
+| `weekly_ritual` | `ritual_done` | 1 | 9 a 40 | Feche {n:círculo|círculos} esta semana, na hora que o ritual pedir. Ele não aceita pressa. Você aceita esperar por algo que pode ir embora? | Fechou, e ficou. Repare que você não disse palavra nenhuma enquanto riscava. Quem te ensinou isso? |
+| `weekly_rift` | `rift_sealed` | 2 | 20 a 40 | Sele {n:Fenda|Fendas} esta semana. Costure bem. Você confere a costura depois, ou só vai embora? | Seladas. A rua ficou mais quieta por uns dias. Quantos dias você acha que dura? |
+| `weekly_incursion` | `incursion_done` | 1 | 20 a 40 | Entre no Véu por dentro {n:vez|vezes} esta semana, e volte. A segunda parte importa mais. Você sabe por onde se volta? | Você voltou. Nem todo mundo volta do mesmo tamanho. Meça-se. Está faltando alguma coisa? |
+
+## Fórum Limen: a conversa (1.0)
+
+| Id | Usuário | Quando | Texto |
+| --- | --- | --- | --- |
+| `post_saint_recording` | static_saint | nível 2 | alguém mais estava gravando naquela noite? minha gravação tem onze minutos de chiado e, no meio, uma coisa que respira no ritmo errado. subo o áudio se três pessoas pedirem. |
+| `post_null_explained` | null_hypothesis | nível 3 | antes que comecem: interferência eletromagnética, pareidolia auditiva e gente dormindo pouco. pronto, expliquei a semana inteira. de nada. |
+| `post_map_line` | mapmaker | nível 4 | marquei onde cada relato daquela noite aconteceu. dá uma linha. não uma mancha, uma linha, e ela faz curva onde nenhuma rua faz. mapa no anexo. alguém mora perto da ponta de baixo? |
+| `post_vesper_rule` | vesper | nível 5 | regra nova do limen: relato com hora e bairro, ou não é relato. e parem de chamar de fantasma. fantasma é de gente. isso não é de gente. |
+| `post_wren_hello` | wren_ | nível 6 | oi. conta nova. tem uma coisa violeta me seguindo desde aquela noite e ela não gosta quando eu assobio. alguém mais ganhou uma dessas ou eu sou especial? |
+| `post_candle_seventh` | candlewick | nível 7 | acendo uma vela por noite desde que começou. hoje foi a sétima. não é pedido, é contagem. quem quiser contar junto: somos poucos e chegamos cedo. |
+| `post_saint_syllables` | static_saint | nível 8 | limpei o áudio. não é chiado, é fala. sílabas que ninguém aqui usa, repetidas sempre igual. escrevi como soa: {aklo}. se alguém reconhecer, me chama no privado, não aqui. |
+| `post_map_rifts` | mapmaker | nível 9 | atualização: a linha não é uma. são várias, e todas abriram na mesma hora. estou chamando de fendas, porque é o que parecem no mapa. vesper, pode fixar? |
+| `post_vesper_pinned` | vesper | nível 10 | fixado. fendas, com f minúsculo até alguém provar que merecem maiúsculo. e sim, eu sei quem mais anda com um aparelho que enxerga. não vou dizer quantos são. |
+| `post_null_draft` | null_hypothesis | nível 11 | levei um medidor de campo até a tal fenda da praça. leitura normal. a temperatura caiu quatro graus num passo só, mas isso é corrente de ar. certo? é corrente de ar. |
+| `post_candle_mourners` | candlewick | nível 12 | o grupo tem nome agora: mourners. achamos a mesma palavra riscada em três cantos da cidade. shloshim. trinta dias de luto. alguém morreu, e não foi um só. |
+| `post_wren_bet` | wren_ | nível 13 | tem gente nova subindo depressa. sim, você. aposto um selo que eu fundo o próximo espírito primeiro. meu Familiar apostou em você, o traidor. |
+| `post_candle_bones` | candlewick | nível 14 | vocês destilam. eu sei, eu vejo os pedidos. só pensem no que é aquilo antes de virar pó no frasco. ninguém aqui ferveria os ossos de um avô para acender o fogão. |
+| `post_saint_breath` | static_saint | nível 15 | as sílabas mudam com o lugar. perto de fenda ficam lentas. em casa, de madrugada, elas param quando eu prendo a respiração. estou dormindo com o gravador ligado. |
+| `post_deleted_closed` | [deleted] | nível 17 | {aklo} {aklo} fechou {aklo} |
+| `post_null_screen` | null_hypothesis | nível 19 | meu celular acendeu sozinho de madrugada, com a tela virada para a cama. atualização automática. já desativei as atualizações automáticas. acendeu de novo. |
+| `post_vesper_notebooks` | vesper | nível 20 | tem gente recebendo no aparelho coisa que ninguém mandou. caderno, página, letra de mão. se for o seu caso, não poste foto. leia sozinho. algumas coisas vieram para uma pessoa só. |
+| `post_map_closed` | mapmaker | rift_sealed ≥ 1 | dá para fechar. repito: dá para fechar uma fenda. uma marca sumiu do meu mapa hoje, e eu não apago marca. se foi você, obrigada. me conta como ficou a rua depois? |
+| `post_wren_three` | wren_ | nível 20 | três fendas seladas esta semana. e você? nem precisa responder, eu vejo no mapa da mapmaker. meu Familiar fica de costas perto delas. o seu também faz isso? |
+| `post_map_nest` | mapmaker | nível 21 | tem fenda que não fecha mais. tem alguma coisa morando dentro, e a rua em volta está virando outro lugar. o mapa do bairro não bate mais com o bairro. marquei em vermelho. olhem de longe. |
+| `post_saint_one_word` | static_saint | nível 22 | entendi uma palavra. uma só, depois de todo esse tempo. não vou escrever aqui. gravo mais uma noite para ter certeza. se eu sumir uns dias, é porque deu certo. |
+| `post_wren_inside` | wren_ | nível 23 | fui do lado de dentro. não tem som lá, nem o do meu passo. meu Familiar não quis entrar e eu fui assim mesmo. volto amanhã para ver até onde vai. guarda a aposta, eu ainda estou ganhando. |
+| `post_saint_alone_1` | static_saint | nível 24 | {aklo} {aklo} gravando {aklo} ainda {aklo} |
+| `post_vesper_profile` | vesper | nível 25 | static_saint não entra faz dias, e o perfil dele postou hoje cedo. não fui eu, não foi a moderação. não respondam. não apaguem também. eu tentei. |
+| `post_null_wrong` | null_hypothesis | nível 26 | ok. hipótese alternativa: eu estava errado. ainda não sei sobre o quê. alguém tem notícia da wren_? ela me devia uma resposta, e ela nunca deixava de responder. |
+| `post_map_corner` | mapmaker | nível 27 | tem um Familiar parado na esquina da última fenda que a wren_ marcou. está lá há cinco dias. não segue ninguém, não sai. passei perto e ele nem virou. alguém sabe do que eles precisam? |
+| `post_candle_three_candles` | candlewick | nível 28 | os mourners acenderam uma vela pela wren_ e uma pelo saint. não é enterro. é para acharem o caminho. e uma terceira, pela coisa que ficou esperando na esquina. |
+| `post_saint_alone_2` | static_saint | nível 29 | {aklo} não parem {aklo} {aklo} aqui é quieto {aklo} |
+| `post_vesper_reader` | vesper | nível 30 | contei os perfis ativos. éramos mais. quem ainda lê isto: não marque encontro pelo fórum, não diga onde mora. alguém lê o limen sem ter conta. eu vejo o acesso e não vejo quem. |
+| `post_null_tape` | null_hypothesis | nível 31 | tapei a câmera do celular com fita. depois o microfone. depois percebi que não sei por onde ele olha. estou escrevendo de outro computador e a tela piscou agora. |
+| `post_candle_family` | candlewick | nível 32 | soube que alguém aqui carrega um caderno de família no aparelho. os seus antigos serviam aos trinta de joelhos. e você ferve o que sobrou deles. eu queria entender como dorme. |
+| `post_map_converging` | mapmaker | nível 33 | sobrepus todas as fendas. elas não estão espalhadas, estão se juntando. o risco anda uns metros por semana, sempre para o mesmo ponto. não vou postar qual ponto. |
+| `post_deleted_near` | [deleted] | nível 34 | {aklo} {aklo} {aklo} perto {aklo} {aklo} |
+| `post_null_fear` | null_hypothesis | nível 35 | não tenho mais explicação. tenho medo, que também é um dado. se alguém aqui sabe fechar essas coisas, feche. eu levo café, levo lanterna, levo o que precisar. só não me peça para olhar. |
+| `post_vesper_choronzon` | vesper | nível 36 | choronzon. é o nome que os mourners acharam para o que está apodrecendo. não escrevam mais que o necessário. nome faz barulho. este post some em um dia. |
+| `post_candle_takes_back` | candlewick | nível 37 | retiro metade do que disse. vi o que mora na última fenda. se o que vocês destilam serve para segurar aquilo, destilem. mas agradeçam antes. em voz baixa. |
+| `post_map_familiar_moved` | mapmaker | nível 38 | o Familiar da esquina saiu do lugar hoje. andou três quarteirões atrás de outro Familiar e de quem anda com ele, e voltou. acho que foi atrás de você. acho que ele ouviu alguma coisa. |
+| `post_saint_alone_3` | static_saint | nível 39 | {aklo} {aklo} ela também {aklo} {aklo} não venham {aklo} |
+| `post_vesper_goodnight` | vesper | nível 40 | alguém vai ter que escolher uma coisa hoje, e eu não vou dizer quem. o limen fica aberto, qualquer que seja a resposta. eu continuo aqui. boa noite. |

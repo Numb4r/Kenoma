@@ -18,6 +18,15 @@ local LEG = {
   R = '#9B7BFF', E = '#5FD3C6', P = '#5FD3C6', Q = '#A5EFE6', V = '#9B7BFF',                                   -- acesos
 }
 local LIGHTS = { E = { 'e', 'l' }, P = { 'p', 'l' }, Q = { 'q', 'l' }, V = { 'v', 'w' }, R = { '5', 'w' } }
+-- A Máscara sem boca (M7): barro claro dentro do capuz; só cores novas, a silhueta não muda.
+LEG.m, LEG.M, LEG.n, LEG.N, LEG.c = '#4A4450', '#7C7480', '#A9A2A4', '#D2CCC4', '#6FA8A2'
+local MASK = { -- linhas 6..10 do HOOD, a partir da coluna 15
+  'MMMnn',
+  'MEnNE',
+  'MnnN.',
+  'MnnN.',
+  'mccm.',
+}
 
 -- ---------------------------------------------------------------- mapa (24x24)
 local HOOD = { -- linhas 1..11: a ponta do capuz cai para trás; a aba avança sobre o rosto
@@ -96,6 +105,7 @@ local function frame(o)
   L.put(g, 0, 12 + dy, shift(TORSO, { [6] = hem > 0 and 0 or hem, [7] = hem, [8] = hem }))
   if dy < 0 then L.put(g, 0, 19, { shift({ TORSO[8] }, { hem })[1] }) end
   L.put(g, 0, 1 + dy + (o.head or 0), HOOD)
+  if o.mask then L.put(g, 15, 6 + dy + (o.head or 0), MASK) end
   local ad = o.arm or 0
   L.put(g, 10, 14 + ad, ARM)
   L.put(g, 18, 11 + ad, PHONE)
@@ -111,24 +121,29 @@ local function frame(o)
   return K.split(g, LIGHTS)
 end
 
-local idle = { -- a barra e a mao fora de fase
-  frame { arm = 0, hem = 0, flick = 0 },
-  frame { arm = 0, hem = -1, flick = 1 },
-  frame { arm = 1, hem = -1, flick = 2 },
-  frame { arm = 1, hem = 0, flick = 3 },
-}
-local walk = {
-  frame { legs = 'wide', dy = 0, arm = 0, hem = -1 },
-  frame { legs = 'mid', dy = -1, arm = 0, hem = 0, flick = 1 },
-  frame { legs = 'pass', dy = -1, arm = -1, hem = 1 },
-  frame { legs = 'wideB', dy = 0, arm = 0, hem = 0, flick = 2 },
-  frame { legs = 'midB', dy = -1, arm = 0, hem = -1 },
-  frame { legs = 'passB', dy = -1, arm = -1, hem = 0, flick = 3 },
-}
-K.save(DIR .. 'conjurador', LEG, { { name = 'idle', fps = 6, frames = idle }, { name = 'walk', fps = 10, frames = walk } })
+local function sets(mask)
+  local function f(o) o.mask = mask; return frame(o) end
+  local idle = { -- a barra e a mao fora de fase
+    f { arm = 0, hem = 0, flick = 0 },
+    f { arm = 0, hem = -1, flick = 1 },
+    f { arm = 1, hem = -1, flick = 2 },
+    f { arm = 1, hem = 0, flick = 3 },
+  }
+  local walk = {
+    f { legs = 'wide', dy = 0, arm = 0, hem = -1 },
+    f { legs = 'mid', dy = -1, arm = 0, hem = 0, flick = 1 },
+    f { legs = 'pass', dy = -1, arm = -1, hem = 1 },
+    f { legs = 'wideB', dy = 0, arm = 0, hem = 0, flick = 2 },
+    f { legs = 'midB', dy = -1, arm = 0, hem = -1 },
+    f { legs = 'passB', dy = -1, arm = -1, hem = 0, flick = 3 },
+  }
+  return { { name = 'idle', fps = 6, frames = idle }, { name = 'walk', fps = 10, frames = walk } }
+end
+K.save(DIR .. 'conjurador', LEG, sets(false))
+K.save(DIR .. 'conjurador_mascara', LEG, sets(true))
 
 -- ---------------------------------------------------------------- retrato (96x96)
-local function portrait(f)
+local function portrait(f, mask)
   local g = L.grid(96, 96)
   local bob = ({ 0, 1, 1, 0 })[f]
   local arm = ({ 0, 0, 1, 1 })[f]
@@ -159,11 +174,23 @@ local function portrait(f)
   P({ { 40, 31 }, { 48, 21 }, { 58, 19 }, { 66, 26 }, { 66, 32 }, { 64, 49 }, { 57, 57 }, { 47, 58 }, { 41, 49 } }, '1', bob)
   -- o vazio do rosto
   P({ { 43, 33 }, { 50, 25 }, { 59, 24 }, { 64, 31 }, { 63, 47 }, { 57, 55 }, { 49, 55 }, { 44, 47 } }, 'F', bob)
-  -- queixo e nariz pegando a luz de baixo
-  P({ { 50, 50 }, { 56, 49 }, { 61, 47 }, { 57, 54 }, { 52, 54 } }, 'G', bob)
-  S({ { 53, 52 }, { 57, 52 } }, 0.5, 0.5, 'H', bob)
-  S({ { 58, 42 }, { 60, 45 }, { 58, 46 } }, 0.5, 0.5, 'G', bob)
-  S({ { 54, 48 }, { 58, 48 } }, 0.5, 0.5, 'G', bob)
+  if mask then
+    -- a máscara: barro claro com 2 px de vão em volta, a sombra embaixo à direita e a quina em cima à esquerda
+    P({ { 46, 34 }, { 51, 28 }, { 58, 27 }, { 62, 32 }, { 61, 46 }, { 56, 53 }, { 50, 53 }, { 46, 46 } }, 'n', bob)
+    S({ { 61, 33 }, { 60, 45 }, { 55, 51 } }, 1.2, 1.2, 'M', bob)
+    S({ { 47, 34 }, { 51, 29 }, { 57, 28 } }, 0.5, 0.5, 'N', bob)
+    P({ { 49, 49 }, { 59, 49 }, { 56, 53 }, { 50, 53 } }, 'c', bob)
+    for _, x in ipairs({ { 49, 55 }, { 58, 63 } }) do -- cada olho com 1 px de vão em volta
+      P({ { x[1], 39 }, { x[2], 39 }, { x[2], 43 }, { x[1], 43 } }, 'F', bob)
+    end
+    S({ { 46, 40 }, { 43, 40 } }, 0.5, 0.5, 'u', bob)
+  else
+    -- queixo e nariz pegando a luz de baixo
+    P({ { 50, 50 }, { 56, 49 }, { 61, 47 }, { 57, 54 }, { 52, 54 } }, 'G', bob)
+    S({ { 53, 52 }, { 57, 52 } }, 0.5, 0.5, 'H', bob)
+    S({ { 58, 42 }, { 60, 45 }, { 58, 46 } }, 0.5, 0.5, 'G', bob)
+    S({ { 54, 48 }, { 58, 48 } }, 0.5, 0.5, 'G', bob)
+  end
   -- olhos: duas fendas pequenas
   for _, x in ipairs({ { 50, 54 }, { 59, 62 } }) do -- pálpebra pesada: em cima apagado, embaixo aceso
     P({ { x[1], 40 }, { x[2], 40 }, { x[2], 41 }, { x[1], 41 } }, 'H', bob)
@@ -205,8 +232,13 @@ local function portrait(f)
   S({ { 67, 69 }, { 66, 77 } }, 0.5, 0.5, 'T', arm)
   S({ { 71, 65 }, { 73, 66 } }, 0.5, 0.5, 'T', arm)
   -- volume, pano em fios (não em hachura), couro com poro
-  RT.relight(g, { dither = 0.3, lights = 'PQ', lw = 0.12, R = 16, blur = 1, ramps = {
-    { '12345', RT.tex.fur(0.35, 1, 0.07, 12) }, { 'tuU', RT.tex.pit(0.5, 6) }, { 'sST' } } })
+  local ramps = { { '12345', RT.tex.fur(0.35, 1, 0.07, 12) }, { 'tuU', RT.tex.pit(0.5, 6) }, { 'sST' } }
+  if mask then ramps[#ramps + 1] = { 'mMnN', RT.tex.pit(0.12, 5) } end
+  RT.relight(g, { dither = 0.3, lights = 'PQ', lw = 0.12, R = 16, blur = 1, ramps = ramps })
+  if mask then S({ { 57, 36 }, { 57, 46 } }, 0.5, 0.5, 'N', bob) end -- a aresta do nariz (depois do relight)
+  if mask then -- abaixo dos olhos o barro segue inteiro: nenhum poro na sombra
+    for y = 43 + bob, 55 do for x = 0, 95 do if g[y][x] == 'm' then g[y][x] = 'M' end end end
+  end
   -- reflexo do celular no pano, na manga e na aba
   for y = 0, 95 do for x = 0, 95 do
     local c = g[y][x]
@@ -217,8 +249,10 @@ local function portrait(f)
   L.outline(g, 'A')
   return K.split(g, LIGHTS)
 end
-K.save(DIR .. 'conjurador', LEG, { { name = 'portrait', fps = 6, frames = { portrait(1), portrait(2), portrait(3), portrait(4) } } },
-  DIR .. 'conjurador_portrait.aseprite')
+for name, mask in pairs({ conjurador = false, conjurador_mascara = true }) do
+  local frames = { portrait(1, mask), portrait(2, mask), portrait(3, mask), portrait(4, mask) }
+  K.save(DIR .. name, LEG, { { name = 'portrait', fps = 6, frames = frames } }, DIR .. name .. '_portrait.aseprite')
+end
 
 local f = assert(io.open(DIR .. 'conjurador_anims.json', 'w'))
 f:write('{\n  "frame": 24,\n  "anims": { "idle": { "frames": 4, "fps": 6 }, "walk": { "frames": 6, "fps": 10 } },\n'

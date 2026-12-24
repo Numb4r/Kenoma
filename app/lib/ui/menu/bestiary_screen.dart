@@ -14,6 +14,7 @@ import '../colors.dart' show typeColor;
 import '../sprites/sprite_image.dart';
 import '../tema.dart';
 import '../type_label.dart';
+import 'bestiary/atlas_view.dart';
 import 'bestiary/bestiary_widgets.dart';
 import 'bestiary/species_detail.dart';
 import 'phone_shell.dart';
@@ -37,7 +38,8 @@ class BestiaryScreen extends StatefulWidget {
 
 class _BestiaryScreenState extends State<BestiaryScreen> {
   late Map<String, EcoSprite> _sprites = widget.sprites ?? {};
-  var _grid = false;
+  /// 0 famílias, 1 grade, 2 Atlas.
+  var _tab = 0;
   var _filter = const BestiaryFilter();
   final _search = TextEditingController();
 
@@ -87,20 +89,21 @@ class _BestiaryScreenState extends State<BestiaryScreen> {
             Text('Pesquisa\n${bestiaryPercent(data, b)}%', key: const Key('bestiary-percent'), textAlign: TextAlign.right, style: KTexto.rotulo.copyWith( color: KCores.sinalCiano)),
           ],
           child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(KEspaco.s2, 0, KEspaco.s2, 8),
-              child: KitField(key: const Key('bestiary-search'), controller: _search, hint: 'Buscar espécie, tipo, lugar', onChanged: (q) => setState(() => _filter = _filter.copyWith(query: q))),
+            if (_tab != 2)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(KEspaco.s2, 0, KEspaco.s2, 8),
+                child: KitField(key: const Key('bestiary-search'), controller: _search, hint: 'Buscar espécie, tipo, lugar', onChanged: (q) => setState(() => _filter = _filter.copyWith(query: q))),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(KEspaco.s2, 0, KEspaco.s2, 8),
-              child: KSegment(labels: const ['Famílias', 'Grade'], index: _grid ? 1 : 0, onTap: (i) => setState(() => _grid = i == 1)),
+              child: KSegment(labels: const ['Famílias', 'Grade', 'Atlas'], index: _tab, onTap: (i) => setState(() => _tab = i)),
             ),
-            if (_grid)
+            if (_tab == 1)
               Padding(
                 padding: const EdgeInsets.fromLTRB(KEspaco.s2, 0, KEspaco.s2, 8),
                 child: KButton(key: const Key('bestiary-filter'), label: _filter.copyWith(query: '').isEmpty ? 'Filtrar' : 'Filtrar · ligado', primary: false, onTap: _openFilter),
               )
-            else
+            else if (_tab == 0)
               SizedBox(
                 height: kToqueMinDp + 8,
                 child: ListView(
@@ -117,7 +120,7 @@ class _BestiaryScreenState extends State<BestiaryScreen> {
                   ],
                 ),
               ),
-            Expanded(child: _grid ? _gridView(data) : _familiesView(data)),
+            Expanded(child: switch (_tab) { 1 => _gridView(data), 2 => AtlasView(state: widget.state, data: data), _ => _familiesView(data) }),
           ]),
         );
       },

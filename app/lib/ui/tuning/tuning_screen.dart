@@ -8,6 +8,7 @@ import '../../data/session_log_store.dart';
 import '../../data/tuning_data.dart';
 import '../../veil/veil_data.dart' show Spell;
 import '../colors.dart';
+import '../sound.dart';
 import '../tema.dart';
 import '../veil/spell_bar.dart';
 import '../type_label.dart';
@@ -149,6 +150,7 @@ class _TuningScreenState extends State<TuningScreen> {
 
   void _finished(TuningRun run) {
     setState(() => _run = run);
+    playFx(run.outcome.success ? Fx.captura : Fx.falha);
     _logger?.finished(run);
   }
 

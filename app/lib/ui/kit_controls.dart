@@ -11,6 +11,7 @@ import 'craft/ui_art.dart';
 import 'flashes.dart';
 import 'kit.dart';
 import 'pressable.dart';
+import 'sound.dart';
 import 'tema.dart';
 
 /// O botão. [primary]: a ação que o jogador veio fazer na tela (um por tela). [tone]: a cor do rótulo quando ela diz algo
@@ -37,6 +38,11 @@ class _KitButtonState extends State<KitButton> {
     if (_down != v && mounted) setState(() => _down = v);
   }
 
+  void _tap() {
+    playFx(Fx.toque);
+    widget.onTap!();
+  }
+
   @override
   Widget build(BuildContext context) {
     final on = widget.onTap != null, base = widget.primary && on ? 'button_primary' : 'button';
@@ -50,7 +56,7 @@ class _KitButtonState extends State<KitButton> {
         onTapDown: on ? (_) => _set(true) : null,
         onTapUp: on ? (_) => _set(false) : null,
         onTapCancel: on ? () => _set(false) : null,
-        onTap: widget.onTap,
+        onTap: on ? _tap : null,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: kToqueMinDp, minWidth: widget.expand ? double.infinity : 96),
           child: UiFrame(

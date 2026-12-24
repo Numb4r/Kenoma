@@ -120,7 +120,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
   }
 
   Future<void> _load() async {
-    final frames = await loadPlayerFramesMap();
+    final frames = await loadPlayerFramesMap(masked: _s.masked);
     final fam = await loadFamiliarFrames(school: _s.conjurer.school);
     if (!mounted) return;
     setState(() {

@@ -141,3 +141,24 @@ A spec é `docs/fase3-spec.md` e os números ficam em `app/assets/data/fase3.jso
   mudaram. Troca: `pipeline/build_places.py`.
 - **Tráfego "teleportando"** do backlog já não acontece: um teste acompanha 90 s em três bairros, com engasgos de quadro.
 - **Fora por ser "Futuro" no GDD:** Diário do Conjurador, títulos por meta, troca de cosméticos e reputação do fórum com dedução.
+
+## M4 e M7 · complementos
+
+- **Fragmento de traço não entra.** O GDD o cita como peça do céu na sintonia. A Essência de Traço já faz esse papel, e o Espírito não se destila. Troca-se em `balance.json` `sky`.
+- **O grimório da família reaparece no nível 19** (fim do Ato II), como um caderno diferente do livro de receitas que o jogador já usa. Era pergunta em aberto da bíblia; é o padrão provisório que o pedido mandou usar. Troca-se em `mentor.json` `acts` (`act2_m_grimoire`).
+- **O Familiar lembra o próprio nome no 38, e só em glifos de Aklo.** Também pergunta em aberto. O nome nunca aparece em letra comum, nem no código. Troca-se em `act4_f_name`.
+- **A escolha final muda só o título** (Guarda do Silêncio ou Veilbreaker) e dá a Máscara sem boca. Nenhum texto promete O Rasgo. Troca-se em `mentor.json` `choice`.
+- **Máscara de barro claro, como segundo conjunto de sprites**, vestida pelo Perfil. No retrato baixei o grão do barro de 0,40 para 0,12: lia como pedra. Troca-se em `tools/art/creatures/conjurador/build.lua`.
+- **O verbete de lugar e de Soberano ganhou uma aba Atlas no Bestiário**, em vez de um app novo. "Santuário quebrado" ficou como o altar efêmero do jogador, porque nada mais no jogo tem esse papel. Troca-se em `fase3.json` `atlas`.
+- **Desafio da semana: 1.000 XP e três itens, do nível 3 em diante**, dobrado para quem jogou quatro dias ou mais na semana. Um desafio pronto e não entregue espera a semana seguinte. A página de grimório entra do nível 5 em diante, quando o app Grimórios existe. Troca-se em `balance.json` `weekly`.
+- **As falas sobre selar Fendas passaram do 16 para o 20**, o nível em que o jogo deixa selar.
+
+## M8 · Som
+
+- **Tudo por síntese em `tools/audio/trilha.py`**, sem sample. Nove efeitos com três variações, quatro ambientes de 20 s e sete músicas de 34 a 48 s: 3 MB no APK.
+- **A emenda dos laços é exata.** O Android decodifica o OGG para a memória e um fio dá a volta nas amostras (`GameAudio.kt`), em vez do laço do `MediaPlayer`, que pode deixar um buraco.
+- **Celular no silencioso ou em vibração: o jogo não toca nada**, nem com fone. É a leitura estrita de "respeita o modo silencioso". As notas do instrumento continuam, porque o jogador as pede. Troca-se em `normalRinger()`.
+- **Se outro app já toca música, o jogo fica só com os efeitos** até ser aberto de novo.
+- **O tema do título toca nos primeiros 44 s depois de abrir**, porque o jogo abre direto no mapa e não tem tela de título. Também toca nos Créditos.
+- **Volumes de fábrica:** música a 55% e ambiente a 35% do que o jogador escolheu, para ficarem embaixo dos efeitos. O volume do ambiente segue o ajuste Efeitos. Troca-se em `ui/sound.dart`.
+- **O interruptor antigo "Sons" saiu do código.** Estava fora dos Ajustes desde a 0.20.0; um save antigo com ele desligado ficaria mudo sem ter onde religar. O teste que cobrava volume geral zero até a sonoplastia agora cobra os três volumes nos Ajustes.

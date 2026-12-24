@@ -12,6 +12,7 @@ import '../story/chat_state.dart' show ChatEntry;
 import '../story/forum_data.dart';
 import '../story/mentor_script.dart';
 import '../story/story_state.dart';
+import '../story/weekly.dart';
 import '../world/map_touch.dart' show TouchState;
 import 'npc_state.dart';
 import 'bestiary.dart';
@@ -30,7 +31,7 @@ import '../veil/veil_state.dart';
 /// O registro guarda só as últimas 48 horas (docs/fase0-spec.md, seção 3).
 const int registryKeepSeconds = 48 * 3600;
 
-const int saveSchemaVersion = 20;
+const int saveSchemaVersion = 21;
 
 /// 0.26.4: a célula z21 em que o mapa estava da última vez. Só no save deste aparelho: o backup e a exportação tiram a chave
 /// (`exportBackup`), o QR do grupo só leva o código do grupo, e nada a envia. Na abertura, o mapa prepara aquela área.
@@ -38,6 +39,9 @@ const String kLastMapCellKey = 'map_last_cell';
 
 /// A chave das células z17 visitadas no save (schema 6).
 const String kVisitedCellsKey = 'celulas_visitadas';
+
+/// A Máscara sem boca no rosto do Conjurador (cosmético do nível 40). Só aparece para quem já respondeu à pergunta.
+const String kMaskSetting = 'mask';
 
 /// Uma criatura capturada. O uid é o do spawn de onde ela veio.
 class CreatureInstance {
@@ -417,6 +421,7 @@ class GameState extends ChangeNotifier {
     for (final q in story.daily.record(kind, key, n)) {
       onNotice?.call('Pedido de ${q.user} pronto: entregue no Fórum');
     }
+    if (story.weekly.record(kind, n)) onNotice?.call('Desafio da semana pronto: entregue no Chat');
     notifyListeners();
   }
 
@@ -445,6 +450,35 @@ class GameState extends ChangeNotifier {
     return true;
   }
 
+  /// 1.0: o desafio da semana, trocado quando a semana vira.
+  void ensureWeekly(MentorScript script, WeeklyBalance b, int epochId, int today) {
+    if (story.weekly.ensure(script.weekly, today: today, seed: seed, epochId: epochId, level: playerLevel, minLevel: b.minLevel)) notifyListeners();
+  }
+
+  /// Entrega o desafio da semana: XP e itens, em dobro (os itens) para quem jogou [WeeklyBalance.fullDays] dias dela. Devolve
+  /// os itens dados, ou `null` se ainda não está pronto.
+  Map<String, int>? claimWeekly(WeeklyBalance b, int nowUtc) {
+    final w = story.weekly;
+    if (!w.claimable) return null;
+    w.claimed = true;
+    final mult = weeklyFull(b) ? 2 : 1;
+    final got = {for (final e in b.items.entries) e.key: add(e.key, e.value * mult)};
+    recordEvent('weekly_done', w.id!, 1);
+    gainXp(b.xp, nowUtc);
+    return got;
+  }
+
+  bool weeklyFull(WeeklyBalance b) => story.weekly.week != null && daysInWeek(conjurer.daysPlayed, story.weekly.week!) >= b.fullDays;
+
+  /// A resposta à pergunta do nível 40, uma vez só. As duas dão a Máscara sem boca; muda o título do Perfil.
+  bool answerChoice(StoryChoice c, List<StoryChoice> all) {
+    if (story.count('level_40') == 0 || all.any((x) => story.count(x.event) > 0)) return false;
+    recordEvent(c.event, '', 1);
+    recordEvent('mask_given', '', 1);
+    setSetting(kMaskSetting, true);
+    return true;
+  }
+
   /// Troca o pedido do [slot] (um reroll por dia).
   bool rerollDaily(int slot, ForumData forum, int epochId) {
     final ok = story.daily.reroll(slot, seed: seed, epochId: epochId, level: playerLevel, forum: forum);
@@ -464,7 +498,8 @@ class GameState extends ChangeNotifier {
     final m = story.chat.tick(dt, nowUtc, script, story.count);
     final fam = story.chat.deliverFamiliar(nowUtc, script, story.count);
     final offered = _offerSchoolTests(nowUtc, script);
-    final ev = story.chat.deliverEvents(nowUtc, script, story.count);
+    final act = story.chat.tutorialDone(script) || playerLevel > 6 ? story.chat.tickActs(dt, nowUtc, script, story.count) : null;
+    final ev = [...story.chat.deliverEvents(nowUtc, script, story.count), ?act];
     for (final e in ev) {
       if (e.page != null) crafting.pages.add(e.page!);
     }
@@ -498,6 +533,12 @@ class GameState extends ChangeNotifier {
   }
 
   bool setting(String key) => settings[key] == true;
+
+  /// O Conjurador veste a Máscara sem boca agora.
+  bool get masked => setting(kMaskSetting) && hasMask;
+
+  /// A Máscara é de quem respondeu à pergunta do nível 40.
+  bool get hasMask => story.count('choice_seal') > 0 || story.count('choice_cross') > 0;
 
   /// Um interruptor que vale [fallback] enquanto o jogador não mexeu nele.
   bool settingOr(String key, bool fallback) => settings[key] is bool ? settings[key] as bool : fallback;

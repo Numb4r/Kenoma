@@ -60,6 +60,7 @@ import '../flashes.dart';
 import '../prefs.dart';
 import 'climate_driver.dart';
 import '../chime.dart';
+import '../sound.dart';
 import '../sprites/player_art.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart' show GameState;
@@ -343,7 +344,6 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final r = _ready, c = _climate;
     if (r == null || c == null) return;
     applyPrefs(r.session.state);
-    soundOn.value = r.session.state.settingOr(kSoundSetting, true);
     final u = c.update(r.game.playerLat, r.game.playerLon, tools.clock.nowUtc);
     if (u.changed) setState(() {});
     if (u.notice != null) _toast(u.notice!, NoticeKind.info, seconds: 5);
@@ -377,7 +377,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
 
   /// Um Eco Brilhante apareceu: som curto e aviso.
   void _onShiny(WorldSpawn eco) {
-    unawaited(playChime());
+    playFx(Fx.aviso);
     _toast('Um Eco Brilhante apareceu por perto!', NoticeKind.info, seconds: 4);
   }
 
@@ -394,9 +394,11 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   /// O trovão chega com o atraso do som pela distância.
   void _scheduleThunder(double distanceM) => _thunders
     ..removeWhere((t) => !t.isActive)
-    ..add(Timer(thunderDelay(distanceM), () => unawaited(playThunder(distanceM))));
+    ..add(Timer(thunderDelay(distanceM), () => playFx(Fx.trovao, level: (1 - distanceM / 1200).clamp(0.2, 1))));
   bool _inBackground = false;
   double _walkedM = 0;
+
+  bool _maskShown = false;
 
   /// O relógio do tutorial do mentor e a virada das diárias: um tique por segundo com o mapa aberto e o jogo à vista.
   void _storyTick() {
@@ -406,10 +408,18 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final now = tools.clock.nowUtc;
     final st = r.session.state;
     st.ensureDaily(r.data.forum, r.data.schedule.select(now).epoch.id, localDay(now));
+    st.ensureWeekly(r.data.mentor, r.data.weekly, r.data.schedule.select(now).epoch.id, localDay(now));
     st.tickChat(1, now, r.data.mentor);
+    if (st.masked != _maskShown) {
+      _maskShown = st.masked;
+      unawaited(loadPlayerFramesMap(masked: _maskShown).then((f) {
+        if (mounted) r.game.playerFrames = f;
+      }));
+    }
     _tickLayers(r, st);
     _optionalSensors(r, st, now);
     _patrol?.tick();
+    _tickSound(r, now);
     _tickDetector(r);
     if (_collectorsIn-- <= 0) {
       _collectorsIn = 10;
@@ -431,6 +441,18 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       _updateWeather();
       if (tools.force.simulating) setState(() {}); // a fase da simulação nos avisos
     }
+  }
+
+  final _opened = Stopwatch()..start();
+
+  /// A música e o ambiente do mapa: a hora, o clima e o tema do título logo depois de abrir.
+  void _tickSound(_Ready r, int now) {
+    if (!r.world.hasPlayer) return;
+    final night = sunAltitudeDeg(r.game.playerLat, r.game.playerLon, now) < r.data.craft.balance.nightSunDeg, sky = _climate?.info;
+    setWorldSound(
+      worldMusic(night: night, openS: _opened.elapsed.inSeconds),
+      worldAir(rain: sky != null && (sky.base == Weather.rain || sky.base == Weather.storm), wind: sky?.windForce ?? 0, night: night),
+    );
   }
 
   final _band = ValueNotifier<int>(0);
@@ -722,6 +744,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   /// coleta de recurso ([NoticeKind.collect]) continua laranja.
   void _toast(String message, NoticeKind kind, {int seconds = 2}) {
     if (!mounted) return;
+    playNotice(kind);
     _toastTimer?.cancel();
     setState(() {
       _toastText = message;
@@ -882,7 +905,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     }
     if (!mounted) return;
     r.game.doorOpenAt = null;
-    await Navigator.of(context).push(seamRoute<void>(LotScreen(state: r.session.state, data: r.data, ctx: _craftContext(r), startBuild: build, startZoom: zoom), originX: doorX));
+    await withMusic(Music.casa, () => Navigator.of(context).push(seamRoute<void>(LotScreen(state: r.session.state, data: r.data, ctx: _craftContext(r), startBuild: build, startZoom: zoom), originX: doorX)));
   }
 
   /// Toque no mapa: o spawn sob o dedo. Material dentro da Aura é coletado; Eco dentro da Aura abre o
@@ -1027,6 +1050,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   @override
   void initState() {
     super.initState();
+    setWorldSound(Music.titulo, null);
     WidgetsBinding.instance.addObserver(this);
     TapLatency.instance.start(); // mede toque → primeiro quadro, para o menu de debug
     // A tela fica acesa enquanto o mapa está aberto: o jogo anda a pé, com o celular na mão e sem tocar.
@@ -1723,6 +1747,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     if (identical(_live, this)) _live = null;
     _closed.complete();
     WidgetsBinding.instance.removeObserver(this);
+    if (!_restarting) setWorldSound(null, null);
     if (!_restarting) unawaited(WakelockPlus.disable().catchError((_) {}));
     tools.removeListener(_rebuild);
     if (_npcListener case final l?) tools.removeListener(l);

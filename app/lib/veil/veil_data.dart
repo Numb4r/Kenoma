@@ -275,6 +275,15 @@ class GemDef {
 }
 
 /// Tudo de `fase3.json`. Sem o arquivo, tudo vazio e o jogo segue como antes.
+/// Um verbete do Atlas: um lugar do mapa ou um Soberano (`sovereign.*`), com o que é, a dica e o nível em que aparece.
+class AtlasEntry {
+  AtlasEntry(Json j) : id = j['id'] as String, name = j['name'] as String, about = j['about'] as String, hint = j['hint'] as String, level = _i(j['level']);
+  final String id, name, about, hint;
+  final int level;
+
+  bool get isSovereign => id.startsWith('sovereign.');
+}
+
 class VeilData {
   VeilData(Json j)
       : _j = j,
@@ -305,13 +314,17 @@ class VeilData {
         rods = [for (final e in _m(_m(j['fishing'])['rods']).entries) RodDef(e.key, e.value as Json)],
         baits = [for (final e in _m(_m(j['fishing'])['baits']).entries) BaitDef(e.key, e.value as Json)],
         trades = [for (final e in _m(j['trades']).entries) Trade(e.key, e.value as Json)],
-        gems = [for (final g in _l(j['gems'])) GemDef(g)];
+        gems = [for (final g in _l(j['gems'])) GemDef(g)],
+        atlas = [for (final a in _l(j['atlas'])) AtlasEntry(a)];
 
   static final VeilData empty = VeilData(const {});
 
   final Json _j;
   final ExposureBalance exposure;
   final List<Named> bands;
+
+  /// 1.0 (M7): os verbetes de lugares e Soberanos.
+  final List<AtlasEntry> atlas;
   final List<String> whispers;
   final Map<String, PointKind> points;
   final Map<String, VisitorKind> visitors;

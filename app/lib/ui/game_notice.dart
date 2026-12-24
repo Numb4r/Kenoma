@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../core/notice_kind.dart';
 import 'colors.dart';
 import 'menu/screen_frame.dart' show panelBox;
+import 'sound.dart';
 import 'tema.dart';
 
 export '../core/notice_kind.dart';
@@ -26,6 +27,7 @@ OverlayEntry? _current;
 void showGameNotice(BuildContext context, String text, {required NoticeKind kind, int seconds = 3}) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
+  playNotice(kind);
   _current?.remove();
   late final OverlayEntry entry;
   entry = OverlayEntry(builder: (_) => _Notice(text: text, kind: kind, seconds: seconds, onDone: () {

@@ -15,6 +15,7 @@ import '../field/dig_screen.dart' show itemList;
 import '../kit.dart';
 import '../kit_controls.dart';
 import '../menu/screen_frame.dart';
+import '../sound.dart';
 import '../tema.dart';
 import '../tuning/vibration_driver.dart';
 import 'phases.dart';
@@ -74,10 +75,12 @@ class _IncursionScreenState extends State<IncursionScreen> {
     final now = _v.nowUtc(), phases = roomPhases(_s, r, _d, now), sv = r.room.kind == RoomKind.guardian ? runSovereign(_s, r, _d, now) : null;
     final EcoSpecies target = _v.data.species('${runFamily(r, _v.data)}.eco')!;
     var won = true;
-    for (final (i, p) in phases.indexed) {
-      if (!won || !mounted) break;
-      won = await runPhase(context, _v, p, target: target, level: r.level, uid: r.hash + r.room.column * 100 + r.room.row * 10 + i + r.fails, title: sv?.name ?? _name, vibration: widget.vibration);
-    }
+    await withMusic(sv == null ? Music.fenda : Music.soberano, () async {
+      for (final (i, p) in phases.indexed) {
+        if (!won || !mounted) break;
+        won = await runPhase(context, _v, p, target: target, level: r.level, uid: r.hash + r.room.column * 100 + r.room.row * 10 + i + r.fails, title: sv?.name ?? _name, vibration: widget.vibration);
+      }
+    });
     _busy = false;
     if (!mounted) return;
     final loot = resolveRoom(_s, _v.data, _v.nowUtc(), won: won, fx: _v.fx());

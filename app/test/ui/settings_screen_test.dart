@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kenoma/ui/chime.dart';
+import 'package:kenoma/ui/prefs.dart';
 import 'package:kenoma/player/game_session.dart';
 import 'package:kenoma/save/backup.dart';
 import 'package:kenoma/save/backup_io.dart';
@@ -122,7 +122,7 @@ void main() {
     expect(find.text('Overture Maps Foundation'), findsOneWidget);
   });
 
-  testWidgets('só preferências: a Patrulha e o modo bolso moram no app Patrulha; sem interruptor de som até a sonoplastia', (tester) async {
+  testWidgets('só preferências: a Patrulha e o modo bolso moram no app Patrulha; o som são três volumes, sem interruptor', (tester) async {
     final s = await session(MemorySaveStore());
     await pump(tester, s);
     expect(find.text('Modo bolso'), findsNothing);
@@ -132,7 +132,9 @@ void main() {
     }
     expect(find.byKey(const Key('sound-switch')), findsNothing);
     expect(find.text('Sons'), findsNothing);
-    expect(kSoundVolume, 0, reason: 'efeitos e música em zero');
+    for (final k in [kMusicVolumeSetting, kEffectsVolumeSetting, kInstrumentVolumeSetting]) {
+      expect(find.byKey(Key(k)), findsOneWidget, reason: k);
+    }
   });
 
   testWidgets('0.25.2: em modo de desenvolvimento, nem depois do fim da validade avisa mundo desatualizado', (tester) async {

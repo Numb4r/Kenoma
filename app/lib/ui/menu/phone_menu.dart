@@ -2,6 +2,8 @@
 /// desliza de baixo com a grade de apps (`phone_grid.dart`). Os apps e o nível que libera cada um estão em `phone_apps.dart`.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../data/climate_catalog.dart';
@@ -13,6 +15,7 @@ import '../craft/bench_screen.dart';
 import '../craft/craft_context.dart';
 import '../craft/loadout_screen.dart';
 import '../pressable.dart';
+import '../sound.dart';
 import '../tema.dart';
 import 'bestiary_screen.dart';
 import 'chat_screen.dart';
@@ -117,7 +120,7 @@ Future<void> showPhoneMenu(
       PhoneAppId.bench => CraftBenchScreen(state: state, data: data, ctx: ctx()),
       PhoneAppId.home => HomeScreen(state: state, data: data, ctx: ctx(), lure: lure),
       PhoneAppId.loadout => LoadoutScreen(state: state, data: data, nowUtc: nowUtc),
-      PhoneAppId.chat => ChatScreen(state: state, data: data),
+      PhoneAppId.chat => ChatScreen(state: state, data: data, nowUtc: nowUtc),
       PhoneAppId.forum => ForumScreen(state: state, data: data, nowUtc: nowUtc, epochId: epochId, rumors: rumors),
       PhoneAppId.profile => ProfileScreen(
         state: state,
@@ -136,7 +139,8 @@ Future<void> showPhoneMenu(
     if (screen == null) {
       nav().pop();
     } else {
-      nav().push(phoneRoute<void>(screen));
+      final open = nav().push(phoneRoute<void>(screen));
+      if (id == PhoneAppId.instrument) unawaited(withMusic(null, () => open)); // o mapa se cala para o instrumento
     }
   }
 

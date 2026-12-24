@@ -14,6 +14,7 @@ import '../colors.dart';
 import '../kit.dart' show KitBar;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
+import '../aklo.dart';
 import '../game_notice.dart';
 import '../tema.dart';
 
@@ -45,6 +46,22 @@ class ForumScreen extends StatelessWidget {
             if (fishPost(state, data, localDay(nowUtc())) case final p? when !p.done) _Rumor(key: const Key('forum-fish'), user: p.user, text: '${p.text}\n(Entregue no app Pescaria.)'),
             if (daily.quests.isEmpty) const Text('Sem pedidos ainda. Abra o mapa uma vez.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
             for (final q in daily.quests) _Post(quest: q, reward: _reward(q), state: state, data: data, nowUtc: nowUtc, epochId: epochId),
+            // 1.0: a conversa dos quatro atos, do mais novo para o mais velho.
+            if (data.forum.postsFor(state.story.count) case final posts when posts.isNotEmpty) ...[
+              const Padding(padding: EdgeInsets.only(top: 8, bottom: 8), child: Text('CONVERSA', key: Key('forum-talk'), style: TextStyle(fontSize: 16, color: kDim))),
+              for (final p in posts)
+                Container(
+                  key: Key('forum-${p.id}'),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: cardBox(),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Text(p.user, style: TextStyle(fontSize: 16, color: p.user == '[deleted]' ? kDim : kVeil)),
+                    const SizedBox(height: 6),
+                    akloText(p.text, id: p.id, style: KTexto.corpoPequeno),
+                  ]),
+                ),
+            ],
           ],
         );
       },

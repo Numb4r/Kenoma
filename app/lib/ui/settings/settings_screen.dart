@@ -20,6 +20,7 @@ import '../../story/local_notifier.dart';
 import '../../story/notification_plan.dart';
 import '../colors.dart';
 import '../menu/screen_frame.dart';
+import '../sound.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'connectivity_section.dart';
 import 'credits_screen.dart';
@@ -310,7 +311,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   key: const Key('credits'),
                   label: 'Créditos',
                   color: kSignal,
-                  onTap: () => Navigator.of(context).push(phoneRoute<void>(const CreditsScreen())),
+                  onTap: () => withMusic(Music.titulo, () => Navigator.of(context).push(phoneRoute<void>(const CreditsScreen()))),
                 ),
               ]),
             ),

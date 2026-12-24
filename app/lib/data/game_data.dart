@@ -36,6 +36,7 @@ import 'climate_catalog.dart';
 import 'field_data.dart';
 import 'tuning_data.dart';
 import '../capture/sky_rules.dart' show SkyBalance;
+import '../story/weekly.dart' show WeeklyBalance;
 
 class Recipe {
   const Recipe({
@@ -99,6 +100,7 @@ class GameData {
   GameData({
     required this.tuning,
     required this.sky,
+    required this.weekly,
     required this.schedule,
     required this.itemNames,
     this.itemPlurals = const {},
@@ -213,6 +215,7 @@ class GameData {
         families: [for (final f in (creatures['families'] as List<dynamic>?) ?? const []) FamilyDef.fromJson(f as Map<String, dynamic>)],
         lore: {for (final e in ((creatures['bestiary'] as Map<String, dynamic>?) ?? const {}).entries) e.key: SpeciesLore.fromJson(e.value as Map<String, dynamic>)},
         researchTolerance: (((balance['research'] as Map<String, dynamic>?) ?? const {})['tolerance_mult'] as num?)?.toDouble() ?? 1,
+        weekly: WeeklyBalance(balance['weekly'] as Map<String, dynamic>),
         sky: SkyBalance(balance['sky'] as Map<String, dynamic>),
         tuning: TuningData.fromJson(balance: balance, balanceVersion: balanceVersion, creatures: creatures, items: items),
         progress: ProgressBalance(balance),
@@ -256,6 +259,9 @@ class GameData {
 
   /// 1.0: a lua, o signo, o tempo e Mercúrio na sintonia (`balance.json`, `sky`).
   final SkyBalance sky;
+
+  /// 1.0: o desafio da semana (`balance.json`, `weekly`).
+  final WeeklyBalance weekly;
   final EpochSchedule schedule;
   final Map<String, String> itemNames;
 

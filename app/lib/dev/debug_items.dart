@@ -15,6 +15,7 @@ import 'debug_items_position.dart';
 import 'debug_items_profile.dart';
 import 'debug_items_save.dart';
 import 'debug_items_school.dart';
+import 'debug_items_story.dart';
 import 'debug_items_system.dart';
 import 'debug_items_visual.dart';
 import 'debug_items_world.dart';
@@ -29,6 +30,7 @@ DebugRegistry buildDefaultRegistry(DebugEnv env) => DebugRegistry()
   ..addAll(worksEntries(env))
   ..addAll(fieldEntries(env))
   ..addAll(veilEntries(env))
+  ..addAll(storyEntries(env))
   ..addAll(schoolEntries(env))
   ..addAll(craftingEntries(env))
   ..addAll(saveEntries(env))

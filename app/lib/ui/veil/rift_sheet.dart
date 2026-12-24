@@ -22,6 +22,7 @@ import '../kit.dart';
 import '../kit_controls.dart';
 import '../menu/phone_shell.dart';
 import '../menu/screen_frame.dart';
+import '../sound.dart';
 import '../tema.dart';
 import '../tuning/vibration_driver.dart';
 import 'incursion_screen.dart';
@@ -84,10 +85,14 @@ Future<void> showRiftSheet(BuildContext context, VeilDriver v, Rift r, {Vibratio
       if (loot.isNotEmpty) showGameNotice(context, 'Da cicatriz: ${itemList(v.data, loot)}', kind: NoticeKind.collect, seconds: 4);
     case 'enter':
       startIncursion(s, d, now, rift: r);
-      await Navigator.of(context).push(phoneRoute<void>(IncursionScreen(driver: v, vibration: vibration)));
+      playFx(Fx.fenda);
+      await withMusic(Music.fenda, () => Navigator.of(context).push(phoneRoute<void>(IncursionScreen(driver: v, vibration: vibration))));
     case 'seal':
-      var won = await runRoomTuning(context, v, target: targetOf(v, a.type), level: r.level, uid: r.point.uid, hint: 'O núcleo pulsa. Prenda o sinal dele.', vibration: vibration);
-      if (won && context.mounted) won = await runSigils(context, v, level: r.level, uid: r.point.uid, title: a.name, hint: 'Agora feche a borda, traço por traço.');
+      playFx(Fx.fenda);
+      final won = await withMusic(Music.fenda, () async {
+        final held = await runRoomTuning(context, v, target: targetOf(v, a.type), level: r.level, uid: r.point.uid, hint: 'O núcleo pulsa. Prenda o sinal dele.', vibration: vibration);
+        return held && context.mounted && await runSigils(context, v, level: r.level, uid: r.point.uid, title: a.name, hint: 'Agora feche a borda, traço por traço.');
+      });
       final loot = sealRift(s, v.data, r, now, won: won, fx: v.fx(now));
       if (!context.mounted) return;
       won
@@ -112,7 +117,8 @@ Future<void> showDungeonSheet(BuildContext context, VeilDriver v, WorldPoint p, 
   });
   if (go != true || !context.mounted) return;
   startIncursion(s, d, v.nowUtc(), dungeon: p, biome: biome);
-  await Navigator.of(context).push(phoneRoute<void>(IncursionScreen(driver: v, vibration: vibration)));
+  playFx(Fx.fenda);
+  await withMusic(Music.fenda, () => Navigator.of(context).push(phoneRoute<void>(IncursionScreen(driver: v, vibration: vibration))));
 }
 
 Future<void> showMerchantSheet(BuildContext context, VeilDriver v, WorldPoint p, String biome) {
