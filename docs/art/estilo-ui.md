@@ -1,5 +1,8 @@
 # Estilo da interface em pixel art
 
+> **Desde o lançamento (1.0) a interface é de 2 dp por pixel de arte.** Onde este guia diz 3 dp, "múltiplo de 3" ou ícone de
+> 16, vale a seção "Direção do lançamento (1.0)", no fim. O resto continua.
+
 Guia do visual da interface: a Bolsa e a Bancada (0.24.0), e desde a 0.26.0 o HUD do mapa, o celular e os apps. A arte sai de um arquivo só, `tools/art/ui/build_ui.lua` (linhas de pixels e paleta), que gera os `.aseprite` em `tools/art/ui/`, os PNGs em `tools/art/ui/out/` e a folha de contato `out/contact_sheet.png`. Para mudar um desenho, edite as linhas e rode `aseprite -b --script tools/art/ui/build_ui.lua`; nunca edite o PNG à mão. Os tokens de cor e de espaço são os de `app/lib/ui/tema.dart`.
 
 ## Onde este guia contradiz o GDD
@@ -200,3 +203,89 @@ Contraste pela fórmula da WCAG 2, calculado pelo `build.lua`, que acusa qualque
 - **Alvo de toque:** 48 dp em tudo que se toca (`test/ui/tap_target_test.dart`); ficha de filtro, abas e segmentos subiram de 36 e 42 dp para 48.
 - **Painel:** `panelBox()` é a moldura `panel` em nove partes (imagem fatiada na decoração), com o aro colorido por cima quando a tela pede destaque. `SwitchListTile` e `AlertDialog` do Material deram lugar a `KitSwitchTile` e `KitAlertDialog`, com os mesmos parâmetros. O menu de debug continua no estilo dele.
 
+
+## Direção do lançamento (1.0)
+
+### Decisão: a interface passa para 2 dp
+Um pixel de arte da UI passa de 3 dp para 2 dp, o mesmo do mapa e das criaturas, arredondado para pixel físico inteiro pela mesma função do mapa. Motivo: o HUD fica em cima do mapa, e hoje a tela tem dois tamanhos de pixel (e um terceiro nas peças do HUD, que saem "na maior escala inteira que cabe"); é o critério de reprovação do dono.
+Custo: nada se amplia (1,5× não é inteiro): redesenho de cerca de 230 PNG das folhas atuais. Ícone de item, app e clima vai de 16 × 16 para 24 × 24 (mesmos 48 dp na tela, com mais desenho, o que também resolve o chapado); ícone de tipo 16 → 24 e 8 → 12; toda moldura refeita; `slices.json`, `KEspaco` (múltiplos de 2), `UiIcon`/`UiPiece` e os testes de layout mudam. Ganho no código: as medidas do `HudSize` (48, 56, 76, 52) já são pares, e a pendência dos 60 e 81 dp some. Transição: uma tela converte inteira ou não converte; nunca peça de 2 dp e de 3 dp na mesma tela.
+
+### O que está fraco hoje (só o que se vê nas folhas)
+- **Molduras** (`tools/art/ui/out/contact_sheet.png`, topo): painel, folha e abas são `#1e1830` sobre fundo quase igual, com 1 px de realce: mal se vê onde o painel acaba. O botão é uma barra lisa; a lateral de 2 px não lê.
+- **Ícones de item** (mesma folha): pós, massas e pedras são manchas de 2 tons; 14 selos com a mesma silhueta mudam só o matiz; os pontos de qualidade somem.
+- **Kit** (`tools/art/ui/kit/out/folha.png`): `hud_bar`, `dialog` e `card` são placas escuras sem volume; o aro do `app_tile_new` é um quadrado laranja de 1 px; o interruptor é pequeno demais para se ler o estado.
+- **Tipos** (`tools/art/ui/types/out/folha.png`): os de 8 px de Sombra (um gancho) e Feérico (pontos) não se reconhecem; o lingote do Metal é fraco em cinza.
+- **Apps** (`tools/art/ui/apps/out/folha.png`): metade é objeto com volume (bolsa, casa) e metade é glifo liso (balão de fala, triângulo do Círculo, olho): não parecem do mesmo aparelho.
+- **Clima** (`tools/art/ui/climate/out/folha.png`): glifo de app de tempo, liso; os eventos em plaquinha escura são outra linguagem.
+- Não vi: nenhuma tela montada (captura), teclado, campo de texto, lista, estados de vazio, erro e carregando (não existem em arte).
+
+### Regras novas ou mudadas
+1. **Relevo de verdade.** Receita `RELEVO`: contorno `#1a1424` com chanfro de 2 px; por dentro, 1 px de realce `#56507a` em cima e 1 px `#3d3357` à esquerda; 1 px de sombra `#120e1a` embaixo e à direita; miolo liso. Receita `REBAIXO`: contorno; 1 px `#120e1a` em cima e à esquerda; 1 px `#3d3357` embaixo e à direita. Receita `ARO(cor)`: a cor no lugar do contorno de fora, contorno por dentro. Toda peça nova é uma dessas três.
+2. **Fundo que separa.** Tela nunca é cor lisa: o fundo é `phone_wall` (ladrilho 8 × 8, `#120e1a` com um ponto `#1e1830`), e o painel `#1e1830` fica sobre ele.
+3. **Botão principal** (muda "não tem imagem própria"): um por tela, face `#45378A`, realce `#9b7bff`, lateral `#32286A`, rótulo `#ece6ff` (7,9:1). É a ação que o jogador vem fazer; fica no terço de baixo.
+4. **Ícone de 24.** Desenho de 16 a 20 px, 3 degraus mais 1 px de luz de recorte em cima à esquerda, nenhuma área lisa maior que 4 × 4. Família que divide silhueta (selos, garrafas) ganha um emblema de 8 × 8 com forma própria, não só matiz. O ícone de tipo de 12 mantém a silhueta do de 24 com contorno aberto embaixo; Sombra e Feérico refeitos até se lerem em cinza.
+5. **Estado nunca é só cor** (continua): apertado afunda 2 px, desativado perde o realce, bloqueado ganha o cadeado, erro ganha o entalhe, selecionado ganha o aro.
+6. **Animação:** apertar em 1 quadro; carregando a 8 fps; aviso entra em 3 passos de 4 px. Com "reduzir movimento", só o primeiro e o último quadro.
+7. **Sem mudança:** contorno, papéis de Véu, sinal e Essência, nada de letra em PNG, alvo de 48 dp (24 px), contraste 4,5:1, fontes.
+
+### Reprova
+- Cartunesco: ícone com rosto, brilho em estrela, canto arredondado por vetor, cor de saturação cheia fora das três da magia e da cor do tipo.
+- Chapado: moldura sem as três linhas da receita; ícone de 2 tons; painel sobre fundo liso.
+- Objeto que lê como ícone ou móvel vale ao contrário aqui: ícone tem de ser objeto com volume, não glifo liso; dois estilos na mesma grade reprovam a grade.
+- Quadrado translúcido: qualquer `withValues(alpha:)` em fundo, véu de diálogo ou destaque. O escurecido atrás do diálogo é pontilhado de 50% em `#120e1a`, na grade.
+- Mistura de tamanho de pixel: peça de 3 dp, ícone em outra escala, widget Material visível, sombra borrada.
+- Violeta, ciano ou laranja como enfeite; cor sozinha dizendo estado, tipo ou qualidade.
+- Ação principal fora do alcance do polegar ou igual aos outros botões.
+
+### Kit completo (pixels de arte de 2 dp; bordas `[esq, topo, dir, baixo]`)
+Letras do `kit/build.lua`: O contorno, D `#120e1a`, P `#1e1830`, B `#2a2240`, L `#3d3357`, H `#56507a`, V `#9b7bff`, U `#c9b8ff`, C `#5fd3c6`, Z `#ff7a45`. "Existe" quer dizer que há a peça em 3 dp e ela é refeita com o mesmo nome; o teto de moldura no script sobe de 12 para 16.
+
+| Arquivo | Tam. | Bordas | Existe | Desenho e uso |
+|---|---|---|---|---|
+| `panel` | 12×12 | 4,4,4,4 | sim | `RELEVO`, miolo P. Painel |
+| `panel_inset` | 10×10 | 3,3,3,3 | nova | `REBAIXO`, miolo D. Poço dentro do painel (lista, palco) |
+| `sheet` | 12×8 | 4,4,4,2 | sim | só a borda de cima do `RELEVO`, com 1 px V sob o contorno. Folha de baixo |
+| `dialog` | 12×18 | 3,12,3,3 | sim | `RELEVO`; faixa de título de 9 px em B com 1 px O embaixo. Confirmação |
+| `stage_frame` | 16×16 | 5,5,5,5 | nova | `RELEVO` de 2 px, depois `REBAIXO`, miolo D; rebite de 2×2 em H nos quatro cantos. Palco de minijogo (Instrumento, Escavação, Pescaria, sintonia) |
+| `button`, `_pressed`, `_disabled` | 12×16 | 3,3,3,5 · 3,6,3,2 · 3,3,3,5 | sim | face L, realce H, 3 px de lateral B; apertado: face B desce 3 px, 1 px D em cima; desativado: face B, lateral P, sem realce. Altura mínima 24 px |
+| `button_primary`, `_pressed` | 12×16 | iguais | nova | regra 3 |
+| `button_icon`, `_pressed` | 24×24 | fixa | nova | botão quadrado para ícone de 12 (fechar, voltar, ajuda): mesma receita do `button` |
+| `tab_on`, `tab_off` | 12×14 | 3,5,3,2 | sim | ativa: 2 px V em cima, aberta embaixo; apagada: 2 px mais baixa, `REBAIXO` |
+| `segment_on`, `segment_off` | 10×12 | 3,3,3,3 | nova | filtro em fila: ligado é `ARO(V)` com miolo B; desligado `REBAIXO` |
+| `list_row`, `_pressed`, `_selected`, `_locked` | 12×12 | 2,2,2,3 | nova | miolo P, 1 px L e 1 px O embaixo (divisor); apertado miolo B; selecionado: barra V de 2 px à esquerda e miolo B; bloqueado: miolo D. Linha de lista (Magias, Mercador, Grimórios, Expedições) |
+| `card`, `card_selected`, `card_locked` | 12×12 | 3,3,3,3 | sim, sim, nova | `RELEVO` com face B; `ARO(V)`; bloqueado (bordas 5,5,5,5): face D, sem realce, anel L de 1 px por dentro do contorno e cantoneira diagonal de 3 px em H nos quatro cantos |
+| `cell`, `cell_selected`, `cell_locked`, `cell_empty` | 10×10 | 3,3,3,3 | sim, sim, nova, nova | `REBAIXO` D; `ARO(V)`; bloqueado: miolo P com o `lock`; vazio: cantos de 2 px em L, sem miolo. Grade (Bolsa, Constelações, Especialização) |
+| `bar_frame` | 10×8 | 3,3,3,3 | sim | `REBAIXO`. Trilho |
+| `bar_fill`, `bar_fill_veil`, `bar_fill_warn` | 3×4 | 1,1,1,1 | sim, nova, nova | topo claro (no ciano, `#a5efe6`), base, 1 px escuro embaixo: C (do mundo), V (do jogador), Z (falta) |
+| `bar_tick` | 1×4 | fixa | nova | 1 px O: divide a barra em passos |
+| `slider_knob`, `_pressed` | 10×12 | fixa | nova | `RELEVO` com 2 riscos O no meio; corre sobre o `bar_frame`. Volumes |
+| `switch_off`, `switch_on` | 22×12 | fixa | sim | botão `RELEVO` de 10×10 à esquerda e trilho D; à direita com trilho V |
+| `check_off`, `check_on` | 12×12 | fixa | nova | `REBAIXO`; ligado: visto de 7×6 em U |
+| `field`, `field_focus`, `field_error` | 10×12 | 3,3,3,3 | nova | `REBAIXO` D; foco `ARO(V)`; erro `ARO(Z)` com entalhe de 3×3 no canto de cima à direita. Campo de texto e de número |
+| `field_caret` | 2×16 (2 quadros) | fixa | nova | barra U, pisca a 2 fps |
+| `key`, `key_pressed`, `key_wide` | 12×14 | 3,3,3,4 | nova | como o `button`, com 2 px de lateral; o dígito é texto. Teclado numérico 3×4, tecla de 32×28 px no mínimo; `key_wide` é a de confirmar, na receita do `button_primary` |
+| `key_back`, `key_ok` | 12×12 | fixa | nova | ícones: seta com cauda para a esquerda; visto. Sem letra |
+| `notice_info`, `notice_ok`, `notice_warn` | 14×12 | 6,3,3,3 | nova (hoje aro em código) | `RELEVO` P com faixa de 3 px à esquerda em V, C ou Z |
+| `notice_glyph_info`, `_ok`, `_warn` | 8×8 | fixa | nova | losango, visto, triângulo: a forma diz o tipo, a cor reforça |
+| `scrim` | 4×4 | repete | nova | xadrez de 50% em D. Atrás do diálogo |
+| `state_empty` | 32×32 | fixa | nova | o dial da marca apagado: anel de 2 px em L com 30 marcas H e a falha no alto, sem agulha |
+| `state_loading` | 192×24 (8 quadros de 24) | fixa | nova | o mesmo anel em 20 px; a agulha U dá a volta em 8 passos e a marca atrás dela acende em V |
+| `state_error` | 32×32 | fixa | nova | o anel partido por uma trinca de 1 px em Z, metades deslocadas 1 px |
+| `lock`, `lock_open` | 12×12 | fixa | nova | cadeado: corpo 8×6 em L com realce H, argola de 1 px O e H, furo D |
+| `lock_plate` | 12×12 | 5,5,5,5 | nova | `REBAIXO` D com marcas L nos quatro cantos. Por cima do conteúdo bloqueado, com o `lock` no centro e o requisito em texto |
+| `badge_dot`, `badge_count` | 6×6 · 12×10 [4,3,4,3] | fixa · nove partes | sim, nova | Essência; a contagem é texto |
+| `phone_body` | 16×16 | 6,6,6,6 | sim | corpo `RELEVO` de 3 px, chanfro 3, tela D |
+| `phone_wall` | 8×8 | repete | sim | regra 2 |
+| `app_tile`, `app_tile_new`, `app_tile_locked` | 14×14 | 4,4,4,4 | sim, sim, nova | `REBAIXO` P; `ARO(Z)` de 2 px; bloqueado com trinca de 1 px V nos cantos de cima à direita e de baixo à esquerda (a "rachadura" do aparelho) |
+| `folder_tile` | 28×28 | fixa | nova | `REBAIXO` com quatro nichos de 10×10 (2 × 2, vão de 2 px) para miniaturas de 8 px dos apps. Pasta |
+| `folder_open` | 12×18 | 3,12,3,3 | nova | o `dialog` com miolo D. Pasta aberta, grade de 3 colunas |
+| `page_dot_on`, `page_dot_off` | 6×6 | fixa | nova | losango V com miolo U; losango L. Páginas do celular |
+| `page_edge_l`, `page_edge_r` | 8×24 | fixa | nova | seta de 5×9 em H, sem placa. Borda da página |
+| `node_locked`, `node_open`, `node_current`, `node_done` | 20×20 | fixa | nova | octógono (chanfro 5). Bloqueado: `REBAIXO` D. Aberto: `RELEVO` L. Atual: `ARO(V)` de 2 px com miolo B. Feito: `RELEVO` B com visto H de 7×6. Dentro, ícone de 12 (tipo de sala). Fendas, Incursões, Expedições, Especialização |
+| `node_boss`, `node_boss_done` | 28×28 | fixa | nova | o mesmo octógono com quatro pontas de 3 px nos lados; aro H de 2 px |
+| `link_h`, `link_v`, `link_d1`, `link_d2` | 4×4 | repete | nova | traço de 2 px em L com 1 px O de cada lado; as diagonais em escada de 1 px. Liga os nós |
+| `link_*_done`, `link_*_locked` | 4×4 | repete | nova | feito: traço em V; bloqueado: tracejado 2/2 em L |
+| `route_fork` | 12×12 | fixa | nova | um traço que entra por baixo e sai em dois, a 45 graus. Bifurcação |
+| `chip`, `chip_cond`, `cond_dot`, `warn_tag`, `hud_bar`, `shortcut_chip(_pressed)`, `hud_portrait`, `xp_fill`, `phone_button(_pressed)`, `radar_ring`, `compass_dial(_follow)`, `compass_needle`, `edge_mark`, `dot_common/good/perfect` | 1,5× o atual, redesenhado | 1,5× arredondado para cima | sim | mesmo uso; só entram as receitas da regra 1. `hud_portrait` 30×40 com janela de 24×24 para o Conjurador novo |
+
+Galeria do debug: uma tela por grupo (molduras, botões e campos, listas e grades, avisos e estados, celular, rota), cada peça em todos os estados, capturada em 360, 412 e 480 dp.

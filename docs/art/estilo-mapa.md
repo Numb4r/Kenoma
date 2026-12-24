@@ -231,3 +231,34 @@ Cada material que nasce no chão tem um sprite próprio em `app/lib/ui/sprites/m
 - Violeta, ciano ou laranja brasa em qualquer coisa que não seja magia.
 - Texto, logotipo, carro ou pessoa desenhados no cenário.
 - Dois chãos vizinhos com a mesma luma: confira na tabela antes de criar um material.
+
+## Direção do lançamento (1.0)
+
+### O que está fraco hoje (só o que se vê nas folhas)
+- **Chão, prédios, vegetação, água, postes e poças de luz: não vi.** Não há folha em `tools/art/`. O M2 começa gerando `tools/art/map/out/folha.png` (cada chão em 64 × 64, um prédio de cada estilo, as árvores, o poste com a poça, de dia e de noite), e só então se julga.
+- **Casa e lote** (`tools/art/lot/out/folha.png`): mesa, armário, estante e as bancadas estão de frente, em tábua lisa de 2 tons: leem como ícone de móvel colado no chão, noutra projeção que a do mapa. Assoalho laranja saturado e tapete azul vivo são mais fortes que tudo na cidade. Ladrilho branco sem textura. De noite só a lâmpada e a janela acendem; o forno fica apagado.
+- **Obras** (`tools/art/works/out/folha.png`): horta, oficina, forno e torre em elevação (de frente), ao lado de prédios vistos de cima; massa marrom com pouca leitura de telhado e parede. Os adereços pequenos (banco, pedra, muda) têm 6 a 8 px e leem como ícone. De noite a boca do forno é vermelho liso, sem luz em volta.
+- **Tráfego** (`tools/art/traffic/traffic_folha.png`, `extra_folha.png`): carroceria em 2 tons, sem brilho de teto; vidro em ciano claro e um quadrado ciano no teto (cor do sinal); um carro violeta e um laranja, um barco violeta e um laranja (cores da magia).
+- **Passantes** (mesmas folhas): cabeça de uns 40% da altura, cor de pele e camisa chapadas, camisa turquesa e criança laranja: cartunesco, e de novo cores da magia. Cachorros com coleira ciano, laranja e violeta.
+- **Fagulhas** (`tools/art/sparks/sparks_folha.png`): apagadas (três colunas da esquerda) são manchas escuras; Sombra, Dracônico e Terra não se distinguem. Acesas estão boas.
+
+### Regras novas ou mudadas
+1. **Uma projeção só.** Tudo que tem altura (móvel, estação, obra, banca, ponto de ônibus) é desenhado como os prédios: topo visto de cima mais a face da frente, com a face medindo a altura em px (4 px por metro; mesa 3 px, armário 7 px, forno 9 px). Nada em elevação pura. Continua de pé na tela.
+2. **Volume em três planos.** Topo no tom `_light`, face da frente no tom base, face lateral ou de sombra no `_dark`, mais 1 px de luz na aresta de cima à esquerda. Objeto de mais de 8 px de lado tem pelo menos 3 degraus e nenhuma área lisa maior que 4 × 4 px.
+3. **Textura no pixel, do material.** Madeira: veio de 1 px a cada 3 a 4 px, nó raro. Ladrilho: junta 1 px em tom vizinho (diferença de luma de 8 a 12). Metal: reflexo de 1 px na diagonal. Nunca bloco de 2 × 2 repetido.
+4. **Teto de saturação da cidade.** Objeto, carro, roupa e piso com saturação HSV de no máximo 0,45. Nenhuma cor de cenário a menos de 20 graus de matiz de `#9b7bff`, `#5fd3c6` ou `#ff7a45` com saturação acima de 0,30. Vidro de carro passa a `#3b4a5e` com reflexo `#8e94a2`; os carros violeta e laranja e as coleiras trocam por vinho `#7a3b46`, ocre `#a8894a` e azul-ardósia `#4a6078`. Assoalho `#6b5140` `#836552` `#9a7a64`; tapete `#34506b` com barra `#5a6072`.
+5. **Passante.** Mesmo quadro de hoje; cabeça com no máximo 1/4 da altura, sem olho nem boca (só 1 px de sombra sob o cabelo), roupa em 2 degraus mais o contorno, pele em 2 degraus. Três quadros de passo com o tronco subindo 1 px.
+6. **Luz acesa de objeto.** Forno, janela, lâmpada e alambique têm camada `_glow` própria, desenhada depois do tom da hora, como nas criaturas. A luz no chão é disco em três anéis pontilhados (raios 3, 5 e 8 px; 34%, 20%, 10%), recortado fora dos telhados. Nunca retângulo, nunca alfa liso.
+7. **Efeito no chão.** Marca de clima, de evento ou de Fenda ocupa células z21 com borda quebrada (30% ou mais dos pixels da borda alternados por hash) e pontilhado de dentro para fora em 3 densidades (70%, 40%, 15%). Recorta nos telhados; no telhado só entra o que cai do céu (neve, geada), na posição deslocada dele.
+8. **Fagulha apagada.** Corpo em 3 degraus do material com 1 px de luz de recorte e o miolo do tipo num tom a 2 degraus do corpo: o tipo se lê sem a luz.
+9. **Sem mudança:** grade de 2 dp, contorno `#1a1424`, paleta de chão e a escada de luma, altura falsa, sombra real do sol, curva de luz, o que gira e o que fica de pé.
+
+### Reprova
+- Cartunesco: passante ou bicho de rua com cabeça maior que 1/4 da altura, rosto desenhado, cor de saturação acima de 0,45.
+- Chapado: objeto de 2 tons; área lisa maior que 4 × 4 px num objeto ou maior que 8 × 8 px num telhado sem prop nem variação.
+- Objeto que lê como ícone ou móvel: qualquer peça de frente, simétrica, sem topo visível, ou com menos de 10 px no lado maior e contorno fechado sozinha no chão.
+- Efeito pintado por cima de telhado ou asfalto: poça de luz, marca de clima ou halo que cruza a borda de um telhado, ou mancha no asfalto presa à tela em vez da célula z21.
+- Quadrado translúcido como efeito: qualquer retângulo com alfa (halo, área de alcance, destaque de lote). Área se marca com borda pontilhada no chão ou anel de pixels.
+- Mistura de tamanho de pixel: carimbo ampliado ou girado fora das listas, sprite de 3 dp ao lado do mapa, texto em PNG.
+- Cor da magia em cenário, pela regra 4.
+- Dois chãos vizinhos com a mesma luma (regra antiga, continua).

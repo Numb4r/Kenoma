@@ -168,3 +168,46 @@ A variante tem de se ler em **escala de cinza**: muda o **valor** do corpo e gan
 - Gatilhos decididos pelo dono depois da arte final (0.26.0): Soot `manhole` (sai do bueiro), Frond `crack` (sai da rachadura da calçada), Wyrm `crater_crack` (da cratera de meteoro, na chuva de meteoros; do asfalto rachado com brasa, fora dela). Depois, pela coluna "Onde e quando" do GDD: Glare `glint_rainbow` (sai da faixa do arco-íris à vista; senão, de dia, do clarão de sol na vitrine; de noite, sem gatilho), Bit `static_sign` (a placa, banca ou ponto de ônibus mais perto até `lamp_m` pisca em estática e solta o pombo; sem nenhum perto, a estática acende em cima dela), Rust `grate` (uma grade enferrujada range atrás dela e solta limalha que se junta no besouro) e Sprig `whirl` (folhas secas giram num redemoinho que fecha nela; no crepúsculo real, com pólen aceso). Só o Shade segue sem gatilho.
 - O retrato no Bestiário troca as cores pelo mesmo `map` da variante (sem o acessório, que é do quadro do mapa).
 - `test/ui/creature_art_test.dart` cobre toda espécie do índice: grade (28 no Eco, 36 no Espírito), as seis animações nas três camadas, retrato de 96, variantes distintas em cinza (no mínimo 12 pixels por par) e o retrato da variante com a silhueta igual. Os quadros de 48 e 64, o retrato de 128 e os pisos da régua ainda não estão no teste.
+
+## Direção do lançamento (1.0)
+
+### O que está fraco hoje (só o que se vê nas folhas)
+- **Retratos, todas as famílias** (`docs/art/final/<familia>.png`, `arquetipos_128.png`): a mesma hachura diagonal (sarja) cobre pelo, pedra, pena e couro. O volume some atrás da textura e tudo lê como tecido: é o "chapado" que o dono reprovou.
+- **Rust** (`final/rust.png`): a luz atrás da grade do Rustling e do Gratekin é cinza `#93A1B3` sobre ferro cinza: lê como metal pintado, não como luz. No Arquétipo quase não há luz do tipo; as patas são tracejado cinza que some.
+- **Vão do Rust** (`final/vao_dia.png`, 128 dia e noite): atrás das barras o vão é quase preto com riscos brancos; o violeta só aparece no 64.
+- **Glare e Sprig** (`final/glare.png`, `final/sprig.png`): no Glimlet de noite acendem poucos pixels soltos (um brilho de asa, um ponto amarelo); no Sprigglet só as nervuras. Ao lado do Humoth os dois parecem apagados. `rituais_doze.png`: Noonglass e Duskwreath repetem isso.
+- **Vão do Frond** (`arquetipos_128.png`, `vao_dia.png`): um fuso de uns 6 px de largura em 128, com aro violeta: lê como nervura ou costura, não como vão.
+- **Costuras nos Ecos** (`conceitos/ecos.png`, fileira de 28): em Rillet, Pebblet, Rustling, Wisplet e Glimlet são 1 a 3 pixels violeta, iguais às faíscas soltas em volta.
+- **Entidade do Clod** (`final/entidades_ajustadas.png`, `final/clod.png`): no mapa as três cabeças são cunhas cinza sem olho, orelha ou focinho; com as patas, o conjunto lê como estrela-do-mar. No retrato parecem bicos.
+- **Avatar** (`tools/art/lot/out/folha.png`, linha 7; `tools/art/ui/kit/out/folha.png`, retrato do HUD): silhueta de capuz em 2 tons com um ponto ciano; ao lado de qualquer Eco é a peça mais pobre da tela.
+- Não vi: as folhas de animação por espécie, o Familiar e as três formas de escola.
+
+### Regras novas ou mudadas
+1. **Volume antes de textura.** Todo material tem núcleo de sombra: uma faixa de 2 px (mapa) ou 4 px (retrato) do degrau mais escuro do lado de baixo à direita, e 1 px de luz de recorte do lado de cima à esquerda. Retrato: mínimo 4 degraus por material principal (era 3).
+2. **Textura é do material e não cobre tudo.** Padrão regular (hachura, sarja, xadrez) em no máximo 40% dos pixels de dentro, e nunca o mesmo padrão em dois materiais do mesmo bicho. Pelo: fios de 2 a 4 px na direção do pelo. Pedra e ferro: poros soltos e trinca. Pena: fileiras com borda clara. `_retrato.lua` troca a sarja por material.
+3. **Luz que lê como luz.** O pixel aceso tem contraste de no mínimo 7:1 com o corpo vizinho; o corpo a até 2 px da luz desce um degrau (a regra do Soot vale para todos). Emissivo-alvo no mapa (dentro da faixa da régua, que não muda): Eco 0,09 a 0,12, Espírito 0,12 a 0,15, Entidade 0,16 a 0,20, Arquétipo 0,22 a 0,30.
+4. **Costura do Eco.** Três por Eco, cada uma contínua com 5 px ou mais de comprimento e 1 px de largura, com um ponto de costura atravessado (1 px de cada lado) a cada 3 px; 15 pixels violeta ou mais no `glow`; a 2 px ou mais de qualquer luz do tipo e nunca sobre o degrau mais claro. Faísca solta violeta fica proibida no Eco (confunde com a costura). De dia continua sumindo (GDD, "Costura do Véu").
+5. **Vão.** Largura mínima de 7 px no 64 e 14 px no 128, no ponto mais largo; pelo menos 6% dos opacos do corpo. De dia, 35% ou mais da área do vão em `#5B4AA6`, `#45378A` ou `#32286A`; o fundo `#1B1230`/`#0d0914` no máximo 40%.
+6. **Animação.** Nada se move em bloco: no `idle`, duas partes ou mais fora de fase, e de 8% a 35% dos opacos mudam entre quadros vizinhos. A luz anima no passo dela, nunca junto com o corpo.
+7. **Contorno** continua `#1a1424`, 1 px. Do Espírito para cima, a borda do lado da luz pode trocar o contorno pelo degrau escuro do material (contorno seletivo), no máximo 30% do perímetro.
+
+### Pontos do M2, por espécie
+| Espécie | Arquivo | O que muda | Alvo |
+|---|---|---|---|
+| Rust, as quatro etapas e o Gatewarden | `tools/art/creatures/_rust.lua` (linha 32), `rustling/`, `gratekin/`, `rust_entidade/`, `rust_arquetipo/build.lua`, `tools/art/ui/types/palette.lua` | A massa da luz passa a `#CCD6E2` com miolo novo `#EEF3F8` (entra no `palette.lua` do Metal como `ll`, só para emissivo); `#93A1B3` fica só na borda de fora; `#566274` sai do `glow`. Ferro a até 2 px da luz desce para luma 45 ou menos. Faísca de solda: 1 px `#EEF3F8` com rastro de 2 px `#CCD6E2`. | `#93A1B3` em no máximo 25% dos pixels emissivos; contraste luz/corpo 7:1; emissivo do Rustling 0,10 a 0,12 |
+| Arquétipo do Rust | `rust_arquetipo/build.lua` linhas 24 e 140 (`vao = {...}`) | `depth` 2,4 → 1,6 e `sky` 30 → 60; aplicar o par de dia (`#45378A` borda, `#32286A` meio) entre as barras; as nove patas em `#CCD6E2` contínuo no `glow`, com par apagado `#566274` | regra 5, no 64 e no 128, noite e dia (`vao_dia.py`) |
+| Glimlet, Prismkin, Entidade, Arquétipo, Noonglass | `_glare.lua`, `glimlet/`, `prismkin/`, `glare_entidade/`, `glare_arquetipo/`, `noonglass/build.lua` | Glimlet: papo aceso em `leds` (6 a 8 px, `#FFF0B8` com miolo `#FFFBE6`), dois reflexos de asa de 5 px no `glow`, espectro de 3 px por cor; as demais sobem pela regra 3 | emissivo da regra 3; 3 cores emissivas ou mais |
+| Sprigglet, Fairkin, Entidade, Arquétipo, Duskwreath | `_sprig.lua`, `sprigglet/`, `fairkin/`, `sprig_entidade/`, `sprig_arquetipo/`, `duskwreath/build.lua` | Nervura central e secundárias acesas no comprimento todo das duas asas (`#FFA8E0`, ponta `#FFD6F1`, base `#C0669E`), garganta em `leds`, pólen em 6 a 10 px soltos | emissivo da regra 3 |
+| Arquétipo do Frond | `frond_arquetipo/build.lua` linhas 23 e 152, `_frond.lua` | Abrir o fuso: as frondes de dentro se afastam do eixo; três repetições da fronde visíveis dentro | 7 px (64) e 14 px (128) de largura; 6 degraus visíveis no 128 |
+| Os 12 Ecos | `humoth/`, `sootling/`, `rillet/`, `frondling/`, `pebblet/`, `rustling/`, `glimlet/`, `umbrel/`, `wisplet/`, `bitling/`, `sprigglet/`, `wyrmlet/build.lua` | Costuras pela regra 4; tirar a faísca violeta solta | 3 costuras, 15 px violeta ou mais, legíveis a 2× na folha |
+| Entidade do Clod | `clod_entidade/build.lua`, `_clod.lua` | Cada cabeça com 11 × 7 px ou mais no mapa: escudo em 3 fileiras de placa, duas orelhas de 2 px, olho de 1 px (o da cabeça virada em `leds`), ponta do focinho escura de 2 px; uma cabeça de perfil limpo contra o fundo, sem cruzar pata; cabeças 2 degraus mais claras que a bola; garras de 3 px num degrau próprio | a cabeça se reconhece como tatu a 2×, de noite e de dia |
+| Conjurador e Familiar | novo `tools/art/creatures/conjurador/build.lua` e `familiar/build.lua` (hoje matrizes em `app/lib/ui/sprites/sprite_data.dart`) | 24 × 24 nativo, três camadas, régua do Eco; pano do capuz em 3 degraus com dobra, mão e celular legíveis, tela em `leds` (`#5fd3c6`, miolo `#a5efe6`); `idle` 4 quadros, andar 6; retrato 96. Precisa de código: o mapa lê tiras PNG em vez das matrizes | 10 cores, detalhe 0,80, contorno 0,28 no máximo, ampliação 0,62 no máximo, emissivo 0,04 a 0,10 |
+
+### Reprova
+- Cartunesco: olho maior que 2 px no Eco, cabeça maior que 1/3 do corpo fora da proporção do bicho real, cor de corpo com saturação acima de 0,55.
+- Chapado: área de 4 × 4 px (mapa) ou 8 × 8 px (retrato) de uma cor só dentro do corpo; material com menos degraus que a regra 1; a mesma hachura no bicho inteiro.
+- Bicho que não se reconhece: a silhueta em preto, a 2×, não diz o bicho real (vale do Eco ao Espírito; na Entidade, uma parte tem de dizer).
+- Objeto que lê como ícone ou móvel: o pedaço da cidade de frente, simétrico e inteiro; ele entra quebrado, em ângulo e tomado pelo bicho.
+- Quadrado translúcido como efeito: halo, rastro ou vão em retângulo ou com alfa liso; brilho é pixel aceso na camada emissiva.
+- Mistura de tamanho de pixel: ampliação acima de 0,62 no `regua.py`, ou textura em bloco de 2.
+- Só troca se ganhar do atual na folha lado a lado (M2); os Arquétipos do mapa aprovados só mudam nos pontos da tabela.

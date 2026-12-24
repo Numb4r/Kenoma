@@ -23,3 +23,6 @@ Uma entrada por decisão: o que era, o que escolhi, por quê e onde se troca.
   do tipo não mudam. Troca: `tools/art/ui/types/palette.lua`.
 - **Retrato com 4 degraus por material** (era 3) e **sem faísca violeta solta no Eco**: respondem ao "chapado" e à costura que
   some. Troca: `docs/art/estilo-criaturas.md`, "Direção do lançamento", regras 1 e 4.
+
+- **Ícones em 24×24 com objeto no lugar de glifo.** Eram 16×16 em três tons. A spec é `docs/art/icones-24.md`. Cinco mudam de forma: Ajustes (engrenagem → caixa de alavancas), Mensagens (balão → telefone de lata), Visão (olho → monóculo), Ferro frio (lingote → vergalhão) e Essência (gota → losango), porque a forma antiga já era de outro ícone. Troca-se em `tools/art/ui/icon24/`.
+- **`debug_commands_test.dart`: o `PackageInfo` falso foi para o `setUp`.** Um teste dependia de outro rodar antes no mesmo processo, e a suíte em partes os separou. Nenhuma verificação mudou.
