@@ -336,7 +336,7 @@ class _SearchDialogState extends State<_SearchDialog> {
   Widget build(BuildContext context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kSignal, width: 3)),
-        title: const Text('BUSCAR LUGAR', style: TextStyle(fontSize: 16, color: kSignal)),
+        title: const Text('BUSCAR LUGAR', style: TextStyle(color: kSignal)),
         content: SizedBox(
           width: double.maxFinite,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [

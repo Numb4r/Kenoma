@@ -91,10 +91,10 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M0.3 | linha de base: suítes, p90 de perf, APK, abertura no emulador | feito | commit do M0 | tabela "Linha de base"; os testes de perf só imprimem média e p95, então a referência é essa |
 | M0.4 | seção temporária no `CLAUDE.md` | feito | commit do M0 | `CLAUDE.md`, "Execução do lançamento", 3 linhas |
 | M0.5 | auditoria e tabela inteira | feito | commit do M0 | as três auditorias acima |
-| M1.1 | revisão dos três guias pelo `criativo`, com as mudanças escritas neles | pendente | | |
-| M1.2 | critérios de reprovação do dono escritos no guia | pendente | | |
-| M1.3 | kit com nome: molduras, botões e estados, abas, listas, cartões, barras, campos, diálogos, avisos, vazio, carregando, bloqueado, erro | pendente | | |
-| M1.4 | tema único em código e galeria no debug, capturada nas três larguras | pendente | | |
+| M1.1 | revisão dos três guias pelo `criativo`, com as mudanças escritas neles | feito | `7955d2a` | bloco "Direção do lançamento (1.0)" nos três `docs/art/estilo-*.md` |
+| M1.2 | critérios de reprovação do dono escritos no guia | feito | `7955d2a` | "Reprova" em cada bloco |
+| M1.3 | kit com nome: molduras, botões e estados, abas, listas, cartões, barras, campos, diálogos, avisos, vazio, carregando, bloqueado, erro | feito | commit do M1 | 111 peças, 0 PROBLEMA em `tools/art/ui/kit2/build.lua`; `ui/kit.dart`, `ui/kit_controls.dart` |
+| M1.4 | tema único em código e galeria no debug, capturada nas três larguras | feito | commit do M1 | `ui/tema.dart`, `visual.kit` no debug, `docs/art/lancamento/kit-{360,412,480}.png`, `test/ui/kit_gallery_test.dart`; falta confirmar no celular (`0320-*`) |
 | M2.1 | Conjurador e Familiar (três formas) | pendente | | |
 | M2.2 | 12 famílias nas cinco formas (Fagulha, Eco, Espírito, Entidade, Arquétipo) | pendente | | |
 | M2.3 | 12 criaturas de ritual | pendente | | |

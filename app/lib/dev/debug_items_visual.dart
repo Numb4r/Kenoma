@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../ui/game/game_map_screen.dart' show liveGameState;
+import '../ui/lab/kit_gallery_screen.dart';
 import '../ui/lab/visual_lab_screen.dart';
 import '../world/style_advisor.dart' show kSimpleGraphicsSetting;
 import 'debug_env.dart';
@@ -90,6 +91,19 @@ List<DebugEntry> visualEntries(DebugEnv env) {
         final simple = c.value == 'simple', live = liveGameState();
         live != null ? live.setSetting(kSimpleGraphicsSetting, simple) : await writeSetting(env.openSave, kSimpleGraphicsSetting, simple);
         return 'Gráficos ${simple ? 'simplificados' : 'completos'}';
+      },
+    ),
+    DebugEntry(
+      id: 'visual.kit',
+      name: 'Galeria do kit',
+      tab: DebugTab.visual,
+      kind: DebugKind.choice,
+      keywords: const ['interface', 'botão', 'moldura', 'peças', 'tema', 'componentes'],
+      info: 'Todas as peças da interface, por grupo e em todos os estados. O nome em laranja é peça sem arte.',
+      options: [for (final (i, g) in kKitGroups.keys.indexed) DebugOption('$i', g)],
+      run: (c) {
+        Navigator.of(c.screen).push(MaterialPageRoute<void>(builder: (_) => KitGalleryScreen(group: int.tryParse(c.value) ?? 0)));
+        return null;
       },
     ),
     DebugEntry(

@@ -23,6 +23,7 @@ import 'recipe_sheet.dart';
 import 'tutorial_card.dart';
 import 'ui_art.dart';
 import '../game_notice.dart';
+import '../kit_controls.dart';
 
 class CraftBenchScreen extends StatefulWidget {
   const CraftBenchScreen({required this.state, required this.data, required this.ctx, this.openRecipe, super.key});
@@ -230,13 +231,5 @@ class _Button extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: UiFrame(
-          name: 'button',
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          fallbackLine: color,
-          child: Text(label.toUpperCase(), style: TextStyle(fontSize: 8, color: color)),
-        ),
-      );
+  Widget build(BuildContext context) => KitButton(label: label, onTap: onTap, tone: color);
 }

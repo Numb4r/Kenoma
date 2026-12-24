@@ -102,7 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: RoundedRectangleBorder(side: BorderSide(color: color, width: 3)),
-        title: Text(title.toUpperCase(), style: TextStyle(fontSize: 16, color: color)),
+        title: Text(title.toUpperCase(), style: TextStyle(color: color)),
         content: Text(body, style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('CANCELAR', style: TextStyle(fontSize: 8, color: kDim))),
@@ -123,7 +123,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (context, setLocal) => KitAlertDialog(
           backgroundColor: kPanel,
           shape: const RoundedRectangleBorder(side: BorderSide(color: kSignal, width: 3)),
-          title: const Text('ENTRAR NOUTRO GRUPO', style: TextStyle(fontSize: 16, color: kSignal)),
+          title: const Text('ENTRAR NOUTRO GRUPO', style: TextStyle(color: kSignal)),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(
               controller: field,

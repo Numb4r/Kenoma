@@ -9,6 +9,14 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## 0.32.0
+
+Interface refeita no mesmo tamanho de pixel do mapa (2 dp), primeira versão da execução do lançamento.
+
+- [ ] `0320-hud` **HUD novo.** Retrato, botão do celular, Radar e bússola têm pixels do mesmo tamanho dos do mapa, lêem-se bem ao sol e o dedo acerta cada um de primeira.
+- [ ] `0320-dialogo` **Diálogos.** Em Ajustes > Recomeçar (sem confirmar), o título fica dentro da faixa do alto da caixa e os dois botões cabem na tela.
+- [ ] `0320-filete` **Filete inteiro.** A linha clara do alto dos botões é reta de ponta a ponta, sem degrau no meio.
+
 ## 0.30.4
 
 Ajustes pequenos das obras. Os itens da 0.30.3 continuam abaixo.

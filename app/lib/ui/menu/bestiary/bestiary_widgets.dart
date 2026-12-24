@@ -15,6 +15,7 @@ import '../../type_label.dart';
 import '../screen_frame.dart' show SpeciesImage, cardBox, cellBox;
 import '../../craft/ui_art.dart' show UiFrame;
 import '../../kit.dart' show TypeTag;
+import '../../kit_controls.dart' show KitButton;
 
 const TextStyle _tiny = TextStyle(fontFamily: KFonte.pixel, fontSize: 9, height: 12 / 9, letterSpacing: 1, color: KCores.texto);
 
@@ -85,24 +86,7 @@ class KButton extends StatelessWidget {
   final bool primary;
 
   @override
-  Widget build(BuildContext context) {
-    final off = onTap == null;
-    // 0.26.0: o botão do kit (`button`, ou `button_disabled` sem ação); o principal se destaca pelo rótulo violeta, como no
-    // guia (o botão de ação principal não tem imagem própria).
-    return Pressable(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: kToqueMinDp),
-        child: UiFrame(
-          name: off ? 'button_disabled' : 'button',
-          padding: const EdgeInsets.symmetric(horizontal: KEspaco.s2, vertical: 6),
-          fallbackFill: primary && !off ? KCores.veuVioleta : KCores.superficie1,
-          fallbackLine: KCores.contorno,
-          child: Center(heightFactor: 1, child: Text(label.toUpperCase(), style: KTexto.rotulo.copyWith(color: off ? KCores.textoMudo : (primary ? KCores.veuClaro : KCores.texto)))),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => KitButton(label: label, onTap: onTap, primary: primary);
 }
 
 /// Um visto de pixel, desenhado: dois traços em degraus.
@@ -358,7 +342,7 @@ class KSegment extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 48), // 0.26.0: alvo de toque de 48 dp
                   child: UiFrame(
-                    name: i == index ? 'tab_on' : 'tab_off',
+                    name: i == index ? 'segment_on' : 'segment_off',
                     padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
                     fallbackFill: i == index ? KCores.veuVioleta : KCores.superficie1,
                     fallbackLine: KCores.contorno,

@@ -25,7 +25,7 @@ class PortraitHud extends StatelessWidget {
   /// O quadro parado do Conjurador. `null` nos testes sem sprites.
   final ui.Image? frame;
 
-  static const double size = 56;
+  static const double size = HudSize.side;
 
   @override
   Widget build(BuildContext context) {
@@ -45,20 +45,20 @@ class PortraitHud extends StatelessWidget {
             box: const Size(size, HudSize.portraitH),
             overlay: (px, o) => [
               if (frame != null)
-                Positioned(left: o.dx + 2 * px, top: o.dy + 2 * px, width: 16 * px, height: 16 * px, child: RawImage(image: frame, filterQuality: FilterQuality.none, fit: BoxFit.contain)),
+                Positioned(left: o.dx + 3 * px, top: o.dy + 3 * px, width: 24 * px, height: 24 * px, child: RawImage(image: frame, filterQuality: FilterQuality.none, fit: BoxFit.contain)),
               Positioned(
-                left: o.dx + 2 * px,
-                top: o.dy + 19 * px,
-                width: 16 * px,
-                height: 4 * px,
+                left: o.dx + 3 * px,
+                top: o.dy + 29 * px,
+                width: 24 * px,
+                height: 6 * px,
                 child: Center(child: FittedBox(child: Text('NV ${state.playerLevel}${overridden ? '*' : ''}', style: const TextStyle(fontSize: 8, color: kText)))),
               ),
               Positioned(
                 key: const Key('xp-bar'),
                 left: o.dx + 1 * px,
-                top: o.dy + 24 * px,
-                width: 18 * px,
-                height: 2 * px,
+                top: o.dy + 36 * px,
+                width: 27 * px,
+                height: 3 * px,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: FractionallySizedBox(widthFactor: p.fraction.clamp(0.0, 1.0), child: Container(color: kVeil)),

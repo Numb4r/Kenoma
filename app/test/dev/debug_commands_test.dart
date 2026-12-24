@@ -26,6 +26,7 @@ void main() {
   Future<List<String>> cmd(String text) => runDebugCommands(text, reg, base: () => debugStateBase(tools));
 
   setUp(() {
+    PackageInfo.setMockInitialValues(appName: 'kenoma', packageName: 'com.numb4r.kenoma', version: '0.2.0', buildNumber: '2', buildSignature: '');
     store = MemorySaveStore()..json = {'group_code': 'AAAAA-BBBBB', 'settings': {'street_names': true}};
     tools = DevTools(realSource: FakeGps());
     final dir = Directory.systemTemp.createTempSync('kenoma_cmd_');
@@ -100,7 +101,6 @@ void main() {
   });
 
   test('creature no formato antigo vira os parâmetros do criar criatura', () async {
-    PackageInfo.setMockInitialValues(appName: 'kenoma', packageName: 'com.numb4r.kenoma', version: '0.2.0', buildNumber: '2', buildSignature: '');
     expect(await cmd('creature hum.eco shiny walk 3'), [startsWith('ok creature.create: 3 na fila')]);
     expect(tools.force.creatures.pending, 3);
     expect(await cmd('creature.create species=tipo type=plant layer=spirit count=2'), [startsWith('ok creature.create: 2 na fila')]);

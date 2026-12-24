@@ -19,14 +19,14 @@ import 'dart:ui' show Rect, Size;
 abstract final class HudSize {
   static const double margin = 8;
   static const double bar = 48;
-  static const double compass = 52;
-  static const double side = 56; // largura das colunas da esquerda (retrato, marcações)
-  static const double portraitH = 76; // retrato, nível e barra de XP
-  static const double phone = 56;
+  static const double compass = 54;
+  static const double side = 60; // largura das colunas da esquerda (retrato, marcações)
+  static const double portraitH = 80; // retrato, nível e barra de XP
+  static const double phone = 58;
   static const double strip = 48;
   static const double tracker = 48; // largura do rastreador e lado de cada entrada
   static const double trackerEntry = tracker + 14; // a entrada e a distância embaixo
-  static const double radar = 48;
+  static const double radar = 54;
   static const double joystick = 120;
   static const double markH = 52;
   static const double markGap = 4;

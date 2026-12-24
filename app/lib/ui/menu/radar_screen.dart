@@ -20,6 +20,7 @@ import '../pressable.dart';
 import '../tema.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
+import '../game/hud_layout.dart' show HudSize;
 import '../kit.dart';
 
 /// O que o pulso achou, numa linha para o aviso.
@@ -247,13 +248,13 @@ class _RadarShortcutState extends State<RadarShortcut> {
       },
       // 0.26.0: o anel `radar_ring` do kit (9 quadros, do vazio ao cheio) com o sonar no miolo; o desenho de antes de reserva.
       child: UiPiece('radar_ring',
-          box: const Size(48, 48),
+          box: const Size.square(HudSize.radar),
           frames: 9,
           frame: (ready.clamp(0.0, 1.0) * 8).floor(),
           overlay: (px, o) => [
-                Positioned(left: o.dx + 4 * px, top: o.dy + 4 * px, width: 10 * px, height: 10 * px, child: Opacity(opacity: ready >= 1 ? 1 : 0.4, child: UiIcon('apps/radar', size: 10 * px))),
+                Positioned(left: o.dx + 5.5 * px, top: o.dy + 5.5 * px, width: 16 * px, height: 16 * px, child: Opacity(opacity: ready >= 1 ? 1 : 0.4, child: UiIcon('apps/radar', size: 16 * px))),
               ],
-          fallback: CustomPaint(size: const Size(48, 48), painter: _RingPainter(ready.clamp(0.0, 1.0)))),
+          fallback: CustomPaint(size: const Size.square(HudSize.radar), painter: _RingPainter(ready.clamp(0.0, 1.0)))),
     );
   }
 }

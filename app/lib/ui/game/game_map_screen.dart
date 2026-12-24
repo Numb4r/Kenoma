@@ -490,7 +490,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       builder: (context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kSignal, width: 3)),
-        title: Text('BAIXAR ${region.name.toUpperCase()}?', style: const TextStyle(fontSize: 16, color: kSignal)),
+        title: Text('BAIXAR ${region.name.toUpperCase()}?', style: const TextStyle(color: kSignal)),
         content: Text('O mapa da região ocupa ${regionSizeLabel(bytes)}. Vale usar Wi-Fi.', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('AGORA NÃO', style: TextStyle(fontSize: 8, color: kDim))),
@@ -1468,7 +1468,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       builder: (context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kVeil, width: 3)),
-        title: const Text('LOCALIZAÇÃO', style: TextStyle(fontSize: 16, color: kVeil)),
+        title: const Text('LOCALIZAÇÃO', style: TextStyle(color: kVeil)),
         content: const Text(kLocationRationale, style: TextStyle(fontSize: 8, color: kText, height: 1.8)),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('AGORA NÃO', style: TextStyle(fontSize: 8, color: kDim))),

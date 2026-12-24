@@ -1,9 +1,10 @@
 /// A arte de interface da Bolsa e da Bancada (docs/art/estilo-ui.md): molduras em nove partes, ícones de 16 px e os pontos
-/// de qualidade, desenhados no Aseprite e lidos de `assets/art/ui/`. Cada pixel de arte vira 3 × 3 dp, sem suavização.
+/// de qualidade, desenhados no Aseprite e lidos de `assets/art/ui/`. Cada pixel de arte vira 2 × 2 dp, sem suavização (0.32.0; eram 3).
 /// O que faltar vira placeholder gerado: arte nunca bloqueia código.
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
@@ -14,8 +15,16 @@ import '../../crafting/crafting_data.dart';
 import '../../crafting/quality.dart';
 import '../colors.dart';
 
-/// Pixel de arte em dp.
-const double kUiPixel = 3;
+/// Pixel de arte em dp: o mesmo do mapa (`map.art_pixel_dp`).
+const double kUiPixel = 2;
+
+/// Deslocamento (dp) de todo desenho de arte. Numa posição que cai em meio pixel físico a amostra fica bem na divisa de dois
+/// texels, e cada metade do retângulo na GPU arredondava para um lado (o filete do botão quebrava no meio em 412 dp).
+const double kPixelTie = 0.02;
+
+/// O pixel de arte em dp arredondado para pixel físico inteiro na densidade [dpr]: a mesma conta do mapa
+/// (`CityRenderer.pixelSize`), para a interface e o mapa terem pixels do mesmo tamanho na tela.
+double uiPixelOf(double dpr) => math.max(1, (kUiPixel * dpr).round()) / dpr;
 
 class UiArt {
   UiArt._(this.images, this.insets);
@@ -93,7 +102,8 @@ class NineSlicePainter extends CustomPainter {
     final l = insets[0].toDouble(), t = insets[1].toDouble(), r = insets[2].toDouble(), b = insets[3].toDouble();
     final xs = [0.0, l, w - r, w], ys = [0.0, t, h - b, h];
     final dl = l * pixel, dt = t * pixel, dr = r * pixel, db = b * pixel;
-    final dxs = [0.0, dl, size.width - dr, size.width], dys = [0.0, dt, size.height - db, size.height];
+    const e = kPixelTie;
+    final dxs = [e, dl + e, size.width - dr + e, size.width + e], dys = [e, dt + e, size.height - db + e, size.height + e];
     final paint = Paint()
       ..filterQuality = FilterQuality.none
       ..isAntiAlias = false;
@@ -108,7 +118,7 @@ class NineSlicePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(NineSlicePainter old) => old.image != image;
+  bool shouldRepaint(NineSlicePainter old) => old.image != image || old.pixel != pixel;
 }
 
 /// Uma peça do kit em nove partes como `decoration` de um `Container` (0.26.0): desenha pelo [NineSlicePainter], que estica
@@ -142,21 +152,21 @@ class _KitBoxPainter extends BoxPainter {
     if (size == null || size.isEmpty) return;
     final art = UiArt.instance;
     final img = art?.image(d.name), ins = art?.insets[d.name];
-    final rect = offset & size;
+    final rect = offset & size, px = uiPixelOf(configuration.devicePixelRatio ?? 1);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = kUiPixel
+      ..strokeWidth = px
       ..isAntiAlias = false;
     if (img == null || ins == null) {
       canvas.drawRect(rect, Paint()..color = d.fallbackFill);
-      canvas.drawRect(rect.deflate(kUiPixel / 2), stroke..color = d.line ?? kPanelLine);
+      canvas.drawRect(rect.deflate(px / 2), stroke..color = d.line ?? kPanelLine);
       return;
     }
     canvas.save();
     canvas.translate(offset.dx, offset.dy);
-    NineSlicePainter(img, ins).paint(canvas, size);
+    NineSlicePainter(img, ins, pixel: px).paint(canvas, size);
     canvas.restore();
-    if (d.line != null) canvas.drawRect(rect.deflate(kUiPixel / 2), stroke..color = d.line!);
+    if (d.line != null) canvas.drawRect(rect.deflate(px / 2), stroke..color = d.line!);
   }
 }
 
@@ -181,7 +191,7 @@ class UiFrame extends StatelessWidget {
     // 0.24.1: o conteúdo fica sempre fora da borda da moldura, com 3 dp de folga (as etiquetas cortadas da 0.24.0).
     double at(int i, double p) => p == 0 ? 0 : (p > ins[i] * kUiPixel + 3 ? p : ins[i] * kUiPixel + 3);
     final pad = EdgeInsets.fromLTRB(at(0, padding.left), at(1, padding.top), at(2, padding.right), at(3, padding.bottom));
-    return CustomPaint(painter: NineSlicePainter(img, ins), child: Padding(padding: pad, child: child));
+    return CustomPaint(painter: NineSlicePainter(img, ins, pixel: uiPixelOf(MediaQuery.devicePixelRatioOf(context))), child: Padding(padding: pad, child: child));
   }
 }
 

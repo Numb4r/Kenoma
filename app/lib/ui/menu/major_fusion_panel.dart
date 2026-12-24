@@ -17,6 +17,7 @@ import '../tema.dart';
 import 'fusion_animation.dart';
 import 'screen_frame.dart' show SpeciesImage, cardBox;
 import '../game_notice.dart';
+import '../kit_controls.dart';
 
 const _blockerText = {
   MajorBlocker.unknownFamily: 'Família sem Entidade',
@@ -59,7 +60,7 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
       await showDialog<bool>(
         context: context,
         builder: (context) => KitAlertDialog(
-          title: Text('NO CÍRCULO', style: KTexto.titulo.copyWith(color: KCores.brasaLaranja)),
+          title: Text('NO CÍRCULO', style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja)),
           content: Text('$n das peças ${n == 1 ? 'está' : 'estão'} no Círculo. A fusão ${n == 1 ? 'a consome' : 'as consome'} e a vaga fica vazia.', style: KTexto.corpo),
           actions: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text('CANCELAR', style: KTexto.rotulo.copyWith(color: KCores.textoMudo))),
@@ -273,17 +274,5 @@ class _Button extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Opacity(
-        opacity: enabled ? 1 : 0.4,
-        child: Pressable(
-          onTap: enabled ? onTap : null,
-          child: Container(
-            key: const Key('major-button'),
-            alignment: Alignment.center,
-            constraints: const BoxConstraints(minHeight: kToqueMinDp),
-            decoration: BoxDecoration(color: KCores.superficie2, border: Border.all(color: KCores.veuVioleta, width: kContornoDp), boxShadow: KSombra.pixel),
-            child: Text(label.toUpperCase(), style: KTexto.rotulo.copyWith(color: KCores.veuVioleta)),
-          ),
-        ),
-      );
+  Widget build(BuildContext context) => KitButton(key: const Key('major-button'), label: label, onTap: enabled ? onTap : null, primary: true, expand: true);
 }

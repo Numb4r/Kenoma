@@ -54,7 +54,7 @@ class _DistillScreenState extends State<DistillScreen> {
       builder: (context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kEssence, width: 3)),
-        title: Text('DESTILAR ${sp.name.toUpperCase()}?', style: const TextStyle(fontSize: 16, color: kEssence)),
+        title: Text('DESTILAR ${sp.name.toUpperCase()}?', style: const TextStyle(color: kEssence)),
         content: Text('Vira $qty × ${d.itemName('item.essence.${sp.type.name}')}. A criatura sai da coleção.', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('CANCELAR', style: TextStyle(fontSize: 8, color: kDim))),

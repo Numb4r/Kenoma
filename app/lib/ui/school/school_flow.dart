@@ -115,7 +115,7 @@ class _SchoolFlowState extends State<SchoolFlow> {
       context: context,
       builder: (ctx) => KitAlertDialog(
         backgroundColor: KCores.superficie1,
-        title: Text('Ser ${s.label}?', style: KTexto.titulo.copyWith(color: schoolColor(s))),
+        title: Text('SER ${s.label.toUpperCase()}?', style: KTexto.rotulo.copyWith(color: schoolColor(s))),
         content: const Text('A escolha é definitiva até o nível 30.', style: KTexto.corpo),
         actions: [
           TextButton(key: const Key('school-cancel'), onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCELAR', style: KTexto.rotulo)),

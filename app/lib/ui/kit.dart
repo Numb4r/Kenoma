@@ -12,6 +12,7 @@ import '../capture/eco_type.dart';
 import 'colors.dart';
 import 'craft/ui_art.dart';
 import 'pressable.dart';
+import 'tema.dart' show KTexto;
 import 'type_label.dart';
 
 /// O fundo escuro neutro das etiquetas (o `fundo` do guia).
@@ -28,9 +29,10 @@ Color onButtonFace(Color c) => switch (c) {
       _ => c,
     };
 
-/// O tamanho em dp de [art] pixels desenhados na maior escala inteira de pixel físico que cabe em [target] dp (nítido em
-/// qualquer densidade; nunca menos de 1 pixel físico por pixel de arte).
-double snapUiSize(int art, double target, double dpr) => (target * dpr / art).floor().clamp(1, 1 << 20) * art / dpr;
+/// O tamanho em dp de [art] pixels de arte na tela: no pixel do kit ([uiPixelOf]), nunca ampliado além dele, para a tela não
+/// misturar tamanhos de pixel; num lugar menor que isso, a maior escala inteira de pixel físico que cabe em [target] dp.
+double snapUiSize(int art, double target, double dpr) =>
+    math.min((uiPixelOf(dpr) * dpr).round(), (target * dpr / art + 0.01).floor()).clamp(1, 1 << 20) * art / dpr;
 
 /// Um ícone de [name] (`apps/radar`, `moon/moon_3`, `climate/storm`...) em pixel inteiro, do tamanho mais próximo de
 /// [size] dp que fica nítido. [flip] espelha (a lua no hemisfério norte). Sem a arte, [fallback] ou nada.
@@ -69,7 +71,7 @@ class _IconPainter extends CustomPainter {
       canvas.translate(size.width, 0);
       canvas.scale(-1, 1);
     }
-    canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), Offset.zero & size,
+    canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), const Offset(kPixelTie, kPixelTie) & size,
         Paint()..filterQuality = FilterQuality.none..color = Color.fromRGBO(255, 255, 255, opacity));
   }
 
@@ -131,7 +133,7 @@ class KitSwitch extends StatelessWidget {
           child: Opacity(
             opacity: on ? 1 : 0.45,
             child: UiIcon(value ? 'switch_on' : 'switch_off',
-                size: 42, fallback: Switch(value: value, onChanged: onChanged, activeThumbColor: kVeil)),
+                size: 48, fallback: Align(alignment: value ? Alignment.centerRight : Alignment.centerLeft, child: Container(width: 20, height: 20, color: value ? kVeil : kPanelLine))),
           ),
         ),
       ),
@@ -194,13 +196,14 @@ class KitAlertDialog extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-        child: UiFrame(
-          name: 'dialog',
-          padding: const EdgeInsets.fromLTRB(15, 6, 15, 12),
+        // A faixa do título tem 12 px de arte (24 dp): o título fica dentro dela, e o corpo começa depois.
+        child: Container(
+          decoration: const KitDecoration('dialog'),
+          padding: EdgeInsets.fromLTRB(16, title == null ? 32 : 5, 16, 14),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (title != null) DefaultTextStyle.merge(style: const TextStyle(fontSize: 12, color: kText), child: title!),
-            if (title != null) const SizedBox(height: 15),
-            if (content != null) Flexible(child: SingleChildScrollView(child: DefaultTextStyle.merge(style: const TextStyle(color: kText, height: 1.6), child: content!))),
+            if (title != null) DefaultTextStyle.merge(style: KTexto.rotulo, child: title!),
+            if (title != null) const SizedBox(height: 18),
+            if (content != null) Flexible(child: SingleChildScrollView(child: DefaultTextStyle.merge(style: KTexto.corpo, child: content!))),
             if (actions != null && actions!.isNotEmpty) ...[
               const SizedBox(height: 12),
               Wrap(alignment: WrapAlignment.end, spacing: 6, runSpacing: 6, children: actions!),
@@ -210,8 +213,8 @@ class KitAlertDialog extends StatelessWidget {
       );
 }
 
-/// Uma peça fixa do kit ([name], ou o quadro [frame] de uma tira de [frames]) na maior escala inteira de pixel físico que
-/// cabe em [box], centrada. [overlay] recebe quantos dp vale um pixel de arte e o canto da peça, para pôr por cima o que
+/// Uma peça fixa do kit ([name], ou o quadro [frame] de uma tira de [frames]) no pixel do kit ([snapUiSize]), centrada em
+/// [box]. [overlay] recebe quantos dp vale um pixel de arte e o canto da peça, para pôr por cima o que
 /// fica dentro dela (o Conjurador no retrato, o nível, o XP). Sem a arte, [fallback].
 class UiPiece extends StatelessWidget {
   const UiPiece(this.name, {required this.box, this.frame = 0, this.frames = 1, this.overlay, this.fallback, this.rotation = 0, super.key});
@@ -229,8 +232,7 @@ class UiPiece extends StatelessWidget {
     if (img == null) return fallback ?? SizedBox.fromSize(size: box); // a reserva com o tamanho dela, como antes do kit
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final fw = img.width ~/ frames, fh = img.height;
-    final k = math.max(1, math.min(box.width * dpr / fw, box.height * dpr / fh).floor());
-    final px = k / dpr, w = fw * px, h = fh * px;
+    final px = math.min(snapUiSize(fw, box.width, dpr) / fw, snapUiSize(fh, box.height, dpr) / fh), w = fw * px, h = fh * px;
     final origin = Offset((box.width - w) / 2, (box.height - h) / 2);
     return SizedBox.fromSize(
       size: box,
@@ -256,7 +258,7 @@ class _FramePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-      img, Rect.fromLTWH(x0.toDouble(), 0, fw.toDouble(), img.height.toDouble()), Offset.zero & size, Paint()..filterQuality = FilterQuality.none);
+      img, Rect.fromLTWH(x0.toDouble(), 0, fw.toDouble(), img.height.toDouble()), const Offset(kPixelTie, kPixelTie) & size, Paint()..filterQuality = FilterQuality.none);
 
   @override
   bool shouldRepaint(_FramePainter old) => old.img != img || old.x0 != x0;
@@ -272,8 +274,10 @@ ColorFilter lumaTint(Color c) => ColorFilter.matrix([
 
 /// A barra do kit (`bar_frame` com `bar_fill` por dentro): capacidade, XP, progresso. [fraction] de 0 a 1.
 class KitBar extends StatelessWidget {
-  const KitBar({required this.fraction, this.height = 6 * kUiPixel, super.key});
+  const KitBar({required this.fraction, this.height = 8 * kUiPixel, this.fill = 'bar_fill', super.key});
 
+  /// `bar_fill` (do mundo), `bar_fill_veil` (do jogador) ou `bar_fill_warn` (falta).
+  final String fill;
   final double fraction;
   final double height;
 
@@ -289,7 +293,7 @@ class KitBar extends StatelessWidget {
         if (f > 0)
           FractionallySizedBox(
             widthFactor: f,
-            child: const UiFrame(name: 'bar_fill', padding: EdgeInsets.zero, fallbackFill: kSignal, fallbackLine: kOutline, child: SizedBox.expand()),
+            child: UiFrame(name: fill, padding: EdgeInsets.zero, fallbackFill: fill == 'bar_fill' ? kSignal : fill == 'bar_fill_veil' ? kVeil : kEssence, fallbackLine: kOutline, child: const SizedBox.expand()),
           ),
       ]),
     );

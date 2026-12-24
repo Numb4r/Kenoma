@@ -17,6 +17,7 @@ import '../sprites/sprite_image.dart';
 import '../menu/screen_frame.dart' show SpeciesImage;
 import '../tema.dart';
 import '../type_label.dart';
+import '../kit_controls.dart';
 import 'ritual_painter.dart';
 import 'ritual_sheets.dart';
 import 'ritual_text.dart';
@@ -289,13 +290,5 @@ class _Button extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: kToqueMinDp,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: KCores.superficie2, border: Border.all(color: color, width: kContornoDp), boxShadow: KSombra.pixel),
-          child: Text(label.toUpperCase(), style: KTexto.rotulo.copyWith(color: color)),
-        ),
-      );
+  Widget build(BuildContext context) => KitButton(label: label, onTap: onTap, tone: color, expand: true);
 }

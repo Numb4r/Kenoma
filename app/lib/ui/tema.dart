@@ -22,9 +22,12 @@ abstract final class KCores {
   static const Color texto = Color(0xFFECE6FF);
   static const Color textoMudo = Color(0xFF9A90B8);
   static const Color cidade = Color(0xFF3A3F55);
+
+  /// A face do botão principal (`button_primary`).
+  static const Color botaoPrincipal = Color(0xFF45378A);
 }
 
-/// Espaços em múltiplos de 3 dp (o pixel de arte do mapa).
+/// Espaços em múltiplos de 2 dp (o pixel de arte da interface e do mapa).
 abstract final class KEspaco {
   static const double s1 = 6;
   static const double s2 = 12;
@@ -35,12 +38,12 @@ abstract final class KEspaco {
 /// Cantos: retos, chanfro de um pixel de arte ou moldura do celular.
 abstract final class KCanto {
   static const double r0 = 0;
-  static const double r1 = 3;
-  static const double r2 = 6;
+  static const double r1 = 2;
+  static const double r2 = 4;
 }
 
 /// Contorno de pixel de arte e a altura mínima de toque.
-const double kContornoDp = 3;
+const double kContornoDp = 2;
 const double kToqueMinDp = 48;
 
 /// Fontes embarcadas: Silkscreen (títulos, rótulos e números, nunca parágrafo) e Pixelify Sans (frases).
@@ -59,8 +62,8 @@ abstract final class KTexto {
   static const TextStyle corpoPequeno = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: KCores.textoMudo);
 }
 
-/// Sombras: dura de 3 dp sob botões e cartões, e o único brilho permitido, o do Véu.
+/// Sombras: dura de 2 dp sob botões e cartões, e o único brilho permitido, o do Véu.
 abstract final class KSombra {
-  static const List<BoxShadow> pixel = [BoxShadow(color: KCores.contorno, offset: Offset(0, 3), blurRadius: 0)];
+  static const List<BoxShadow> pixel = [BoxShadow(color: KCores.contorno, offset: Offset(0, 2), blurRadius: 0)];
   static const List<BoxShadow> brilhoVeu = [BoxShadow(color: Color(0x739B7BFF), blurRadius: 12)];
 }

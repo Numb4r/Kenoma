@@ -5,8 +5,8 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../player/conjurer_balance.dart';
-import '../pressable.dart';
 import '../tema.dart';
+import '../kit_controls.dart';
 
 /// A cor da escola (docs/GDD.md, "Escolas de Conjuração").
 Color schoolColor(School s) => switch (s) {
@@ -24,19 +24,7 @@ class SchoolButton extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Opacity(
-        opacity: onTap == null ? 0.4 : 1,
-        child: Pressable(
-          onTap: onTap,
-          child: Container(
-            alignment: Alignment.center,
-            constraints: const BoxConstraints(minHeight: kToqueMinDp, minWidth: 120),
-            padding: const EdgeInsets.symmetric(horizontal: KEspaco.s2, vertical: KEspaco.s1),
-            decoration: BoxDecoration(color: KCores.superficie2, border: Border.all(color: color, width: kContornoDp), boxShadow: KSombra.pixel),
-            child: Text(label.toUpperCase(), style: KTexto.rotulo.copyWith(color: color)),
-          ),
-        ),
-      );
+  Widget build(BuildContext context) => KitButton(label: label, onTap: onTap, tone: color);
 }
 
 class SchoolTestShell extends StatefulWidget {

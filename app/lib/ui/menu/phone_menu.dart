@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../data/climate_catalog.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart';
+import '../game/hud_layout.dart' show HudSize;
 import '../craft/bag_screen.dart';
 import '../craft/bench_screen.dart';
 import '../craft/craft_context.dart';
@@ -39,9 +40,9 @@ class PhoneButton extends StatelessWidget {
         onTap: onTap,
         child: Stack(clipBehavior: Clip.none, children: [
           // 0.26.0: a peça `phone_button` do kit, e a bolinha `badge_dot` de novidade (o desenho de antes fica de reserva).
-          UiPiece('phone_button', box: const Size(56, 56), fallback: Container(
-            width: 56,
-            height: 56,
+          UiPiece('phone_button', box: const Size.square(HudSize.phone), fallback: Container(
+            width: HudSize.phone,
+            height: HudSize.phone,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: KCores.superficie1,
@@ -57,7 +58,7 @@ class PhoneButton extends StatelessWidget {
               top: -4,
               child: UiPiece('badge_dot',
                   key: const Key('phone-alert'),
-                  box: const Size(15, 15),
+                  box: const Size(12, 12),
                   fallback: Container(width: 15, height: 15, decoration: BoxDecoration(color: KCores.brasaLaranja, border: Border.all(color: KCores.contorno, width: 3)))),
             ),
         ]),

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../colors.dart';
 import '../kit.dart';
+import 'hud_layout.dart' show HudSize;
 
 class CompassButton extends StatelessWidget {
   const CompassButton({required this.angle, required this.follow, required this.onNorth, required this.onToggleFollow, super.key});
@@ -22,7 +23,7 @@ class CompassButton extends StatelessWidget {
   final VoidCallback onNorth;
   final VoidCallback onToggleFollow;
 
-  static const double size = 52;
+  static const double size = HudSize.compass;
 
   @override
   Widget build(BuildContext context) => Pressable(
@@ -32,7 +33,7 @@ class CompassButton extends StatelessWidget {
         child: UiPiece(follow ? 'compass_dial_follow' : 'compass_dial',
             box: const Size(size, size),
             overlay: (px, o) => [
-                  Positioned(left: o.dx + 6 * px, top: o.dy + 3 * px, width: 6 * px, height: 12 * px, child: UiPiece('compass_needle', box: Size(6 * px, 12 * px), rotation: angle)),
+                  Positioned(left: o.dx + 9 * px, top: o.dy + 4.5 * px, width: 9 * px, height: 18 * px, child: UiPiece('compass_needle', box: Size(9 * px, 18 * px), rotation: angle)),
                 ],
             fallback: SizedBox(width: size, height: size, child: CustomPaint(painter: _CompassPainter(angle, follow)))),
       );
