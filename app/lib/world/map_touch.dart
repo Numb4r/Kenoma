@@ -6,6 +6,7 @@ library;
 
 import '../core/plural.dart';
 import '../core/fnv.dart';
+import '../player/progression.dart' show sameDay;
 
 /// As interações. A ordem é estável (o save guarda pelo nome).
 enum TouchKind { busStop, flock, newsstand, tree, puddle, lamp, cat, sign }
@@ -124,7 +125,7 @@ class TouchState {
   final Set<String> used;
 
   void _roll(int today) {
-    if (today == day) return;
+    if (sameDay(day, today)) return;
     day = today;
     counts.clear();
     used.clear();

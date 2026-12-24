@@ -102,4 +102,6 @@ const Set<String> groundStampKinds = {
   'work_pond', 'work_swept', 'work_shrine_shadow', 'work_shrine_site_shadow', 'work_dam_shadow', 'work_dam_site_shadow', // 1.0
   'work_antenna_shadow', 'work_antenna_site_shadow', 'work_weather_shadow', 'work_weather_site_shadow',
   'dig_spot', // 1.0 (M5): a terra remexida
+  // 1.0 (M2): os ladrilhos em PNG e as costuras em volta da Fenda.
+  'water_ripple', 'snow_cover', 'snow_patch', 'ground_slab', 'ground_dirt', 'veil/seam_a', 'veil/seam_b', 'veil/seam_c',
 };

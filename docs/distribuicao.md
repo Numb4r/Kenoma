@@ -2,10 +2,22 @@
 
 Até a distribuição o jogo fica em **modo de desenvolvimento** (GDD, Épocas; `CLAUDE.md`, regra 5; desde a 0.25.2): uma época
 só, a 12, embarcada no APK e ativa desde 2026-09-22, com `"dev": true` em `app/assets/data/epochs.json`. Mudança de mundo
-entra nela direto. O app nunca mostra mundo desatualizado e não funde épocas do feed. Campinas e São Paulo vêm no APK.
+entra nela direto. O app nunca mostra mundo desatualizado e não funde épocas do feed.
 
 Este é o passo a passo do dia em que o dono disser que vai distribuir. Nada aqui é feito sem esse pedido. Publicar
 (`docs/pages`, GitHub Pages) continua precisando de autorização explícita, a cada vez.
+
+## 0. O que falta o dono fazer, em ordem (1.0.0-rc.1)
+
+1. **Testar na rua** com a build do dono: o roteiro do topo de `docs/checklist-celular.md`.
+2. **Backup das chaves** (seção 1), se ainda não há um recente fora do notebook.
+3. **Mandar a variante `campinas`** para um ou dois amigos: ela já funciona, sem publicar nada. É o jeito de testar com gente
+   antes de o catálogo existir.
+4. **Decidir se congela a época 12** (seções 2 e 3). Enquanto não congelar, cada versão nova pode mudar o mundo, e todos do
+   grupo precisam atualizar juntos.
+5. **Publicar o catálogo de regiões** (seção 4), que é o que a build `amigos` precisa para baixar o mapa.
+6. **Conferir a `amigos`** num aparelho sem o jogo: instalar, tocar em "Baixar o mapa" e jogar com o avião ligado.
+7. **Juntar a branch `lancamento` na `main`** e criar a versão `1.0.0` (a mesma, sem o `-rc.1`, se nada mudar).
 
 ## 1. Backup das chaves (antes de tudo)
 
@@ -43,10 +55,11 @@ notebook é perder as duas.
    (só a 12): `./scripts/assinar_publicacao.sh` (copia, assina e confere; não publica).
 2. Um aparelho que guardou o feed antigo não volta para as épocas 0 a 7: o app recusa época do feed com id menor que a
    maior embutida.
-3. **São Paulo:** embutida desde a 0.25.2 (+70 MB no APK, 53,5 MB só dos prédios). Para tirar do APK, publique os arquivos
-   da época 12 de SP no catálogo (`scripts/assinar_regioes.py`, `docs/pages/regions.json`, `route_files` para a rota, os
-   pontos e os prédios), apague-os de `app/assets/regions/` e confira que a região baixa e abre.
-4. Publicar: commit de `docs/pages/` e push, só com a autorização do dono.
+3. **O catálogo de regiões:** `./scripts/assinar_regioes.py campinas,sao_paulo 12` (usa a chave de publicação; não publica) e
+   confira `docs/pages/regions.json`. Os arquivos já estão na release `regioes-dev`; não troque nenhum com `subir_regioes.sh`
+   sem reassinar.
+4. Publicar: commit de `docs/pages/`, `git subtree push --prefix docs/pages origin gh-pages` e
+   `curl -s https://numb4r.github.io/Kenoma/regions.json | head`. Só o dono.
 
 ## 5. A versão que vai para os amigos
 
@@ -54,13 +67,27 @@ notebook é perder as duas.
    (`apksigner verify --print-certs`, digest de `docs/assinatura.md`).
 2. Save com migração testada a partir do save do aparelho do dono.
 3. Daqui em diante, mudança de mundo vai para uma época nova (13), com início em 2099 até publicar.
-4. **O menu de debug sai da build dos amigos.** Ele é só do dono (0.26.6): até aqui fica em toda build, inclusive na
-   release, e com ele saem o canal `kenoma/debug_cmd` (o `celular.sh cmd`) e o `DevTools` forçado. A build que vai para os
-   amigos abre direto no mapa, sem a rota do menu (`main.dart` monta `[TuningDebugMenu, GameMapScreen]` hoje), e o botão
-   "Menu de debug" do selo de modo some. Na build do dono o menu continua, com a mesma chave.
-   Com ele saem também os OGG do Laboratório de som (0.31.0): as linhas `assets/debug/som/apito/` e
-   `assets/debug/som/ocarina/` do `pubspec.yaml` (o link `app/assets/debug/som` aponta para `docs/audio`). O instrumento
-   escolhido entra no jogo por outra pasta, sem o resto.
+4. **São três sabores de build** (1.0, `app/android/app/build.gradle.kts` e `lib/core/features.dart`, `kOwnerBuild`), com o mesmo
+   id e a mesma chave: um instala por cima do outro sem perder o save.
+
+   | Sabor | Debug, simulador e laboratório | Mapas no APK | Para quem |
+   |---|---|---|---|
+   | `dono` (o padrão) | sim | Campinas e São Paulo | o dono |
+   | `amigos` | não | nenhum: baixa pelo catálogo assinado | os amigos, depois do catálogo publicado |
+   | `campinas` | não | Campinas | os amigos, desde já |
+
+   ```
+   cd app
+   flutter build apk --release --flavor dono --target-platform android-arm64
+   flutter build apk --release --flavor amigos --target-platform android-arm64
+   flutter build apk --release --flavor campinas --target-platform android-arm64
+   cd ..
+   scripts/inspecionar_apk.py <amigos.apk> <dono.apk>
+   scripts/inspecionar_apk.py <campinas.apk> <dono.apk> --com-mapa
+   ```
+
+   O script procura no APK o canal `kenoma/debug_cmd`, as telas e os textos do debug e os OGG do laboratório, e falha se achar
+   algum. O APK do dono serve de controle: cada marca tem de aparecer nele, senão a busca não prova nada.
 
 ## 6. O que o jogo guarda no aparelho
 
@@ -70,7 +97,7 @@ aquela área (0.26.4, chave `map_last_cell`). Ela nunca sai do celular: o backup
 do grupo só leva o código do grupo, e nada a envia pela rede. Recomeçar do zero também a apaga.
 
 Da 0.28.0 em diante, o mesmo vale para a **casa**: o lugar fica só neste aparelho, arredondado para a célula z21 onde o
-jogador a definiu (chave `home_cell`). O backup e a exportação tiram a chave (restaurado, o jogo volta com o Armazém e as
+jogador a definiu (chave `home_cell`). O backup (também o automático do Android, desde a 1.0) e a exportação tiram a chave (restaurado, o jogo volta com o Armazém e as
 estações, mas sem lugar: é preciso definir a casa de novo), o QR e o código do grupo nunca a levam, e as obras
 compartilhadas, quando existirem, também não. Só o próprio jogador vê a casa no mapa. Um teste (`test/crafting/home_test.dart`)
 falha se a célula aparecer no backup ou no QR.

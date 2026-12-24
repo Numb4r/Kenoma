@@ -12,11 +12,11 @@ local FUR = '#B8875A'
 -- q/Q luz do teto da corrida. A coleira e a guia usam r (o vermelho da lanterna).
 local LEG = {
   o = OUT,
-  b = '#B8BCC8', a = '#8E92A4', d = '#6A6E82', g = '#BFE9F0', G = '#7FB4C4', y = '#FFE8A3', r = '#E0524A', k = '#3A2F4A',
+  b = '#B8BCC8', a = '#8E92A4', d = '#6A6E82', g = '#8E94A2', G = '#3B4A5E', y = '#FFE8A3', r = '#E0524A', k = '#3A2F4A',
   h = '#6B4A2F', H = '#4A3220', s = '#F0C9A6', S = '#D9A47C', e = '#2B2540',
   t = '#6C7FB8', T = '#4E5C8A', p = '#4A5578', P = '#363E5A', n = '#A9824F',
   f = FUR, F = S.mix(FUR, OUT, 0.4),
-  q = '#5FD3C6', Q = '#B4F0E8',
+  q = '#A8894A', Q = '#FFE8A3',
 }
 local REV = {}
 for ch, hex in pairs(LEG) do REV[hex:upper()] = ch end
@@ -114,7 +114,7 @@ end
 
 -- ---------------------------------------------------------------------------------------------- carro da corrida
 
--- O carro do tráfego mais a luz do teto, na cor do sinal: caixa de contorno com 2 colunas acesas.
+-- O carro do tráfego mais a luz do teto, em ocre (o ciano é do sinal): caixa de contorno com 2 colunas acesas.
 local function ride(kind, x0, y0, y1)
   local g = load(kind .. '.png')
   L.rect(g, x0, y0, x0 + 3, y1, 'o')

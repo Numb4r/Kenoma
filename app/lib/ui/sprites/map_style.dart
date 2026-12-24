@@ -82,6 +82,9 @@ const Map<String, int> mapPalette = {
   'water': _water,
   'water_light': _waterLight,
   'foam': 0xFFB8DCEA,
+  // 1.0 (M2): o fundo a mais de 12 px da margem e a faixa de barro do lado da terra.
+  'water_deep': 0xFF1E4064,
+  'shore': 0xFF5A5040,
   'sacred_dark': _sacredDark,
   'sacred': _sacred,
   'sacred_light': _sacredLight,
@@ -219,6 +222,7 @@ const Map<String, int> mapPalette = {
   // sombra dela no lado oposto ao sol e junto da borda.
   'snow': 0xFFE4E8F0,
   'snow_shade': 0xFFB4BCD0,
+  'snow_light': 0xFFF6F8FC,
   // 1.0: o topo da Antena. É obra do Véu e só o dono a vê, por isso leva a cor do sinal.
   'signal': 0xFF5FD3C6,
 };
@@ -252,7 +256,7 @@ const Map<String, GroundRecipe> groundRecipes = {
   'void': _emptyGround,
   'urban': GroundRecipe(base: _concrete, dark: _concreteDark, light: _concreteLight, ditherPct: 5, stamps: [], stampsPer100Px: 0),
   'green': GroundRecipe(base: _grass, dark: _grassDark, light: _grassLight, ditherPct: 18, stamps: ['tuft', 'tuft', 'tuft', 'tuft_b', 'tuft_b', 'flower_a', 'flower_b', 'flower_c', 'bush'], stampsPer100Px: 60),
-  'water': GroundRecipe(base: _water, dark: _waterDark, light: _waterLight, ditherPct: 10, stamps: ['ripple'], stampsPer100Px: 20),
+  'water': GroundRecipe(base: _water, dark: _waterDark, light: _waterLight, ditherPct: 0, stamps: [], stampsPer100Px: 0),
   'residential': GroundRecipe(base: _res, dark: _resDark, light: _resLight, ditherPct: 6, stamps: [], stampsPer100Px: 0),
   // O Iluminado sem informação: cimento claro liso (148), não mais o piso branco ladrilhado (194).
   'lit': GroundRecipe(base: _cement, dark: _cementDark, light: _cementLight, ditherPct: 4, stamps: [], stampsPer100Px: 0),
@@ -281,6 +285,24 @@ const GroundRecipe _lotGround = GroundRecipe(base: _dirt, dark: _dirtDark, light
 
 /// Os chãos que levam um módulo repetido por baixo dos carimbos (paginação de piso). Nenhum chão de bioma está aqui.
 const Map<String, String> groundPatterns = {'sidewalk': 'sidewalk_tile', 'sidewalk_mosaic': 'sidewalk_mosaic', 'paved': 'floor_lit', 'parking': 'parking_bay'};
+
+/// 1.0 (M2): os ladrilhos só em PNG (`assets/art/map/<nome>.png`), sem desenho em código. Sem o arquivo, o chão fica no tom
+/// com o pontilhado da receita.
+const List<String> mapModules = ['water_ripple', 'snow_cover', 'snow_patch', 'ground_slab', 'ground_dirt', 'veil/seam_a', 'veil/seam_b', 'veil/seam_c'];
+
+/// A trama por cima do tom de cada chão. `ground_*` tem só dois níveis: o preto vira o tom escuro da receita e o branco, o
+/// claro; a da água já vem colorida.
+const Map<String, String> groundOverlays = {
+  'urban': 'ground_slab',
+  'lit': 'ground_slab',
+  'commercial': 'ground_slab',
+  'residential': 'ground_slab',
+  'lot_res': 'ground_dirt',
+  'empty': 'ground_dirt',
+  'void': 'ground_dirt',
+  'vacant': 'ground_dirt',
+  'water': 'water_ripple',
+};
 
 /// A altura de um andar em metros de desenho (como `fakeHeightPx`, que o renderizador multiplica por pixels por metro):
 /// uma fileira de janelas por andar visível da fachada. 0.25.0: continua 4; o módulo da janela é que passou a 6 × 6.

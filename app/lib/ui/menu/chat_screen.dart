@@ -166,7 +166,7 @@ class _ChatScreenState extends State<ChatScreen> {
             _weekly(),
             if (chat.delivered.isEmpty)
               const Text('Nenhuma mensagem ainda. Abra o mapa e ande um pouco: alguém está ouvindo.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
-            for (final e in chat.delivered)
+            for (final e in chat.delivered.reversed) // a mais nova em cima: um chat longo abre no que importa
               if (script.byId(e.id) case final m?)
                 Align(
                   alignment: Alignment.centerLeft,

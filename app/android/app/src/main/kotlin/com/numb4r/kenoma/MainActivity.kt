@@ -11,21 +11,11 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val device = DeviceChannels(this)
 
-    // Comandos de debug do adb (0.24.2): `am start -n com.numb4r.kenoma/.MainActivity --es kenoma_cmd "..."`. O script do
-    // celular manda por aqui em vez de digitar; o Dart pega o que abriu o app e recebe os seguintes.
-    private var pendingCmd: String? = null
-    private var debugCmd: MethodChannel? = null
-
-    private fun takeCmd(intent: Intent?) {
-        val cmd = intent?.getStringExtra("kenoma_cmd") ?: return
-        intent.removeExtra("kenoma_cmd")
-        val ch = debugCmd
-        if (ch != null) ch.invokeMethod("cmd", cmd) else pendingCmd = cmd
-    }
+    private val debug = DebugCommands()
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        takeCmd(intent)
+        debug.take(intent)
     }
 
     // 0.31.0: os OGG do APK (laboratório de som; depois o instrumento). Um MediaPlayer por som, para as notas se
@@ -100,17 +90,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         device.register(flutterEngine.dartExecutor.binaryMessenger)
         PatrolChannels.register(this)
-        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kenoma/debug_cmd")
-        ch.setMethodCallHandler { call, result ->
-            if (call.method == "pending") {
-                takeCmd(intent)
-                result.success(pendingCmd)
-                pendingCmd = null
-            } else {
-                result.notImplemented()
-            }
-        }
-        debugCmd = ch
+        debug.register(flutterEngine.dartExecutor.binaryMessenger) { intent }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kenoma/sound").setMethodCallHandler { call, result ->
             if (call.method == "music" || call.method == "ambience") {
                 val asset = call.argument<String>("asset")

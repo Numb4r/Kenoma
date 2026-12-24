@@ -19,7 +19,8 @@ class ProgressBalance {
             HomeBalance.fromJson(balance['home'] as Map<String, dynamic>));
 
   ProgressBalance._(Map<String, dynamic> xp, Map<String, dynamic> mark, Map<String, dynamic> distill, this.conjurer, this.home)
-      : curveA = ((xp['player_curve'] as Map<String, dynamic>)['a'] as num).toDouble(),
+      : curveFirst = [for (final v in ((xp['player_curve'] as Map<String, dynamic>)['first'] as List<dynamic>?) ?? const []) v as int],
+        curveA = ((xp['player_curve'] as Map<String, dynamic>)['a'] as num).toDouble(),
         curveExponent = ((xp['player_curve'] as Map<String, dynamic>)['exponent'] as num).toDouble(),
         curveRoundTo = (xp['player_curve'] as Map<String, dynamic>)['round_to'] as int,
         playerLevelCap = xp['player_level_cap'] as int,
@@ -47,7 +48,9 @@ class ProgressBalance {
   /// 0.28.0: a Casa (abertura, raio, Armazém, vagas, ritmo e depósito das estações).
   final HomeBalance home;
 
-  /// Curva do Conjurador: `a × n^expoente`, arredondado para o múltiplo de [curveRoundTo].
+  /// Curva do Conjurador: os primeiros níveis custam [curveFirst]; dali em diante, `a × n^expoente`, arredondado para o
+  /// múltiplo de [curveRoundTo].
+  final List<int> curveFirst;
   final double curveA;
   final double curveExponent;
   final int curveRoundTo;

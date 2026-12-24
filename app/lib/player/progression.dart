@@ -5,8 +5,8 @@ import 'dart:math' as math;
 
 import 'progress_balance.dart';
 
-/// XP para ir do nível [n] ao `n + 1`: `a × n^expoente`, arredondado para dezenas.
-int xpToNext(int n, ProgressBalance b) => (b.curveA * math.pow(n, b.curveExponent) / b.curveRoundTo).round() * b.curveRoundTo;
+/// XP para ir do nível [n] ao `n + 1`: os primeiros vêm prontos dos dados; os outros, `a × n^expoente`, em dezenas.
+int xpToNext(int n, ProgressBalance b) => n <= b.curveFirst.length ? b.curveFirst[n - 1] : (b.curveA * math.pow(n, b.curveExponent) / b.curveRoundTo).round() * b.curveRoundTo;
 
 /// O dia local do aparelho como número de dias, para o descanso. O dia local não afeta o mundo.
 /// [offset] só existe para testar sem depender do fuso da máquina.
@@ -15,6 +15,10 @@ int localDay(int utcSeconds, {Duration? offset}) {
   final local = offset != null ? t.add(offset) : t.toLocal();
   return DateTime.utc(local.year, local.month, local.day).millisecondsSinceEpoch ~/ 86400000;
 }
+
+/// Se [today] ainda é o dia [stored] para o que se ganha uma vez por dia. Trocar o fuso para oeste devolve o relógio ao dia
+/// anterior por algumas horas: isso não abre o dia de novo.
+bool sameDay(int? stored, int today) => stored != null && (today == stored || today == stored - 1);
 
 class PlayerProgress {
   PlayerProgress({this.level = 1, this.xp = 0, this.bankedXp = 0, int? restBalance, this.restDay, required this.balance})

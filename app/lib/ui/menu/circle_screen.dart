@@ -162,7 +162,7 @@ class _Slot extends StatelessWidget {
       child: c == null || sp == null
           ? const Center(child: Text('Vazio', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)))
           : Column(children: [
-              SpeciesImage(sprite: sprites[c.speciesId], size: 56),
+              SpeciesImage(sprite: sprites[c.speciesId], variant: c.variant, size: 56),
               Text('NV ${c.level}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
               Text(abilityShort(sp, c.level, bands, data.personal), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal), textAlign: TextAlign.center),
             ]),
@@ -197,7 +197,7 @@ class _Tile extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         decoration: cardBox(line: active ? kSignal : null),
         child: Row(children: [
-          SpeciesImage(sprite: sprites[creature.speciesId]),
+          SpeciesImage(sprite: sprites[creature.speciesId], variant: creature.variant),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

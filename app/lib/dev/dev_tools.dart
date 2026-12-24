@@ -275,7 +275,7 @@ class DevTools extends ChangeNotifier {
 
   int _levelOverride = 0;
 
-  /// Nível do Conjurador forçado no save (1 a 15); 0 é o nível real. O menu carrega do save e mantém em dia.
+  /// Nível do Conjurador forçado no save (1 a 40); 0 é o nível real. O menu carrega do save e mantém em dia.
   int get levelOverride => _levelOverride;
 
   void setLevelOverride(int level) {

@@ -43,6 +43,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('o nível forçado pelo debug vale na hora no mapa aberto, e 0 devolve o real', (tester) async {
+    final (_, cmd) = await open(tester);
+    final s = liveVeil()!.state;
+    expect((await cmd('player.level 33')).single, 'ok player.level: ok');
+    expect(s.playerLevel, 33);
+    await cmd('player.level 0');
+    expect((s.levelOverride, s.playerLevel), (null, s.progress.level));
+  });
+
   testWidgets('os cinco apps do Véu abrem do mapa, e a Incursão com Soberano começa na sala dele', (tester) async {
     final (env, cmd) = await open(tester);
     for (final id in const [PhoneAppId.veil, PhoneAppId.build, PhoneAppId.grimoire, PhoneAppId.school, PhoneAppId.fishing]) {

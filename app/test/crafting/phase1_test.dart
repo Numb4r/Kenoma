@@ -232,6 +232,19 @@ void main() {
       expect(s.inventory, before, reason: 'nada se gastou em nenhuma tentativa');
     });
 
+    test('1.0: uma receita conhecida não esconde outra com os mesmos ingredientes (Tônico de foco e Bolinha de erva)', () {
+      final data = loadGameData(), s = GameState(groupCode: 'TESTE-AAAAA', balance: data.progress);
+      s.add('item.herbs', 5);
+      s.add('item.pure_water', 5);
+      final learned = <String>{};
+      for (var i = 0; i < 4; i++) {
+        final r = experiment(s, ['item.herbs', 'item.pure_water'], data.recipes.values, data.craft, here());
+        if (r.learned != null) learned.add(r.learned!.id);
+      }
+      expect(learned, containsAll(['recipe.tonic.focus', 'recipe.bait.dough']));
+      expect(experiment(s, ['item.herbs', 'item.pure_water'], data.recipes.values, data.craft, here()).text, contains('já conhece'));
+    });
+
     test('a silhueta aparece quando o jogador tem um dos ingredientes', () {
       final s = state({'item.ectoplasm': 1});
       expect(silhouettes(s, [refine, ink]), [ink]);

@@ -20,7 +20,6 @@ class ScreenAudit {
     }
     for (final el in find.byWidgetPredicate((w) => w is Pressable ? w.onTap != null : w is GestureDetector && w.onTap != null).evaluate()) {
       final w = el.widget;
-      if (w.key == const Key('mode-seal')) continue; // só do dono: sai da build dos amigos
       final size = (el.renderObject! as RenderBox).size;
       if (size.height > 47.9 && size.width > 47.9) continue;
       final text = find.descendant(of: find.byWidget(w), matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data).join(' ');

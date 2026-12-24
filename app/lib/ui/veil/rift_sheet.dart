@@ -18,6 +18,7 @@ import '../../veil/veil_state.dart';
 import '../../world/world_points.dart';
 import '../field/dig_screen.dart' show itemList;
 import '../game_notice.dart';
+import '../craft/ui_art.dart' show ItemIcon, itemTint;
 import '../kit.dart';
 import '../kit_controls.dart';
 import '../menu/phone_shell.dart';
@@ -139,7 +140,10 @@ Future<void> showMerchantSheet(BuildContext context, VeilDriver v, WorldPoint p,
                 final why = far ? 'Chegue mais perto' : offerBlocker(s, d, p, o);
                 return KitRow(
                   key: Key('offer-$i'),
-                  leading: UiIcon(o.get == 'page:any' ? 'apps/grimoire' : itemIcon(offerGet(data, s.seed, o))),
+                  leading: switch (offerGet(data, s.seed, o)) {
+                    _ when o.get == 'page:any' => const UiIcon('apps/grimoire'),
+                    final id => ItemIcon(itemId: id, name: data.itemName(id), tint: itemTint(data.craft, id)),
+                  },
                   title: getName(o),
                   subtitle: 'Por ${o.giveN}× ${data.itemName(o.give)}. ${why ?? 'Toque para trocar.'}',
                   locked: why != null,

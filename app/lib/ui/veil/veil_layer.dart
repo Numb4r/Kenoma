@@ -16,6 +16,7 @@ import '../../veil/trades.dart' show kMerchantPoint;
 import '../../veil/veil_driver.dart';
 import '../../veil/visitors.dart';
 import '../../world/map_camera.dart';
+import '../city/city_ground.dart' show RiftGround;
 import '../colors.dart' show typeColor;
 import '../flashes.dart';
 
@@ -39,6 +40,7 @@ class VeilLayer {
     for (final b in _biomes) ...['dungeon_$b', 'dungeon_${b}_glow'],
     for (final n in const ['merchant', 'sentinel', 'trap_armed', 'trap_full', 'ritual_circle']) ...[n, '${n}_glow'],
     for (var i = 1; i <= 5; i++) 'guardian_altar_$i',
+    'guardian_altar_4_glow', 'guardian_altar_5_glow',
     'altar',
     for (final v in const ['cart', 'hearse', 'fugitive'])
       for (final dir in const ['side', 'up', 'down']) ...['visitor_${v}_$dir', 'visitor_${v}_${dir}_glow'],
@@ -56,6 +58,12 @@ class VeilLayer {
       }
     }
   }
+
+  /// As Fendas à vista e o estado de cada uma, para a marca no chão do bloco da cidade.
+  List<RiftGround> riftGround(int t) => [
+        for (final m in driver.marks(t))
+          if (m.rift case final r?) (x: m.x, y: m.y, stage: stageFor(driver.state, r).name),
+      ];
 
   /// O desenho de [m] e quantos quadros ele tem.
   (String, int) imageOf(VeilMark m, int t) => switch (m.kind) {

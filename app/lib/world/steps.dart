@@ -14,7 +14,7 @@ import 'dart:math' as math;
 
 import '../core/epochs.dart';
 import '../player/game_state.dart';
-import '../player/progression.dart' show localDay;
+import '../player/progression.dart' show localDay, sameDay;
 
 class StepsBalance {
   const StepsBalance({required this.perSpark, required this.maxJump, this.dailyCap = 12000, this.milestones = const [5000, 10000], this.bootToleranceS = 120});
@@ -121,6 +121,7 @@ int patrolOverlap(int a, int b, int? bootUtc, List<PatrolSpan> spans, int tol) {
 /// - Salto maior que [StepsBalance.maxJump]: ignorado, só atualiza a base.
 /// - Os passos dentro de [patrol] não contam; os do dia passam do teto sem virar Fagulha.
 StepResult applySteps(StepState state, StepReading r, StepsBalance b, {required int day, List<PatrolSpan> patrol = const []}) {
+  if (sameDay(state.day, day)) day = state.day!; // o fuso trocado para oeste não abre o dia de novo
   final last = state.last;
   if (r.steps < 0) return StepResult(state, 0);
   final fresh = state.day == day ? state : state.copyWith(day: day, today: 0, converted: 0, milestone: 0);

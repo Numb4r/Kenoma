@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "regions": [
+    {
+      "id": "campinas",
+      "name": "Campinas",
+      "bbox": [
+        -47.25,
+        -23.1,
+        -46.85,
+        -22.72
+      ],
+      "epoch": 12,
+      "files": {
+        "logic": {
+          "file": "campinas_e12_ov2.bin",
+          "url": "campinas_e12_ov2.bin",
+          "sha256": "a4e437edcc0976127f7d945af92311f90618e964c11e0878aee3acf97358c9b4",
+          "bytes": 441331,
+          "sig": "77f3b09649a4032fb32cecc09c09bed7cbf0f98ae5a8c4a323aaffc4a92d9b37cb7b5847d181836f9472b2bdddff022639f02d9af5ccab59fa13513bbfa55602"
+        },
+        "visual": {
+          "file": "campinas_e0_vis.bin",
+          "url": "campinas_e0_vis.bin",
+          "sha256": "e8491fa298a07beb4703cf4fe03d2694ed07490365efa8183d80963aab0c531b",
+          "bytes": 3132918,
+          "sig": "612ec61852321ba090f7ec1be74d64e6b9d17a35b4931b63dfbc75aaee41dc21f63f4a52afa06653b2dd8316d1315fe3aa29f9fb21987dc3f5fa3c2d17f2200a"
+        },
+        "nowalk": {
+          "file": "campinas_e2_nowalk.bin",
+          "url": "campinas_e2_nowalk.bin",
+          "sha256": "05c64cf5a9c29511bc0e32ec06863d5cd9a4a9de0e0e909d9c0c19a1acdaf625",
+          "bytes": 40913,
+          "sig": "08efe78e7aeea535089a8087ee95c062c1d3a43f12f8bc512e8cb31edfb8f20e846cb70582c546bde09c25ef8c86051002779713cd342599e25efaa56929c904"
+        },
+        "relief": {
+          "file": "campinas_e9_relief.bin",
+          "url": "campinas_e9_relief.bin",
+          "sha256": "1bb9c5acd6f6e09f49af449b7bd7f026cc30d237fa167bf4ac209278481e7d86",
+          "bytes": 1373573,
+          "sig": "687f95bff8c535dddd8f81a4dc710c3f282d2a82cdefe8ddf14c546f4218fc70a0a23fa24168222eae6940af5a88f0c2dbf703966e61b3b04c303e0201684601"
+        }
+      },
+      "route_files": {
+        "access": {
+          "file": "campinas_e0_noaccess.bin",
+          "url": "campinas_e0_noaccess.bin",
+          "sha256": "84b0f5cd59eeddc986cc1f9bb95cbe60cacdb7acd99bfffb27c4c2aa6c25e06a",
+          "bytes": 184014,
+          "sig": "738c4b584f98acae00113fed17555ec5c8301e4440c44057653049cf0e247e1eca58d97a87accf040dd4c0c7fc526e10773472215e58139b7dacd6e7b5cadb0f"
+        },
+        "traffic": {
+          "file": "campinas_e12_ov2_traffic.bin",
+          "url": "campinas_e12_ov2_traffic.bin",
+          "sha256": "6d6923bed0ef1c1a2fc9fc666ffc4e42f55a583c73c74298d30933a67cf9a664",
+          "bytes": 128524,
+          "sig": "50a11963a6e4c4d6816d1fad5cffef0c7cb461697fbcfc5e42ed655c261ca55e7a8eaed44256e85aa5bb1bdf2fd02929a7f14882c113bb8df3a0563464e85502"
+        },
+        "buildings": {
+          "file": "campinas_e12_ov2_bldg.bin",
+          "url": "campinas_e12_ov2_bldg.bin",
+          "sha256": "6b6aa4c4353000a17deb25d73d81f7600aab94600de568de724a422e5b0e4237",
+          "bytes": 9235076,
+          "sig": "79620ada5e81a85195bedc1866bc682cc769f5d219b43f8f529610ed41fdd300d072a5ec1a7cb0a4dc276c1a8114c6936b595b8e24bc9e403ebbb84295b00b04"
+        },
+        "ground": {
+          "file": "campinas_e0_ground.bin",
+          "url": "campinas_e0_ground.bin",
+          "sha256": "c708f37332a4c769f26e2737fb44c114a8de7d2f22ec63dd94d660a357ea412e",
+          "bytes": 112747,
+          "sig": "690aa0c8162ae6b84569d63ec221ef8089b5b8e184de7bcae77b4758f2a87b0d6095064c1cb33a626ae78ea62217a10ae67b641445dc3beed0faa218de8b0f0f"
+        },
+        "cycle": {
+          "file": "campinas_e0_cycle.bin",
+          "url": "campinas_e0_cycle.bin",
+          "sha256": "a9fb9657752b0eec699f47b6739b1fea16e35d1205a151bbd4c352cc63a4ccc2",
+          "bytes": 17169,
+          "sig": "a2f26777a6b88f95ca3afeaf59059f5521a2a92d347a83df59e99fcf103371df9fd1415e8c0f3a6917b0a67487fcb9944d3bd9c1f33fd41018651b5be357b209"
+        }
+      }
+    }
+  ]
+}

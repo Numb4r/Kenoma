@@ -7,8 +7,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../game/creature_art.dart';
 import '../sound.dart';
+import '../sprites/sprite_image.dart' show EcoSprite;
 import '../tema.dart';
+
+/// A figura parada de um sprite: o corpo do retrato da espécie, ou o próprio sprite se ela não tem arte.
+ui.Image? portraitStill(EcoSprite? s) => (s?.speciesId == null ? null : CreatureArt.of(s!.speciesId!)?.portrait?.body) ?? s?.normal;
 
 class FusionAnimation extends StatefulWidget {
   const FusionAnimation({required this.eco, required this.spirit, required this.durationS, required this.onDone, this.count = 5, super.key});
@@ -95,7 +100,7 @@ class FusionPainter extends CustomPainter {
     }
     canvas.drawImageRect(
       img,
-      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Rect.fromLTWH(0, 0, img.height.toDouble(), img.height.toDouble()), // o primeiro quadro: um retrato é uma tira de quadrados
       dst,
       ui.Paint()..filterQuality = ui.FilterQuality.none..isAntiAlias = false..color = Color.fromRGBO(255, 255, 255, alpha),
     );

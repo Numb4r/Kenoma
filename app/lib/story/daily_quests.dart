@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import '../core/fnv.dart';
 import '../core/pcg32.dart';
 import 'forum_data.dart';
+import '../player/progression.dart' show sameDay;
 
 /// Sal da geração das diárias.
 final int saltQust = salt('QUST');
@@ -147,7 +148,7 @@ class DailyState {
 
   /// Os pedidos de [today]. Se o dia virou, joga fora os de ontem e gera os novos. Devolve `true` se gerou.
   bool ensure({required int today, required int seed, required int epochId, required int level, required ForumData forum}) {
-    if (day == today && quests.length == forum.slots.length) return false;
+    if (sameDay(day, today) && quests.length == forum.slots.length) return false;
     quests.clear();
     final taken = <String>{};
     for (final s in forum.slots) {

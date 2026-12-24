@@ -19,6 +19,7 @@ import '../sprites/variant_art.dart' show shinyPulse;
 import '../sprites/material_sprites.dart';
 import 'creature_anim.dart';
 import 'creature_art.dart';
+import 'player_painter.dart' show paintPixelRing;
 import 'spawn_trigger.dart';
 import 'traffic_art.dart' show SparkArt;
 
@@ -529,11 +530,7 @@ void _animatedEco(ui.Canvas canvas, ui.Offset c, WorldSpawn s, CreatureArt art, 
 void _touchRingOf(ui.Canvas canvas, ui.Offset c, WorldSpawn s, double size, ui.Rect avoid, ui.Color color) {
   final ring = ui.Rect.fromCenter(center: c.translate(0, size * 0.42), width: kRingRadiusDp * 2, height: kRingRadiusDp * 2);
   if (!ring.overlaps(avoid)) {
-    canvas.drawCircle(
-      ring.center,
-      kRingRadiusDp,
-      ui.Paint()..style = ui.PaintingStyle.stroke..strokeWidth = 2..color = color..isAntiAlias = false,
-    );
+    paintPixelRing(canvas, ring.center, kRingRadiusDp, color);
   }
   final label = TextPainter(
     text: TextSpan(text: 'NV ${s.level}', style: const TextStyle(fontFamily: 'Silkscreen', fontSize: 12, color: kText)),

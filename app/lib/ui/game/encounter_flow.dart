@@ -11,21 +11,19 @@ import '../../core/behavior.dart';
 import '../../crafting/item_use.dart';
 import '../../crafting/quality.dart';
 import '../../capture/sky_rules.dart';
-import '../../capture/tuning_setup.dart';
 import '../../data/game_data.dart';
 import '../../data/tuning_data.dart';
 import '../../player/circle.dart';
 import '../../player/field_actions.dart' show constellationTuning;
 import '../../player/conjurer_balance.dart' show School;
 import '../../player/game_state.dart';
-import '../../player/progression.dart' show tuningXp;
 import '../../player/song_book.dart' show SongEffectKind;
 import '../../player/songs.dart' show useSongEffect;
 import '../../world/debug_creatures.dart' show isDebugUid;
 import '../../world/spawn_field.dart';
 import '../../world/world_view.dart';
 import '../../veil/build.dart';
-import '../../veil/pressure.dart';
+import '../../veil/encounter.dart';
 import '../../veil/rites.dart' show maybeCorrupt, saboteur;
 import '../../veil/veil_data.dart' show Spell;
 import '../../veil/veil_driver.dart';
@@ -111,28 +109,9 @@ Future<void> runEncounter(
         onCast: (sp) => veil != null && castSpell(state, veil.d, sp, fx, nowUtc()),
         sabotageNote: veil == null ? null : () => veil.d.text('corruption', 'on_sabotage').replaceAll('{nome}', data.species(state.creature(saboteur(state, veil.d, eco.uid, started) ?? '')?.speciesId ?? '')?.name ?? 'Uma Corrompida'),
         retroNote: 'Mercúrio puxou o dial ao contrário',
-        buildSetup: (_) => _veiled(veil, eco.uid, started = nowUtc(), TuningSetup(
-          type: species.type,
-          ecoLevel: level,
-          playerLevel: state.playerLevel,
-          seal: prep.seal,
-          tonic: tonic,
-          circleStrong: strongInCircle(state, data, species.type),
-          toleranceMult: sealToleranceMult(state, data.craft, sealQ, nowUtc(), target: species.type.name) * // selo bom e perfeito, e o equipamento
-              state.cb.toleranceMultFor(state.conjurer.school) *
-              world.climate.toleranceMult * // Aurora
-              data.researchToleranceMult(state.bestiary, species.id) * // pesquisa do Bestiário, nível 4
-              (world.sightTags.contains('day') ? 1 + world.abilities().of('day_tolerance_pct') / 100 : 1), // Glimlet no Círculo, de dia
-          progressUpMult: state.cb.progressUpMultFor(state.conjurer.school),
-          // Espírito: resistência forte do tipo; a Canção de Ninar a enfraquece e o Eclipse (Constelação) a tira.
-          intensityAdd: stars.noResistance ? -1 : (species.isSpirit ? state.cb.spiritResistanceAdd : 0) + (lullaby ? data.songs.byId('ninar')?.effect.intensityAdd ?? 0 : 0),
-          wanderScale: switch (eco.behavior) {
-                EcoBehavior.hidden => data.street.hiddenWanderScale,
-                _ => 1.0,
-              } *
-              stars.wanderMult *
-              world.climate.wanderFor(state.conjurer.school?.id), // Estática: ruído, menos para o Tecnomante
-        ).plus(intensity: stars.noResistance ? 0 : sky.intensity, retroAt: sky.retroAtS, retroS: data.sky.retroS)),
+        buildSetup: (_) => encounterSetup(
+          state: state, data: data, world: world, veil: veil, eco: eco, species: species, level: level, sky: sky,
+          seal: prep.seal, sealQ: sealQ, tonic: tonic, stars: stars, lullaby: lullaby, now: started = nowUtc()),
         balance: data.tuning.balance,
         balanceVersion: data.tuning.balanceVersion,
         appBuild: '',
@@ -166,25 +145,9 @@ Future<void> runEncounter(
       return;
     }
     if (o.success) {
-      final first = !state.hasCaptured(species.id);
-      state.capture(
-        uid: eco.uid,
-        speciesId: species.id,
-        level: level,
-        nowUtc: nowUtc(),
-        variant: eco.variant,
-        shiny: eco.shiny,
-        biome: world.biomeKeyOf(eco.cellX, eco.cellY),
-        personal: eco.personal,
-        hidden: eco.behavior == EcoBehavior.hidden,
-      );
-      veil?.noteCapture(eco);
-      state.add('item.ectoplasm', o.ectoplasm + sky.ecto);
-      state.recordEvent('capture', species.type.name, 1);
-      final b = state.balance;
-      final up = state.gainXp((tuningXp(level, b) * sky.xpMult).round() + (first ? b.firstCapture : 0), nowUtc());
+      final (:first, :up) = awardCapture(state: state, data: data, world: world, veil: veil, eco: eco, species: species, level: level, sky: sky, ectoplasm: o.ectoplasm, now: nowUtc());
       final notes = [
-        if (first) 'Primeira ${species.name}! +${b.firstCapture} XP',
+        if (first) 'Primeira ${species.name}! +${state.balance.firstCapture} XP',
         if (up > 0) 'Nível ${state.progress.level}!',
         for (final c in awardCircleXp(state)) '${data.species(c.speciesId)?.name ?? c.speciesId} nível ${c.level}',
       ];
@@ -211,8 +174,6 @@ Future<void> runEncounter(
     }
   }
 }
-
-TuningSetup _veiled(VeilDriver? v, int uid, int now, TuningSetup s) => v == null ? s : veilTuning(v, s, uid: uid, now: now);
 
 /// A folha de preparo: o Eco, os selos que o jogador tem e o tônico, se houver.
 class PrepSheet extends StatefulWidget {

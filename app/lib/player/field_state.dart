@@ -5,6 +5,8 @@
 /// [kBondsKey], que o backup tira; quem já se juntou está na coleção e volta com ela.
 library;
 
+import 'progression.dart' show sameDay;
+
 const String kBondsKey = 'bonds_at';
 
 class BondState {
@@ -70,10 +72,10 @@ class FieldState {
 
   /// Quanto a bateria do loadout já deu aos selos, e em que dia local.
   int ectoDay, ectoUsed;
-  int ectoUsedOn(int day) => ectoDay == day ? ectoUsed : 0;
+  int ectoUsedOn(int day) => sameDay(ectoDay, day) ? ectoUsed : 0;
   void useEcto(int day, int n) {
     ectoUsed = ectoUsedOn(day) + n;
-    ectoDay = day;
+    if (!sameDay(ectoDay, day)) ectoDay = day;
   }
 
   bool detectorOn;

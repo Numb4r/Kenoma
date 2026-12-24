@@ -50,6 +50,18 @@ android {
         }
     }
 
+    // 1.0: para quem é a build (core/features.dart, `kOwnerBuild`). `dono` traz o debug, o laboratório e São Paulo; `amigos` sai sem
+    // nada disso e baixa o mapa de Campinas; `campinas` é a dos amigos com esse mapa embutido. O id e a chave são os mesmos.
+    flavorDimensions += "publico"
+    productFlavors {
+        create("dono") { dimension = "publico" }
+        create("amigos") { dimension = "publico" }
+        create("campinas") { dimension = "publico" }
+    }
+    sourceSets {
+        getByName("campinas") { java.srcDir("src/amigos/kotlin") }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")

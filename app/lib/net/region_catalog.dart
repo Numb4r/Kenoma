@@ -31,7 +31,8 @@ const String kKindTraffic = 'traffic';
 /// 0.22.0: os prédios e as árvores do estilo Completo (`_bldg.bin`), em `route_files` (só cenário, fora das épocas).
 const String kKindBuildings = 'buildings';
 
-
+/// 1.0: o uso do solo e as ciclovias de Campinas, em `route_files` (só cenário, fora das épocas).
+const String kKindGround = 'ground', kKindCycle = 'cycle';
 
 final _safeName = RegExp(r'^[A-Za-z0-9._-]+$');
 
@@ -77,10 +78,10 @@ class RegionEntry {
   /// Por tipo: [kKindLogic], [kKindVisual] e [kKindNoWalk].
   final Map<String, RegionFileRef> files;
 
-  /// O que só a rota lê: [kKindAccess]. Opcional, e fora de [totalBytes] e da época.
+  /// O que a região abre sem: rota, pontos, prédios. Fora da época, mas dentro do tamanho que o jogador confirma.
   final Map<String, RegionFileRef> routeFiles;
 
-  int get totalBytes => files.values.fold(0, (sum, f) => sum + f.bytes);
+  int get totalBytes => [...files.values, ...routeFiles.values].fold(0, (sum, f) => sum + f.bytes);
 
   bool contains(double lat, double lon) => lon >= bbox[0] && lat >= bbox[1] && lon <= bbox[2] && lat <= bbox[3];
 }
@@ -100,7 +101,7 @@ class RegionCatalog {
 RegionPackRef? epochRefOf(Epoch epoch, String id, String kind) => switch (kind) {
       kKindLogic => epoch.regionPacks[id],
       kKindVisual => epoch.visualPacks[id],
-      kKindNoWalk => epoch.walkable?.excludePacks[id],
+      kKindNoWalk => id == kBundledRegion ? epoch.walkable?.exclude : epoch.walkable?.excludePacks[id],
       kKindRelief => epoch.reliefPacks[id],
       kKindTraffic => epoch.trafficPacks[id],
       _ => null,
@@ -197,9 +198,9 @@ TrafficPack? openTrafficFile(RegionFileJob job, {String publicKeyHex = kFeedPubl
   }
 }
 
-/// Confere o arquivo de prédios (0.22.0; por tile desde a 0.22.2): SHA-256 do catálogo e, recém-baixado, a assinatura.
-/// Roda em Isolate. O arquivo em si é aberto por [openBuildingPackFile], que lê só os tiles em volta da câmera.
-bool verifyBuildingFile(RegionFileJob job, {String publicKeyHex = kFeedPublicKeyHex}) {
+/// Confere um arquivo do catálogo sem abri-lo: SHA-256 e, recém-baixado, a assinatura. Roda em Isolate.
+/// O de prédios (0.22.0; por tile desde a 0.22.2) é aberto depois por [openBuildingPackFile], que lê só os tiles em volta da câmera.
+bool verifyCatalogFile(RegionFileJob job, {String publicKeyHex = kFeedPublicKeyHex}) {
   try {
     final bytes = File(job.path).readAsBytesSync();
     return job.accepts(bytes, publicKeyHex);

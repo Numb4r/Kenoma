@@ -99,6 +99,37 @@ void main() {
     c.dispose();
   });
 
+  testWidgets('1.0: a Fenda marca o chão em volta conforme o estado, e só refaz os blocos perto dela quando ele muda', (tester) async {
+    nowUs = 0;
+    final c = make(), cam = camAt(0, 0);
+    ground(c, cam).dispose();
+    int dots(ByteData b) => [for (var y = 0; y < 780; y += 2) for (var x = 0; x < 360; x += 2) if (px(b, x, y) == 0xFF5A45B0) 1].length;
+    expect(dots(await bytes(tester, ground(c, cam))), 0);
+    nowUs += 300000;
+    final seen = <int>[];
+    for (final stage in ['nascent', 'stable', 'collapse', 'scar']) {
+      c.rifts = [(x: cam.centerX, y: cam.centerY, stage: stage)];
+      ground(c, cam).dispose();
+      expect(c.rebuiltLastFrame, greaterThan(0), reason: stage);
+      c.rifts = [(x: cam.centerX, y: cam.centerY, stage: stage)];
+      final img = ground(c, cam);
+      expect(c.rebuiltLastFrame, 0, reason: 'a mesma Fenda no mesmo estado não refaz nada');
+      seen.add(dots(await bytes(tester, img)));
+    }
+    expect(seen[0], 0, reason: 'recém-aberta ainda não mudou o entorno');
+    expect(seen[1], greaterThan(200));
+    expect(seen[2], greaterThan(seen[1]));
+    expect(seen[3], 0, reason: 'a cicatriz é cinza');
+    c.rifts = const [];
+    ground(c, cam).dispose();
+    // O raio da cicatriz (2 células), a borda (1) e a folga das sombras (3) para cada lado: no máximo 4 × 4 blocos de 4 células.
+    expect(c.rebuiltLastFrame, inInclusiveRange(1, 16), reason: 'só os blocos em volta');
+    c.rifts = [(x: cam.centerX + 300, y: cam.centerY, stage: 'collapse')];
+    ground(c, cam).dispose();
+    expect(c.rebuiltLastFrame, 0, reason: 'uma Fenda longe não refaz nada');
+    c.dispose();
+  });
+
   test('o cache só é refeito quando um bloco entra na tela, a luz muda de faixa, a chuva molha o asfalto ou o zoom assenta', () {
     nowUs = 0;
     final c = make();

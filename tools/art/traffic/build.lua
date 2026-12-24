@@ -9,7 +9,7 @@ local OUT = '#1A1424'
 local LEG = {
   o = OUT,
   -- veículos
-  b = '#B8BCC8', a = '#8E92A4', d = '#6A6E82', g = '#BFE9F0', G = '#7FB4C4', y = '#FFE8A3', r = '#E0524A', k = '#3A2F4A',
+  b = '#B8BCC8', a = '#8E92A4', d = '#6A6E82', g = '#8E94A2', G = '#3B4A5E', y = '#FFE8A3', r = '#E0524A', k = '#3A2F4A',
   L = '#FFE2A0',
   -- gente
   h = '#6B4A2F', H = '#4A3220', s = '#F0C9A6', S = '#D9A47C', e = '#2B2540',
@@ -180,16 +180,17 @@ end
 
 -- ---------------------------------------------------------------------------------------------- passantes de pé
 
--- Adulto: miolo de 9 x 18 (11 x 20 com o contorno). Cabeça 6 linhas, tronco 6, pernas 6. Luz da esquerda.
-local HEAD_A = { '..hhhhh..', '.hhhhhhh.', '.hhhhhHH.', '.hssssSH.', '.ssesesS.', '..sssSS..' }
-local HEAD_C = { '.hhhh.', 'hhhhhH', 'hssssH', 'sesseS', '.sssS.' }
+-- Regra 5 da direção do lançamento: de costas, sem rosto, cabeça de no máximo 1/5 da altura (contorno incluído).
+-- Adulto: miolo de 9 x 18 (11 x 20 com o contorno). Cabeça 3 linhas, nuca 1, tronco 8, pernas 6. Luz da esquerda.
+local HEAD_A = { '...hhh...', '..hhhhH..', '..hHHHH..', '....S....' }
+local HEAD_C = { '.hhhh.', '.hHHH.', '..sS..' }
 
 -- f: armL, armR (linha da mão), legL, legR (linha do sapato), hx, hy (deslocamento da cabeça), cane (linha da ponta).
 local function adult(g, ox, oy, f)
-  for y = 6, 11 do L.put(g, ox, oy + y, { '.ttttttT.' }) end
-  for y = 7, f.armL - 1 do g[oy + y][ox] = 't' end
+  for y = 4, 11 do L.put(g, ox, oy + y, { '.ttttttT.' }) end
+  for y = 5, f.armL - 1 do g[oy + y][ox] = 't' end
   g[oy + f.armL][ox] = 's'
-  for y = 7, f.armR - 1 do g[oy + y][ox + 8] = 'T' end
+  for y = 5, f.armR - 1 do g[oy + y][ox + 8] = 'T' end
   g[oy + f.armR][ox + 8] = 'S'
   L.put(g, ox, oy + 12, { '.pppppPP.' })
   for y = 13, f.legL - 1 do L.put(g, ox, oy + y, { '.ppp.....' }) end
@@ -203,8 +204,8 @@ end
 
 -- Criança: miolo de 6 x 12 (8 x 14 com o contorno). raised: a mão esquerda erguida, na mão do adulto.
 local function child(g, cx, cy, f)
+  for y = 3, 7 do L.put(g, cx, cy + y, { 'uuuuuU' }) end
   L.put(g, cx, cy, HEAD_C)
-  for y = 5, 7 do L.put(g, cx, cy + y, { 'uuuuuU' }) end
   g[cy + 7][cx + 5] = 'S'
   if f.raised then g[cy + 5][cx - 1] = 's' else g[cy + 7][cx] = 's' end
   L.put(g, cx, cy + 8, { '.pppP.' })
@@ -232,57 +233,58 @@ local PA = {
     })
   end,
   raincoat = function(g, o)
-    S.swap(g, o.ox, o.oy + 6, o.ox + 8, o.oy + 11, { t = 'c', T = 'C' })
+    S.swap(g, o.ox, o.oy + 4, o.ox + 8, o.oy + 11, { t = 'c', T = 'C' })
     L.put(g, o.ox, o.oy + 12, { '.cccccCC.', '.cccccCC.', '.cccccCC.' })
-    L.put(g, o.X, o.Y - 1, { '...ccc...', '..ccccc..', '.ccccccC.', '.ccccccC.', '.c.....C.' })
+    L.put(g, o.X, o.Y, { '...ccc...', '..ccccC..', '..cccCC..', '..ccccC..' })
   end,
   coat = function(g, o)
-    S.swap(g, o.ox, o.oy + 6, o.ox + 8, o.oy + 11, { t = 'j', T = 'J' })
+    S.swap(g, o.ox, o.oy + 4, o.ox + 8, o.oy + 11, { t = 'j', T = 'J' })
     L.put(g, o.ox, o.oy + 12, { '.jjjjjJJ.', '.jjjjjJJ.' })
-    for y = 7, 13 do setIf(g, o.ox + 4, o.oy + y, 'j', 'J') end
-    setIf(g, o.ox + 3, o.oy + 6, 'j', 'J'); setIf(g, o.ox + 5, o.oy + 6, 'j', 'J')
+    for y = 6, 13 do setIf(g, o.ox + 4, o.oy + y, 'j', 'J') end
+    setIf(g, o.ox + 3, o.oy + 4, 'j', 'J'); setIf(g, o.ox + 5, o.oy + 4, 'j', 'J')
   end,
-  beanie = function(g, o) L.put(g, o.X, o.Y - 1, { '...mmm...', '..mmmmm..', '.mmmmmmM.', '.MmMmMmM.' }) end,
+  beanie = function(g, o) L.put(g, o.X, o.Y, { '...mmm...', '..mmmmM..', '..MmMmM..' }) end,
   scarf = function(g, o)
-    L.put(g, o.X, o.Y + 6, { '.ffffffF.' })
-    g[o.Y + 7][o.X + 5] = 'f'; g[o.Y + 8][o.X + 5] = 'F'
+    L.put(g, o.X, o.Y + 3, { '..fffff..' })
+    g[o.Y + 4][o.X + 5] = 'f'; g[o.Y + 5][o.X + 5] = 'f'; g[o.Y + 6][o.X + 5] = 'F'
   end,
   light = function(g, o)
-    S.swap(g, o.ox + 1, o.oy + 6, o.ox + 7, o.oy + 11, { t = 'l', T = 'i' })
-    S.swap(g, o.ox, o.oy + 7, o.ox + 8, o.oy + 7, { t = 'l', T = 'i' })
-    S.swap(g, o.ox, o.oy + 8, o.ox + 8, o.oy + 11, { t = 's', T = 'S' })
+    S.swap(g, o.ox + 1, o.oy + 4, o.ox + 7, o.oy + 11, { t = 'l', T = 'i' })
+    S.swap(g, o.ox, o.oy + 5, o.ox + 8, o.oy + 5, { t = 'l', T = 'i' })
+    S.swap(g, o.ox, o.oy + 6, o.ox, o.oy + 11, { t = 's', T = 'S' })
+    S.swap(g, o.ox + 8, o.oy + 6, o.ox + 8, o.oy + 11, { t = 's', T = 'S' })
     S.swap(g, o.ox, o.oy + 15, o.ox + 8, o.oy + 16, { p = 's', P = 'S' })
   end,
-  cap = function(g, o) L.put(g, o.X, o.Y, { '..qqqqq..', '.qqqqqqQ.', '.QQQQQQQ.' }) end,
-  hat = function(g, o) L.put(g, o.X - 1, o.Y - 1, { '....qqq....', '...qqqqq...', '...QQQQQ...', 'qqqqqqqqqQQ' }) end,
-  mask = function(g, o) L.put(g, o.X, o.Y + 5, { '..zzzZZ..' }) end,
+  cap = function(g, o) L.put(g, o.X, o.Y, { '...qqq...', '..qqqqQ..', '...QQQ...' }) end,
+  hat = function(g, o) L.put(g, o.X, o.Y - 1, { '...qqq...', '..qqqqq..', '..QQQQQ..', 'qqqqqqqQQ' }) end,
+  mask = function(g, o) L.put(g, o.X, o.Y + 2, { '..zzzzZ..' }) end,
 }
 
 -- As peças na criança (o guarda-chuva é só do adulto).
 local PC = {
   raincoat = function(g, o)
-    S.swap(g, o.cx, o.cy + 5, o.cx + 5, o.cy + 7, { u = 'c', U = 'C' })
+    S.swap(g, o.cx, o.cy + 3, o.cx + 5, o.cy + 7, { u = 'c', U = 'C' })
     L.put(g, o.cx, o.cy + 8, { '.cccC.', '.cccC.' })
-    L.put(g, o.cx, o.cy - 1, { '..cc..', '.cccc.', 'cccccC', 'c....C' })
+    L.put(g, o.cx, o.cy, { '.cccc.', '.ccCC.', '.cccC.' })
   end,
   coat = function(g, o)
-    S.swap(g, o.cx, o.cy + 5, o.cx + 5, o.cy + 7, { u = 'j', U = 'J' })
+    S.swap(g, o.cx, o.cy + 3, o.cx + 5, o.cy + 7, { u = 'j', U = 'J' })
     L.put(g, o.cx, o.cy + 8, { '.jjjJ.' })
-    for y = 6, 8 do setIf(g, o.cx + 3, o.cy + y, 'j', 'J') end
+    for y = 4, 8 do setIf(g, o.cx + 3, o.cy + y, 'j', 'J') end
   end,
-  beanie = function(g, o) L.put(g, o.cx, o.cy - 1, { '..mm..', '.mmmm.', 'mMmMmM' }) end,
+  beanie = function(g, o) L.put(g, o.cx, o.cy, { '.mmmm.', '.mMmM.' }) end,
   scarf = function(g, o)
-    L.put(g, o.cx, o.cy + 5, { 'ffffFF' })
-    g[o.cy + 6][o.cx + 4] = 'f'
+    L.put(g, o.cx, o.cy + 2, { '.fffF.' })
+    g[o.cy + 3][o.cx + 4] = 'f'
   end,
   light = function(g, o)
-    S.swap(g, o.cx, o.cy + 5, o.cx + 5, o.cy + 7, { u = 'v', U = 'V' })
-    setIf(g, o.cx, o.cy + 6, 'v', 's'); setIf(g, o.cx + 5, o.cy + 6, 'V', 'S')
+    S.swap(g, o.cx, o.cy + 3, o.cx + 5, o.cy + 7, { u = 'v', U = 'V' })
+    setIf(g, o.cx, o.cy + 5, 'v', 's'); setIf(g, o.cx, o.cy + 6, 'v', 's'); setIf(g, o.cx + 5, o.cy + 6, 'V', 'S')
     S.swap(g, o.cx, o.cy + 10, o.cx + 5, o.cy + 10, { p = 's', P = 'S' })
   end,
-  cap = function(g, o) L.put(g, o.cx, o.cy, { '.qqqq.', 'QQQQQQ' }) end,
-  hat = function(g, o) L.put(g, o.cx - 1, o.cy - 1, { '...qq...', '..QQQQ..', 'qqqqqqQQ' }) end,
-  mask = function(g, o) L.put(g, o.cx, o.cy + 4, { '.zzzZ.' }) end,
+  cap = function(g, o) L.put(g, o.cx, o.cy, { '.qqqq.', '..QQ..' }) end,
+  hat = function(g, o) L.put(g, o.cx - 1, o.cy - 1, { '..qqqq..', '..QQQQ..', 'qqqqqqQQ' }) end,
+  mask = function(g, o) L.put(g, o.cx, o.cy + 1, { '.zzzZ.' }) end,
 }
 
 local PIECES = { 'umbrella', 'raincoat', 'coat', 'beanie', 'scarf', 'light', 'cap', 'hat', 'mask' }
@@ -352,11 +354,11 @@ do
   put(ART.hatch, 3, 2); put(ART.sedan, 30, 2); put(ART.pickup, 60, 2); put(ART.suv, 92, 2); put(ART.moto, 122, 4); put(ART.cyclist, 146, 5)
   put(ART.bus_city, 3, 21)
   -- As chaves trocadas, como o código faz: brasa, violeta, claro.
-  put(ART.hatch, 62, 23, variant { b = '#FF7A45' })
-  put(ART.sedan, 89, 23, variant { b = '#9B7BFF' })
+  put(ART.hatch, 62, 23, variant { b = '#7A3B46' })
+  put(ART.sedan, 89, 23, variant { b = '#A8894A' })
   put(ART.suv, 119, 23, variant { b = '#E8E4F4' })
-  put(ART.moto, 149, 25, variant { b = '#5FD3C6', h = '#FF7A45', t = '#3A2A2A' })
-  local alt = variant { s = '#A8714C', S = '#7A4E34', h = '#2A2236', H = '#1F1A2A', t = '#5FD3C6', T = '#3F9A92', u = '#FF7A45', U = '#C2552B', p = '#55506A', P = '#3C3850' }
+  put(ART.moto, 149, 25, variant { b = '#4A6078', h = '#A8894A', t = '#3A2A2A' })
+  local alt = variant { s = '#A8714C', S = '#7A4E34', h = '#2A2236', H = '#1F1A2A', t = '#4A6078', T = '#38495C', u = '#A8894A', U = '#7E6738', p = '#55506A', P = '#3C3850' }
   local x = 3
   for _, n in ipairs({ 'ped_adult', 'ped_pair', 'ped_elder' }) do
     for f = 1, 2 do ped(ART[n].base[f], x, 45); x = x + ART[n].base[f].w + 1 end

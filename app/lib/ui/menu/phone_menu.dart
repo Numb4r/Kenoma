@@ -102,6 +102,7 @@ Future<void> showPhoneMenu(
   double Function()? lat,
   CraftContext Function()? craft,
   List<ForumRumor> Function()? rumors,
+  String? start,
 }) {
   final status = PhoneStatusSource(nowUtc: nowUtc, lat: lat ?? () => 0, weather: weather);
   phoneStatusSource = status;
@@ -144,6 +145,7 @@ Future<void> showPhoneMenu(
     }
   }
 
+  if (start != null) WidgetsBinding.instance.addPostFrameCallback((_) => open(start));
   return showModalBottomSheet<void>(
     context: context,
     sheetAnimationStyle: sheetSlide,

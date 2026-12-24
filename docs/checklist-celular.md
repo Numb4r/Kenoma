@@ -1,7 +1,7 @@
 # Checklist do celular
 
 O que precisa ser conferido no moto g54 quando a versão for instalada nele. É cumulativo: cobre tudo desde a última versão
-que está no celular (hoje a **0.30.4, instalado em 30/11/2026**, release por cima da 0.30.2 de 28/11, sem abrir o app; a 0.30.3 nunca foi para o celular, então os itens dela continuam; a 0.30.2 tinha entrado por cima da 0.30.1 do mesmo dia, sem abrir o app; a 0.30.1 entrou por cima da 0.30.0 do mesmo dia, sem abrir o app; a 0.30.0 entrou por cima da 0.29.1 do mesmo dia, sem abrir o app; a 0.29.1 entrou por cima da 0.29.0 do mesmo dia, sem abrir o app; a 0.29.0 entrou por cima da 0.28.0 do mesmo dia, sem abrir o app; a 0.28.0 entrou por cima da 0.27.0 do mesmo dia, sem abrir o app; a 0.27.0 entrou por cima da 0.26.6 do mesmo dia, sem abrir o app; a 0.26.6 entrou por cima da 0.26.5 do dia anterior, com o save mantido; a 0.26.5 tinha entrado por cima das builds de profile da medição da 0.26.4 e da 0.26.5, que entraram por cima da 0.26.3 do mesmo dia, com o save mantido; a 0.26.4 não chegou a ser instalada em release, então os itens dela continuam; a 0.26.3 tinha entrado por cima da 0.26.2 do mesmo dia (que entrou por cima da 0.26.1, e esta da 0.26.0 da mesma noite), que tinha entrado por cima da 0.25.0, com o save mantido; antes, a 0.25.0 tinha sido instalada em 2026-11-18 por cima da 0.24.3, com o save mantido, e depois uma build de profile da medição da 0.25.1; a 0.25.1 não chegou a ser instalada; a 0.24.3 tinha entrado em 2026-11-17 por cima da 0.24.1, com o save mantido; a 0.24.2 nunca foi para o celular, então os itens dela continuam; a 0.24.1 tinha entrado por cima da 0.24.0 (e esta da 0.23.2, e esta da 0.23.1, e esta da 0.23.0, que entrou por cima da 0.22.1), com o save mantido; a 0.22.2 nunca foi para o celular, então os itens dela continuam; continuam as pendências desde a 0.20.0), e cada versão nova acrescenta os itens
+que está no celular, a **0.30.4** (release, instalada em 30/11/2026 com o save mantido). Cada versão nova acrescenta os itens
 dela. **Um item só sai daqui quando o relatório confirmar que passou.** A ordem vai da versão mais nova para a mais antiga;
 as pendências antigas ficam no fim. O código entre crases é o id do item (o workbench guarda as notas por ele: não mude).
 
@@ -9,26 +9,61 @@ Antes de qualquer captura: tela de bloqueio desligada (`isKeyguardShowing=false`
 
 **Desempenho:** todo número de custo por quadro diz o tipo de build. Só vale build de **profile** (`flutter run --profile`) ou **release**, no moto g54. A build de debug do Flutter é várias vezes mais lenta e o emulador não conta.
 
+## Roteiro da 1.0 · o que conferir primeiro
+
+Do maior risco para o menor. Os cinco primeiros são em casa; do 6 em diante, uma caminhada de uns 40 minutos pelo bairro e outra no
+Centro ou na Lagoa resolve. Build do dono, a não ser onde diz.
+
+- [ ] `100-atualiza` **Instalar por cima.** O save da 0.30.4 abre com o mesmo nível, criaturas, Bolsa, casa e obras. Exporte um backup antes.
+- [ ] `100-amigos` **Build dos amigos.** Num aparelho sem o jogo, a variante `campinas`: abre direto no mapa, sem menu de debug nem simulador. A localização só é pedida com o motivo escrito.
+- [ ] `100-baixar` **Baixar o mapa.** Depois de publicar o catálogo, a variante `amigos`: baixa os 15 MB, continua de onde parou se a internet cair e, pronta, joga em modo avião.
+- [ ] `100-restaurar` **Backup em outro aparelho.** Volta tudo, menos o lugar da casa e das obras, que o jogo pede para escolher de novo.
+- [ ] `100-medidas` **As medidas** de `docs/medicao-celular.md`: abertura, quadros, toque e memória.
+- [ ] `100-sintonia` **A sintonia na mão.** Doze Ecos de tipos diferentes: a onda bate com o dial, as magias ficam embaixo e não cobrem nada, e os de nível parecido com o seu pedem atenção sem parecer sorte.
+- [ ] `100-gps` **Posição andando.** O Conjurador acompanha sem pular; num túnel ou marquise o selo diz que falta sinal, e o jogo volta sozinho.
+- [ ] `100-bateria` **Bateria.** 35 minutos de jogo na mão e 30 de Patrulha com a tela apagada (metas em `docs/medicao-celular.md`).
+- [ ] `100-sol` **Ler ao sol.** Mapa, HUD, dial e textos com sol forte, no brilho automático.
+- [ ] `100-acesso` **Dá para chegar.** Fendas, dungeons, estações, pontos de escavação e o Mercador caem sobre ruas e caminhos públicos, nunca em terreno fechado, e respondem ao toque a partir da calçada, sem você entrar na pista.
+- [ ] `100-fenda` **Uma Fenda inteira.** O Radar leva até ela, o chão em volta muda com o estado, e o selamento pede o que a tela disse.
+- [ ] `100-incursao` **Uma Incursão.** Começa na entrada e termina em casa, em 10 a 30 minutos; sair e voltar não perde o andamento.
+- [ ] `100-amigo` **Dois celulares.** Você e um amigo do grupo, lado a lado: os mesmos Ecos, a mesma Fenda e o mesmo Mercador. Um captura, o do outro continua.
+- [ ] `100-som` **Som.** Efeitos, ambiente e as sete músicas no alto-falante e no fone: nada irrita em 35 minutos, o laço não tem emenda, os volumes de fábrica estão certos.
+- [ ] `100-silencioso` **Silencioso e outra música.** No silencioso o jogo não toca nada. Com o Spotify tocando, ficam só os efeitos, e a sua música não para.
+- [ ] `100-cancoes` **As oito canções.** São boas de ouvir, não lembram nenhuma conhecida, e os símbolos saem de primeira.
+- [ ] `100-escavar` **Escavar.** A vibração cresce perto do ponto e as batidas na parede têm peso.
+- [ ] `100-pescar` **Pescar.** Dá para sentir a mordida com o celular na mão, e segurar e soltar responde sem atraso.
+- [ ] `100-sigilos` **Sigilos.** Os traços pegam com o dedo; o falso se distingue a tempo.
+- [ ] `100-ritmo` **Ritmo.** Uma semana a uns 35 minutos por dia: quantos níveis passaram, o que faltou (giz, cera) e o que sobrou, contra `docs/balanceamento.md`.
+- [ ] `100-mapa` **O mapa novo.** Telhados, árvores, carros, água e luz da noite leem bem no tamanho real; nada parece rascunho ao lado do resto.
+- [ ] `100-textos` **Textos.** O 2 e o 5 não se confundem; com a fonte do Android no maior tamanho nada corta.
+- [ ] `100-historia` **A história.** As mensagens do Chat chegam na ordem, e a de cada sistema chega quando ele abre.
+- [ ] `100-viagem` **Modo Viagem.** De ônibus ou carona, como passageiro: a rota segue as ruas e o jogo não pede nada a quem dirige.
+- [ ] `100-mina` **A Mina.** Firmada e com alguém trabalhando, dá minério e, às vezes, uma gema.
+
+## Itens ainda não confirmados, por versão
+
+Nada daqui foi dado como certo. Os que o roteiro acima já cobre dizem onde: conferiu lá, valeu aqui.
+
 ## 0.33.0
 
 O campo e o fim de jogo: Instrumento, estações, escavação, Fendas, Incursões e Soberanos. Para ver o que é do nível 20 em diante, use
 "Dar os itens do Véu", "Ir a uma Fenda ou dungeon" e "Entrar numa Incursão" no debug.
 
-- [ ] `0330-ocarina` **Ocarina.** Tocar uma canção pelos símbolos responde na hora do toque e o som agrada no alto-falante e no fone.
-- [ ] `0330-subsolo` **Escavação.** Com o detector, o celular vibra mais perto do ponto; as batidas na parede têm peso.
-- [ ] `0330-sigilos` **Sigilos.** Os traços pegam de primeira com o dedo, andando ou parado, e o falso se distingue do verdadeiro a tempo.
+- [ ] `0330-ocarina` **Ocarina.** Tocar uma canção pelos símbolos responde na hora do toque e o som agrada no alto-falante e no fone. _(no roteiro: `100-cancoes`)_
+- [ ] `0330-subsolo` **Escavação.** Com o detector, o celular vibra mais perto do ponto; as batidas na parede têm peso. _(no roteiro: `100-escavar`)_
+- [ ] `0330-sigilos` **Sigilos.** Os traços pegam de primeira com o dedo, andando ou parado, e o falso se distingue do verdadeiro a tempo. _(no roteiro: `100-sigilos`)_
 - [ ] `0330-costura` **Exposição.** Junto de uma Fenda, a borda da tela ganha a costura aos poucos, sem atrapalhar o mapa.
-- [ ] `0330-fenda` **Fenda na rua.** O Radar acusa a Fenda e a direção bate com a rua; ela fica num lugar público a que se chega a pé.
-- [ ] `0330-incursao` **Incursão.** Começa na entrada e continua de casa; uma dungeon leva de 10 a 20 min e uma Fenda de 15 a 30.
+- [ ] `0330-fenda` **Fenda na rua.** O Radar acusa a Fenda e a direção bate com a rua; ela fica num lugar público a que se chega a pé. _(no roteiro: `100-fenda`)_
+- [ ] `0330-incursao` **Incursão.** Começa na entrada e continua de casa; uma dungeon leva de 10 a 20 min e uma Fenda de 15 a 30. _(no roteiro: `100-incursao`)_
 - [ ] `0330-soberano` **Soberano.** As fases alternam sem travar, e o retrato lê bem na tela do celular.
-- [ ] `0330-pesca` **Pescaria.** A mordida vibra com clareza e segurar/soltar responde sem atraso.
-- [ ] `0330-bateria` **Bateria.** Uma hora de caminhada com uma Fenda por perto gasta o mesmo que sem.
+- [ ] `0330-pesca` **Pescaria.** A mordida vibra com clareza e segurar/soltar responde sem atraso. _(no roteiro: `100-pescar`)_
+- [ ] `0330-bateria` **Bateria.** Uma hora de caminhada com uma Fenda por perto gasta o mesmo que sem. _(no roteiro: `100-bateria`)_
 
 ## 0.32.0
 
 Interface refeita no mesmo tamanho de pixel do mapa (2 dp), primeira versão da execução do lançamento.
 
-- [ ] `0320-hud` **HUD novo.** Retrato, botão do celular, Radar e bússola têm pixels do mesmo tamanho dos do mapa, lêem-se bem ao sol e o dedo acerta cada um de primeira.
+- [ ] `0320-hud` **HUD novo.** Retrato, botão do celular, Radar e bússola têm pixels do mesmo tamanho dos do mapa, lêem-se bem ao sol e o dedo acerta cada um de primeira. _(no roteiro: `100-sol`)_
 - [ ] `0320-dialogo` **Diálogos.** Em Ajustes > Recomeçar (sem confirmar), o título fica dentro da faixa do alto da caixa e os dois botões cabem na tela.
 - [ ] `0320-filete` **Filete inteiro.** A linha clara do alto dos botões é reta de ponta a ponta, sem degrau no meio.
 
@@ -79,7 +114,7 @@ Obras no mundo. Use o nível forçado (15 a 30) e o debug da aba Jogador ("Plant
 - [ ] `0300-pausa` **Pausa.** "Cortar a manutenção": a obra fica com o X de tábuas, para de produzir e o entorno some aos poucos (avance o tempo). Pagar de novo volta tudo como estava.
 - [ ] `0300-ceu` **Observatório no Céu.** Com o Observatório firmado e alguém trabalhando, o app Céu mostra a seção Observatório com as chuvas de meteoros e os eclipses dos próximos 60 dias.
 - [ ] `0300-neve` **Neve.** Com clima de neve forçado, o chão no raio da Forja firmada fica sem neve.
-- [ ] `0300-fluidez` **Fluidez.** O mapa com as quatro obras firmadas na tela, de dia e de noite, sem engasgo.
+- [ ] `0300-fluidez` **Fluidez.** O mapa com as quatro obras firmadas na tela, de dia e de noite, sem engasgo. _(no roteiro: `100-medidas`)_
 
 ## 0.29.1
 
@@ -114,7 +149,7 @@ Casa, Armazém e trabalho das criaturas. Use o nível forçado 10 (ou 20, para a
 - [ ] `0280-estacoes` **Estações.** Ponha um Eco da família em cada uma (Soot na Forja, Frond na Horta, Rill na Destilaria, Shade na Adega, Wisp no Arquivo, Rust na Fábrica de selos). Ele some do Círculo e não volta lá enquanto trabalha. Debug "Avançar o tempo das estações" 3 h: cada uma mostra 1 peça (as que gastam insumo, só com o insumo no Armazém).
 - [ ] `0280-deposito` **Depósito cheio.** Debug "Encher os depósitos": a estação mostra "Depósito cheio" em laranja e para; recolher leva tudo ao Armazém.
 - [ ] `0280-armazem` **Armazém e móveis.** Guardar da Bolsa e trazer de volta, em casa. Fabrique a Estante de caixote e o Santuário de selos na Bancada e instale: o Armazém passa de 40 para 60 e o santuário de 20 para 30.
-- [ ] `0280-backup` **Privacidade.** Exporte o backup e importe de novo: o Armazém e as estações voltam, a casa volta sem lugar (pede para definir de novo).
+- [ ] `0280-backup` **Privacidade.** Exporte o backup e importe de novo: o Armazém e as estações voltam, a casa volta sem lugar (pede para definir de novo). _(no roteiro: `100-restaurar`)_
 - [ ] `0280-bestiario` **Bestiário.** As seis famílias com estação dizem "Na Casa: <estação>"; Hum, Clod, Glare, Bit, Sprig e Wyrm continuam "em breve".
 
 ## 0.27.0
@@ -149,18 +184,18 @@ Só o debug: o teleporte do simulador com o mapa aberto. Os itens da 0.26.4 cont
 
 Muda o save (schema 15): entra a última posição do mapa, só neste aparelho. Os itens da 0.26.3 e da 0.26.2 continuam.
 
-- [ ] `0264-save` **Save mantido.** Depois de instalar por cima: nível, criaturas, bolsa e Bestiário iguais.
+- [ ] `0264-save` **Save mantido.** Depois de instalar por cima: nível, criaturas, bolsa e Bestiário iguais. _(no roteiro: `100-atualiza`)_
 - [ ] `0264-abre-onde-estava` **Abre onde estava.** Fechar o app num lugar e abrir de novo ali: a tela de carregamento some e o mapa já está no lugar, sem o chão se montando nem engasgo quando o GPS acha a posição.
 - [ ] `0264-esmaecer` **O esmaecer.** A tela KENOMA fica até o mapa aparecer inteiro e sai esmaecendo; dá para tocar no mapa assim que o esmaecer começa.
 - [ ] `0264-longe` **Abrir longe de onde fechou.** Fechar num bairro e abrir em outro (uns 5 km ou mais): o mapa abre no lugar antigo e pula para o novo quando o GPS acha; anotar se há engasgo nesse pulo.
 - [ ] `0264-sao-paulo` **São Paulo por perto.** Em Campinas, São Paulo não carrega (nada de engasgo de 5 a 12 s depois de abrir). Teleporte ou Modo Viagem até lá: o mapa de São Paulo aparece em alguns segundos.
-- [ ] `0264-backup` **Backup sem a posição.** Exportar um backup (Ajustes) e importar: o jogo volta igual; a posição não vai junto (a próxima abertura usa a de agora).
+- [ ] `0264-backup` **Backup sem a posição.** Exportar um backup (Ajustes) e importar: o jogo volta igual; a posição não vai junto (a próxima abertura usa a de agora). _(no roteiro: `100-restaurar`)_
 
 ## 0.26.3
 
 Não muda o save. Mede e conserta os primeiros segundos do mapa; os itens da 0.26.2 continuam.
 
-- [ ] `0263-segunda-abertura` **Segunda abertura.** Depois de instalar, abrir uma vez, fechar (tirar da lista de recentes) e abrir de novo: a segunda abertura não é mais lenta que a primeira (o SHA-256 dos pacotes só é conferido na primeira).
+- [ ] `0263-segunda-abertura` **Segunda abertura.** Depois de instalar, abrir uma vez, fechar (tirar da lista de recentes) e abrir de novo: a segunda abertura não é mais lenta que a primeira (o SHA-256 dos pacotes só é conferido na primeira). _(no roteiro: `100-medidas`)_
 - [ ] `0263-chao` **O chão nos primeiros segundos.** Logo que o mapa aparece, e quando o GPS acha a posição: o chão pode se completar em alguns quadros, do centro para fora, mas nenhum buraco fica; os prédios aparecem como antes.
 - [ ] `0263-engasgos` **Engasgos que sobraram.** Andar nos primeiros ~5 s e de 5 a 12 s depois de abrir: ainda há um engasgo curto no primeiro quadro do mapa, outro quando o GPS acha a posição longe de onde o mapa abriu, e alguns leves enquanto São Paulo carrega. Dizer se algum incomoda.
 - [ ] `0263-sao-paulo` **São Paulo depois de 5 s.** Teleporte ou Modo Viagem até São Paulo: o mapa de lá aparece como antes.
@@ -170,7 +205,7 @@ Não muda o save. Mede e conserta os primeiros segundos do mapa; os itens da 0.2
 
 Não muda o save. O ícone agora abre direto no mapa (o menu de debug fica atrás do selo de modo, em "Menu de debug").
 
-- [ ] `0262-abertura-fria` **Abertura a frio.** Com o Kenoma fechado (tirado da lista de recentes), tocar no ícone e cronometrar até o mapa responder ao joystick, três vezes: em até 3 s. No caminho: o splash do Android no fundo escuro (nada branco piscando), a tela KENOMA com a costura violeta fechando e o mapa.
+- [ ] `0262-abertura-fria` **Abertura a frio.** Com o Kenoma fechado (tirado da lista de recentes), tocar no ícone e cronometrar até o mapa responder ao joystick, três vezes: em até 3 s. No caminho: o splash do Android no fundo escuro (nada branco piscando), a tela KENOMA com a costura violeta fechando e o mapa. _(no roteiro: `100-medidas`)_
 - [ ] `0262-bestiario-arte` **Bestiário logo depois de abrir.** Abrir o Bestiário assim que o mapa aparece: Sootling, Cinderkin, Kilnshade e as outras com a arte de verdade, nunca a bolha cinza com olhos. As não vistas como silhueta escura com a forma da criatura.
 - [ ] `0262-variantes` **Variantes.** Uma variante no mapa e no detalhe do Bestiário com as cores dela (pode aparecer um quadro depois das outras, nunca com as cores da comum).
 - [ ] `0262-menu-debug` **Menu de debug.** Selo de modo > "Menu de debug" volta ao menu; "Abrir mapa do jogo" volta ao mesmo mapa; os comandos do `scripts/celular.sh cmd` continuam chegando.
@@ -181,7 +216,7 @@ Não muda o save. O ícone agora abre direto no mapa (o menu de debug fica atrá
 
 Não muda o save. Antes de qualquer toque pelo adb: o dono libera o aparelho na sessão, e tudo passa por `scripts/celular.sh`.
 
-- [ ] `0260-hud-sol` **HUD ao sol.** Na rua, de dia e com sol forte: a barra do topo (hora, bateria, lua, clima), o retrato com o nível, o botão do celular e a bússola se leem sem esforço; o selo DEBUG e o aviso do relógio forçado nunca parecem o jogo normal.
+- [ ] `0260-hud-sol` **HUD ao sol.** Na rua, de dia e com sol forte: a barra do topo (hora, bateria, lua, clima), o retrato com o nível, o botão do celular e a bússola se leem sem esforço; o selo DEBUG e o aviso do relógio forçado nunca parecem o jogo normal. _(no roteiro: `100-sol`)_
 - [ ] `0260-icones` **Ícones pequenos.** A lua e o clima na barra (uns 18 dp) se reconhecem: lua nova, crescente, cheia; chuva, tempestade, neblina; os ícones dos apps na grade, e o bloqueado com glitch.
 - [ ] `0260-telas` **As telas no estilo da bolsa.** Bestiário, Círculo, Loadout, Perfil, Rotas, Patrulha, Céu, Chat, Fórum, Ajustes, Destilar e Fusão: painéis, botões (apertar afunda), abas, interruptores e diálogos novos; nada cortado nem sobreposto.
 - [ ] `0260-tipos` **Cores dos tipos.** As etiquetas de tipo (ícone + nome) e as Fagulhas do mapa nas cores novas, distinguíveis entre si.
@@ -204,7 +239,7 @@ Não muda o save. Antes de qualquer toque pelo adb: o dono libera o aparelho na 
 
 Muda o save (schema 14: saem a época em teste e a seção Desenvolvedor). Antes de qualquer toque pelo adb: o dono libera o aparelho na sessão, e tudo passa por `scripts/celular.sh`.
 
-- [ ] `0252-dev` **Modo de desenvolvimento.** Depois de instalar por cima: o save continua (nível, Familiar, Bolsa); os Ajustes mostram "ÉPOCA 12 · DESENVOLVIMENTO" em Dados, sem a seção Desenvolvedor; o HUD não mostra "Época 12 em teste"; o mundo novo (NPCs, Ônibus Espectral, Caco de vidro) aparece sem ligar nada; nenhum aviso de mundo desatualizado.
+- [ ] `0252-dev` **Modo de desenvolvimento.** Depois de instalar por cima: o save continua (nível, Familiar, Bolsa); os Ajustes mostram "ÉPOCA 12 · DESENVOLVIMENTO" em Dados, sem a seção Desenvolvedor; o HUD não mostra "Época 12 em teste"; o mundo novo (NPCs, Ônibus Espectral, Caco de vidro) aparece sem ligar nada; nenhum aviso de mundo desatualizado. _(no roteiro: `100-atualiza`)_
 - [ ] `0252-ponto` **Ponto de ônibus inteiro de pé.** Girando o mapa com dois dedos (ou "Giro dos objetos" no debug): poste com a placa azul, cobertura, painel e banco saem iguais em qualquer ângulo; nada no chão gira com a rua embaixo dele. Banca e placas de rua também.
 - [ ] `0252-sp` **São Paulo sem baixar.** No simulador, em São Paulo (Paulista): o mapa abre direto, com prédios, relevo e tráfego, sem pedir download; nos Ajustes a região aparece pronta.
 - [ ] `0252-apk` **APK de 170 MB.** A instalação por cima cabe e não demora demais (antes, 100 MB).
@@ -216,14 +251,14 @@ Muda o save (schema 14: saem a época em teste e a seção Desenvolvedor). Antes
 - [ ] `0251-trafego` **Tráfego novo.** Carros, motos, ciclistas, ônibus e passantes do Aseprite, girando com as ruas sem tremer; roupas de chuva, frio e calor por cima; faróis e janelas do ônibus acesos de noite.
 - [ ] `0251-fagulhas` **Fagulhas.** Uma forma por tipo (chama, gota, folha, faísca...), legíveis na calçada clara e no asfalto, de dia e de noite.
 - [ ] `0251-bestiario` **Retratos.** Todo cartão do Bestiário animado; no detalhe, escolher uma variante troca as cores do retrato como no mapa.
-- [ ] `0251-simples` **Simplificado a 80 m** (build de profile): caiu de 19,5 para 12,3 ms de raster no p50; conferir que as áreas verdes e a água continuam com textura e borda.
+- [ ] `0251-simples` **Simplificado a 80 m** (build de profile): caiu de 19,5 para 12,3 ms de raster no p50; conferir que as áreas verdes e a água continuam com textura e borda. _(no roteiro: `100-medidas`)_
 
 ## 0.25.0
 
 O mapa passa a pixel de 2 dp. Antes de qualquer toque pelo adb: o dono libera o aparelho na sessão, e tudo passa por `scripts/celular.sh`.
 
-- [ ] `0250-2dp` **Mapa em 2 dp andando na rua.** Conjurador, Familiar, árvores, postes, telhados, NPCs e materiais com mais detalhe e o mesmo tamanho de antes; nada borrado nem com pixel desigual, parado e girando.
-- [ ] `0250-custo` **Custo por quadro** (build de profile): zoom fechado, zoom aberto e Vigília com Tempestade abaixo de 16 ms; no emulador ficou igual ao de 3 dp. *Medido no g54 na 0.25.1, a frio: o Completo passou nos três (p90 até 14,8 ms); números em `docs/marcos.md`. Falta a sua conferência andando de verdade.*
+- [ ] `0250-2dp` **Mapa em 2 dp andando na rua.** Conjurador, Familiar, árvores, postes, telhados, NPCs e materiais com mais detalhe e o mesmo tamanho de antes; nada borrado nem com pixel desigual, parado e girando. _(no roteiro: `100-mapa`)_
+- [ ] `0250-custo` **Custo por quadro** (build de profile): zoom fechado, zoom aberto e Vigília com Tempestade abaixo de 16 ms; no emulador ficou igual ao de 3 dp. *Medido no g54 na 0.25.1, a frio: o Completo passou nos três (p90 até 14,8 ms); números em `docs/marcos.md`. Falta a sua conferência andando de verdade.* _(no roteiro: `100-medidas`)_
 - [ ] `0250-humoth` **Humoth de noite.** Perto de poste, de noite: o corpo escuro, os ocelos ciano piscando como letreiro com mau contato e os veios amarelos acesos por cima da noite e da chuva; em alerta com você perto; nascendo em faíscas; se desfazendo em faíscas que vêm até você ao sintonizar; subindo de lado ao fugir.
 - [ ] `0250-humoth-sintonia` **Sintonia do Humoth.** Os LEDs acendem a cada salto de frequência e ficam fixos quando o sinal trava.
 - [ ] `0250-plural` **Concordância.** "Falta 1 dia" e "Faltam 3 dias" na banca e nos rumores; "1 Folha seca", "3 Folhas secas" na troca dos NPCs.
@@ -270,7 +305,7 @@ Muda o save (schema 12). Antes de qualquer toque pelo adb: o dono libera o apare
 
 Muda o save (schema 10): instalar por cima da 0.23.2 e conferir que nada some.
 
-- [ ] `0240-save` **Save da 0.23.2.** Depois de instalar por cima: o inventário inteiro aparece na Bolsa como comum (um ponto), as criaturas continuam na Coleção (Círculo, "Ver a Coleção") e as receitas antigas (selos, tônico, prisma) aparecem na Bancada.
+- [ ] `0240-save` **Save da 0.23.2.** Depois de instalar por cima: o inventário inteiro aparece na Bolsa como comum (um ponto), as criaturas continuam na Coleção (Círculo, "Ver a Coleção") e as receitas antigas (selos, tônico, prisma) aparecem na Bancada. _(no roteiro: `100-atualiza`)_
 - [ ] `0240-plantado-chuva` **Coletor plantado numa caminhada de verdade na chuva.** Com uma Garrafa de vidro na bolsa, a pé, plantar pela Bolsa (aba Condições) num ponto e seguir andando; outro a menos de 100 m é recusado. Uns 20 minutos de chuva depois (mesmo longe), o Radar e Rotas mostram "cheio"; voltar até ele e colher pelo toque no mapa: vai para o cinto com a qualidade da chuva (garoa um ponto, chuva dois, tempestade três).
 - [ ] `0240-carro` **Plantar de carro.** Num ônibus ou carro, "Plantar" recusa com "Só a pé".
 - [ ] `0240-patrulha` **Aviso da Patrulha.** Com um coletor plantado e a Patrulha ligada (app em segundo plano), quando ele encher sai uma notificação "Coletor plantado cheio" e o celular vibra; ao abrir o app, o aviso não se repete no mapa.
@@ -375,5 +410,5 @@ Muda o save (schema 10): instalar por cima da 0.23.2 e conferir que nada some.
 
 ## Pendências antigas
 
-- [ ] `antigo-teste-de-rua` **O teste de rua** de `docs/teste-de-rua.md`, inteiro.
+- [ ] `antigo-teste-de-rua` **O teste de rua** de `docs/teste-de-rua.md`, inteiro. _(no roteiro: `100-bateria`)_
 - [ ] `antigo-notificacoes-corrida` **O texto real das notificações de uma corrida de Uber ou 99**, para o Modo Viagem reconhecer o passageiro.

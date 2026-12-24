@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/astro.dart';
 import '../../data/climate_catalog.dart';
+import '../../core/features.dart';
 import '../../dev/dev_tools.dart';
 import '../../world/layered_world.dart';
 import '../colors.dart';
@@ -87,12 +88,10 @@ class _HudBarState extends State<HudBar> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: widget.onSky,
-      child: UiFrame(
-      key: const Key('hud-bar'),
-      name: 'hud_bar',
-      padding: EdgeInsets.zero,
-      fallbackFill: kOutline.withValues(alpha: 0.85),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // A moldura fica atrás, e não em volta: o conteúdo tem os 48 dp da barra, e o toque do selo também.
+      child: Stack(key: const Key('hud-bar'), children: [
+      Positioned.fill(child: UiFrame(name: 'hud_bar', padding: EdgeInsets.zero, fallbackFill: kOutline.withValues(alpha: 0.85), child: const SizedBox.shrink())),
+      Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _left(Padding(
               key: const Key('weather-hud'),
               padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -149,9 +148,9 @@ class _HudBarState extends State<HudBar> {
               }),
           ),
         ),
-        Center(child: widget.seal),
+        widget.seal,
       ]),
-      ),
+      ]),
     );
   }
 }
@@ -174,27 +173,28 @@ class ModeSeal extends StatelessWidget {
             key: const Key('mode-seal'),
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
-            child: Container(
+            // O toque vale na altura inteira da barra (48 dp); o traço fica do tamanho do texto.
+            child: Center(widthFactor: 1, child: Container(
               constraints: const BoxConstraints(minWidth: 72, maxWidth: 120),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: const BoxDecoration(border: Border(left: BorderSide(color: kPanelLine, width: 2))),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(tools.useSimulator ? 'SIMULADOR' : 'GPS REAL', style: const TextStyle(fontSize: 12, color: kSignal)),
+                  Text(!kOwnerBuild ? 'GPS' : tools.useSimulator ? 'SIMULADOR' : 'GPS REAL', style: const TextStyle(fontSize: 12, color: kSignal)),
                   if (debug || veil)
                     Padding(
                       padding: const EdgeInsets.only(top: 3),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         // 0.26.0: o aviso (`warn_tag`, faixas laranja nas pontas): nunca se confunde com o jogo normal.
-                        if (debug) const UiFrame(key: Key('debug-tag'), name: 'warn_tag', padding: EdgeInsets.fromLTRB(18, 3, 18, 3), fallbackLine: kEssence, child: Text('DEBUG', style: TextStyle(fontSize: 7, color: kEssence))),
-                        if (debug && veil) const SizedBox(width: 6),
+                        if (kOwnerBuild && debug) const UiFrame(key: Key('debug-tag'), name: 'warn_tag', padding: EdgeInsets.fromLTRB(18, 3, 18, 3), fallbackLine: kEssence, child: Text('DEBUG', style: TextStyle(fontSize: 7, color: kEssence))),
+                        if (kOwnerBuild && debug && veil) const SizedBox(width: 6),
                         if (veil) const Text('VÉU INSTÁVEL', key: Key('veil-badge'), style: TextStyle(fontSize: 7, color: kVeil)),
                       ]),
                     ),
                 ]),
               ),
-            ),
+            )),
           );
         },
       );

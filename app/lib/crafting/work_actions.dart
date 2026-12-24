@@ -11,6 +11,7 @@ import '../core/species_ids.dart';
 import '../data/game_data.dart';
 import '../player/game_state.dart';
 import '../player/home.dart' show StationState;
+import '../player/dig.dart' show oreOf;
 import '../player/works.dart';
 import '../core/fnv.dart';
 import '../world/climate_world.dart' show DropBoost;
@@ -94,6 +95,12 @@ List<Worker> workWorkers(GameState s, WorkState w) => [
 /// As receitas que a Forja da obra pode fazer: as do kit que o jogador já conhece.
 List<String> workChoices(GameState s, GameData data, WorkDef def) => [for (final r in def.product.recipes) if (data.recipes[r] case final rec? when isKnown(s, rec)) r];
 
+/// O ciclo da obra [w]: `ore:2` é o minério da faixa 2 deste mundo (o mesmo par da escavação, `oreOf`).
+List<String> workCycle(GameState s, GameData data, WorkDef def, WorkState w) => [
+      for (final id in def.product.cycleOf(w.biome))
+        id.startsWith('ore:') ? oreOf(s.seed, data.field.dig.tiers.firstWhere((t) => t.n == int.parse(id.substring(4)))) : id,
+    ];
+
 /// O que uma peça da obra gasta e entrega. A Mina entrega o material do ciclo do bioma (o primeiro serve para contar o
 /// depósito); o Observatório não tem peça.
 UnitPlan? workPlan(GameData data, WorkDef def, WorkState w) {
@@ -127,7 +134,7 @@ void settleWork(GameState s, GameData data, WorkState w, int t) {
     return;
   }
   final run = runUntil(st, ws, p, depositUnits(ws, s.balance.home), te);
-  final cycle = def!.product.cycleOf(w.biome);
+  final cycle = workCycle(s, data, def!, w);
   for (final x in ws) {
     final made = run.made[x.uid] ?? 0;
     final since = st.since[x.uid];

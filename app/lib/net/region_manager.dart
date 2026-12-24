@@ -45,7 +45,7 @@ Future<RegionOpen> _openInIsolate(String id, List<RegionFileJob> jobs, String ke
 
 Future<AccessPack?> _openAccessInIsolate(RegionFileJob job, String key) => Isolate.run(() => openAccessFile(job, publicKeyHex: key));
 Future<TrafficPack?> _openTrafficInIsolate(RegionFileJob job, String key) => Isolate.run(() => openTrafficFile(job, publicKeyHex: key));
-Future<BuildingPack?> _openBuildingsInIsolate(RegionFileJob job, String key) async => await Isolate.run(() => verifyBuildingFile(job, publicKeyHex: key)) ? openBuildingPackFile(job.path) : null;
+Future<BuildingPack?> _openBuildingsInIsolate(RegionFileJob job, String key) async => await Isolate.run(() => verifyCatalogFile(job, publicKeyHex: key)) ? openBuildingPackFile(job.path) : null;
 
 class RegionManager extends ChangeNotifier {
   RegionManager({
@@ -343,28 +343,32 @@ class RegionManager extends ChangeNotifier {
     if (_failed.add(r.id)) onNotice?.call('Não consegui baixar ${r.name}', NoticeKind.alert);
   }
 
-  /// Baixa para `.part`: continua do tamanho que já está lá, ou recomeça se o servidor não souber retomar.
-  Future<void> _fetchPart(RegionFileRef f, Uri url) async {
-    final part = _part(f);
-    var from = await part.exists() ? await part.length() : 0;
-    if (from > f.bytes) {
-      await part.delete();
-      from = 0;
+  Future<void> _fetchPart(RegionFileRef f, Uri url) => fetchPart(f, _part(f), url, get: get);
+}
+
+/// Baixa [f] para [part]: continua do tamanho que já está lá, ou recomeça se o servidor não souber retomar. [onBytes] recebe
+/// quanto do arquivo já está no disco. Lança se a rede cair; a parte fica para a próxima.
+Future<void> fetchPart(RegionFileRef f, File part, Uri url, {required RangeGet get, void Function(int got)? onBytes}) async {
+  var from = await part.exists() ? await part.length() : 0;
+  if (from > f.bytes) {
+    await part.delete();
+    from = 0;
+  }
+  onBytes?.call(from);
+  if (from == f.bytes) return; // completo: a verificação decide
+  final reply = await get(url, from);
+  if (reply.status != 200 && reply.status != 206) throw HttpException('HTTP ${reply.status}');
+  final append = reply.status == 206 && from > 0;
+  var got = append ? from : 0;
+  final sink = part.openWrite(mode: append ? FileMode.append : FileMode.write);
+  try {
+    await for (final chunk in reply.body.timeout(kDownloadIdle)) {
+      got += chunk.length;
+      if (got > f.bytes) throw const HttpException('Arquivo maior que o catálogo');
+      sink.add(chunk);
+      onBytes?.call(got);
     }
-    if (from == f.bytes) return; // completo: a verificação decide
-    final reply = await get(url, from);
-    if (reply.status != 200 && reply.status != 206) throw HttpException('HTTP ${reply.status}');
-    final append = reply.status == 206 && from > 0;
-    var got = append ? from : 0;
-    final sink = part.openWrite(mode: append ? FileMode.append : FileMode.write);
-    try {
-      await for (final chunk in reply.body.timeout(kDownloadIdle)) {
-        got += chunk.length;
-        if (got > f.bytes) throw const HttpException('Arquivo maior que o catálogo');
-        sink.add(chunk);
-      }
-    } finally {
-      await sink.close();
-    }
+  } finally {
+    await sink.close();
   }
 }

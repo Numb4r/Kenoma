@@ -89,8 +89,8 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
       barrierColor: KCores.fundo,
       transitionDuration: Duration.zero,
       pageBuilder: (dialog, _, _) => FusionAnimation(
-        eco: widget.sprites['$_family.spirit']?.normal,
-        spirit: widget.sprites[major.speciesId]?.normal,
+        eco: portraitStill(widget.sprites['$_family.spirit']),
+        spirit: portraitStill(widget.sprites[major.speciesId]),
         durationS: _s.cb.fusionAnimS,
         onDone: () => Navigator.of(dialog).pop(),
       ),

@@ -135,14 +135,17 @@ String? _ritualStandIn(String speciesId) =>
 
 /// Sprite de um Eco em duas versões: normal e com as costuras acesas.
 class EcoSprite {
-  const EcoSprite(this.normal, this.bright);
+  const EcoSprite(this.normal, this.bright, [this.speciesId]);
+
+  /// A espécie dele: quem mostra o sprite (`SpeciesImage`) prefere a arte animada dela, se existir.
+  final String? speciesId;
 
   final ui.Image normal;
   final ui.Image bright;
 
   static Future<EcoSprite> load(String speciesId) {
     final rows = ecoSpriteRows(speciesId);
-    return _from(rows, provisionalArt ? spritePaletteOf(speciesId) : _silhouetteOf(rows));
+    return _from(rows, provisionalArt ? spritePaletteOf(speciesId) : _silhouetteOf(rows), speciesId);
   }
 
   /// Silhueta neutra, para o modo de tipo oculto.
@@ -167,8 +170,8 @@ class EcoSprite {
     return spriteToImageSync(downscaleRows(glow, px, keep: 'N'), palette: variantPalette(spritePaletteOf(speciesId), variant));
   }
 
-  static Future<EcoSprite> _from(List<String> rows, [Map<String, int> palette = spritePalette]) async =>
-      EcoSprite(await spriteToImage(rows, palette: palette), await spriteToImage(rows, brightSeams: true, palette: palette));
+  static Future<EcoSprite> _from(List<String> rows, [Map<String, int> palette = spritePalette, String? speciesId]) async =>
+      EcoSprite(await spriteToImage(rows, palette: palette), await spriteToImage(rows, brightSeams: true, palette: palette), speciesId);
 }
 
 /// Lado, em pixels, dos sprites do mapa: Ecos e Conjurador/Familiar. 0.25.0: o pixel de arte passou de 3 dp para 2 dp

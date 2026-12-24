@@ -254,6 +254,7 @@ TryResult experiment(GameState s, List<String> ids, Iterable<Recipe> recipes, Cr
   if (combo.isEmpty) return (learned: null, text: 'Junte um material ou mais');
   Set<String> inputsOf(Recipe r) => {...r.inputs.keys, for (final g in r.anyOf.keys) 'any:$g'};
   String? partial;
+  Recipe? known; // uma já conhecida não esconde outra com os mesmos ingredientes (o Tônico de foco e a Massa de pesca)
   for (final r in recipes) {
     if (r.worldStation != null) continue; // as das estações do mundo se fazem nelas
     if (isKnown(s, r) && r.discovery != Discovery.experiment) continue;
@@ -273,11 +274,15 @@ TryResult experiment(GameState s, List<String> ids, Iterable<Recipe> recipes, Cr
       partial ??= kTryHints[unmet.first.kind] ?? 'Falta algo: ${unmet.first.what}.';
       continue;
     }
-    if (isKnown(s, r)) return (learned: r, text: 'Você já conhece esta receita');
+    if (isKnown(s, r)) {
+      known ??= r;
+      continue;
+    }
     s.crafting.known.add(r.id);
     s.recordEvent('discover', r.id, 1);
     return (learned: r, text: 'Receita nova no grimório');
   }
+  if (known != null) return (learned: known, text: 'Você já conhece esta receita');
   return (learned: null, text: partial ?? 'Isso não dá em nada. Nada foi gasto.');
 }
 

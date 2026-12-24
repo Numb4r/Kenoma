@@ -333,7 +333,7 @@ class CityUpright {
       c.restore();
     }
     c.drawPath(roofPath, ui.Paint()..style = ui.PaintingStyle.stroke..strokeWidth = 1..isAntiAlias = false..color = ui.Color(st.roofEdge));
-    if (v.snowRoofs) _snow(c, roofPath, roofTextureMatrix(rp));
+    if (v.snowRoofs) _snow(c, roofPath, rp, st.roofEdge, shadowDir, v);
     final area = b.length < 3 ? 0.0 : _area(rp);
     if (!v.far && st.roofProps.isNotEmpty && area >= 60) {
       // De um a três props perto do centro do telhado (hash do prédio). 0.23.1: o lugar sai do chão (células z21, em volta do
@@ -369,27 +369,41 @@ class CityUpright {
     }
   }
 
-  /// A neve no telhado: um módulo pontilhado claro, ancorado no telhado deslocado (acumula onde o telhado está na tela).
-  late final ui.Image _snowTex = () {
-    final rec = ui.PictureRecorder();
-    final c = ui.Canvas(rec);
-    final snow = _fill(labColor('snow')), shade = _fill(labColor('snow_shade'));
-    for (var y = 0; y < 32; y++) {
-      for (var x = 0; x < 32; x++) {
-        final h = cityHash([x, y, 0x534e]) % 10;
-        if (h < 7) c.drawRect(ui.Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1), h < 6 ? snow : shade);
+  /// A neve no telhado (1.0): uma capa com furos, 1 px para dentro da borda do material, com o lado oposto ao sol na sombra e
+  /// um fio de luz na aresta de cima à esquerda. A geada é só a mancha. O módulo anda ancorado no telhado deslocado.
+  void _snow(ui.Canvas c, ui.Path roof, List<ui.Offset> rp, int edgeColor, (double, double)? shadowDir, UprightView v) {
+    final frost = v.skyClimate.contains('frost');
+    final img = art.stamp(frost ? 'snow_patch' : 'snow_cover');
+    c.save();
+    c.clipPath(roof, doAntiAlias: false);
+    c.drawPath(
+      roof,
+      img == null
+          ? _fill(labColor('snow'))
+          : (ui.Paint()
+            ..isAntiAlias = false
+            ..filterQuality = ui.FilterQuality.none
+            ..shader = ui.ImageShader(img, ui.TileMode.repeated, ui.TileMode.repeated, roofTextureMatrix(rp))),
+    );
+    if (!frost && !v.far) {
+      final (sx, sy) = shadowDir ?? (1.0, 1.0);
+      final sl = math.max(1e-6, math.sqrt(sx * sx + sy * sy));
+      final out = isClockwise([for (final p in rp) (p.dx, p.dy)]) ? 1.0 : -1.0;
+      final shade = ui.Path(), light = ui.Path();
+      for (var i = 0; i < rp.length; i++) {
+        final a = rp[i], b = rp[(i + 1) % rp.length], d = b - a, len = d.distance;
+        if (len < 1) continue;
+        final nx = d.dy / len * out, ny = -d.dx / len * out; // para fora do telhado
+        if ((nx * sx + ny * sy) / sl > 0.35) shade..moveTo(a.dx, a.dy)..lineTo(b.dx, b.dy);
+        if (nx + ny < -0.7) light..moveTo(a.dx, a.dy)..lineTo(b.dx, b.dy);
       }
+      ui.Paint line(double w, String k) => ui.Paint()..style = ui.PaintingStyle.stroke..strokeWidth = w..isAntiAlias = false..color = ui.Color(labColor(k));
+      c.drawPath(shade, line(6, 'snow_shade'));
+      c.drawPath(light, line(4, 'snow_light'));
     }
-    return rec.endRecording().toImageSync(32, 32);
-  }();
-
-  void _snow(ui.Canvas c, ui.Path roof, Float64List m) => c.drawPath(
-        roof,
-        ui.Paint()
-          ..isAntiAlias = false
-          ..filterQuality = ui.FilterQuality.none
-          ..shader = ui.ImageShader(_snowTex, ui.TileMode.repeated, ui.TileMode.repeated, m),
-      );
+    c.drawPath(roof, ui.Paint()..style = ui.PaintingStyle.stroke..strokeWidth = 2..isAntiAlias = false..color = ui.Color(edgeColor));
+    c.restore();
+  }
 
   static double _area(List<ui.Offset> p) {
     var a = 0.0;

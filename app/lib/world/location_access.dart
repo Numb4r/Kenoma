@@ -42,7 +42,11 @@ String locationAccessMessage(LocationAccess a) => switch (a) {
 
 /// A explicação mostrada antes do diálogo do sistema.
 const String kLocationRationale =
-    'O Kenoma usa a sua localização, só com o app aberto, para mostrar onde você está no mapa e o que há ao seu redor.';
+    'O Kenoma usa a sua localização, só com o app aberto, para mostrar onde você está no mapa e o que há ao seu redor. O lugar fica neste celular.';
+
+/// 1.0: o aviso de rua, na primeira abertura e em Ajustes. O jogo nunca pede nada disso (testes de alvo em `test/world`).
+const String kStreetSafety =
+    'Na rua, olhe para a rua. Pare para sintonizar, guarde o celular para atravessar e não jogue dirigindo. O jogo nunca pede para entrar em lugar fechado nem para correr: o que fugiu volta outro dia.';
 
 class LocationAccessFlow {
   LocationAccessFlow(this.gateway);

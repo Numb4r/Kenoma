@@ -65,7 +65,7 @@
     }
   },
   "xp": {
-    "player_curve": { "a": 60, "exponent": 1.25, "round_to": 10 },
+    "player_curve": { "first": [60, 140], "a": 700, "exponent": 0.55, "round_to": 10 },
     "player_level_cap": 40,
     "tuning_base": 20, "tuning_per_eco_level": 2, "tuning_max": 60,
     "first_capture": 100, "spark": 2, "material": 5,

@@ -28,10 +28,15 @@ List<DebugEntry> profileEntries(DebugEnv env) {
   // Os veículos do items.json (id curto -> nome e tipo), lidos ao abrir o cartão ou no cmd.
   Map<String, ({String name, String kind})>? vehicles;
 
-  /// O nível forçado (1 a 20) guardado no save; 0 deixa valer o nível real. Sem disco (testes), vale só na memória.
+  /// O nível forçado (1 a 40) guardado no save; 0 deixa valer o nível real. Sem disco (testes), vale só na memória.
   Future<void> setLevel(int level) async {
     tools.setLevelOverride(level);
-    if (liveGameState() != null) return; // o mapa aberto usa o do DevTools e grava o save dele
+    if (liveGameState() case final s?) {
+      s
+        ..levelOverride = level == 0 ? null : level
+        ..changed(); // o mapa aberto grava o save dele
+      return;
+    }
     try {
       final store = await env.openSave();
       final json = {...?await store.read()}..remove('player_level');
@@ -68,7 +73,7 @@ List<DebugEntry> profileEntries(DebugEnv env) {
       aliases: const ['level'],
       touchesSave: true,
       keywords: const ['nível', 'level', 'override', 'conjurador', 'forçar'],
-      info: '0 usa o nível real. Um valor aqui manda nos Ecos do mapa, na resistência e nos apps do celular. Vale na próxima vez que abrir o mapa.',
+      info: '0 usa o nível real. Um valor aqui manda nos Ecos do mapa, na resistência e nos apps do celular. Vale na hora.',
       min: 0,
       max: 40,
       read: () => '${tools.levelOverride}',

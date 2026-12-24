@@ -122,7 +122,7 @@ class CityRenderer {
   }
 
   /// Desenha o chão. [touching]: o dedo está na tela. [wet]: o asfalto está molhado.
-  void paintGround(ui.Canvas canvas, ui.Size size, MapCamera cam, {required double dpr, required double artPixelDp, required double mpc, required double sunAltDeg, required double sunAzDeg, required bool wet, required bool touching}) {
+  void paintGround(ui.Canvas canvas, ui.Size size, MapCamera cam, {required double dpr, required double artPixelDp, required double mpc, required double sunAltDeg, required double sunAzDeg, required bool wet, required bool touching, bool frost = false}) {
     final sw = Stopwatch()..start();
     final k = pixelSize(artPixelDp, dpr);
     final kc = stableKc(cam.pixelsPerCell * dpr / k);
@@ -133,7 +133,7 @@ class CityRenderer {
     targetKc = tk;
     final goal = CityFrame(angle: ta, kc: tk, ox: ox, oy: oy);
     final far = size.width / cam.pixelsPerCell * mpc > farWidthM;
-    final key = groundKeyFor(sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, wet: wet, far: far);
+    final key = groundKeyFor(sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, wet: wet, far: far, frost: frost);
     final off = _offset(size, dpr, k, cam, exact);
     // Os blocos que a tela toca (com um bloco de folga), do centro para fora.
     final (l, t, r, b) = cam.visibleBounds(size.width, size.height);
@@ -225,7 +225,7 @@ class CityRenderer {
       final x0 = id.$1 * chunkCells, y0 = id.$2 * chunkCells;
       final l = x0 - 3.0, t = y0 - 3.0, r = x0 + chunkCells + 3.0, b = y0 + chunkCells + 3.0;
       final tiles = [for (final tile in _tilesAround(l, t, r, b)) tile.within(l, t, r, b)];
-      final rec = recordGroundChunk(cx0: x0, cy0: y0, size: chunkCells, f: goal, key: key, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, mpc: mpc, art: art, tiles: tiles, biomeAt: biomeAt);
+      final rec = recordGroundChunk(cx0: x0, cy0: y0, size: chunkCells, f: goal, key: key, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, mpc: mpc, art: art, tiles: tiles, biomeAt: biomeAt, rifts: _rifts);
       rec.toImage().then((c) {
         _pending.remove(id);
         final old = _chunks[id];
@@ -240,6 +240,19 @@ class CityRenderer {
         prefetchedTotal++;
       });
     });
+  }
+
+  List<RiftGround> _rifts = const [];
+
+  /// As Fendas que marcam o chão (1.0). Só os blocos em volta das que entraram, saíram ou mudaram de estado são refeitos.
+  set rifts(List<RiftGround> v) {
+    final old = _rifts.toSet(), now = v.toSet();
+    if (old.length == now.length && old.containsAll(now)) return;
+    _rifts = v;
+    for (final g in {...old.difference(now), ...now.difference(old)}) {
+      final n = (riftGroundCells[g.stage] ?? 0) + 1.0;
+      invalidateArea(g.x - n, g.y - n, g.x + n, g.y + n);
+    }
   }
 
   bool _disposed = false;
@@ -257,7 +270,7 @@ class CityRenderer {
     // Só o que toca o bloco, com 3 células de folga (a sombra de um prédio alto ao lado, uma rua larga na borda).
     final l = x0 - 3.0, t = y0 - 3.0, r = x0 + chunkCells + 3.0, b = y0 + chunkCells + 3.0;
     final tiles = [for (final tile in _tilesAround(l, t, r, b)) tile.within(l, t, r, b)];
-    _chunks[id] = rasterGroundChunk(cx0: x0, cy0: y0, size: chunkCells, f: goal, key: key, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, mpc: mpc, art: art, tiles: tiles, biomeAt: biomeAt);
+    _chunks[id] = rasterGroundChunk(cx0: x0, cy0: y0, size: chunkCells, f: goal, key: key, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, mpc: mpc, art: art, tiles: tiles, biomeAt: biomeAt, rifts: _rifts);
   }
 
   List<CityTile> _tilesAround(double l, double t, double r, double b) => [

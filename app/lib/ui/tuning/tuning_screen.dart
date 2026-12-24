@@ -181,8 +181,10 @@ class _TuningScreenState extends State<TuningScreen> {
       backgroundColor: kOutline,
       body: SafeArea(
         child: Stack(
+          fit: StackFit.expand, // sem isso, no modo oculto a pilha encolhe até o filho vazio e o jogo não aparece
           children: [
-            GameWidget(game: _game),
+            // As magias ficam embaixo do dial, nunca em cima: o jogo se arruma no que sobra.
+            Positioned.fill(bottom: widget.spells.isEmpty ? 0 : SpellBar.heightDp, child: GameWidget(game: _game)),
             if (widget.hidden)
               ValueListenableBuilder<bool>(
                 valueListenable: _game.awaitingGuess,

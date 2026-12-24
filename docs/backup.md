@@ -9,9 +9,11 @@ Android > Sistema > Backup. O backup do app (Exportar/Importar nos Ajustes) cont
 Só o save, em `<dataDir>/app_flutter/` (é onde `getApplicationDocumentsDirectory()` do `path_provider` aponta no Android;
 não é `files/`, por isso `domain="root"` nos XMLs):
 
-- `save.ksv` (a mais recente), `save.ksv.1`, `save.ksv.2` (as duas cópias rotativas).
+- `save.nuvem.ksv`: o jogo inteiro sem as posições (casa, obras, última posição do mapa, lugares das canções, vínculos e Fendas),
+  as mesmas chaves que o Exportar tira. É regravada a cada save (1.0; até a 0.32.0 ia o `save.ksv` inteiro, com as posições).
+  Num aparelho novo só ela existe, e o jogo abre dela.
 
-Fora: `save.ksv.tmp`, `feed/` (cache do feed assinado), caches e o resto. Regras em
+Fora: `save.ksv` e as cópias rotativas, `feed/` (cache do feed assinado), caches e o resto. Regras em
 `app/android/app/src/main/res/xml/backup_rules.xml` (Android 11 e anterior) e `data_extraction_rules.xml` (Android 12+),
 ligadas no `AndroidManifest.xml` (`allowBackup`, `fullBackupContent`, `dataExtractionRules`).
 
@@ -36,7 +38,7 @@ adb shell bmgr list sets                        # os conjuntos de restauração 
 
 # 3. apague o app e restaure:
 adb uninstall com.numb4r.kenoma
-adb install -r app-release.apk                  # a Play/Auto Restore só roda no 1º install; para forçar:
+adb install -r app-dono-release.apk                  # a Play/Auto Restore só roda no 1º install; para forçar:
 adb shell bmgr restore <token> com.numb4r.kenoma
 ```
 

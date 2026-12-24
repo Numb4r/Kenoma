@@ -14,6 +14,7 @@ import '../../core/astro.dart' show DayLight;
 import '../../core/fnv.dart';
 import '../../player/lot.dart';
 import '../craft/ui_art.dart';
+import '../lab/lab_art.dart' show groundPatternImage;
 
 /// Um ser no lote: a imagem (quadro já recortado), o lugar dos pés em casas e para que lado olha.
 class LotBeing {
@@ -71,6 +72,38 @@ class LotFrame {
   final int? selected;
   final bool build;
 }
+
+/// A laje de terra da dobra (1.0): o quintal com a borda quebrada, que passa um pouco do lote, e 3 px de face de terra embaixo.
+/// Uma imagem por tamanho de lote, feita uma vez.
+const int _slabOver = 8; // pixels de arte além do lote
+final Map<int, ui.Image> _slabs = {};
+
+ui.Image _slab(int cells) => _slabs.putIfAbsent(cells, () {
+      final side = cells * kLotCellPx, n = side + 2 * _slabOver;
+      final shape = Path()..addRect(Rect.fromLTWH(3, 3, n - 6, n - 6));
+      for (var i = 3; i < n - 3; i++) {
+        for (var k = 0; k < 4; k++) {
+          final d = 1.0 + hashMod(fnv1a64([i ~/ 2, k, 0x51ab]), 3) - (hashMod(fnv1a64([i, k, 0x51ac]), 10) < 3 ? 1 : 0);
+          if (d <= 0) continue;
+          final a = i.toDouble();
+          shape.addRect(switch (k) { 0 => Rect.fromLTWH(a, 3 - d, 1, d), 1 => Rect.fromLTWH(a, n - 3, 1, d), 2 => Rect.fromLTWH(3 - d, a, d, 1), _ => Rect.fromLTWH(n - 3, a, d, 1) });
+        }
+      }
+      final rec = ui.PictureRecorder();
+      final c = Canvas(rec);
+      Paint flat(int argb) => Paint()..isAntiAlias = false..color = Color(argb);
+      c.drawPath(shape.shift(const Offset(0, 3)), flat(0xFF3E3540));
+      c.drawPath(shape.shift(const Offset(0, 1)), flat(0xFF5A4D52));
+      final grass = groundPatternImage('yard');
+      c.drawPath(
+        shape,
+        Paint()
+          ..isAntiAlias = false
+          ..filterQuality = FilterQuality.none
+          ..shader = ui.ImageShader(grass, TileMode.repeated, TileMode.repeated, Matrix4.identity().storage),
+      );
+      return rec.endRecording().toImageSync(n, n + 3);
+    });
 
 /// Pixel de arte em dp, como o mapa (0.25.0).
 const double kLotArtDp = 2;
@@ -141,7 +174,9 @@ class LotPainter extends CustomPainter {
     final g = f.grid;
     final lot = Rect.fromPoints(_screen(view, g.min.toDouble(), g.min.toDouble()), _screen(view, g.max + 1.0, g.max + 1.0));
     // O vazio, a borda com a costura (que pulsa) e o terreno da dobra.
-    _tile(c, view, 'void', 2, Offset.zero & view, const Color(0xFF120E1A));
+    _tile(c, view, 'void_veil', 4, Offset.zero & view, const Color(0xFF2B2540));
+    _tile(c, view, 'void_veil_glow', 4, Offset.zero & view, const Color(0x00000000));
+    _islets(c, view, lot);
     final pulse = 0.85 + 0.15 * math.sin(f.time * 2 * math.pi / 2.4);
     c.saveLayer(null, Paint()..color = Color.fromRGBO(255, 255, 255, pulse));
     for (var i = g.min; i <= g.max; i++) {
@@ -156,9 +191,15 @@ class LotPainter extends CustomPainter {
     _sprite(c, 'edge_corner_so', _screen(view, g.min - 1.0, g.max + 2.0), fallback: const Color(0xFF5A4A9E));
     c.restore();
     // Tudo o que é do lote leva o tom da hora; o vazio e a costura, não.
-    final lit = lot.inflate(0).expandToInclude(lot.shift(Offset(0, -2 * kLotCellDp)));
+    final lit = lot.inflate(kLotCellDp).expandToInclude(lot.shift(Offset(0, -2 * kLotCellDp)));
     c.saveLayer(lit, Paint());
-    _tile(c, view, 'fold', 2, lot, const Color(0xFF48425E));
+    final slab = _slab(g.max - g.min + 1);
+    c.drawImageRect(
+      slab,
+      Rect.fromLTWH(0, 0, slab.width.toDouble(), slab.height.toDouble()),
+      Rect.fromLTWH(lot.left - _slabOver * kLotArtDp, lot.top - _slabOver * kLotArtDp, slab.width * kLotArtDp, slab.height * kLotArtDp),
+      _plain,
+    );
     for (final p in g.floor.values) {
       final d = g.defs[p.item]!;
       _sprite(c, d.spriteFor(p.rot), _screen(view, p.x.toDouble(), p.y + 1.0), fallback: const Color(0xFF9A6A3E));
@@ -196,6 +237,19 @@ class LotPainter extends CustomPainter {
     if (f.light.night > 0.35) _lights(c, view, g);
     _effects(c, view, g);
     _buildOverlay(c, view, g);
+  }
+
+  /// As lascas de chão à deriva no vazio: uma por quadrado de 120 px de arte, por hash, fora da laje.
+  void _islets(Canvas c, Size view, Rect lot) {
+    const step = 120 * kLotArtDp;
+    final o = _screen(view, 0, 0), keep = lot.inflate(3 * kLotCellDp);
+    for (var y = ((-o.dy) / step).floor(); y * step + o.dy < view.height; y++) {
+      for (var x = ((-o.dx) / step).floor(); x * step + o.dx < view.width; x++) {
+        final h = fnv1a64([x, y, 0x151e]);
+        final at = Offset(o.dx + x * step + 20 * kLotArtDp + hashMod(h, 80) * kLotArtDp, o.dy + y * step + 20 * kLotArtDp + hashMod(fnv1a64([h, 1]), 80) * kLotArtDp);
+        if (!keep.contains(at)) _sprite(c, 'void_islet_${'abc'[hashMod(fnv1a64([h, 2]), 3)]}', at, fallbackW: 0, fallbackH: 0);
+      }
+    }
   }
 
   void _gridLines(Canvas c, Size view, LotGrid g) {

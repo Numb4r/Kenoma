@@ -211,3 +211,11 @@ O rascunho do catálogo assinado (`out/regions/rascunho-e12/`) foi refeito com o
 | `app/assets/regions/campinas_e0_ground.bin` | 4.722 (residencial 3.363, comercial 310, baldio 178, estacionamento 799, pedestre 71, Centro 1) | 112.747 | `c708f37332a4c769f26e2737fb44c114a8de7d2f22ec63dd94d660a357ea412e` |
 
 São Paulo ainda não tem o arquivo: o app só embute o de Campinas, e o catálogo de regiões não tem o tipo para baixá-lo. Lá vale o chão neutro do bioma, sem calçada portuguesa.
+
+## Bairros do rumor (1.0, fora das épocas)
+
+`build_places.py` lê do mesmo extrato os `place=suburb|quarter|neighbourhood` de Campinas (418) e de São Paulo (1.492) e escreve só o campo `bairros` de `app/assets/data/mapa.json`, usado no texto do rumor do Fórum. Tira condomínio e loteamento, junta o mesmo nome a menos de 3 km e, a menos de 350 m, fica o de categoria mais alta. Não muda pacote, época nem SHA.
+
+## Onde cada pacote vai (1.0)
+
+A build `dono` embute Campinas e São Paulo; a `campinas`, só Campinas; a `amigos`, nenhum (`app/pubspec.yaml`, `flavors`). O catálogo de `scripts/assinar_regioes.py` cobre todos, inclusive o `_ground.bin` e o `_cycle.bin` de Campinas. Um pacote regerado precisa entrar em `app/assets/regions/`, em `scripts/regioes.sha256`, na época de desenvolvimento e na lista do `pubspec.yaml`.

@@ -45,7 +45,7 @@ void main() {
     'bench': [('receita', 'recipe-'), ('destilar', 'bench-distill'), ('experimentar', 'bench-experiment')],
     'circle': [('coleção', 'circle-open-collection')],
     'bestiary': [('espécie', 'form-soot.eco'), ('Atlas', 'seg-2'), ('verbete de lugar', 'atlas-rift')],
-    'settings': [('créditos', 'credits'), ('recomeçar', 'fresh-start')],
+    'settings': [('créditos', 'credits'), ('rua e privacidade', 'privacy'), ('recomeçar', 'fresh-start')],
     'grimoire': [('livro', 'book-')],
   };
   for (final (w, h, scale) in kAuditSizes) {

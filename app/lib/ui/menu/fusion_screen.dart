@@ -91,8 +91,8 @@ class _FusionPanelState extends State<FusionPanel> {
       barrierColor: KCores.fundo,
       transitionDuration: Duration.zero,
       pageBuilder: (dialog, _, _) => FusionAnimation(
-        eco: widget.sprites['$_family.eco']?.normal,
-        spirit: widget.sprites[spirit.speciesId]?.normal,
+        eco: portraitStill(widget.sprites['$_family.eco']),
+        spirit: portraitStill(widget.sprites[spirit.speciesId]),
         durationS: _s.cb.fusionAnimS,
         onDone: () => Navigator.of(dialog).pop(),
       ),

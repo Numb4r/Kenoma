@@ -8,7 +8,6 @@ import '../../data/game_data.dart';
 import '../../player/game_state.dart';
 import '../../veil/rites.dart' show haveOf;
 import '../craft/ui_art.dart';
-import '../kit.dart';
 import '../pressable.dart';
 import '../tema.dart';
 
@@ -57,7 +56,7 @@ class CostList extends StatelessWidget {
               key: Key('cost-${e.key}'),
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Row(children: [
-                UiIcon(itemIcon(e.key), size: 24),
+                ItemIcon(itemId: e.key, name: costName(data, e.key), tint: itemTint(data.craft, e.key), size: 24),
                 const SizedBox(width: 8),
                 Expanded(child: Text(costName(data, e.key), style: KTexto.corpo)),
                 Text(ok ? '$have/${e.value}' : 'faltam ${e.value - have}', style: KTexto.corpo.copyWith(color: ok ? KCores.sinalCiano : KCores.falha)),

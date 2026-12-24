@@ -804,7 +804,7 @@ class GameMapGame extends FlameGame {
   }
 
   static const _wetClimates = {'drizzle', 'rain', 'storm', 'deluge', 'acid_rain', 'freezing_rain', 'hail', 'hurricane'};
-  static const _snowClimates = {'snow', 'blizzard', 'veil_snow', 'frost', 'freezing_rain'};
+  static const _snowClimates = {'snow', 'blizzard', 'veil_snow', 'frost', 'hard_frost', 'freezing_rain'};
 
   /// O clima de base que se vê agora (o primeiro da pilha), ou `clear` com o clima desligado nos Ajustes.
   String get _baseClimate => rainFx() ? climateShown().id.split('+').first : 'clear';
@@ -835,12 +835,13 @@ class GameMapGame extends FlameGame {
       _cityRevision = cityTiles.revision; // chegou bloco ou região: os blocos de chão saem de novo, aos poucos
       city.invalidateAll();
     }
+    if (rift case final v?) city.rifts = v.riftGround(nowUtc());
     cityTiles.mpc = mpc;
     final cpt = visual.cellsPerTile;
     for (final (tx, ty) in cityTiles.takeRefreshed()) {
       city.invalidateArea(tx * cpt + 0.0, ty * cpt + 0.0, (tx + 1) * cpt + 0.0, (ty + 1) * cpt + 0.0); // chegaram os prédios do tile
     }
-    city.paintGround(canvas, view, cam, dpr: dpr, artPixelDp: balance.artPixelDp, mpc: mpc, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, wet: _wetClimates.contains(_baseClimate), touching: follow.touching);
+    city.paintGround(canvas, view, cam, dpr: dpr, artPixelDp: balance.artPixelDp, mpc: mpc, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, wet: _wetClimates.contains(_baseClimate), frost: _baseClimate.contains('frost'), touching: follow.touching);
   }
 
   /// Prédios, árvores, postes e props de pé, e a faixa do céu. O telhado ou a copa sobre o Conjurador, um Eco, uma Fagulha ou
@@ -1044,11 +1045,7 @@ class GameMapGame extends FlameGame {
     paintAura(canvas, center, auraRadiusPx(auraM: w?.auraRadiusM ?? auraM, lat: _lat, pixelsPerCell: cam.pixelsPerCell));
     if (w != null && w.spawns.any((s) => s.isEco && w.distanceM(s) <= balance.touchRingShowM)) {
       // Há Eco a até 40 m: um anel fino e fraco mostra o alcance de toque (30 m), diferente do círculo tracejado da Aura.
-      canvas.drawCircle(
-        center,
-        auraRadiusPx(auraM: w.touchRangeM, lat: _lat, pixelsPerCell: cam.pixelsPerCell),
-        Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0xFF5FD3C6).withValues(alpha: 0.3)..isAntiAlias = false,
-      );
+      paintPixelRing(canvas, center, auraRadiusPx(auraM: w.touchRangeM, lat: _lat, pixelsPerCell: cam.pixelsPerCell), const Color(0x995FD3C6), off: 3);
     }
     if (overlayRadii()) {
       final ring = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5..isAntiAlias = false;

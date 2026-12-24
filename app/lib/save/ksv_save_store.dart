@@ -5,6 +5,10 @@
 /// que é atômico: um corte de energia deixa sempre ao menos uma cópia válida. Se a mais recente não passar no
 /// checksum, carrega a anterior e deixa um aviso em [loadNote]. O `save.json` do formato antigo é lido uma vez,
 /// migrado para KSV1 e guardado como `save.json.migrated`: nada é apagado.
+///
+/// 1.0: ao lado delas vai a `save.nuvem.ksv`, o mesmo jogo sem as posições ([exportBackup]). É a única que o backup automático do
+/// Android leva (`backup_rules.xml`): a casa, as obras e a última posição não saem do celular. Num aparelho novo só ela existe, e o
+/// jogo abre dela.
 library;
 
 import 'dart:convert';
@@ -12,6 +16,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import 'backup.dart' show exportBackup;
 import 'ksv1.dart';
 import 'save_store.dart';
 
@@ -27,6 +32,7 @@ class KsvSaveStore implements SaveStore {
   File get current => _file('save.ksv');
   File get previous => _file('save.ksv.1');
   File get oldest => _file('save.ksv.2');
+  File get cloud => _file('save.nuvem.ksv');
   File get legacy => _file('save.json');
 
   /// As cópias da mais nova para a mais velha.
@@ -50,6 +56,10 @@ class KsvSaveStore implements SaveStore {
       } on SaveCorrupt {
         bad.add(f.uri.pathSegments.last);
       }
+    }
+    if (await cloud.exists() && await _valid(cloud)) {
+      if (bad.isNotEmpty) _note = 'As cópias do save estavam corrompidas (${bad.join(', ')}). Carreguei a do backup, sem o lugar da casa e das obras.';
+      return decodeKsv(await cloud.readAsBytes());
     }
     if (bad.isNotEmpty) {
       _note = 'Todas as cópias do save estão corrompidas (${bad.join(', ')}). O jogo recomeça; os arquivos ficaram na pasta.';
@@ -86,6 +96,18 @@ class KsvSaveStore implements SaveStore {
     }
     await tmp.rename(current.path);
     if (await legacy.exists()) await legacy.rename('${legacy.path}.migrated');
+    await _writeCloud(json);
+  }
+
+  /// A cópia do backup do Android. O save já está gravado: se esta falhar, a próxima gravação tenta de novo.
+  Future<void> _writeCloud(Map<String, dynamic> json) async {
+    try {
+      final tmp = _file('save.nuvem.ksv.tmp');
+      await tmp.writeAsBytes(exportBackup(json), flush: true);
+      await tmp.rename(cloud.path);
+    } on FileSystemException {
+      return;
+    }
   }
 
   /// Tudo o que este store já gravou nesta pasta: as três cópias, o temporário, as corrompidas e o `save.json` antigo
@@ -94,6 +116,8 @@ class KsvSaveStore implements SaveStore {
         ...copies,
         _file('save.ksv.tmp'),
         _file('save.ksv.bad'),
+        cloud,
+        _file('save.nuvem.ksv.tmp'),
         legacy,
         _file('save.json.migrated'),
         _file('save.json.bad'),

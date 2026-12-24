@@ -210,7 +210,7 @@ class FamilyCard extends StatelessWidget {
         const SizedBox(height: 8),
         // Seis formas lado a lado só cabem com 48 dp de toque em tela larga: na estreita, três por linha.
         LayoutBuilder(builder: (context, c) {
-          final per = c.maxWidth / forms.length >= 60 ? forms.length : (forms.length / 2).ceil();
+          final per = c.maxWidth / forms.length >= 90 ? forms.length : (forms.length / 2).ceil();
           return Column(children: [
             for (var from = 0; from < forms.length; from += per)
               Padding(

@@ -1,8 +1,15 @@
+import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kenoma/ui/tema.dart';
 import 'package:kenoma/ui/tuning/tuning_layout.dart';
+import 'package:kenoma/ui/veil/spell_bar.dart';
+
+import '../support/fixtures.dart';
 
 void main() {
   group('ângulos do dial', () {
@@ -54,6 +61,37 @@ void main() {
         expect(l.spriteScale, isA<int>(), reason: 'escala inteira, vizinho mais próximo');
       });
     }
+
+    for (final size in const [Size(360, 760), Size(412, 875), Size(480, 960)]) {
+      test('$size com as magias embaixo: o que sobra ainda cabe e o dial continua grande', () {
+        final l = TuningLayout(Size(size.width, size.height - SpellBar.heightDp));
+        final ring = Rect.fromCircle(center: l.creatureCenter, radius: l.ringRadius + 8), dial = Rect.fromCircle(center: l.dialCenter, radius: l.dialRadius + 6);
+        expect([l.timeBar.bottom < ring.top, ring.bottom < l.wavePanel.top, l.wavePanel.bottom < dial.top, dial.bottom <= l.size.height], everyElement(isTrue));
+        expect(l.dialRadius, greaterThanOrEqualTo(120));
+      });
+    }
+
+    testWidgets('o nome de cada magia aparece inteiro, em até duas linhas, na largura de 360 e a 130%', (tester) async {
+      await tester.runAsync(() => (FontLoader(KFonte.corpo)..addFont(File('assets/fonts/PixelifySans.ttf').readAsBytes().then(ByteData.sublistView))).load());
+      tester.view
+        ..physicalSize = const Size(360, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final spells = loadGameData().veil.spells;
+      for (var i = 0; i < spells.length; i += 3) {
+        final three = spells.sublist(i, math.min(i + 3, spells.length));
+        await tester.pumpWidget(MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(size: Size(360, 800), textScaler: TextScaler.linear(1.3)),
+            child: Material(child: Align(alignment: Alignment.bottomCenter, child: SpellBar(spells: three, used: const {}, onTap: (_) {}))),
+          ),
+        ));
+        expect(tester.takeException(), isNull);
+        for (final sp in three) {
+          expect(tester.renderObject<RenderParagraph>(find.text(sp.name)).didExceedMaxLines, isFalse, reason: sp.name);
+        }
+      }
+    });
 
     test('o dial responde abaixo do painel das ondas e não na criatura', () {
       final l = TuningLayout(const Size(412, 915));

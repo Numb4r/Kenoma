@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kenoma/core/seed.dart';
 import 'package:kenoma/core/tiles.dart';
 import 'package:kenoma/crafting/work_actions.dart';
+import 'package:kenoma/player/dig.dart' show oreOf;
 import 'package:kenoma/player/game_state.dart';
 import 'package:kenoma/player/works.dart';
 import 'package:kenoma/save/backup.dart';
@@ -137,15 +138,27 @@ void main() {
     final v = workView(s, data, w, t0 + 24 * h + 5 * day);
     expect(v.cap, 12, reason: '24 h a cada 2 h');
     expect(v.ready, 12, reason: 'cheio, parou');
-    final cycle0 = {for (final id in data.home.works.byId('mine')!.product.cycleOf('sacred')) id: s.count(id)};
+    final cycle = workCycle(s, data, data.home.works.byId('mine')!, w);
+    final cycle0 = {for (final id in cycle) id: s.count(id)};
     collectWork(s, data, w.uid, px, py, t0 + 24 * h + 5 * day);
-    final cycle = data.home.works.byId('mine')!.product.cycleOf('sacred');
     final want = <String, int>{};
     for (final id in cycle) {
       want[id] = (want[id] ?? 0) + 1;
     }
     for (final e in want.entries) {
       expect(s.count(e.key) - cycle0[e.key]!, e.value, reason: e.key);
+    }
+  });
+
+  test('1.0: em todo bioma a Mina dá os minérios das faixas 2 e 3 deste mundo e uma gema, nunca o par que o mundo não tem', () {
+    final s = withKits(), mine = data.home.works.byId('mine')!, tiers = data.field.dig.tiers;
+    for (final biome in [...mine.product.byBiome.keys, null]) {
+      final w = WorkState(uid: 1, kind: 'mine', plantedUtc: t0, paidUntil: t0, biome: biome);
+      final cycle = workCycle(s, data, mine, w);
+      expect(cycle, hasLength(12));
+      expect(cycle.where((id) => id.startsWith('item.ore.')).toSet(), {oreOf(s.seed, tiers[1]), oreOf(s.seed, tiers[2])}, reason: '$biome');
+      expect(cycle.where((id) => id.startsWith('item.gem.')), hasLength(1), reason: '$biome');
+      expect(cycle.every(data.craft.items.containsKey), isTrue, reason: '$biome');
     }
   });
 

@@ -18,6 +18,9 @@ class SpellBar extends StatelessWidget {
 
   static int _none(Spell sp) => 0;
 
+  /// A altura que ela ocupa, com o nome em duas linhas e a fonte a 130%.
+  static const double heightDp = 116;
+
   final List<Spell> spells;
   final Set<String> used;
   final ValueChanged<Spell> onTap;
@@ -26,9 +29,10 @@ class SpellBar extends StatelessWidget {
   final int Function(Spell sp) missing;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+  Widget build(BuildContext context) => Container(
+        height: heightDp,
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final sp in spells)
             Semantics(
               button: true,
@@ -38,7 +42,7 @@ class SpellBar extends StatelessWidget {
                 key: Key('spell-${sp.id}'),
                 onTap: () => onTap(sp),
                 child: SizedBox(
-                  width: 72,
+                  width: 104,
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     UiFrame(
                       name: used.contains(sp.id) || missing(sp) > 0 ? 'cell_locked' : 'cell',
@@ -48,8 +52,8 @@ class SpellBar extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       used.contains(sp.id) ? 'usada' : missing(sp) > 0 ? 'faltam ${missing(sp)}' : sp.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
                       style: KTexto.corpoPequeno.copyWith(fontSize: 12, height: 1.1, color: KCores.texto),
                     ),
                   ]),

@@ -56,7 +56,7 @@ void main() {
   var follow = false;
 
   Future<void> pump(WidgetTester tester, GameSession s, {_FakeIo? io, String? scanned, int? now, _FakeNotifier? notifier}) async {
-    tester.view.physicalSize = const Size(1080, 10800); // a lista dos Ajustes cresce: tudo à vista, sem rolar
+    tester.view.physicalSize = const Size(1080, 12000); // a lista dos Ajustes cresce: tudo à vista, sem rolar
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     restarts = 0;

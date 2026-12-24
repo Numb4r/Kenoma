@@ -80,8 +80,8 @@
  },
  "points": {
   "rift": {
-   "block_shift": 6,
-   "chance": 0.9,
+   "block_shift": 5,
+   "chance": 0.5,
    "window_s": 1209600,
    "phased": true
   },

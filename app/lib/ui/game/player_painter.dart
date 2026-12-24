@@ -3,35 +3,58 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui';
 
 import '../colors.dart';
 
-/// Desenha o círculo da Aura: violeta tracejado, com um preenchimento leve. [radiusPx] já vem na escala
-/// da câmera (`auraRadiusPx`).
-void paintAura(Canvas canvas, Offset center, double radiusPx) {
-  if (radiusPx < 2) return;
-  canvas.drawCircle(
-    center,
-    radiusPx,
+/// O lado de um pixel de arte na tela (a grade de 2 dp do mapa).
+const double _px = 2;
+final Map<(int, int, int), Float32List> _ringPoints = {};
+
+/// Os pixels de um círculo de [r] pixels de arte, em ordem de ângulo, com [on] acesos e [off] apagados.
+Float32List _ringOf(int r, int on, int off) {
+  if (_ringPoints.length > 32) _ringPoints.clear();
+  return _ringPoints.putIfAbsent((r, on, off), () {
+    final eighth = <(int, int)>[];
+    for (var x = 0; ; x++) {
+      final y = math.sqrt(r * r - x * x).round();
+      if (x > y) break;
+      eighth.add((x, y));
+    }
+    final quarter = [...eighth, for (final (x, y) in eighth.reversed) if (x != y) (y, x)]..removeLast(); // de (0, r) a quase (r, 0)
+    final ring = [
+      for (var k = 0, sx = 1, sy = 0; k < 4; k++, (sx, sy) = (-sy, sx))
+        for (final (x, y) in quarter) (x * sx + y * sy, y * sx - x * sy),
+    ];
+    final out = <double>[];
+    for (final (i, (x, y)) in ring.indexed) {
+      if (i % (on + off) < on) out..add(x * _px + _px / 2)..add(y * _px + _px / 2);
+    }
+    return Float32List.fromList(out);
+  });
+}
+
+/// Um anel de 1 pixel de arte em volta de [center], sem preenchimento (1.0): [on] pixels acesos e [off] apagados.
+void paintPixelRing(Canvas canvas, Offset center, double radiusPx, Color color, {int on = 1, int off = 0}) {
+  final r = (radiusPx / _px).round();
+  if (r < 1) return;
+  canvas.save();
+  canvas.translate((center.dx / _px).roundToDouble() * _px, (center.dy / _px).roundToDouble() * _px);
+  canvas.drawRawPoints(
+    PointMode.points,
+    _ringOf(r, on, off),
     Paint()
-      ..color = kVeil.withValues(alpha: 0.10)
+      ..color = color
+      ..strokeWidth = _px
+      ..strokeCap = StrokeCap.square
       ..isAntiAlias = false,
   );
-  final dash = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 2
-    ..strokeCap = StrokeCap.butt
-    ..isAntiAlias = false
-    ..color = kVeil;
-  // Um traço por ~12 px de arco, para o tracejado parecer o mesmo em qualquer zoom.
-  final dashes = math.max(12, (2 * math.pi * radiusPx / 12).round() ~/ 2 * 2);
-  final sweep = 2 * math.pi / dashes;
-  final rect = Rect.fromCircle(center: center, radius: radiusPx);
-  for (var i = 0; i < dashes; i += 2) {
-    canvas.drawArc(rect, i * sweep, sweep, false, dash);
-  }
+  canvas.restore();
 }
+
+/// A Aura do Conjurador: 4 pixels acesos e 3 apagados, na cor do Véu.
+void paintAura(Canvas canvas, Offset center, double radiusPx) => paintPixelRing(canvas, center, radiusPx, kVeil, on: 4, off: 3);
 
 /// O retângulo que o Conjurador ocupa em [center], com o sprite de [size] pixels de lado.
 Rect markerRect(Offset center, double size) => Rect.fromCenter(center: center, width: size, height: size);

@@ -22,7 +22,7 @@ scripts/emulador/iniciar.sh --gpu intel
 
 Tenta a GPU NVIDIA por PRIME offload (`__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia`), depois a Intel e, se o driver falhar, `swiftshader_indirect`. Em 2026-11-15 a NVIDIA deu falha de segmentação (o driver estava com `Driver/library version mismatch`, que costuma sair com um reboot) e subiu na Intel. Depois de um dia ligado, o `screencap` travou: `adb -s emulator-5554 emu kill` e subir de novo resolve (o app e o save ficam).
 
-Instalar: `cd app && flutter build apk --debug && adb -s emulator-5554 install -r build/app/outputs/flutter-apk/app-debug.apk`. A build de debug leva x86_64, arm64 e armv7. Sempre `-s emulator-5554` no `adb`, para não falar com o celular por engano.
+Instalar: `cd app && flutter build apk --debug --flavor dono && adb -s emulator-5554 install -r build/app/outputs/flutter-apk/app-dono-debug.apk`. A build de debug leva x86_64, arm64 e armv7. Sempre `-s emulator-5554` no `adb`, para não falar com o celular por engano.
 
 ## Posição
 

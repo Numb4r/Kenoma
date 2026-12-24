@@ -42,23 +42,24 @@ class CityFrame {
 
 /// O que muda a cara do chão além do quadro: a faixa da luz (altitude e azimute do sol em degraus), a chuva e o detalhe.
 class GroundKey {
-  const GroundKey({required this.sunAltBand, required this.sunAzBand, required this.lights, required this.wet, required this.far});
+  const GroundKey({required this.sunAltBand, required this.sunAzBand, required this.lights, required this.wet, required this.far, this.frost = false});
 
   final int sunAltBand, sunAzBand;
-  final bool lights, wet, far;
+  /// [frost]: geada no chão (1.0).
+  final bool lights, wet, far, frost;
 
   @override
-  bool operator ==(Object other) => other is GroundKey && other.sunAltBand == sunAltBand && other.sunAzBand == sunAzBand && other.lights == lights && other.wet == wet && other.far == far;
+  bool operator ==(Object other) => other is GroundKey && other.sunAltBand == sunAltBand && other.sunAzBand == sunAzBand && other.lights == lights && other.wet == wet && other.far == far && other.frost == frost;
 
   @override
-  int get hashCode => Object.hash(sunAltBand, sunAzBand, lights, wet, far);
+  int get hashCode => Object.hash(sunAltBand, sunAzBand, lights, wet, far, frost);
 }
 
 /// Degraus da faixa da luz: o sol anda uns 15 graus por hora, então o chão é refeito a cada 15 a 20 minutos.
 const double sunAltStepDeg = 3, sunAzStepDeg = 5;
 
-GroundKey groundKeyFor({required double sunAltDeg, required double sunAzDeg, required bool wet, required bool far}) =>
-    GroundKey(sunAltBand: (sunAltDeg / sunAltStepDeg).round(), sunAzBand: (sunAzDeg / sunAzStepDeg).round(), lights: lightsOn(sunAltDeg), wet: wet, far: far);
+GroundKey groundKeyFor({required double sunAltDeg, required double sunAzDeg, required bool wet, required bool far, bool frost = false}) =>
+    GroundKey(sunAltBand: (sunAltDeg / sunAltStepDeg).round(), sunAzBand: (sunAzDeg / sunAzStepDeg).round(), lights: lightsOn(sunAltDeg), wet: wet, far: far, frost: frost);
 
 ui.Paint _fill(int argb) => ui.Paint()
   ..color = ui.Color(argb)
@@ -67,24 +68,78 @@ ui.Paint _fill(int argb) => ui.Paint()
 /// A escala da poça de luz de poste com [kpm] pixels de arte da cidade por metro.
 double lampPoolScale(double kpm) => (kpm * 0.8).clamp(1.0, 1.5);
 
-/// A poça de luz de um poste em [l] (a dos postes e, 0.30.3, a da lanterna da Mina): o miolo, o anel e, com [dither], o
-/// pontilhado até 12 × [z] pixels de arte. [px]: o lado de um pixel de arte da cidade no canvas (1 no bloco da cidade).
-void paintLampPool(ui.Canvas c, ui.Offset l, double z, {double px = 1, bool dither = true}) {
-  final glow = labColor('lamp_glow');
-  if (dither) {
-    final r0 = 12 * z; // 0.25.0: raios em pixels de arte na grade de 2 dp (1,5 × os de 3 dp)
-    final dot = _fill(glow)..color = ui.Color(glow).withValues(alpha: 0.10);
-    final ax = l.dx / px, ay = l.dy / px;
-    for (var y = -r0; y <= r0; y++) {
-      for (var x = -r0; x <= r0; x++) {
-        final d = math.sqrt(x * x + y * y);
-        if (d > r0 || d < 7.5 * z || (x + y).toInt().isOdd) continue;
-        c.drawRect(ui.Rect.fromLTWH((ax + x).floorToDouble() * px, (ay + y).floorToDouble() * px, px, px), dot);
-      }
+/// A poça de luz de um poste em [l] (a dos postes e, 0.30.3, a da lanterna da Mina): três anéis de pixels (1.0), o miolo
+/// cheio, o do meio com um pixel em quatro faltando e o de fora em xadrez. [z]: a escala; [px]: o lado de um pixel de arte
+/// da cidade no canvas (1 no bloco da cidade). [dither] desligado (zoom aberto): sem o anel de fora. [lit]: o poste branco
+/// do Iluminado, um pouco maior.
+void paintLampPool(ui.Canvas c, ui.Offset l, double z, {double px = 1, bool dither = true, bool lit = false}) {
+  final r0 = 3 * z, r1 = 5 * z, r2 = (lit ? 10 : 8) * z, n = (dither ? r2 : r1).ceil();
+  final ax = (l.dx / px).floorToDouble(), ay = (l.dy / px).floorToDouble();
+  final rings = [<double>[], <double>[], <double>[]];
+  for (var y = -n; y <= n; y++) {
+    for (var x = -n; x <= n; x++) {
+      final d2 = x * x + y * y;
+      final ring = d2 <= r0 * r0 ? 0 : (d2 <= r1 * r1 ? ((x + 2 * y) % 4 == 0 ? null : 1) : (dither && d2 <= r2 * r2 && (x + y).isEven ? 2 : null));
+      if (ring != null) rings[ring]..add((ax + x + 0.5) * px)..add((ay + y + 0.5) * px);
     }
   }
-  c.drawCircle(l, 7.5 * z * px, ui.Paint()..color = ui.Color(glow).withValues(alpha: 0.20));
-  c.drawCircle(l, 4.5 * z * px, ui.Paint()..color = ui.Color(glow).withValues(alpha: 0.34));
+  const alphas = [0.34, 0.20, 0.10];
+  for (final (i, pts) in rings.indexed) {
+    c.drawRawPoints(ui.PointMode.points, Float32List.fromList(pts), _dots(labColor(lit ? 'lamp_glow_lit' : 'lamp_glow'), px, alphas[i]));
+  }
+}
+
+ui.Paint _dots(int argb, double px, [double a = 1]) => ui.Paint()
+  ..color = ui.Color(argb).withValues(alpha: a)
+  ..strokeWidth = px
+  ..strokeCap = ui.StrokeCap.square
+  ..isAntiAlias = false;
+
+/// O que uma Fenda faz com o chão em volta (1.0): o centro em células z21 e o estado (`RiftStage.name`).
+typedef RiftGround = ({double x, double y, String stage});
+
+/// O raio da marca, em células z21, por estado.
+const Map<String, int> riftGroundCells = {'nascent': 0, 'stable': 1, 'growing': 2, 'unstable': 3, 'collapse': 5, 'scar': 1};
+
+const _bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+/// A marca da Fenda no chão do bloco: pontilhado em células z21, de dentro para fora, com a borda quebrada, e as costuras.
+void _riftGround(ui.Canvas c, RiftGround g, CityFrame f, ui.Offset o, ui.Rect box, LabArt art) {
+  final n = riftGroundCells[g.stage] ?? 0;
+  if (n == 0) return;
+  final scar = g.stage == 'scar';
+  final gx = g.x.floor(), gy = g.y.floor();
+  final ca = math.cos(f.angle), sa = math.sin(f.angle);
+  final mid = f.map(g.x, g.y) - o;
+  final area = box.intersect(ui.Rect.fromCircle(center: mid, radius: (n + 1.5) * 1.42 * f.kc));
+  if (area.width <= 0 || area.height <= 0) return;
+  final pts = <double>[];
+  for (var y = area.top.floor(); y < area.bottom; y++) {
+    for (var x = area.left.floor(); x < area.right; x++) {
+      final ax = x + o.dx.toInt(), ay = y + o.dy.toInt(); // o pixel no quadro: blocos vizinhos continuam o mesmo desenho
+      // A borda entre células treme de 2 em 2 pixels.
+      final h = cityHash([ax ~/ 2, ay ~/ 2, 0x51f7]);
+      final wx = ax + (h % 7) - 3, wy = ay + ((h >>> 5) % 7) - 3;
+      final cx = ((wx * ca + wy * sa) / f.kc + f.ox).floor() - gx, cy = ((wy * ca - wx * sa) / f.kc + f.oy).floor() - gy;
+      final d = math.sqrt(cx * cx + cy * cy) / (n + 0.5);
+      if (d > 1) continue;
+      final level = scar ? 2 : (d < 0.34 ? 11 : (d < 0.67 ? 6 : 2));
+      if (_bayer[(ay & 3) * 4 + (ax & 3)] < level) pts..add(x + 0.5)..add(y + 0.5);
+    }
+  }
+  c.drawRawPoints(ui.PointMode.points, Float32List.fromList(pts), _dots(scar ? 0xFF6A6678 : 0xFF5A45B0, 1));
+  if (scar) return;
+  final inner = math.max(1, (n * 0.34).round());
+  for (var cy = -inner; cy <= inner; cy++) {
+    for (var cx = -inner; cx <= inner; cx++) {
+      if ((cx + cy).isOdd || cx * cx + cy * cy > (inner + 0.5) * (inner + 0.5)) continue;
+      final h = cityHash([gx + cx, gy + cy, 0x5ea]);
+      final img = art.stamp('veil/seam_${'abc'[h % 3]}');
+      if (img == null) return;
+      final at = f.map(gx + cx + 0.2 + (h >>> 4) % 60 / 100, gy + cy + 0.2 + (h >>> 12) % 60 / 100) - o;
+      c.drawImage(img, ui.Offset(at.dx.roundToDouble() - 4, at.dy.roundToDouble() - 1), ui.Paint()..filterQuality = ui.FilterQuality.none);
+    }
+  }
 }
 
 /// O bloco de chão pronto: a imagem e onde ela fica no quadro (o canto em pixels de arte inteiros).
@@ -132,8 +187,9 @@ GroundChunk rasterGroundChunk({
   required LabArt art,
   required List<CityTile> tiles,
   required String Function(int cx, int cy) biomeAt,
+  List<RiftGround> rifts = const [],
 }) =>
-    recordGroundChunk(cx0: cx0, cy0: cy0, size: size, f: f, key: key, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, mpc: mpc, art: art, tiles: tiles, biomeAt: biomeAt).toImageSync();
+    recordGroundChunk(cx0: cx0, cy0: cy0, size: size, f: f, key: key, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, mpc: mpc, art: art, tiles: tiles, biomeAt: biomeAt, rifts: rifts).toImageSync();
 
 /// Grava o bloco de [size] × [size] células z21 com o canto em `(cx0, cy0)`. [tiles]: os tiles da cena que tocam o
 /// retângulo (com folga para as sombras que vêm de fora). [biomeAt]: a chave do bioma da grade numa célula.
@@ -149,6 +205,7 @@ RecordedChunk recordGroundChunk({
   required LabArt art,
   required List<CityTile> tiles,
   required String Function(int cx, int cy) biomeAt,
+  List<RiftGround> rifts = const [],
 }) {
   // O bloco cobre 1 pixel de arte a mais de cada lado: vizinhos se sobrepõem com pixels iguais (mesmo quadro, mesmos módulos
   // ancorados), e a emenda nunca fica sem pixel.
@@ -176,6 +233,28 @@ RecordedChunk recordGroundChunk({
     return p;
   }
 
+  /// A borda dos anéis sem as arestas em que o pacote cortou o polígono (a divisa do tile): ali a água e o verde continuam.
+  ui.Path shore(List<Float64List> rs) {
+    final p = ui.Path();
+    for (final r in rs) {
+      var open = false;
+      for (var i = 0; i < r.length; i += 2) {
+        final j = (i + 2) % r.length;
+        if (_onTileEdge(r[i], r[j]) || _onTileEdge(r[i + 1], r[j + 1])) {
+          open = false;
+          continue;
+        }
+        final a = s(r[i], r[i + 1]), q = s(r[j], r[j + 1]);
+        if (!open) p.moveTo(a.dx, a.dy);
+        p.lineTo(q.dx, q.dy);
+        open = true;
+      }
+    }
+    return p;
+  }
+
+  ui.Paint edge(double width, ui.Paint p) => p..style = ui.PaintingStyle.stroke..strokeWidth = width..isAntiAlias = false;
+
   ui.Path line(Float64List xy) {
     final p = ui.Path();
     for (var i = 0; i < xy.length; i += 2) {
@@ -189,10 +268,11 @@ RecordedChunk recordGroundChunk({
   // onda da calçada) gira junto com o chão, nunca fica preso à tela; dois blocos vizinhos continuam o mesmo desenho.
   final ca = math.cos(f.angle), sa = math.sin(f.angle);
   final shaderM = Float64List.fromList([ca, sa, 0, 0, -sa, ca, 0, 0, 0, 0, 1, 0, -left.toDouble(), -top.toDouble(), 0, 1]);
-  ui.Paint ground(String k) => ui.Paint()
+  ui.Paint tiled(ui.Image img) => ui.Paint()
     ..isAntiAlias = false
     ..filterQuality = ui.FilterQuality.none
-    ..shader = ui.ImageShader(art.pattern(k, far: key.far), ui.TileMode.repeated, ui.TileMode.repeated, shaderM);
+    ..shader = ui.ImageShader(img, ui.TileMode.repeated, ui.TileMode.repeated, shaderM);
+  ui.Paint ground(String k) => tiled(art.pattern(k, far: key.far));
 
   final kpm = f.kc / mpc; // pixels de arte por metro
   final rec = ui.PictureRecorder();
@@ -249,10 +329,22 @@ RecordedChunk recordGroundChunk({
     for (final g in t.greens) {
       final p = rings(g);
       c.drawPath(p, ground('green'));
-      c.drawPath(p, ui.Paint()..style = ui.PaintingStyle.stroke..strokeWidth = 1..isAntiAlias = false..color = ui.Color(labColor('grass_dark')));
+      c.drawPath(shore(g), edge(1, _fill(labColor('grass_dark'))));
     }
+    // 1.0: a água com margem. Da terra para dentro: 2 px de barro, 1 px de espuma quebrada, 2 px de raso, a água e, a mais
+    // de 12 px da margem, o fundo.
     for (final g in t.waters) {
-      c.drawPath(rings(g), ground('water'));
+      final p = rings(g), rim = shore(g);
+      c.drawPath(rim, edge(4, ui.Paint()..color = ui.Color(labColor('shore')).withValues(alpha: 0.6)));
+      c.save();
+      c.clipPath(p, doAntiAlias: false);
+      c.drawPath(p, ground('water'));
+      c.drawPath(p, ui.Paint()..isAntiAlias = false..color = ui.Color(labColor('water_deep')).withValues(alpha: 0.4));
+      c.drawPath(rim, edge(24, ground('water')));
+      c.drawPath(rim, edge(6, ui.Paint()..color = ui.Color(labColor('water_light')).withValues(alpha: 0.5)));
+      c.drawPath(rim, edge(2, ground('water')));
+      c.drawPath(rim, edge(2, tiled(art.stamp('foam_edge')!)));
+      c.restore();
     }
   }
   // 3. O lote dos prédios: quintal com muro e portão no Residencial, a frente clara da loja no Iluminado.
@@ -285,8 +377,32 @@ RecordedChunk recordGroundChunk({
     }
     c.restore();
   }
+  // 1.0: a geada em manchas, por célula z21, em tudo o que não é água nem asfalto.
+  if (key.frost) {
+    if (art.stamp('snow_patch') case final img?) {
+      final dry = ui.Path()
+        ..fillType = ui.PathFillType.evenOdd
+        ..addRect(ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()));
+      for (final t in tiles) {
+        for (final g in t.waters) {
+          dry.addPath(rings(g), ui.Offset.zero);
+        }
+      }
+      final cells = ui.Path();
+      for (var y = cy0 - 1; y <= cy0 + size; y++) {
+        for (var x = cx0 - 1; x <= cx0 + size; x++) {
+          if (cityHash([x, y, 0xf205]) % 10 < 6) cells.addPolygon([s(x + 0.0, y + 0.0), s(x + 1.0, y + 0.0), s(x + 1.0, y + 1.0), s(x + 0.0, y + 1.0)], true);
+        }
+      }
+      c.save();
+      c.clipPath(dry, doAntiAlias: false);
+      c.drawPath(cells, tiled(img));
+      c.restore();
+    }
+  }
   for (final r in roads) {
     if (r.cls == 'pedestrian') {
+      c.drawPath(line(r.xy), edge(math.max(2, roadWidthM(r.cls) * kpm) + 2, _fill(labColor('sidewalk_dark')))); // 1.0: a trilha com borda contra a grama
       c.drawPath(line(r.xy), ground('sidewalk')..style = ui.PaintingStyle.stroke..strokeWidth = math.max(2, roadWidthM(r.cls) * kpm));
       continue;
     }
@@ -331,6 +447,9 @@ RecordedChunk recordGroundChunk({
     // 0.23.1: a sombra das árvores saiu do chão: vai de pé, com a copa (`CityUpright`).
     c.restore();
   }
+  for (final g in rifts) {
+    _riftGround(c, g, f, o, ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), art);
+  }
   // 7. À noite, as poças de luz dos postes no chão (sem o tom da hora por cima) e, com chuva, o reflexo no asfalto molhado.
   if (key.lights) {
     final z = lampPoolScale(kpm);
@@ -338,7 +457,7 @@ RecordedChunk recordGroundChunk({
       for (final p in t.props) {
         if (p.kind != 'lamp') continue;
         final l = s(p.x, p.y);
-        paintLampPool(c, l, z, dither: !key.far);
+        paintLampPool(c, l, z, dither: !key.far, lit: biomeAt(p.x.floor(), p.y.floor()) == 'lit');
         if (key.wet) {
           // O reflexo: uma faixa vertical curta e quebrada embaixo do poste (vertical na tela, como a luz refletida).
           final refl = _fill(labColor('lamp_reflect'));
@@ -353,6 +472,9 @@ RecordedChunk recordGroundChunk({
   }
   return RecordedChunk(rec.endRecording(), left, top, w, h, f, key);
 }
+
+/// Os dois lados de uma aresta em cima da mesma divisa de tile (a menor grade de tiles do pacote tem 32 células).
+bool _onTileEdge(double a, double b) => a == b && a % 32 == 0;
 
 /// O portão no muro da casa: 3 a 4 px no meio da aresta mais longa (quase sempre a da rua nos lotes do bairro).
 void _gate(ui.Canvas c, CityBuilding b, ui.Offset Function(double, double) s, double wpx) {

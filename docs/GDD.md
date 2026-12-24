@@ -1820,3 +1820,27 @@ Cada panteão externo traz a própria identidade quando é introduzido, sem muda
 ### Temporadas de panteão e skins
 
 Quando uma temporada de panteão está ativa, o jogo aplica skins daquele panteão na interface do celular, nas roupas do Conjurador, nos sons e nos efeitos do mapa. Completar as quests da temporada libera o uso dessas skins fora de época, como recompensa permanente. As skins são só visuais, seguindo a regra dos cosméticos. As datas das temporadas seguem as Épocas, então todos os amigos veem a mesma temporada ao mesmo tempo.
+
+## Mudanças da execução de lançamento
+
+O que a versão 1.0.0-rc.1 faz diferente do texto acima, para passar ao documento original. O motivo de cada uma está em `docs/decisoes-lancamento.md`.
+
+- **Curva de experiência:** 60 e 140 nos dois primeiros níveis e, do 3 em diante, 700 × n^0,55 em dezenas (18.240 até o 12, 43.470 até o 20, 133.110 até o 40). O ritmo em dias continua o mesmo; a curva antiga chegava ao 12 em menos de uma semana.
+- **Resistência da sintonia:** sobe 0,07 por nível até o 15 e 0,0032 do 16 ao 40, para o jogador mediano ainda capturar no fim.
+- **Fendas:** sorteio por quinzena, com 50% de chance por célula z15, e seis estados até a cicatriz.
+- **Magias:** ficam embaixo do dial, e não sobre ele. `widen` e `hush` não existem; o Eco afinado e o Círculo já fazem isso.
+- **Céu na sintonia:** só vale do nível 8 em diante. O bônus de 10% da criatura no próprio bioma ficou de fora.
+- **Mina:** dá minério das faixas 2 e 3 e uma gema bruta do bioma.
+- **Essência:** a Destilaria troca dez Pós de um tipo por uma Essência do mesmo tipo.
+- **Horta:** três produtos à escolha (ervas, seiva e madeira).
+- **Santuário:** limita só as criaturas deixadas em casa, e não a Coleção.
+- **Estação do mundo longe:** sem nenhuma a até 1,5 km, a Bancada a substitui.
+- **Dungeon:** paga uma vez por semana, na entrada. Três falhas expulsam da Incursão com o que já foi ganho.
+- **Choronzon e o minério ZAX:** são do tipo Sombra. Não há 13º tipo.
+- **Purificação:** se aprende com um livro de grimório completo.
+- **Pescaria:** fora da água ela desce no Véu, para não depender de um lago por perto.
+- **Trem fantasma:** ficou de fora, porque pede ferrovia desativada nos dados do mapa.
+- **Instrumento:** uma ocarina de barro (nome provisório), no lugar do apito.
+- **Escolha do nível 40:** muda o título e dá a Máscara sem boca. O Rasgo, os pactos e as maestrias seguem no Futuro.
+- **Atlas:** lugares e Soberanos têm verbete numa aba do Bestiário.
+- **Mapa fora do APK:** a versão dos amigos baixa o mapa da cidade na primeira abertura; depois, joga sem internet.

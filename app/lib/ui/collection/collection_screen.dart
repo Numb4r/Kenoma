@@ -13,8 +13,8 @@ import '../../veil/school.dart' show creatureTitle;
 import '../colors.dart';
 import '../game_notice.dart';
 import '../kit_controls.dart';
+import '../menu/screen_frame.dart';
 import '../menu/phone_shell.dart';
-import '../menu/screen_frame.dart' show cardBox;
 import '../sprites/sprite_image.dart';
 import '../tema.dart';
 import '../type_label.dart';
@@ -97,20 +97,7 @@ class _CreatureTile extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: cardBox(),
       child: Row(children: [
-        Container(
-          width: 64,
-          height: 64,
-          // A aura do Espírito: o brilho suave do Véu, o único brilho permitido.
-          decoration: spirit ? const BoxDecoration(gradient: RadialGradient(colors: [Color(0x669B7BFF), Color(0x009B7BFF)])) : null,
-          child: sprite == null
-              ? null
-              : variant == null
-                  ? RawImage(image: sprite!.normal, filterQuality: FilterQuality.none, fit: BoxFit.contain)
-                  : ColorFiltered(
-                      colorFilter: ColorFilter.mode(Color(variant.tint).withValues(alpha: 0.4), BlendMode.srcATop),
-                      child: RawImage(image: sprite!.normal, filterQuality: FilterQuality.none, fit: BoxFit.contain),
-                    ),
-        ),
+        SpeciesImage(sprite: sprite, speciesId: creature.speciesId, size: 64, tint: variant?.tint, variant: creature.variant, aura: spirit),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

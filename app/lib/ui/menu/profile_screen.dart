@@ -117,7 +117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(width: KEspaco.s2),
               Expanded(
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.conjurer.displayName, style: KTexto.titulo, overflow: TextOverflow.ellipsis),
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(s.conjurer.displayName, style: KTexto.titulo)),
                   if (_choice case final c?) Text(c.title, key: const Key('profile-title'), style: KTexto.corpoPequeno.copyWith(color: KCores.veuClaro)),
                 ]),
               ),

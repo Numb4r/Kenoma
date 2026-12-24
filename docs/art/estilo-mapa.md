@@ -58,7 +58,7 @@ Cada chão é uma `GroundRecipe`: tom base, `ditherPct` de pixels trocados (meta
 | `water` | azul com reflexos curtos; borda de 1 px `foam` contra a margem | 10%, 20 |
 | `residential` | cimentado quente neutro, sem carimbo | 6%, 0 |
 | `yard` | grama clara de quintal, uma flor amarela, arbusto | 14%, 35 |
-| `lit` | cimento claro liso (148), sem módulo e sem carimbo | 4%, 0 |
+| `lit` | cimento claro (148) com a trama `ground_slab`, sem carimbo | 4%, 0 |
 | `sacred` | pedra violácea neutra, sem carimbo | 6%, 0 |
 | `paved` | área de pedestre e praça calçada do OSM: o único chão ladrilhado (módulo `floor_lit`) | 4%, 0 |
 | `parking` | asfalto com vagas pintadas (módulo `parking_bay`, 4 x 16) e óleo raro | 8%, 2 |
@@ -66,6 +66,8 @@ Cada chão é uma `GroundRecipe`: tom base, `ditherPct` de pixels trocados (meta
 | `commercial` | área comercial: cimento claro liso | 3%, 0 |
 | `sidewalk` | concreto liso com junta discreta (módulo `sidewalk_tile`, placas de 8 px) e rachadura rara | 3%, 2 |
 | `road` | asfalto com desgaste, rachadura, óleo e remendo | 10%, 6 |
+
+Desde a 1.0 (M2) o chão neutro leva uma trama por cima do tom (`groundOverlays`): `ground_slab` (junta de dilatação e duas manchas) no cimento e no concreto, `ground_dirt` (manchas, sulcos e pedrinhas) na terra. Só os tons do próprio material, contraste de até 12 de luma, nunca carimbo com cara de objeto. De longe ficam só as juntas. A água tem margem: 2 px de `shore` na terra, 1 px de `foam` quebrado, 2 px de raso, a base com `water_ripple` e, a mais de 12 px, `water_deep`. A geada (`snow_patch`) cai por célula z21 em tudo o que não é água nem asfalto.
 
 Desde a 0.23.1 o chão segue o uso do solo do OSM (`pipeline/build_ground.py`, `<região>_e0_ground.bin`, cenário fora das épocas): por cima do chão neutro do bioma vão o lote residencial (`landuse=residential`), a área comercial (`landuse=commercial|retail`), o terreno baldio (`landuse=brownfield|greenfield|construction`), o estacionamento de superfície (`amenity=parking`) e o piso de pedestre (`highway=pedestrian`, `area:highway=pedestrian`, `place=square`), nessa ordem. Onde não há informação, vale o chão neutro do bioma: só o tom e um pontilhado leve, sem módulo e sem carimbo com cara de objeto. Ladrilho só em `paved`. Módulo de chão tem lados que dividem 64.
 
@@ -211,7 +213,7 @@ O chão parado (chão, ruas, sombras, a planta dos prédios, a luz da hora, as p
 12. Luz: `sceneLightSplit` pinta `warm` em chão, telhado e parede no sol, e `cool` dentro das sombras e nas paredes de sombra, antes das luzes acesas. No pôr do sol, o lado iluminado fica quente e as sombras frias, em vez de um rosa por igual. O Simplificado segue em `sceneLight`.
 13. Chuva: o asfalto vira `asphalt_wet` e `asphalt_wet_dark`, com `wet_shine` em pixels soltos; à noite, `lamp_reflect` numa faixa vertical curta e quebrada embaixo de cada poste, além das poças que já existem.
 14. Horizonte: a faixa do céu ocupa 6% da altura da tela (o teto é 10%). Embaixo dela, a névoa na cor de `horizonFog(sunAltDeg)` (misturada com o céu do clima) dissolve o topo do mapa numa faixa curta: `max(5, 0,55 × céu)` fileiras (1,1 × céu na neblina), um ponto por pixel de arte, densidade `0,85 × u^1,6` (78% na primeira fileira, zero na última). O limiar é ruído de gradiente intercalado (IGN) sobre o pixel da tela, não matriz de Bayer: sem nível de 50% em xadrez e sem grade de pontos a cada 4 px (0.23.2; referência em `tools/art/ref/haze_0232_opcoes.png`). As linhas pontilhadas de 1 px entre as bandas do céu continuam.
-15. Neve e geada: `snow` em pontilhado de 70% sobre o telhado, na posição deslocada dele, com `snow_shade`. Poças, alagamento e dunas ficam no chão.
+15. Neve: o ladrilho `snow_cover` no telhado, 1 px para dentro da borda, com `snow_shade` no lado oposto ao sol e `snow_light` na aresta de cima à esquerda. Geada: só o `snow_patch`. Poças, alagamento e dunas ficam no chão.
 
 ### Nível de detalhe
 

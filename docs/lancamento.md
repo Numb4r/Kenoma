@@ -1,6 +1,7 @@
 # Lançamento: memória da execução
 
-**Próximo passo:** sessão de emulador em curso (M3.7, M5, M6); fechar o mapa do M2 (2.5 a 2.8, 2.10, 2.11), rodar a perf, lançar a 0.33.0 e dar push. Depois M9 e M10.
+**Próximo passo:** 0.33.0 commitada. Fechar o M9 (tabela de `docs/balanceamento.md` e medidas no emulador) e o M10: sabores, inspeção,
+versão 1.0.0-rc.1, APKs com SHA-256 e `docs/relatorio-lancamento.md`.
 
 O pedido inteiro está em `docs/prompt-lancamento.md`. As decisões tomadas no lugar do dono estão em
 `docs/decisoes-lancamento.md`. Depois de queda ou compactação: leia este arquivo, `git status`, `git log -15` e siga do
@@ -15,11 +16,18 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 |---|---|---|---|---|
 | M0 | 1 h | 2026-12-24 00:00 | 2026-12-24 00:21 | |
 | M1 | 2 h | 2026-12-24 00:21 | 2026-12-24 00:50 | 0.32.0 |
-| M2 | 4 h | 2026-12-24 00:50 | | 0.33.0 |
-| M4 | 1,5 h | em paralelo com o M2 | | |
-| M5 | 3 h | em paralelo com o M2 | | |
-| M6 | 4 h | em paralelo com o M2 | | |
-| M3 | 3 h | 2026-12-24 02:55 | | |
+| M2 | 4 h | 2026-12-24 00:50 | 2026-12-24 07:00 | 0.33.0 |
+| M4 | 1,5 h | em paralelo com o M2 | 2026-12-24 04:17 | 0.33.0 |
+| M5 | 3 h | em paralelo com o M2 | 2026-12-24 02:20 | 0.33.0 |
+| M6 | 4 h | em paralelo com o M2 | 2026-12-24 03:12 | 0.33.0 |
+| M3 | 3 h | 2026-12-24 02:55 | 2026-12-24 04:17 | 0.33.0 |
+| M7 | 1,5 h | 2026-12-24 03:12 | 2026-12-24 04:39 | 0.33.0 |
+| M8 | 1 h | em paralelo com o M7 | 2026-12-24 04:39 | 0.33.0 |
+| M9 | 2 h | 2026-12-24 04:39 | FIMM9 | 0.33.0 |
+| M10 | 1 h | 2026-12-24 06:00 | FIMM10 | 1.0.0-rc.1 |
+
+Os fins do M4 ao M8 são a hora do commit de cada um; a conferência no emulador e os consertos vieram depois, até as 07:20. O M2
+passou do teto porque dividiu o tempo com quatro marcos em paralelo.
 
 ## Linha de base (0.30.4+68, `dba50c6`)
 
@@ -33,6 +41,19 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | Obras no quadro | média 0,474 ms, p95 1,202 ms |
 | APK de release (0.30.x, 30/nov) | 179.745.924 bytes |
 | Abertura no emulador (debug, NVIDIA, `am start -W`, a frio) | 3,70 s a primeira depois de instalar; 1,98 e 2,05 s as seguintes |
+
+## Medidas da 0.33.0 (contra a linha de base)
+
+| Medida | Linha de base | 0.33.0 |
+|---|---|---|
+| Suíte principal | 2.290 testes, saída 0 | 2.498 testes, 4 pulados (os mesmos), saída 0 |
+| Suíte de perf | 7 testes, saída 0 | 7 testes, saída 0 |
+| Tráfego: centro, Taquaral, Barão Geraldo, entroncamento | 79, 49, 31, 72 µs | 70, 41, 26, 58 µs |
+| 60 carros e 80 passantes | 22 µs | 15 µs |
+| Cobertura do clima | 7,09 ms por bloco | 6,18 ms |
+| Obras no quadro (as quatro primeiras) | média 0,474 ms, p95 1,202 | média 0,346 ms, p95 0,503 |
+
+As medidas são do notebook, com programas do dono abertos nas duas vezes. Provam que nada piorou, e não que melhorou tanto assim.
 
 ## Auditoria das fases 0 a 3 do Roadmap (M0.5)
 
@@ -104,60 +125,60 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M2.2 | 12 famílias nas cinco formas (Fagulha, Eco, Espírito, Entidade, Arquétipo) | feito | commit do M5 | folhas antes e depois em `docs/art/lancamento/*.png`; o que empatou ficou como estava (`decisoes-lancamento.md`, "M2 e M4") |
 | M2.3 | 12 criaturas de ritual | feito | commit do M5 | `docs/art/final/*.png`; mesmas regras do M2.2 |
 | M2.4 | retratos | feito | commit do M5 | retratos nos conjuntos de cada criatura; `sprite_downscale_test`, `sprite_test` |
-| M2.5 | mapa: chão, prédios, vegetação, água, luz, bairros, postes | pendente | | |
-| M2.6 | casa, lote e obras | em andamento | commit do M5 | obras e estações refeitas (`m5-casa`, `m5-estacoes`, `m5-obras`); falta a revisão da casa e do lote antigos |
-| M2.7 | tráfego, passantes e bichos | pendente | | |
-| M2.8 | clima e eventos | pendente | | |
+| M2.5 | mapa: chão, prédios, vegetação, água, luz, bairros, postes | feito | commit da 0.33.0 | chão com trama, água, telhados, vegetação, postes e luz em pixels: folha `m2-mapa.png`, `docs/art/estilo-mapa.md`; `city_renderer_test`; falta confirmar no celular (`100-mapa`) |
+| M2.6 | casa, lote e obras | feito | commit da 0.33.0 | estações, obras, piso, porta e laje do lote; folhas `m5-casa`, `m5-estacoes`, `m5-obras`; móveis de frente antigos mantidos (`decisoes-lancamento.md`) |
+| M2.7 | tráfego, passantes e bichos | feito | commit da 0.33.0 | frota, passantes com roupas e bichos refeitos; folha `m2-mapa.png`; `traffic_continuity_test` |
+| M2.8 | clima e eventos | feito | commit da 0.33.0 | clima e eventos em pixels cheios (`climate_layers.dart`), ícones do M2.9; conferido no emulador |
 | M2.9 | ícones de item, de app e de tipo | feito | commit do M5 | ícones de item, app e tipo em 24 px, `docs/art/icones-24.md`, `ui_icons_test` |
-| M2.10 | pontos fracos conhecidos: Rust, Glare, Sprig, Frond, costuras, Clod, densidade do avatar | em andamento | commit do M5 | criaturas e avatar feitos; faltam as costuras do mapa |
-| M2.11 | folhas antes e depois, régua, testes de arte e quadro até 5% da linha de base | pendente | | |
+| M2.10 | pontos fracos conhecidos: Rust, Glare, Sprig, Frond, costuras, Clod, densidade do avatar | feito | commit da 0.33.0 | Rust, Frond, Clod, avatar e costuras do mapa refeitos. Glare e Sprig refeitos no Eco; nas formas seguintes o redesenho só empatou, e a arte antiga continua com o ponto fraco que tinha |
+| M2.11 | folhas antes e depois, régua, testes de arte e quadro até 5% da linha de base | feito | commit da 0.33.0 | folhas em `docs/art/lancamento/`, régua no `estilo-mapa.md`, testes de arte na suíte; perf na tabela "Medidas da 0.33.0" |
 | M3.1 | celular em páginas ou pastas, com lugar para os apps novos | feito | commit do M3 | celular em duas páginas de doze; `phone_menu_test` |
 | M3.2 | HUD, sintonia, ritual e encontro | feito | commit do M3 | texto em corpo 14, preparo com botões fixos; `flow_screens_test`, `game_map_screen_test` |
 | M3.3 | apps existentes, casa, construção, obras, chat, fórum | feito | commit do M3 | kit em todas; `all_screens_test` (24 apps) |
 | M3.4 | Ajustes: volumes, vibração, reduzir movimento, texto grande, modo daltônico, Completo e Simplificado | feito | commit do M3 | `ui/prefs.dart`, `settings/comfort_section.dart`; `prefs_test` |
 | M3.5 | diálogos, abertura e carregamento, sem Material visível | feito | commit do M3 | diálogos e folhas no kit; `all_screens_test` recusa widget Material visível |
 | M3.6 | teste de todas as telas sem overflow nas três larguras e a 130%; toque de 48 dp; contraste 4,5:1 | feito | commit do M3 | `all_screens_test` e `flow_screens_test` em 3 larguras e a 130%, toque de 48 dp |
-| M3.7 | capturas nas três larguras, mapa claro e escuro | pendente | | |
+| M3.7 | capturas nas três larguras, mapa claro e escuro | feito | commit da 0.33.0 | capturas nas três larguras no emulador, mapa de dia e de noite; achados corrigidos (Perfil, Chat, Loadout, Bestiário, fonte, magias fora do dial) |
 | M4.1 | sintonia: onda igual ao dial, janela da Planta, 12 tipos em todos os níveis com jogador mediano e bom | feito | commit do M5 | `all_types_levels_test`, `overlevel_test`, `tuning_test`; falta confirmar na mão no celular |
 | M4.2 | sistemas existentes contra o GDD | feito | commit do M3 | faltava o céu na sintonia: `capture/sky_rules.dart`, `core/zodiac.dart`; `sky_rules_test` |
 | M4.3 | seiva e madeira como itens da Horta | feito | commit do M5 | Horta com ervas, seiva e madeira; `home_test` |
 | M4.4 | limite da Coleção contra o santuário | feito | commit do M5 | decisão registrada: o santuário limita só quem fica em casa |
 | M4.5 | bairros do OSM, se der sem regerar o mundo | feito | commit do M3 | `pipeline/build_places.py`, 1.910 bairros; `high_tiers_test` |
 | M4.6 | tráfego que parece teleportar | feito | commit do M3 | `traffic_continuity_test`: 90 s em três bairros sem salto |
-| M5.1 | app Instrumento: controle em cruz, Calma, Despertar e Chuva aprendidas, efeitos, esperas, Grimório | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.2 | Sol, Vento, Caminho e Ninar, no laboratório e no teste de originalidade | em andamento | commit do M5 | quatro canções no laboratório, `sound_lab_test`; falta conferir no emulador e, no fim, o ouvido do dono |
-| M5.3 | estações no mundo pela seed e estações da casa que faltam | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.4 | quatro gadgets em mundano, encantado e arcano, amuleto, anel e combinação | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.5 | Constelações: 12 de família e 2 mistas | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.6 | lures e decoração, calculados ao abrir | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.7 | expedições a células visitadas, e estabilidade em três graus | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.8 | companheiro | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.9 | vínculo com oferenda e afinidade | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.10 | escavação: detector, grade, faixas 1 a 3, par de minério, mesa de fósseis | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.11 | fechar horta, mina, forja e observatório | em andamento | commit do M5 | horta fechada; mina, forja e observatório a conferir contra o GDD |
-| M5.12 | santuário, represa, antena e estação meteorológica | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
-| M5.13 | viagem com rota e veículos especiais | em andamento | commit do M6 | código e testes prontos: rota em `ui/travel/`; Carroça, carro funerário e fugitivo em `veil/visitors.dart` (`visitors_test`: mesma rota para o grupo, prêmio só de quem toca); falta conferir no emulador |
-| M6.1 | Exposição ao Véu | em andamento | commit do M6 | código e testes prontos: `veil/exposure.dart`; `veil_rules_test`; falta conferir no emulador |
-| M6.2 | Fendas com seis estados, entorno, Radar, selamento, cicatriz e loot | em andamento | commit do M6 | código e testes prontos: `veil/rift.dart`, folha e Radar; `veil_driver_test`, `veil_screens_test`; falta conferir no emulador |
-| M6.3 | Incursões de dungeon e de Fenda, 5 salas de cada tipo | em andamento | commit do M6 | código e testes prontos: `veil/incursion.dart`, `ui/veil/incursion_screen.dart`; `veil_rules_test`, `veil_screens_test`; falta conferir no emulador |
-| M6.4 | fase de pressão do ritual com sigilos falsos | em andamento | commit do M6 | código e testes prontos: `ritual_test` (pressão e sigilos falsos); falta conferir no emulador |
-| M6.5 | sete Soberanos, com arte, regra e fases | em andamento | commit do M6 | código e testes prontos: `tools/art/creatures/soberano_*`, folha `m6-soberanos`; `veil_rules_test`; falta conferir no emulador |
-| M6.6 | captura de Arquétipo por vínculo ou Incursão | em andamento | commit do M6 | código e testes prontos: `veil/rift_actions.dart` e Incursão; `veil_driver_test`; falta conferir no emulador |
-| M6.7 | Conjurador até 40 e bônus diário | em andamento | commit do M6 | código e testes prontos: `progression_test` (teto 40), `debug_commands_test`; falta conferir no emulador |
-| M6.8 | magias: 1 de estabilização, 6 utilitárias, 3 elite; build travada na rua | em andamento | commit do M6 | código e testes prontos: `veil/build.dart`, `ui/veil/build_screen.dart`; `veil_rules_test`; falta conferir no emulador |
-| M6.9 | linhas de especialização, transcrição, avançadas, troca de escola no 30 | em andamento | commit do M6 | código e testes prontos: `veil/build.dart`, Ateliê; `veil_screens_test`; falta conferir no emulador |
-| M6.10 | Tecnomante: Artificiais, Implantes, Sentinelas | em andamento | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; falta conferir no emulador |
-| M6.11 | Xamã: Guardiões de Lugar, Incorporação | em andamento | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; falta conferir no emulador |
-| M6.12 | Selador: Quimeras, Relicários, armadilhas | em andamento | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; falta conferir no emulador |
-| M6.13 | Corrompidas e purificação | em andamento | commit do M6 | código e testes prontos: `veil_driver_test`; falta conferir no emulador |
-| M6.14 | grimórios com páginas e livros | em andamento | commit do M6 | código e testes prontos: app Grimórios; `veil_screens_test`; falta conferir no emulador |
-| M6.15 | rituais de mundo | em andamento | commit do M6 | código e testes prontos: `veil_driver_test`; falta conferir no emulador |
-| M6.16 | grandes obras do crafting | em andamento | commit do M6 | código e testes prontos: app Grimórios, aba das obras; `veil_screens_test`; falta conferir no emulador |
-| M6.17 | receitas de janela | em andamento | commit do M6 | código e testes prontos: `veil_rules_test`; falta conferir no emulador |
-| M6.18 | altares efêmeros | em andamento | commit do M6 | código e testes prontos: `veil_driver_test`, `veil_map_test`; falta conferir no emulador |
-| M6.19 | Mercador Errante | em andamento | commit do M6 | código e testes prontos: `veil_map_test`; falta conferir no emulador |
-| M6.20 | pescaria | em andamento | commit do M6 | código e testes prontos: app Pescaria; `veil_screens_test`; falta conferir no emulador |
-| M6.21 | minérios das faixas 4 a 7, gemas e ofícios | em andamento | commit do M6 | código e testes prontos: `fase3.json`, `items.json`; `veil_rules_test`; falta conferir no emulador |
+| M5.1 | app Instrumento: controle em cruz, Calma, Despertar e Chuva aprendidas, efeitos, esperas, Grimório | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.2 | Sol, Vento, Caminho e Ninar, no laboratório e no teste de originalidade | feito | commit do M5 | quatro canções no laboratório, `sound_lab_test`; conferido no emulador; falta confirmar (ouvido) |
+| M5.3 | estações no mundo pela seed e estações da casa que faltam | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.4 | quatro gadgets em mundano, encantado e arcano, amuleto, anel e combinação | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.5 | Constelações: 12 de família e 2 mistas | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.6 | lures e decoração, calculados ao abrir | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.7 | expedições a células visitadas, e estabilidade em três graus | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.8 | companheiro | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.9 | vínculo com oferenda e afinidade | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.10 | escavação: detector, grade, faixas 1 a 3, par de minério, mesa de fósseis | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.11 | fechar horta, mina, forja e observatório | feito | commit da 0.33.0 | horta com três produtos; mina com minério e gema (`works_test`); forja e observatório iguais ao GDD |
+| M5.12 | santuário, represa, antena e estação meteorológica | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.13 | viagem com rota e veículos especiais | feito | commit do M6 | código e testes prontos: rota em `ui/travel/`; Carroça, carro funerário e fugitivo em `veil/visitors.dart` (`visitors_test`: mesma rota para o grupo, prêmio só de quem toca); conferido no emulador |
+| M6.1 | Exposição ao Véu | feito | commit do M6 | código e testes prontos: `veil/exposure.dart`; `veil_rules_test`; conferido no emulador |
+| M6.2 | Fendas com seis estados, entorno, Radar, selamento, cicatriz e loot | feito | commit do M6 | código e testes prontos: `veil/rift.dart`, folha e Radar; `veil_driver_test`, `veil_screens_test`; conferido no emulador |
+| M6.3 | Incursões de dungeon e de Fenda, 5 salas de cada tipo | feito | commit do M6 | código e testes prontos: `veil/incursion.dart`, `ui/veil/incursion_screen.dart`; `veil_rules_test`, `veil_screens_test`; conferido no emulador |
+| M6.4 | fase de pressão do ritual com sigilos falsos | feito | commit do M6 | código e testes prontos: `ritual_test` (pressão e sigilos falsos); conferido no emulador |
+| M6.5 | sete Soberanos, com arte, regra e fases | feito | commit do M6 | código e testes prontos: `tools/art/creatures/soberano_*`, folha `m6-soberanos`; `veil_rules_test`; conferido no emulador |
+| M6.6 | captura de Arquétipo por vínculo ou Incursão | feito | commit do M6 | código e testes prontos: `veil/rift_actions.dart` e Incursão; `veil_driver_test`; conferido no emulador |
+| M6.7 | Conjurador até 40 e bônus diário | feito | commit do M6 | código e testes prontos: `progression_test` (teto 40), `debug_commands_test`; conferido no emulador |
+| M6.8 | magias: 1 de estabilização, 6 utilitárias, 3 elite; build travada na rua | feito | commit do M6 | código e testes prontos: `veil/build.dart`, `ui/veil/build_screen.dart`; `veil_rules_test`; conferido no emulador |
+| M6.9 | linhas de especialização, transcrição, avançadas, troca de escola no 30 | feito | commit do M6 | código e testes prontos: `veil/build.dart`, Ateliê; `veil_screens_test`; conferido no emulador |
+| M6.10 | Tecnomante: Artificiais, Implantes, Sentinelas | feito | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; conferido no emulador |
+| M6.11 | Xamã: Guardiões de Lugar, Incorporação | feito | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; conferido no emulador |
+| M6.12 | Selador: Quimeras, Relicários, armadilhas | feito | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; conferido no emulador |
+| M6.13 | Corrompidas e purificação | feito | commit do M6 | código e testes prontos: `veil_driver_test`; conferido no emulador |
+| M6.14 | grimórios com páginas e livros | feito | commit do M6 | código e testes prontos: app Grimórios; `veil_screens_test`; conferido no emulador |
+| M6.15 | rituais de mundo | feito | commit do M6 | código e testes prontos: `veil_driver_test`; conferido no emulador |
+| M6.16 | grandes obras do crafting | feito | commit do M6 | código e testes prontos: app Grimórios, aba das obras; `veil_screens_test`; conferido no emulador |
+| M6.17 | receitas de janela | feito | commit do M6 | código e testes prontos: `veil_rules_test`; conferido no emulador |
+| M6.18 | altares efêmeros | feito | commit do M6 | código e testes prontos: `veil_driver_test`, `veil_map_test`; conferido no emulador |
+| M6.19 | Mercador Errante | feito | commit do M6 | código e testes prontos: `veil_map_test`; conferido no emulador |
+| M6.20 | pescaria | feito | commit do M6 | código e testes prontos: app Pescaria; `veil_screens_test`; conferido no emulador |
+| M6.21 | minérios das faixas 4 a 7, gemas e ofícios | feito | commit do M6 | código e testes prontos: `fase3.json`, `items.json`; `veil_rules_test`; conferido no emulador |
 | M7.1 | quatro atos do 1 ao 40 por chat e fórum | feito | commit do M7 e M8 | 52 mensagens nos quatro atos e 39 posts; `lore_complete_test` (sem buraco de mais de 3 níveis), `weekly_test` |
 | M7.2 | semanal do mentor e rumores | feito | commit do M7 e M8 | 10 desafios da semana e a conversa do fórum; `weekly_test`; save 21 |
 | M7.3 | Máscara sem boca e escolha final do nível 40 | feito | commit do M7 e M8 | escolha no Chat e máscara no Perfil; folha `m7-mascara.png`; `weekly_test` |
@@ -168,16 +189,16 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M8.3 | sete músicas em laço, com troca suave | feito | commit do M7 e M8 | 7 laços em `assets/audio/mus`, emenda medida pelo `trilha.py`; falta confirmar (ouvido) |
 | M8.4 | modo silencioso, foco de áudio e música do jogador | feito | commit do M7 e M8 | `GameAudio.kt` e `sound.dart`; falta confirmar no celular |
 | M9.1 | simulador de progressão e `docs/balanceamento.md` | pendente | | |
-| M9.2 | primeira hora sem beco sem saída e apresentação de cada sistema | pendente | | |
-| M9.3 | save: versões antigas, corrupção, disco cheio, morte na escrita, relógio | pendente | | |
+| M9.2 | primeira hora sem beco sem saída e apresentação de cada sistema | feito | commit da 0.33.0 | `test/story/first_hour_test.dart`: da instalação ao nível 3, sem GPS, sem internet e com permissão negada; cada sistema se apresenta pelo Chat |
+| M9.3 | save: versões antigas, corrupção, disco cheio, morte na escrita, relógio | feito | commit da 0.33.0 | `test/save/robustness_test.dart` e as migrações de cada versão: corrupção, disco cheio, morte na escrita, relógio para trás, fuso |
 | M9.4 | desempenho contra a linha de base e roteiro do moto g54 | pendente | | |
-| M9.5 | bateria e segundo plano revistos em código | pendente | | |
-| M9.6 | fuzz de 10 mil células em Campinas e em São Paulo | pendente | | |
+| M9.5 | bateria e segundo plano revistos em código | feito | commit da 0.33.0 | revisto em código: tudo para ao pausar, GPS com filtro de 2 m, Patrulha em precisão média; falta confirmar na rua (`100-bateria`) |
+| M9.6 | fuzz de 10 mil células em Campinas e em São Paulo | feito | commit da 0.33.0 | `test/world/fuzz_test.dart`: 10 mil células e janelas em Campinas e em São Paulo |
 | M10.1 | dois sabores de build e inspeção do APK dos amigos | pendente | | |
 | M10.2 | regiões fora do APK, download testado em servidor local, variante com Campinas | pendente | | |
-| M10.3 | créditos, privacidade, segurança na rua, permissões na hora do uso | pendente | | |
-| M10.4 | `beta.md`, notas da versão, `distribuicao.md` | pendente | | |
-| M10.5 | `checklist-celular.md` com roteiro de até 25 itens | pendente | | |
+| M10.3 | créditos, privacidade, segurança na rua, permissões na hora do uso | feito | commit da 0.33.0 | Créditos com licenças, "Rua e privacidade", aviso no pedido de localização; `credits_screen_test`, `all_screens_test` |
+| M10.4 | `beta.md`, notas da versão, `distribuicao.md` | feito | commit da 0.33.0 | `docs/beta.md`, `docs/notas-da-versao.md`, `docs/distribuicao.md` com a ordem do que falta |
+| M10.5 | `checklist-celular.md` com roteiro de até 25 itens | feito | commit da 0.33.0 | 25 itens por ordem de risco no topo; os 207 antigos continuam abaixo |
 | M10.6 | última tentativa nos bloqueados e sobras | pendente | | |
 | M10.7 | `CLAUDE.md` sem a seção temporária e lista de mudanças no GDD | pendente | | |
 | M10.8 | 1.0.0-rc.1 assinada, com SHA-256 | pendente | | |

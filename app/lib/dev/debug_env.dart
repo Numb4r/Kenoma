@@ -46,7 +46,7 @@ class DebugEnv {
       final json = await (await openSave()).read();
       final v1 = (json?['schema_version'] ?? 1) == 1;
       final level = (json?['level_override'] as int?) ?? (v1 ? (json?['player_level'] as int?) : null);
-      if (level != null) tools.setLevelOverride(level.clamp(0, 15));
+      if (level != null) tools.setLevelOverride(level.clamp(0, 40));
     } catch (_) {
       // sem pasta de documentos (testes): vale só na memória
     }

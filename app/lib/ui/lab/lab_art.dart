@@ -43,16 +43,20 @@ class LabArt {
       stamps[e.key] = _stamp(e.key, e.value, lightsOn: true);
       if ((mapStampLegend[e.key] ?? const {}).values.any(_neonKeys.contains)) off[e.key] = _stamp(e.key, e.value, lightsOn: false);
     }
+    for (final m in mapModules) {
+      if (overrides[m] case final o?) stamps[m] = o;
+    }
+    stamps['foam_edge'] = _foamEdge();
     // 0.22.0: o asfalto molhado (chuva) e os chãos de longe (zoom aberto: metade do
     // pontilhado e nenhum carimbo).
     final recipes = {
       ...groundRecipes,
       'road_wet': GroundRecipe(base: labColor('asphalt_wet'), dark: labColor('asphalt_wet_dark'), light: labColor('wet_shine'), ditherPct: 9, stamps: const [], stampsPer100Px: 0),
     };
-    final patterns = {for (final e in recipes.entries) e.key: _pattern(e.key, e.value, module: overrides[groundPatterns[e.key]])};
+    final patterns = {for (final e in recipes.entries) e.key: _pattern(e.key, e.value, module: overrides[groundPatterns[e.key]], overlay: overrides[groundOverlays[e.key]])};
     final far = {
       for (final e in recipes.entries)
-        e.key: _pattern(e.key, GroundRecipe(base: e.value.base, dark: e.value.dark, light: e.value.light, ditherPct: e.value.ditherPct ~/ 2, stamps: const [], stampsPer100Px: 0), far: true),
+        e.key: _pattern(e.key, GroundRecipe(base: e.value.base, dark: e.value.dark, light: e.value.light, ditherPct: e.value.ditherPct ~/ 2, stamps: const [], stampsPer100Px: 0), far: true, overlay: overrides[groundOverlays[e.key]]),
     };
     return LabArt._(stamps, off, patterns, far, overrides.values.toSet());
   }
@@ -80,7 +84,7 @@ class LabArt {
 /// Os PNGs do Aseprite (`assets/art/map/`), pelo nome do carimbo. Os que faltam ficam de fora (vale o de código).
 Future<Map<String, ui.Image>> loadAsepriteArt(Future<Uint8List?> Function(String path) load) async {
   final out = <String, ui.Image>{};
-  for (final name in mapStamps.keys) {
+  for (final name in [...mapStamps.keys, ...mapModules]) {
     final bytes = await load('assets/art/map/$name.png');
     if (bytes == null) continue;
     final codec = await ui.instantiateImageCodec(bytes);
@@ -93,6 +97,32 @@ int labColor(String key) => mapPalette[key] ?? 0xFFFF00FF; // magenta: chave que
 
 /// O carimbo [name] de `mapStamps` como imagem (luzes acesas), para quem desenha fora da cena da cidade (a casa, 0.28.0).
 ui.Image mapStampImage(String name) => _stamp(name, mapStamps[name] ?? const [], lightsOn: true);
+
+/// O chão [key] sozinho (96 × 96, repetível), para quem desenha fora da cena da cidade (o terreno da casa).
+ui.Image groundPatternImage(String key) => _pattern(key, groundRecipes[key]!);
+
+/// A espuma da margem: 60% dos pixels, por hash. A água usa este módulo como tinta do traço de 1 px da borda.
+ui.Image _foamEdge() {
+  final rec = ui.PictureRecorder();
+  final c = ui.Canvas(rec);
+  final foam = _px(labColor('foam'));
+  for (var y = 0; y < labPatternPx; y++) {
+    for (var x = 0; x < labPatternPx; x++) {
+      if (_hash(x, y, 0xf0a) % 10 < 6) c.drawRect(ui.Rect.fromLTWH(x + 0.0, y + 0.0, 1, 1), foam);
+    }
+  }
+  return rec.endRecording().toImageSync(labPatternPx, labPatternPx);
+}
+
+/// Troca o preto por [dark] e o branco por [light], com o alfa de quem entra.
+ui.ColorFilter _twoTones(int dark, int light) {
+  List<double> row(int shift) {
+    final d = ((dark >>> shift) & 255).toDouble(), l = ((light >>> shift) & 255).toDouble();
+    return [(l - d) / 255, 0, 0, 0, d];
+  }
+
+  return ui.ColorFilter.matrix([...row(16), ...row(8), ...row(0), 0, 0, 0, 1, 0]);
+}
 
 ui.Image _stamp(String name, List<String> rows, {required bool lightsOn}) {
   final legend = mapStampLegend[name] ?? const {};
@@ -114,7 +144,7 @@ ui.Image _stamp(String name, List<String> rows, {required bool lightsOn}) {
 
 /// O chão [key]: o módulo de piso (se houver) ou o tom base, o pontilhado e os carimbos, tudo dentro de 64 × 64 e repetível
 /// (o carimbo que passa da borda volta do outro lado).
-ui.Image _pattern(String key, GroundRecipe r, {bool far = false, ui.Image? module}) {
+ui.Image _pattern(String key, GroundRecipe r, {bool far = false, ui.Image? module, ui.Image? overlay}) {
   const n = labPatternPx;
   final rec = ui.PictureRecorder();
   final c = ui.Canvas(rec);
@@ -147,6 +177,16 @@ ui.Image _pattern(String key, GroundRecipe r, {bool far = false, ui.Image? modul
     for (var x = 0; x < n; x++) {
       final h = _hash(x, y, salt) % 200;
       if (h < r.ditherPct) c.drawRect(ui.Rect.fromLTWH(x + 0.0, y + 0.0, 1, 1), h.isEven ? dark : light);
+    }
+  }
+  // De longe só a trama do cimento (as juntas) continua: a terra e a marola viram ruído.
+  if (overlay != null && (!far || groundOverlays[key] == 'ground_slab')) {
+    final p = ui.Paint()..filterQuality = ui.FilterQuality.none;
+    if (groundOverlays[key]!.startsWith('ground_')) p.colorFilter = _twoTones(r.dark, r.light);
+    for (var y = 0; y < n; y += overlay.height) {
+      for (var x = 0; x < n; x += overlay.width) {
+        c.drawImage(overlay, ui.Offset(x + 0.0, y + 0.0), p);
+      }
     }
   }
   final count = (r.stampsPer100Px * n * n / 10000).round();

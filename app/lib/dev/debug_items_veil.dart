@@ -10,6 +10,7 @@ import '../veil/build.dart';
 import '../veil/incursion.dart';
 import '../veil/rift.dart';
 import '../veil/rift_actions.dart';
+import '../veil/trades.dart' show kMerchantPoint;
 import '../veil/veil_driver.dart';
 import '../veil/visitors.dart';
 import '../world/world_points.dart';
@@ -43,12 +44,15 @@ List<DebugEntry> veilEntries(DebugEnv env) {
       run: (c) {
         final v = _live();
         var n = 0;
+        final accept = v.state.accept;
+        v.state.accept = null; // o kit entra inteiro, mesmo com a Bolsa cheia
         for (final i in v.data.craft.items.values) {
           final q = _kitOne.contains(i.kind) ? 1 : _kitMany.contains(i.kind) ? 50 : 0;
           if (q == 0) continue;
           v.state.add(i.id, q);
           n++;
         }
+        v.state.accept = accept;
         v.refreshFx();
         return '$n itens do Véu na Bolsa';
       },
@@ -115,7 +119,7 @@ List<DebugEntry> veilEntries(DebugEnv env) {
       info: 'Leva o simulador até a Fenda no estado pedido (ou a dungeon) mais perto, a até 9 km. Se nenhuma está assim agora, adianta o relógio do jogo até a primeira. Com o mapa aberto.',
       params: [
         DebugParam('kind', 'lugar', options: [
-          const DebugOption('dungeon', 'Dungeon'),
+          const DebugOption('dungeon', 'Dungeon'), const DebugOption('merchant', 'Mercador Errante'),
           const DebugOption('cart', 'Carroça de Essência'), const DebugOption('hearse', 'Carro funerário'), const DebugOption('fugitive', 'Carro fugitivo'),
           for (final s in RiftStage.values) DebugOption(s.name, 'Fenda: ${const ['nascente', 'estável', 'crescendo', 'instável', 'colapso', 'cicatriz'][s.index]}'),
         ], fallback: 'stable'),
@@ -126,6 +130,16 @@ List<DebugEntry> veilEntries(DebugEnv env) {
           final p = v.near(kDungeonPoint, 9000, now).firstOrNull ?? (throw const DebugError('nenhuma dungeon a até 9 km'));
           await goTo(p);
           return 'Simulador na dungeon, nível ${dungeonLevel(p)}';
+        }
+        if (c['kind'] == 'merchant') {
+          for (var t = now; t < now + 3 * 86400; t += 3600) {
+            final p = v.near(kMerchantPoint, 9000, t).firstOrNull;
+            if (p == null) continue;
+            if (t != now) tools.clock.setUtc(t);
+            await goTo(p);
+            return 'Simulador no Mercador${t == now ? '' : ', relógio ${(t - now) ~/ 3600} h à frente'}';
+          }
+          throw const DebugError('nenhum Mercador a até 9 km em três dias');
         }
         if (v.d.visitors['visitor.${c['kind']}'] case final def?) {
           final g = v.graph ?? (throw const DebugError('sem as ruas da região'));

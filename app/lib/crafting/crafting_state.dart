@@ -109,8 +109,8 @@ enum LoadoutSlot {
   belt('Cinto de coletores'),
   grimoire('Grimório ativo'),
   amulet('Amuleto'),
-  jewel1('Joia'),
-  jewel2('Joia'),
+  jewel1('Primeira joia'),
+  jewel2('Segunda joia'),
   // 0.24.5 (Veículos do Véu): um espaço por faixa do modo trânsito. Só aparência: nenhum item deles tem efeito.
   vehicleBike('Veículo na faixa de bicicleta'),
   vehicleCar('Veículo na faixa de carro'),

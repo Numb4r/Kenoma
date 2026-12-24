@@ -10,6 +10,7 @@ import '../net/feed_config.dart' show kFeedBaseUrl;
 import '../ui/lab/sound_lab_screen.dart';
 import 'debug_env.dart';
 import 'debug_registry.dart';
+import 'frame_stats.dart';
 import 'identity_section.dart';
 import 'tap_latency.dart';
 
@@ -47,6 +48,26 @@ List<DebugEntry> systemEntries(DebugEnv env) {
       run: (_) {
         TapLatency.instance.clear();
         return 'Medição zerada';
+      },
+    ),
+    DebugEntry(
+      id: 'system.frames',
+      name: 'Tempo dos quadros',
+      tab: DebugTab.system,
+      kind: DebugKind.view,
+      keywords: const ['fps', 'quadro', 'jank', 'desempenho', 'raster', 'build'],
+      info: 'Os últimos 7.200 quadros. Zere, jogue um minuto e volte aqui. O roteiro é docs/medicao-celular.md.',
+      groups: () => [(title: 'Quadros', rows: FrameStats.instance.rows())],
+    ),
+    DebugEntry(
+      id: 'system.frames_reset',
+      name: 'Zerar o tempo dos quadros',
+      tab: DebugTab.system,
+      kind: DebugKind.action,
+      keywords: const ['fps', 'quadro', 'zerar', 'desempenho'],
+      run: (_) {
+        FrameStats.instance.clear();
+        return 'Quadros zerados';
       },
     ),
     DebugEntry(

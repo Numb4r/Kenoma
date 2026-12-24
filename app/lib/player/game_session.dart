@@ -85,8 +85,25 @@ class GameSession {
     if (seen > state.lastSeenUtc) state.lastSeenUtc = seen;
     state.epochId = _epochOf?.call(now) ?? state.epochId;
     onSeen?.call(state.lastSeenUtc);
-    return _last = _last.then((_) => _store.write(state.toJson(now)));
+    return _last = _last.then((_) => _write(now));
   }
+
+  /// Uma gravação que falha (disco cheio) não pode parar a fila: a próxima tenta de novo com o estado de então, e as cópias
+  /// boas continuam no disco. O jogador é avisado na primeira falha de cada sequência.
+  Future<void> _write(int now) async {
+    try {
+      await _store.write(state.toJson(now));
+      _failing = false;
+    } on Exception catch (e) {
+      if (!_failing) onSaveFailed?.call(e);
+      _failing = true;
+    }
+  }
+
+  bool _failing = false;
+
+  /// Chamado na primeira gravação que falha depois de uma que deu certo.
+  void Function(Exception error)? onSaveFailed;
 
   /// Espera as gravações pendentes.
   Future<void> flush() => _last;

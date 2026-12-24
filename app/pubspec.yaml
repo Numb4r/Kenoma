@@ -1,7 +1,7 @@
 name: kenoma
 description: "Kenoma: Veilbreakers, RPG mobile de exploração via GPS."
 publish_to: 'none'
-version: 0.32.0+69
+version: 0.33.0+70
 
 environment:
   sdk: ^3.13.4
@@ -33,6 +33,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  default-flavor: dono
   assets:
     - assets/data/
     - assets/art/map/
@@ -57,12 +58,47 @@ flutter:
     - assets/audio/fx/
     - assets/audio/amb/
     - assets/audio/mus/
-    - assets/lab/
-    # Só do dono (0.31.0): o laboratório de som do debug. Sai com o menu de debug da build dos amigos (docs/distribuicao.md, 5).
+    # Só do dono: o laboratório visual e o de som, que saem com o menu de debug da build dos amigos (docs/distribuicao.md, 5).
+    - path: assets/lab/
+      flavors: [dono]
     # É um link para docs/audio (só as pastas dos instrumentos; docs/audio/referencia fica fora do git e do APK).
-    - assets/debug/som/apito/
-    - assets/debug/som/ocarina/
-    - assets/regions/
+    - path: assets/debug/som/apito/
+      flavors: [dono]
+    - path: assets/debug/som/ocarina/
+      flavors: [dono]
+    # 1.0: os mapas. Campinas vai na build do dono e na `campinas`; São Paulo, só na do dono. A `amigos` baixa os dois.
+    - path: assets/regions/campinas_e12_ov2.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/campinas_e0_vis.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/campinas_e2_nowalk.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/campinas_e9_relief.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/campinas_e12_ov2_traffic.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/campinas_e0_noaccess.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/campinas_e12_ov2_bldg.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/campinas_e0_ground.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/campinas_e0_cycle.bin
+      flavors: [dono, campinas]
+    - path: assets/regions/sao_paulo_e10_relief.bin
+      flavors: [dono]
+    - path: assets/regions/sao_paulo_e12_ov2.bin
+      flavors: [dono]
+    - path: assets/regions/sao_paulo_e12_ov2_bldg.bin
+      flavors: [dono]
+    - path: assets/regions/sao_paulo_e12_ov2_traffic.bin
+      flavors: [dono]
+    - path: assets/regions/sao_paulo_e5_noaccess.bin
+      flavors: [dono]
+    - path: assets/regions/sao_paulo_e5_nowalk.bin
+      flavors: [dono]
+    - path: assets/regions/sao_paulo_e5_vis.bin
+      flavors: [dono]
     - assets/fonts/OFL-Silkscreen.txt
     - assets/fonts/OFL-PixelifySans.txt
 

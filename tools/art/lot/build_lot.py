@@ -35,7 +35,10 @@ P = {
     'wall_bare': '74523f', 'wall_bare_shade': '523a30', 'wall_res_shade': '403630',
     'roof_metal_dark': '7e8a94', 'roof_metal': '9aa7b0', 'roof_metal_light': 'b4c0c8',
     # cores soltas da spec, fora de mapPalette (listadas na legenda)
-    'lot_wall_baseboard': '403630', 'window_core': 'fff0b8', 'forge_mouth': 'a82e1c', 'veil_spark': 'ece6ff',
+    'lot_wall_baseboard': '403630', 'window_core': 'fff0b8',
+    # assoalho e tapete (direção 1.0, menos saturados); os móveis seguem com plank_* e rug
+    'floor_dark': '6b5140', 'floor': '836552', 'floor_light': '9a7a64',
+    'carpet_dark': '2a4058', 'carpet': '34506b', 'carpet_light': '43607a', 'carpet_bar': '5a6072', 'forge_mouth': 'a82e1c', 'veil_spark': 'ece6ff',
 }
 H = {k: v for k, v in P.items()}
 O = P['outline']
@@ -200,10 +203,10 @@ for n in ('no', 'nl', 'sl', 'so'):
 # ---------------------------------------------------------------- 4. Pisos
 pl = C(16, 16)
 for b in range(4):
-    pl.r(0, b * 4, 16, 3, 'plank'); pl.r(0, b * 4 + 3, 16, 1, 'plank_dark')
+    pl.r(0, b * 4, 16, 3, 'floor'); pl.r(0, b * 4 + 3, 16, 1, 'floor_dark')
     ex = 5 if b % 2 == 0 else 11
-    pl.r(ex, b * 4, 1, 3, 'plank_dark')
-for x, y in ((1, 0), (9, 1), (3, 6), (13, 10)): pl.p(x, y, 'plank_light')
+    pl.r(ex, b * 4, 1, 3, 'floor_dark')
+for x, y in ((1, 0), (9, 1), (3, 6), (13, 10)): pl.p(x, y, 'floor_light')
 A['floor_plank_h'] = put('floor_plank_h', pl); A['floor_plank_v'] = put('floor_plank_v', pl.rot90())
 tl = C(16, 16)
 for ty in (0, 8):
@@ -333,16 +336,16 @@ for n in ('off', 'on'):
 def rug():
     c = C(48, 32)
     c.frame(1, 0, 46, 32, 'outline')
-    c.r(2, 1, 44, 2, 'lane'); c.r(2, 29, 44, 2, 'lane'); c.r(2, 1, 2, 30, 'lane'); c.r(44, 1, 2, 30, 'lane')
-    c.r(4, 3, 40, 26, 'rug')
-    for x in (8, 39): c.r(x, 3, 1, 26, 'rug_dark')
-    for x in (10, 37): c.r(x, 3, 1, 26, 'rug_dark')
+    c.r(2, 1, 44, 2, 'carpet_bar'); c.r(2, 29, 44, 2, 'carpet_bar'); c.r(2, 1, 2, 30, 'carpet_bar'); c.r(44, 1, 2, 30, 'carpet_bar')
+    c.r(4, 3, 40, 26, 'carpet')
+    for x in (8, 39): c.r(x, 3, 1, 26, 'carpet_dark')
+    for x in (10, 37): c.r(x, 3, 1, 26, 'carpet_dark')
     for k in range(4):                                                   # losango 12 x 8 (8 x 12 no vertical)
-        c.r(24 - 6 + (3 - k) * 1 + 0, 16 - 4 + k, 12 - 2 * (3 - k), 1, 'rug_light') if False else None
+        c.r(24 - 6 + (3 - k) * 1 + 0, 16 - 4 + k, 12 - 2 * (3 - k), 1, 'carpet_light') if False else None
     for j in range(8):
         half = (j if j < 4 else 7 - j) * 2 + 2
-        c.r(24 - half, 12 + j, half * 2, 1, 'rug_light')
-    for y in range(4, 28, 2): c.p(0, y, 'lane'); c.p(47, y, 'lane')   # franja nas pontas curtas
+        c.r(24 - half, 12 + j, half * 2, 1, 'carpet_light')
+    for y in range(4, 28, 2): c.p(0, y, 'carpet_bar'); c.p(47, y, 'carpet_bar')   # franja nas pontas curtas
     return c
 rg = rug(); A['rug_h'] = put('rug_h', rg); A['rug_v'] = put('rug_v', rg.rot90())
 
@@ -657,7 +660,8 @@ def icon_from(c, fit=14):
     im = im.resize((nw, nh), Image.NEAREST)
     out = C(16, 16); out.paste(fromimg(im), (16 - nw) // 2, (16 - nh) // 2); out.outline(); return out
 
-def icon(name, c): A['icon_' + name] = put(name, c, ICO)
+# os ícones lot_* do jogo passaram a ser os de 24 px de tools/art/ui: estes ficam só em out/, para não passar por cima
+def icon(name, c): A['icon_' + name] = put(name, c, OUT)
 for nm, src in (('lot_floor_plank', A['floor_plank_h']), ('lot_floor_tile', A['floor_tile']), ('lot_rug', A['rug_h']),
                 ('lot_chest', A['chest_s']), ('lot_candle', A['candle_on']), ('lot_picture', A['picture'])):
     icon(nm, icon_from(src, 14 if nm not in ('lot_picture',) else 12))
@@ -1077,3 +1081,41 @@ out_.save(f'{ROOT}/docs/art/lancamento/m5-casa.png')
 for n, im in M5.items():
     assert not bad & {h for row in im.g for h in row if h}, n
 print('m5:', {n: f"s {M5[n + '_s'].w}x{M5[n + '_s'].h}, l {M5[n + '_l'].w}x{M5[n + '_l'].h}" for n in M5_NAMES})
+
+# ---------------------------------------------------------------- M2: o Véu em volta do lote (void_veil) e as ilhotas
+def veil_void():
+    rnd_ = random.Random(2)
+    base, glow = C(64, 64), C(64, 64)
+    for y in range(64):
+        for x in range(64):
+            v = (x // 2 * 5 + y // 2 * 11 + (x // 4 ^ y // 4) * 3) % 13               # trama, com período que fecha em 64
+            base.g[y][x] = '2b2540' if v in (0, 4, 7) else '3a3450' if v == 2 and (x + y) % 2 else '231d36'
+    for y in range(64):
+        for x in range(64):
+            if (x + y) % 8 == 0 and rnd_.random() >= .3: base.g[y][x] = '5a45b0'
+    for x, y in rnd_.sample([(x, y) for y in range(64) for x in range(64)], 20):          # 0,5%
+        base.g[y][x] = glow.g[y][x] = '9b7bff'
+    return base, glow
+
+
+def islet(w, h, seed):
+    """lasca de chão à deriva: topo de grama, face de terra que afina para baixo."""
+    rnd_ = random.Random(seed); c = C(w, h); top = max(4, h // 3)
+    for y in range(1, top + 1):
+        inset = 2 if y == 1 else 0 if 1 < y < top else 1
+        for x in range(1 + inset, w - 1 - inset):
+            c.g[y][x] = '8ab874' if y <= 2 and x < w // 2 else '5a8a4e' if y == top else '6fa05e'
+    for x in range(1, w - 1):
+        u = (x - 1) / (w - 3)
+        depth = int((h - top - 2) * (1 - abs(2 * u - 1) ** 1.6)) + rnd_.choice((0, 0, 1))
+        for y in range(top + 1, min(h - 1, top + 1 + max(1, depth))):
+            c.g[y][x] = '5a4d52' if u < .55 else '3e3540'
+    for x, y in ((w // 3, top + 2), (w * 2 // 3, top + 1)):
+        if c.g[y][x]: c.g[y][x] = '3e3540' if c.g[y][x] == '5a4d52' else '5a4d52'
+    c.outline(); return c
+
+
+v_, g_ = veil_void()
+v_.save(f'{LOT}/void_veil.png'); g_.save(f'{LOT}/void_veil_glow.png')
+for n_, (w_, h_, seed_) in zip('abc', ((20, 16, 3), (16, 14, 5), (12, 12, 8))):
+    islet(w_, h_, seed_).save(f'{LOT}/void_islet_{n_}.png')

@@ -68,7 +68,7 @@ class SpeciesImage extends StatelessWidget {
   /// 0.25.1: a chave da variante (`urban`...), para o retrato animado trocar as cores como no mapa em vez do [tint].
   final String? variant;
 
-  /// 0.25.0: a espécie, para o retrato animado das que têm arte animada (o Humoth). `null`: o sprite de sempre.
+  /// A espécie do retrato animado; sem ela, a do [sprite].
   final String? speciesId;
 
   final EcoSprite? sprite;
@@ -90,7 +90,7 @@ class SpeciesImage extends StatelessWidget {
   Widget _art() {
     if (sparkType case final t?) return SparkPortrait(type: t, size: size, silhouette: silhouette);
     // A arte do Aseprite, também na silhueta das não vistas (0.26.2: a forma da espécie, não a do sprite provisório).
-    final animated = speciesId == null ? null : CreatureArt.of(speciesId!);
+    final id = speciesId ?? sprite?.speciesId, animated = id == null ? null : CreatureArt.of(id);
     if (animated?.portrait != null) return CreaturePortrait(art: animated!, size: size, variant: variant, silhouette: silhouette);
     final img = sprite == null ? null : RawImage(image: sprite!.normal, filterQuality: FilterQuality.none, fit: BoxFit.contain);
     return Container(

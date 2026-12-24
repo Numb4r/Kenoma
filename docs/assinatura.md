@@ -21,14 +21,14 @@ A5:EE:03:B0:ED:C7:4B:85:42:C2:8D:33:88:B5:53:88:2E:D4:D2:9C:AB:34:4C:B2:F3:39:6D
 ## Como o build usa a chave
 
 `app/android/app/build.gradle.kts` lê o `key.properties` de `KENOMA_KEY_PROPERTIES` (se a variável existir) ou de
-`~/.kenoma-signing/key.properties`. Com o arquivo, `flutter build apk --release` assina com a chave de release.
+`~/.kenoma-signing/key.properties`. Com o arquivo, `flutter build apk --release --flavor <sabor>` assina com a chave de release.
 **Sem o arquivo, o Gradle cai na chave de debug** para o build de desenvolvimento não quebrar: esse APK não serve
 para distribuir, porque não instala por cima do outro (veja abaixo).
 
 ```
-cd app && flutter build apk --release
+cd app && flutter build apk --release --flavor amigos --target-platform android-arm64
 # conferir a assinatura do APK gerado:
-$ANDROID_HOME/build-tools/<versão>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+$ANDROID_HOME/build-tools/<versão>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-amigos-release.apk
 ```
 
 O digest que o `apksigner` mostra tem de ser o da tabela acima.
@@ -145,32 +145,28 @@ suspeito do Pages e confira `docs/pages/` no histórico. Nunca cole a chave priv
 
 ## Regiões baixáveis (pacotes fora do APK)
 
-Pacotes de região não entram no APK. `scripts/assinar_regioes.py <região> <época>` lê `pipeline/out/regions/`, assina cada arquivo e grava `docs/pages/regions.json` (nome, bbox, época, URL, SHA-256, tamanho e assinatura de cada arquivo) com o `.sig` ao lado. **Nada é publicado.** O app confere a assinatura de `regions.json`, a assinatura e o SHA-256 de cada arquivo e o SHA contra `region_packs`, `visual_packs` e `walkable.exclude_packs` da época vigente.
+A build `amigos` não traz mapa nenhum: ela baixa o de Campinas na primeira abertura (`app/lib/net/base_region.dart`) e o de São
+Paulo quando o jogador chega lá. A `campinas` traz só Campinas; a do dono, os dois.
 
-Publicar São Paulo (época 5), só quando decidir. Precisa de `gh` (não instalado nesta máquina) ou da tela de Releases do GitHub, e a ordem importa: primeiro os arquivos, depois o `regions.json`.
+`scripts/assinar_regioes.py campinas,sao_paulo 12` assina cada arquivo de `app/assets/regions/` que a época usa e grava
+`docs/pages/regions.json` (nome, bbox, época, URL, SHA-256, tamanho e assinatura de cada um) com o `.sig` ao lado. **Nada é
+publicado.** O app confere a assinatura do `regions.json`, a assinatura e o SHA-256 de cada arquivo e o SHA-256 contra o que a
+época vigente lista. Os arquivos em si já estão na release `regioes-dev` do repositório (`scripts/subir_regioes.sh`), e o
+catálogo aponta para lá: publicar é só o `regions.json` e o `.sig`. A ordem está em `docs/distribuicao.md`.
+
+O GitHub Pages só serve a raiz ou `/docs` de uma branch, por isso a branch `gh-pages` com o conteúdo de `docs/pages/`.
+
+Testar a build dos amigos inteira sem publicar, com um servidor neste computador e uma chave descartável:
 
 ```
-gh release create regions-e5 --title "Regiões, época 5" \
-  pipeline/out/regions/sao_paulo_e5.bin \
-  pipeline/out/regions/sao_paulo_e5_vis.bin \
-  pipeline/out/regions/sao_paulo_e5_nowalk.bin \
-  pipeline/out/regions/sao_paulo_e5_noaccess.bin
-git subtree push --prefix docs/pages origin gh-pages   # e, em Settings > Pages, Deploy from branch > gh-pages > / (root)
-curl -sI https://numb4r.github.io/Kenoma/regions.json | head -1
+openssl genpkey -algorithm ed25519 -out /tmp/feed/teste.pem
+KENOMA_FEED_PEM=/tmp/feed/teste.pem scripts/assinar_regioes.py campinas,sao_paulo 12 --local --out /tmp/feed/www
+cp app/assets/regions/*.bin /tmp/feed/www/ && (cd /tmp/feed/www && python3 -m http.server 8123)
+adb -s emulator-5554 reverse tcp:8123 tcp:8123
+flutter build apk --release --flavor amigos --target-platform android-x64 --dart-define=KENOMA_FEED=http://127.0.0.1:8123/ \
+  --dart-define=KENOMA_FEED_KEY=$(openssl pkey -in /tmp/feed/teste.pem -pubout -outform DER | tail -c 32 | xxd -p -c 64)
 ```
 
-O GitHub Pages só serve a raiz ou `/docs` de uma branch, por isso a branch `gh-pages` com o conteúdo de `docs/pages/`. Os pacotes ficam em `pipeline/out/regions/`, fora do git: se forem apagados, o mesmo extrato (MD5 em `pipeline/README.md`) os regera byte a byte.
-
-### Época 12 (pronta, não publicada)
-
-A época 12 começa em **2026-12-07 16:00 UTC** (adiada de 2026-11-16) (`starts_utc` em `app/assets/data/epochs.json`; mude antes de publicar se a data não servir) e traz o `sao_paulo_e12.bin` (Iluminado e Sagrado) e os pontos do OSM com os becos (`traffic_packs`). Como a época entra no hash de todo spawn, **o mundo muda para todos no início dela**, e quem estiver sem a época 12 vê outro mundo; e o `regions.json` publicado (época 5) deixa de bater com ela: sem o catálogo novo, quem tem São Paulo baixado cai no fallback da Overpass ali. Por isso tudo sai junto, antes do início:
-
-1. Os arquivos novos num release `regions-e12` (os de `regions-e5` continuam onde estão):
-   `gh release create regions-e12 --title "Regiões, época 12" pipeline/out/regions/sao_paulo_e12.bin pipeline/out/regions/sao_paulo_e12_traffic.bin`
-2. O feed com a época 12: `./scripts/assinar_publicacao.sh` (copia `app/assets/data/epochs.json` para `docs/pages/` e assina).
-3. O catálogo: copie `pipeline/out/regions/rascunho-e12/regions.json` e `.sig` para `docs/pages/` (ou rode `scripts/assinar_regioes.py sao_paulo 12` sem `--out`).
-4. `git subtree push --prefix docs/pages origin gh-pages` e confira `curl -s https://numb4r.github.io/Kenoma/regions.json | head`.
-5. O APK 0.20.2 (que já traz a época 12 e o `campinas_e12_traffic.bin`) para os amigos.
-
-Para testar sem publicar: gere um `regions.json` com `url` relativa, assine, sirva a pasta com `python3 -m http.server`, rode `adb reverse tcp:<porta> tcp:<porta>` e use o item "URL do feed de regiões" em Assinaturas no menu de debug. A assinatura continua obrigatória.
+Um APK assim nunca vai para ninguém: `scripts/inspecionar_apk.py` reprova o que não tem o endereço e a chave de produção. Na
+build do dono, o item "URL do feed de regiões" do debug faz o mesmo com a chave de verdade.
 

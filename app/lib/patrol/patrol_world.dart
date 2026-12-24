@@ -15,6 +15,7 @@ import '../save/migrations.dart';
 import '../ui/map/map_assets.dart';
 import '../world/fallback_service.dart';
 import '../world/map_layers.dart';
+import '../net/base_region.dart' show gameBundle;
 import '../world/world_view.dart';
 import 'patrol_balance.dart';
 import 'street_name.dart';
@@ -50,7 +51,7 @@ Future<PatrolWorld?> openPatrolWorld({required int Function() nowUtc, required i
   final json = migrateSave(raw);
   if (json['group_code'] == null) return null;
   final state = GameState.fromJson(json, data.progress);
-  final loaded = await loadMapAssets(nowUtc: nowUtc(), withVisual: true, withAtlas: false);
+  final loaded = await loadMapAssets(nowUtc: nowUtc(), bundle: await gameBundle(), withVisual: true, withAtlas: false);
   if (loaded is! MapAssets) return null;
   final layers = await openMapLayers(
     assets: loaded,

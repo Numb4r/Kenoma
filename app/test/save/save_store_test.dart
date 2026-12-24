@@ -4,8 +4,13 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kenoma/player/game_state.dart' show saveSchemaVersion;
+import 'package:kenoma/player/field_state.dart' show kBondsKey;
+import 'package:kenoma/player/game_state.dart' show kLastMapCellKey, saveSchemaVersion;
 import 'package:kenoma/player/game_session.dart';
+import 'package:kenoma/player/home.dart' show kHomeCellKey;
+import 'package:kenoma/player/songs.dart' show kSongsAtKey;
+import 'package:kenoma/player/works.dart' show kWorksAtKey;
+import 'package:kenoma/veil/veil_state.dart' show kVeilAtKey;
 import 'package:kenoma/save/ksv1.dart';
 import 'package:kenoma/save/ksv_save_store.dart';
 
@@ -71,7 +76,7 @@ void main() {
       expect(decodeKsv(copyBytes(store.current)), n(5));
       expect(decodeKsv(copyBytes(store.previous)), n(4));
       expect(decodeKsv(copyBytes(store.oldest)), n(3));
-      expect(dir.listSync().length, 3, reason: 'nada além das 3 cópias');
+      expect({for (final f in dir.listSync()) f.uri.pathSegments.last}, {'save.ksv', 'save.ksv.1', 'save.ksv.2', 'save.nuvem.ksv'}, reason: 'as 3 cópias e a do backup, nada além');
     });
 
     test('um corte no meio da gravação (temporário pela metade) não estraga nada', () async {
@@ -121,9 +126,44 @@ void main() {
     test('todas corrompidas: o jogo recomeça, avisa e os arquivos ficam', () async {
       await store.write(n(1));
       store.current.writeAsBytesSync([9, 9, 9]);
+      store.cloud.writeAsBytesSync([9, 9, 9]);
       expect(await store.read(), isNull);
       expect(store.loadNote, contains('corrompidas'));
       expect(store.current.existsSync(), isTrue);
+    });
+
+    test('1.0: com as três corrompidas, a cópia do backup ainda salva o jogo, e avisa', () async {
+      await store.write(n(1));
+      store.current.writeAsBytesSync([9, 9, 9]);
+      expect(await store.read(), n(1));
+      expect(store.loadNote, contains('sem o lugar da casa'));
+    });
+  });
+
+  group('1.0: a cópia que o backup automático do Android leva', () {
+    final positions = {
+      for (final k in [kLastMapCellKey, kHomeCellKey, kWorksAtKey, kSongsAtKey, kBondsKey, kVeilAtKey]) k: [387213, 592857],
+    };
+
+    test('sai sem nenhuma posição, o save do aparelho fica com elas, e um aparelho novo abre dela', () async {
+      await store.write({...n(1), ...positions});
+      expect(decodeKsv(copyBytes(store.cloud)), n(1));
+      expect(await store.read(), {...n(1), ...positions});
+
+      final other = Directory.systemTemp.createTempSync('kenoma_novo');
+      addTearDown(() => other.deleteSync(recursive: true));
+      store.cloud.copySync('${other.path}/save.nuvem.ksv');
+      final fresh = KsvSaveStore(other);
+      expect(await fresh.read(), n(1));
+      expect(fresh.loadNote, isNull);
+    });
+
+    test('é o único arquivo que as regras do Android incluem, na nuvem e entre aparelhos', () {
+      for (final f in ['backup_rules', 'data_extraction_rules']) {
+        final xml = File('android/app/src/main/res/xml/$f.xml').readAsStringSync();
+        final paths = RegExp(r'<include[^>]*path="([^"]+)"').allMatches(xml).map((m) => m.group(1)).toSet();
+        expect(paths, {'app_flutter/save.nuvem.ksv'}, reason: f);
+      }
     });
   });
 

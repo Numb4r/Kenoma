@@ -12,8 +12,9 @@ void main() {
 
   PlayerProgress fresh() => PlayerProgress(balance: b);
 
-  test('a curva da spec: 60 × n^1,25 arredondado para dezenas', () {
-    expect([for (final n in [1, 2, 3, 4, 5, 10, 14]) xpToNext(n, b)], [60, 140, 240, 340, 450, 1070, 1620]);
+  test('a curva: 60 e 140 nos dois primeiros níveis, depois 700 × n^0,55 arredondado para dezenas', () {
+    expect([for (final n in [1, 2, 3, 4, 5, 10, 14, 39]) xpToNext(n, b)], [60, 140, 1280, 1500, 1700, 2480, 2990, 5250]);
+    expect([for (var n = 2; n < 40; n++) xpToNext(n, b) > xpToNext(n - 1, b)], everyElement(isTrue));
   });
 
   test('o dia local muda à meia-noite local, não à UTC', () {
@@ -69,9 +70,9 @@ void main() {
   group('nível e teto', () {
     test('sobe vários níveis de uma vez e guarda o resto', () {
       final p = fresh()..restBalance = 0;
-      expect(p.gain(60 + 140 + 240 + 5, noon, offset: utcOnly), 3);
+      expect(p.gain(60 + 140 + 1280 + 5, noon, offset: utcOnly), 3);
       expect((p.level, p.xp), (4, 5));
-      expect(p.fraction, closeTo(5 / 340, 1e-9));
+      expect(p.fraction, closeTo(5 / 1500, 1e-9));
     });
 
     test('o teto é 40 (1.0, GDD): o XP além dele fica guardado, e o nível não passa', () {
@@ -91,7 +92,7 @@ void main() {
       final low = {...loadJson('assets/data/balance.json')};
       low['xp'] = {...(low['xp'] as Map<String, dynamic>), 'player_level_cap': 20};
       final p = PlayerProgress(balance: ProgressBalance(low))..restBalance = 0;
-      p.gain(21360, noon, offset: utcOnly); // 21290 chegam ao 20
+      p.gain(43540, noon, offset: utcOnly); // 43470 chegam ao 20
       expect((p.level, p.xp, p.bankedXp), (20, 0, 70));
       final raised = {...loadJson('assets/data/balance.json')};
       raised['xp'] = {...(raised['xp'] as Map<String, dynamic>), 'player_level_cap': 21};
@@ -100,12 +101,11 @@ void main() {
       expect((q.level, q.xp, q.bankedXp), (20, 70, 0));
     });
 
-    test('a curva do GDD: 60 × n^1,25 em dezenas, 21.290 do nível 1 ao 20', () {
+    test('a soma da curva (docs/balanceamento.md): 43.470 do nível 1 ao 20 e 133.110 ao 40', () {
       final b = ProgressBalance(loadJson('assets/data/balance.json'));
-      expect(xpToNext(1, b), 60);
-      expect(xpToNext(10, b), 1070);
-      expect(xpToNext(19, b), 2380);
-      expect([for (var n = 1; n < 20; n++) xpToNext(n, b)].reduce((a, c) => a + c), 21290);
+      expect(xpToNext(19, b), 3540);
+      expect([for (var n = 1; n < 20; n++) xpToNext(n, b)].reduce((a, c) => a + c), 43470);
+      expect([for (var n = 1; n < 40; n++) xpToNext(n, b)].reduce((a, c) => a + c), 133110);
     });
 
     test('ganhar zero ou menos não faz nada', () {

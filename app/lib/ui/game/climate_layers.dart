@@ -5,6 +5,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import '../../data/climate_catalog.dart';
@@ -23,6 +24,25 @@ double _h(int i, int j) {
 }
 
 ui.Color _c(int argb, double a) => ui.Color(argb).withValues(alpha: a.clamp(0.0, 1.0));
+
+const double _artPx = 2;
+(int, int)? _auroraKey;
+List<Float32List> _aurora = const [];
+
+/// Os pixels da cortina [i] da aurora em [t], com [cols] colunas: cheia embaixo, rala em cima, em linhas de altura que ondula.
+Float32List _auroraBand(int i, double t, int cols) {
+  final out = <double>[];
+  for (var x = 0; x < cols; x++) {
+    final wave = math.sin(x / 19 + t * 0.6 + i * 2.1) + math.sin(x / 7.3 - t * 0.35 + i);
+    final foot = (9 + i * 4 + wave * 1.6).round(), top = foot - 7;
+    for (var y = math.max(0, top); y <= math.min(19, foot); y++) {
+      final up = foot - y; // 0 no pé
+      final on = up == 0 ? x % 4 != 0 : (up <= 3 ? (x + y).isEven : (x + 2 * y) % 4 == 0);
+      if (on) out..add(x * _artPx + _artPx / 2)..add(y * _artPx + _artPx / 2);
+    }
+  }
+  return Float32List.fromList(out);
+}
 
 /// Desenha a camada [l] com opacidade [a] no instante [t] (segundos de jogo). [player] é o Conjurador na tela. [sky] são as
 /// vagas dos elementos do céu no HUD (`hud_layout.dart`, `HudLayout.sky`); sem elas, uma posição padrão no alto da tela.
@@ -43,16 +63,25 @@ void paintClimateLayer(ui.Canvas canvas, ui.Size view, ClimateLayer l, double a,
         ..color = ui.Color.fromRGBO(128, 128, 128, a.clamp(0.0, 1.0))
         ..blendMode = ui.BlendMode.saturation);
     case 'aurora':
+      // 1.0: três cortinas de pixels soltos só no alto da tela (20 pixels de arte) e uma tinta fraca no resto. Anda aos
+      // quartos de segundo: a lista de pixels só é refeita quando o passo muda.
       final cs = l.colors.isEmpty ? [0xFF6BD36A, 0xFF9B7BFF] : l.colors;
-      for (var i = 0; i < cs.length; i++) {
-        final path = ui.Path()..moveTo(0, 0);
-        for (var x = 0.0; x <= w; x += 12) {
-          path.lineTo(x, h * (0.12 + 0.05 * i) + math.sin(x / w * 6 + t * 0.6 + i) * 16);
-        }
-        path
-          ..lineTo(w, 0)
-          ..close();
-        canvas.drawPath(path, ui.Paint()..color = _c(cs[i], a * 0.7));
+      canvas.drawRect(rect, ui.Paint()..color = _c(cs.first, a * 0.08));
+      final tick = (t * (reduceFlashes ? 1 : 4)).floor(), key = (tick, w.ceil());
+      if (key != _auroraKey) {
+        _auroraKey = key;
+        _aurora = [for (var i = 0; i < 3; i++) _auroraBand(i, tick / 4, (w / _artPx).ceil())];
+      }
+      for (final (i, pts) in _aurora.indexed) {
+        canvas.drawRawPoints(
+          ui.PointMode.points,
+          pts,
+          ui.Paint()
+            ..color = _c(cs[i % cs.length], a)
+            ..strokeWidth = _artPx
+            ..strokeCap = ui.StrokeCap.square
+            ..isAntiAlias = false,
+        );
       }
     case 'glitch':
       // Reduzir clarões: troca devagar e fraco, sem piscar.

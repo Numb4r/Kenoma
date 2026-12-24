@@ -162,3 +162,43 @@ A spec é `docs/fase3-spec.md` e os números ficam em `app/assets/data/fase3.jso
 - **O tema do título toca nos primeiros 44 s depois de abrir**, porque o jogo abre direto no mapa e não tem tela de título. Também toca nos Créditos.
 - **Volumes de fábrica:** música a 55% e ambiente a 35% do que o jogador escolheu, para ficarem embaixo dos efeitos. O volume do ambiente segue o ajuste Efeitos. Troca-se em `ui/sound.dart`.
 - **O interruptor antigo "Sons" saiu do código.** Estava fora dos Ajustes desde a 0.20.0; um save antigo com ele desligado ficaria mudo sem ter onde religar. O teste que cobrava volume geral zero até a sonoplastia agora cobra os três volumes nos Ajustes.
+
+## M2 · Mapa e fonte
+
+- **O chão neutro ganhou trama.** A regra da 0.23.1 dizia "sem módulo" para bairro, centro e Iluminado; o campo liso de até 150 pixels era o que mais denunciava rascunho. A trama usa só os tons de cada material e, de longe, ficam só as juntas do cimento. Continua proibido o carimbo com cara de objeto. Troca-se em `map_style.dart` `groundOverlays`.
+- **Luz, aurora e anéis do jogo viraram pixels.** Poça de poste, aurora, Aura, alcance e anel do Eco não têm mais área lisa translúcida. A Aura perdeu o preenchimento. Troca-se em `paintLampPool`, `climate_layers.dart` e `paintPixelRing`.
+- **A Fenda marca o chão em volta** conforme o estado (de nada, recém-aberta, a 5 células em colapso; a cicatriz deixa 1). Só desenho: a área de efeito das regras não mudou. Troca-se em `city_ground.dart` `riftGroundCells`.
+- **O terreno inteiro da casa virou uma laje de grama** solta no vazio, e não só o entorno do que está construído, como dizia a spec: criaturas e Conjurador andam pelo lote todo e ficariam pisando no nada.
+- **Móveis de frente** (mesa, estante, santuário, bancada, arquivo, forja, alambique, adega e prensa) ficam com a arte antiga: a troca de paleta do assoalho e do tapete já os integrou, e um redesenho não ganharia o bastante.
+- **Os algarismos 2 e 5 da Pixelify Sans foram redesenhados** (`tools/fonts/pixelify_algarismos.py`), porque se confundiam no corpo de 14 px. A licença OFL permite, e a fonte não declara nome reservado. A nota está no topo de `OFL-PixelifySans.txt`.
+- **Cores de carro e de roupa** não usam mais as três cores reservadas ao jogo.
+
+## M3 · complementos
+
+- **O Chat mostra a mensagem mais nova em cima.** Com a história dos quatro atos a lista ficou longa, e a nova saía da tela.
+- **Bestiário:** menos formas por linha quando a célula ficaria com menos de 90 dp, para os nomes não quebrarem.
+- **As magias saíram de cima do dial** e ficaram numa fila embaixo dele: cobriam a onda na hora de sintonizar. Troca-se em `ui/tuning/spell_bar.dart`.
+
+## M5 · complemento
+
+- **A Mina dá minério e gema bruta.** Antes só dava sal e giz, e o GDD a descreve como fonte de minério. São 12 peças no ciclo de cada bioma: dois minérios de faixa 2, um de faixa 3 e uma gema do bioma. O par de minérios é o do grupo, o mesmo da escavação. O teste da Mina conferia o ciclo antigo e agora confere o novo. Troca-se em `home.json`, `works.mine`.
+- **Duas receitas não podiam ser descobertas.** Erva com água pura abre três (Tônico de foco, Infusão verde e Bolinha de erva), e o Experimentar parava na primeira já conhecida. Agora ele segue procurando (`crafting/grimoire.dart`).
+
+## M9
+
+- **A curva de nível mudou.** A do GDD (60 × n^1,25) não batia com o ritmo que o próprio GDD pede: o 12 pede 6.490 de experiência, menos de uma semana a 35 minutos por dia, e o texto quer duas. A nova pede 18.240 até o 12, 43.470 até o 20 e 133.110 até o 40, e o ganho de cada atividade não mudou. Ela dá os dois primeiros níveis em 60 e 140 de experiência e depois cresce devagar (700 × n^0,55). Quem já joga mantém o nível: só muda quanto falta para o próximo. Dois testes conferiam os números antigos e agora conferem os novos. Troca-se em `balance.json`, `player_curve`. A tabela está em `docs/balanceamento.md`.
+- **Mais Fendas: uma chance de 50% a cada bloco de uns 1,2 km, por quinzena.** Com a densidade anterior, quem anda 35 minutos por dia passava semanas sem ver uma. Troca-se em `fase3.json`, `points.rift`.
+- **Alvo do mundo só vale se for alcançável a pé.** O teste de fuzz (10 mil células em Campinas e em São Paulo) cobre todos os geradores. O ponto fica no eixo da rua, como as Fagulhas desde a época 2, e o toque vale de longe o bastante para usar da calçada.
+- **O Pó vira Essência na Destilaria, dez para um.** A Fenda pede Essência do tipo dela, e a Dracônica só vem de criatura que aparece em eclipse e chuva de meteoros: quem não pegasse uma ficava sem selar. O Pó, por outro lado, sobrava até o limite da Bolsa. Troca-se em `recipes.json`, `recipe.still.essence.*`.
+- **Falha ao gravar o save não derruba o jogo.** As gravações entram em fila; se o disco enche, o jogo avisa uma vez e tenta de novo. Troca-se em `game_session.dart`.
+- **Relógio para trás ou fuso trocado não rendem o bônus do dia de novo** (`sameDay`, `progression.dart`).
+
+## M10
+
+- **Três sabores de build, e não dois:** `dono`, `amigos` (sem mapa) e `campinas` (sem debug, com o mapa de Campinas). O mesmo id e a mesma chave, para um instalar por cima do outro. A chave no código é `kOwnerBuild` (`core/features.dart`), e um comando `flutter build` sem sabor continua gerando a do dono.
+- **Um arquivo de assinatura decide tudo:** a build dos amigos só baixa mapa pelo catálogo assinado com a chave de publicação. O endereço e a chave de teste entram por `--dart-define`, e o script de inspeção reprova um APK que não tenha os de produção.
+- **O mapa só é baixado quando o jogador toca no botão**, com o tamanho escrito (uns 15 MB). Se cair no meio, continua de onde parou.
+- **O catálogo aponta para a release `regioes-dev`**, que já existe e guarda exatamente esses arquivos. Assim o dono só precisa publicar o `regions.json`. Troca-se em `scripts/assinar_regioes.py`.
+- **O backup automático do Android levava o lugar da casa e das obras.** Agora só vai uma cópia sem posição nenhuma (`save.nuvem.ksv`). Quem troca de aparelho recupera tudo e escolhe de novo o lugar da casa. Os testes do save contam essa quarta cópia, e o de "tudo corrompido" corrompe também ela. Troca-se em `ksv_save_store.dart` e `backup_rules.xml`.
+- **O selo do modo fica nos amigos**, e diz GPS ou o motivo de não haver sinal. Só o simulador e a etiqueta DEBUG saíram. O toque dele passou a ter a altura da barra, e o teste das telas perdeu a exceção que o ignorava.
+- **"Rua e privacidade" é uma tela dos Ajustes**, e o aviso de rua também aparece no pedido de localização. Troca-se em `ui/settings/privacy_screen.dart`.

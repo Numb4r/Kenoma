@@ -171,8 +171,9 @@ const int carRefPx = 16;
 /// Linhas dos passantes de pé: o `ghost_pedestrian_m` do balance vale para esta altura.
 const int pedRefPx = 13;
 
-const List<ui.Color> _carBodies = [kVeil, kText, kSignal, kEssence, ui.Color(0xFF6C7FB8), kDim];
-const List<ui.Color> _tops = [kVeil, kSignal, kEssence, kText, ui.Color(0xFF6C7FB8)];
+// Cores de gente e de carro: nunca as reservadas ao jogo (Véu, sinal, Essência).
+const List<ui.Color> _carBodies = [ui.Color(0xFF7A3B46), kText, ui.Color(0xFF4A6078), ui.Color(0xFFA8894A), ui.Color(0xFF6C7FB8), kDim];
+const List<ui.Color> _tops = [ui.Color(0xFF7A3B46), ui.Color(0xFF4A6078), ui.Color(0xFFA8894A), kText, ui.Color(0xFF6C7FB8)];
 const List<ui.Color> _hair = [ui.Color(0xFF3A2A2A), ui.Color(0xFF6B4A2F), ui.Color(0xFFD8B45A), ui.Color(0xFF2A2236), ui.Color(0xFF8A3B3B)];
 const List<ui.Color> _skin = [ui.Color(0xFFF0C9A6), ui.Color(0xFFD9A47C), ui.Color(0xFFA8714C), ui.Color(0xFF7A4E34)];
 const ui.Color _glass = ui.Color(0xFFBFE9F0);
@@ -181,11 +182,11 @@ const ui.Color _tire = ui.Color(0xFF3A2F4A);
 
 ui.Color _shade(ui.Color c, double t) => ui.Color.lerp(c, kOutline, t)!;
 
-const List<ui.Color> _umbrellas = [kVeil, kSignal, kEssence, ui.Color(0xFF6C7FB8), ui.Color(0xFF8A3B3B), kText];
+const List<ui.Color> _umbrellas = [ui.Color(0xFF7A3B46), ui.Color(0xFF4A6078), ui.Color(0xFFA8894A), ui.Color(0xFF6C7FB8), ui.Color(0xFF8A3B3B), kText];
 const List<ui.Color> _raincoats = [ui.Color(0xFFE8C14A), ui.Color(0xFF5FA8D3), ui.Color(0xFFE8E4F4)];
 const List<ui.Color> _coats = [ui.Color(0xFF6B4A2F), ui.Color(0xFF4A4458), ui.Color(0xFF7A3B4A), ui.Color(0xFF3F4A6C)];
-const List<ui.Color> _knits = [ui.Color(0xFFB8484A), kEssence, kSignal, ui.Color(0xFFE8C14A), kVeil];
-const List<ui.Color> _caps = [ui.Color(0xFFE8E4F4), ui.Color(0xFFD8B45A), ui.Color(0xFF6C7FB8), kEssence];
+const List<ui.Color> _knits = [ui.Color(0xFFB8484A), ui.Color(0xFFA8894A), ui.Color(0xFF4A6078), ui.Color(0xFFE8C14A), ui.Color(0xFF7A3B46)];
+const List<ui.Color> _caps = [ui.Color(0xFFE8E4F4), ui.Color(0xFFD8B45A), ui.Color(0xFF6C7FB8), ui.Color(0xFFA8894A)];
 
 /// As cores de cada papel para o modelo [m], a paleta [p] (de 0 a `paletteCount - 1`) e a roupa [o] do clima: a capa e o
 /// casaco trocam a blusa, a roupa leve a clareia; o guarda-chuva, o gorro e o boné variam de cor com a paleta.

@@ -67,7 +67,7 @@ void main() {
     expect(s.canChooseSchool, isFalse);
     expect(s.chooseSchool(School.sealer), isFalse);
     s.progress.restBalance = 0;
-    s.gainXp(60 + 140 + 240 + 5, 1792090000);
+    s.gainXp(60 + 140 + 1280 + 5, 1792090000);
     expect(s.progress.level, 4);
     expect(s.conjurer.talentEarned, 3);
     expect(s.canChooseSchool, isTrue);

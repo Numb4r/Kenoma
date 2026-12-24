@@ -1,3 +1,4 @@
+import '../../dev/frame_stats.dart';
 import '../../dev/tap_latency.dart';
 import '../../core/features.dart';
 import 'dart:async';
@@ -77,6 +78,7 @@ import '../../capture/eco_type.dart';
 import '../../veil/trades.dart' show kMerchantPoint;
 import '../../veil/visitors.dart' show Visitor;
 import '../../veil/veil_driver.dart';
+import '../veil/veil_kit.dart' show showKitSheet;
 import '../veil/build_screen.dart' show BuildScreen, showMapSpells;
 import '../veil/fishing_screen.dart';
 import '../veil/grimoire_screen.dart';
@@ -413,7 +415,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     if (st.masked != _maskShown) {
       _maskShown = st.masked;
       unawaited(loadPlayerFramesMap(masked: _maskShown).then((f) {
-        if (mounted) r.game.playerFrames = f;
+        if (mounted) setState(() => r.game.playerFrames = f); // o retrato do HUD usa o mesmo quadro
       }));
     }
     _tickLayers(r, st);
@@ -465,7 +467,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     if (r.rift.riftSignal(now) case final s? when s.rift.point.uid != _riftSaid) {
       _riftSaid = s.rift.point.uid;
       if (r.session.state.veil.once('radar_first', 1)) return _toast(r.data.veil.text('ui', 'veil.radar_first'), NoticeKind.info, seconds: 8);
-      _toast('O Radar ouve uma Fenda a ${(s.m / 10).round() * 10} m, para o ${compassPoint((s.angle * 180 / math.pi + 450) % 360)}.', NoticeKind.info, seconds: 6);
+      _toast(s.m < 15 ? 'O Radar ouve uma Fenda bem aqui.' : 'O Radar ouve uma Fenda a ${(s.m / 10).round() * 10} m, para o ${compassPoint((s.angle * 180 / math.pi + 450) % 360)}.', NoticeKind.info, seconds: 6);
     } else if (r.rift.marks(now).any((m) => m.kind == kMerchantPoint) && r.session.state.veil.once('merchant_first', 1)) {
       _toast(r.data.veil.text('ui', 'merchant.first_sight'), NoticeKind.info, seconds: 8);
     } else if (now ~/ 600 != _whisperTurn) {
@@ -1052,7 +1054,8 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     super.initState();
     setWorldSound(Music.titulo, null);
     WidgetsBinding.instance.addObserver(this);
-    TapLatency.instance.start(); // mede toque → primeiro quadro, para o menu de debug
+    if (kOwnerBuild) FrameStats.instance.start();
+    if (kOwnerBuild) TapLatency.instance.start(); // mede toque → primeiro quadro, para o menu de debug
     // A tela fica acesa enquanto o mapa está aberto: o jogo anda a pé, com o celular na mão e sem tocar.
     unawaited(WakelockPlus.enable().catchError((_) {})); // sem o plugin (testes) não há o que ligar
     tools.addListener(_rebuild);
@@ -1097,7 +1100,10 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final startF = tools.source.lastKnown();
     var done = 0;
     final total = 5 + families.length + 2; // pacotes, dados, kit, Fagulhas, carimbos, famílias, a área de partida; o último é montar o mapa
-    Future<T> step<T>(Future<T> f) => f.whenComplete(() => _progress.value = ++done / total);
+    Future<T> step<T>(Future<T> f) => f.whenComplete(() {
+          done++;
+          if (mounted) _progress.value = done / total; // o mapa pode ter fechado no meio do carregamento
+        });
     final dataF = step(GameData.load(bundle));
     final artF = Future.wait([
       step(UiArt.load(bundle).then<void>((_) {}, onError: (Object _) {})),
@@ -1173,6 +1179,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       return ok;
     };
     session.onSeen = tools.clock.raiseFloor;
+    session.onSaveFailed = (_) => _toast('Não consegui salvar o jogo. Libere espaço no celular: eu tento de novo sozinho', NoticeKind.alert, seconds: 8);
     // O clima do mundo: o modelo é o da época ATIVA naquele instante (nunca o da mais nova); o debug pode forçar qualquer id.
     final climate = climateWorldFor(state: session.state, data: data, assets: assets, forced: () => tools.force.weather, forcedEvents: () => tools.force.events, forcedPhase: tools.force.phase);
     final world = worldViewFor(
@@ -1700,7 +1707,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kVeil, width: 3)),
         title: const Text('Localização', style: TextStyle(color: kVeil)),
-        content: const Text(kLocationRationale, style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
+        content: const Text('$kLocationRationale\n\n$kStreetSafety', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         actions: [
           KitButton(label: 'Agora não', onTap: () => Navigator.of(context).pop(false), tone: kDim),
           KitButton(label: 'Continuar', onTap: () => Navigator.of(context).pop(true), tone: kSignal),
@@ -1819,6 +1826,30 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final screen = _appScreen(r, id);
     if (screen != null && mounted) unawaited(Navigator.of(context).push(phoneRoute<void>(screen)));
   }
+
+  /// O celular por cima do mapa; com [start], já no app dele (o debug).
+  Future<void> _openPhone(_Ready r, {String? start}) => showPhoneMenu(
+      context,
+      state: r.session.state,
+      data: r.data,
+      settings: () => _settings(r),
+      radar: () => _appScreen(r, PhoneAppId.radar)!,
+      routes: () => _appScreen(r, PhoneAppId.routes)!,
+      patrol: () => _appScreen(r, PhoneAppId.patrol)!,
+      sky: () => _appScreen(r, PhoneAppId.sky)!,
+      works: () => _appScreen(r, PhoneAppId.works)!,
+      field: (id) => _fieldScreen(r, id),
+      lure: (inside) => _lurePanel(r, inside),
+      nowUtc: () => tools.clock.nowUtc,
+      weather: () => _climate!.info,
+      lat: () => r.game.playerLat,
+      epochId: () => r.data.schedule.select(tools.clock.nowUtc).epoch.id,
+      craft: () => _craftContext(r),
+      rumors: () => _highTiers == null || !r.world.hasPlayer
+          ? const []
+          : _highTiers!.rumorsAt(r.world.playerX.floor() >>> 1, r.world.playerY.floor() >>> 1, tools.clock.nowUtc),
+      start: start,
+    );
 
   /// As telas dos apps que dependem do mapa (os outros o celular monta sozinho).
   Widget? _appScreen(_Ready r, String id) => switch (id) {
@@ -1958,10 +1989,9 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final s = r.tracker.state;
     return [
       if (r.assets.stale) 'Mundo desatualizado',
-      if (tools.clock.overridden) 'Relógio UTC ${_StatusLines.utc(tools.clock.now)} (override)',
+      if (kOwnerBuild && tools.clock.overridden) 'Relógio UTC ${_StatusLines.utc(tools.clock.now)} (override)',
       if (s.status != TrackingStatus.tracking) _StatusLines.line(s, tools),
-      ?_simLine(r),
-      ?_stackLine(r),
+      if (kOwnerBuild) ...[?_simLine(r), ?_stackLine(r)],
     ];
   }
 
@@ -1989,37 +2019,32 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
 
   /// A folha do selo de modo: o estado do GPS, a troca de fonte, os controles do simulador e o menu de debug (que nunca
   /// sai do jogo, CLAUDE.md).
-  Future<void> _openModeSheet(_Ready r) => showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: kPanel,
-        isScrollControlled: true,
-        builder: (sheet) => SafeArea(
-          child: ListenableBuilder(
+  Future<void> _openModeSheet(_Ready r) => showKitSheet<void>(
+        context,
+        builder: (sheet) => ListenableBuilder(
             listenable: Listenable.merge([tools, r.layers.source]),
-            builder: (sheet, _) => SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            builder: (sheet, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _StatusLines(state: r.tracker.state, tools: tools, stale: r.assets.stale),
                 if (r.layers.source.value == MapSourceKind.overpass) ...[
                   const SizedBox(height: 8),
                   const Text(kVeilBadgeHelp, style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kVeil)),
                 ],
-                const SizedBox(height: 12),
-                PixelButton(
-                  label: tools.useSimulator ? 'Usar GPS real' : 'Usar simulador',
-                  color: kSignal,
-                  onTap: () {
-                    Navigator.of(sheet).pop();
-                    unawaited(_switchSource(!tools.useSimulator));
-                  },
-                ),
-                if (tools.useSimulator) ...[const SizedBox(height: 12), SimChips(tools: tools)],
-                const SizedBox(height: 12),
-                PixelButton(key: const Key('open-debug-menu'), label: 'Menu de debug', color: kEssence, onTap: () => Navigator.of(context).popUntil((route) => route.isFirst)),
+                if (kOwnerBuild) ...[
+                  const SizedBox(height: 12),
+                  PixelButton(
+                    label: tools.useSimulator ? 'Usar GPS real' : 'Usar simulador',
+                    color: kSignal,
+                    onTap: () {
+                      Navigator.of(sheet).pop();
+                      unawaited(_switchSource(!tools.useSimulator));
+                    },
+                  ),
+                  if (tools.useSimulator) ...[const SizedBox(height: 12), SimChips(tools: tools)],
+                  const SizedBox(height: 12),
+                  PixelButton(key: const Key('open-debug-menu'), label: 'Menu de debug', color: kEssence, onTap: () => Navigator.of(context).popUntil((route) => route.isFirst)),
+                ],
               ]),
-            ),
           ),
-        ),
       );
 
   Widget _view(_Ready r) {
@@ -2123,7 +2148,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
                 child: SingleChildScrollView(
                   physics: const NeverScrollableScrollPhysics(), // corta o que passar da zona, sem rolar
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (warnings.isNotEmpty)
+                    if (warnings.isNotEmpty && _toastText == null) // o aviso do jogo tem a vez: os dois não cabem na zona
                       Container(
                         key: const Key('hud-warning'),
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -2136,7 +2161,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
                         key: const Key('hud-toast'),
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(color: kOutline.withValues(alpha: 0.9), border: Border.all(color: _toastKind.line, width: 2)),
-                        child: Text(_toastText!, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
+                        child: Text(_toastText!, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                       ),
                   ]),
                 ),
@@ -2171,27 +2196,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
             listenable: st,
             builder: (context, _) => PhoneButton(
               alert: phoneHasAlert(st, r.data.phone),
-              onTap: () => showPhoneMenu(
-                context,
-                state: st,
-                data: r.data,
-                settings: () => _settings(r),
-                radar: () => _appScreen(r, PhoneAppId.radar)!,
-                routes: () => _appScreen(r, PhoneAppId.routes)!,
-                patrol: () => _appScreen(r, PhoneAppId.patrol)!,
-                sky: () => _appScreen(r, PhoneAppId.sky)!,
-                works: () => _appScreen(r, PhoneAppId.works)!,
-                field: (id) => _fieldScreen(r, id),
-                lure: (inside) => _lurePanel(r, inside),
-                nowUtc: () => tools.clock.nowUtc,
-                weather: () => _climate!.info,
-                lat: () => game.playerLat,
-                epochId: () => r.data.schedule.select(tools.clock.nowUtc).epoch.id,
-                craft: () => _craftContext(r),
-                rumors: () => _highTiers == null || !r.world.hasPlayer
-                    ? const []
-                    : _highTiers!.rumorsAt(r.world.playerX.floor() >>> 1, r.world.playerY.floor() >>> 1, tools.clock.nowUtc),
-              ),
+              onTap: () => _openPhone(r),
             ),
           ),
         ),
@@ -2273,8 +2278,10 @@ class _AccessPanel extends StatelessWidget {
               LocationAccess.serviceOff => PixelButton(label: 'Ligar GPS', color: kSignal, onTap: gateway.openLocationSettings),
               _ => PixelButton(label: 'Tentar de novo', color: kSignal, onTap: onRetry),
             },
-            const SizedBox(height: 8),
-            PixelButton(label: 'Usar simulador', color: kVeil, onTap: onSimulator),
+            if (kOwnerBuild) ...[
+              const SizedBox(height: 8),
+              PixelButton(label: 'Usar simulador', color: kVeil, onTap: onSimulator),
+            ],
           ],
         ),
       ),
@@ -2294,7 +2301,7 @@ class _StatusLines extends StatelessWidget {
     final p = state.position;
     switch (state.status) {
       case TrackingStatus.searching:
-        return 'Procurando ${tools.useSimulator ? 'SIMULADOR' : 'GPS'}...';
+        return 'Procurando ${kOwnerBuild && tools.useSimulator ? 'SIMULADOR' : 'GPS'}...';
       case TrackingStatus.poorAccuracy:
         final raw = state.lastRaw?.accuracyM.toStringAsFixed(0) ?? '?';
         return 'Precisão ruim ±$raw m · precisa de 50 m ou menos';
@@ -2340,7 +2347,7 @@ VeilDriver? liveVeil() => _live?._ready?.rift;
 bool liveOpenApp(String id) {
   final s = _live, r = s?._ready;
   if (s == null || r == null || !s.mounted) return false;
-  s._openApp(r, id);
+  s._appScreen(r, id) != null ? s._openApp(r, id) : unawaited(s._openPhone(r, start: id));
   return true;
 }
 

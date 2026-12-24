@@ -19,8 +19,6 @@ FieldDriver _live() => liveField() ?? (throw const DebugError('abra o mapa antes
 const _kitKinds = {'field_tool', 'gadget', 'amulet', 'jewel', 'offering', 'lure', 'core', 'refined', 'component'};
 
 /// Os apps que o mapa monta (os outros abrem pelo celular).
-const _mapApps = [PhoneAppId.instrument, PhoneAppId.dig, PhoneAppId.expeditions, PhoneAppId.radar, PhoneAppId.routes, PhoneAppId.patrol, PhoneAppId.sky, PhoneAppId.works, PhoneAppId.veil, PhoneAppId.build, PhoneAppId.grimoire, PhoneAppId.school, PhoneAppId.fishing, PhoneAppId.settings];
-
 /// Recua [seconds] em tudo do campo que espera: expedições, isca, canções tocadas e o dia da última oferenda.
 void advanceField(GameState s, int seconds) {
   final f = s.field;
@@ -118,7 +116,7 @@ List<DebugEntry> fieldEntries(DebugEnv env) {
       kind: DebugKind.action,
       keywords: const ['app', 'celular', 'tela', 'ocarina', 'subsolo', 'expedições'],
       info: 'Abre a tela do app direto do mapa, mesmo antes do nível dele. Com o mapa aberto.',
-      params: [DebugParam('id', 'app', options: [for (final id in _mapApps) DebugOption(id, phoneAppLabels[id]!)], fallback: PhoneAppId.dig)],
+      params: [DebugParam('id', 'app', options: [for (final e in phoneAppLabels.entries) DebugOption(e.key, e.value)], fallback: PhoneAppId.dig)],
       run: (c) => liveOpenApp(c['id']) ? 'App aberto: ${c['id']}' : throw const DebugError('abra o mapa antes'),
     ),
   ];
