@@ -93,7 +93,8 @@
     "lit": { "name": "Iluminada", "trait": "Acesa: brilha um pouco mesmo no escuro", "tint": "#fff3b0" },
     "sacred": { "name": "Sagrada", "trait": "Velada: o sinal dela é mais calmo", "tint": "#c9b8ff" },
     "shiny": { "name": "Brilhante", "trait": "Prismática: rara em qualquer lugar", "tint": "#ffe9a8" },
-    "crimson": { "name": "Carmesim", "trait": "Rubra: filha da Lua Carmim (por ora só nasce pelo debug)", "tint": "#d0304a" }
+    "crimson": { "name": "Carmesim", "trait": "Rubra: filha da Lua Carmim (por ora só nasce pelo debug)", "tint": "#d0304a" },
+    "ancient": { "name": "Antiga", "trait": "Impressa: o sinal dela é lento como pedra, e rende mais no trabalho", "tint": "#c8b89a" }
   },
   "ability_bands_by_level": [ { "from": 1, "to": 9 }, { "from": 10, "to": 19 }, { "from": 20, "to": 20 } ],
   "families": [

@@ -11,16 +11,24 @@ import '../../crafting/home_actions.dart';
 import '../../crafting/quality.dart';
 import '../../crafting/stations.dart';
 import '../../data/game_data.dart';
+import '../../player/dig.dart';
 import '../../player/game_state.dart';
+import '../../player/world_stations.dart' show installCore;
 import '../colors.dart';
 import '../craft/craft_context.dart';
+import '../craft/ui_art.dart' show UiFrame;
 import '../kit.dart' show KitAlertDialog, UiIcon;
+import '../kit_controls.dart';
+import '../tema.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
 import '../game_notice.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({required this.state, required this.data, required this.ctx, this.inLot = false, this.focus, super.key});
+  const HomeScreen({required this.state, required this.data, required this.ctx, this.inLot = false, this.focus, this.lure, super.key});
+
+  /// 1.0: a isca da casa ([inside]: o jogador está nela). `null` fora do mapa.
+  final Widget Function(bool inside)? lure;
 
   final GameState state;
   final GameData data;
@@ -29,7 +37,8 @@ class HomeScreen extends StatefulWidget {
   /// 0.29.0: aberta de dentro do lote (o Conjurador está em casa, qualquer que seja o GPS: o debug entra de qualquer lugar).
   final bool inLot;
 
-  /// 0.29.0: só uma parte, para o painel do objeto tocado no lote: `station:<id>` ou `storage` (Armazém e santuário).
+  /// 0.29.0: só uma parte, para o painel do objeto tocado no lote: `station:<id>`, `storage` (Armazém e santuário) ou
+  /// `fossils` (a Mesa de fósseis, 1.0).
   final String? focus;
 
   @override
@@ -106,6 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
           final focus = widget.focus;
           if (focus != null) {
             final def = focus.startsWith('station:') ? _d.home.station(focus.substring(8)) : null;
+            if (focus == 'fossils') return ScreenFrame(title: 'Mesa de fósseis', children: _fossils());
             return ScreenFrame(title: def?.name ?? 'Armazém', children: [
               if (def != null) _station(def, inside) else ...[..._storage(inside), ..._sanctum(inside)],
             ]);
@@ -113,6 +123,9 @@ class _HomeScreenState extends State<HomeScreen> {
           return ScreenFrame(title: 'Casa', subtitle: subtitle, children: [
             if (_s.home.cell == null) ..._noHome() else ...[
               if (!inside) _away(),
+              ?widget.lure?.call(inside),
+              ..._cores(inside),
+              const SectionTitle('Estações'),
               for (final def in _d.home.stations) _station(def, inside),
               ..._storage(inside),
               ..._sanctum(inside),
@@ -149,18 +162,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String _choiceName(StationDef def, String? choice) {
-    if (choice == null) return def.kind == StationKind.out ? _d.itemName(def.outId ?? '') : 'nada escolhido';
+    if (def.helper) return 'ajuda as outras';
+    if (choice == null) return switch (def.kind) { StationKind.out => _d.itemName(def.outs.first), StationKind.ore => _d.itemName(planOf(_d, def, null)!.outId!), _ => 'nada escolhido' };
     return switch (def.kind) {
       StationKind.recipe || StationKind.seals => _d.itemName(_d.recipes[choice]?.outId ?? choice),
       StationKind.age => '${_d.itemName(parseStack(choice).id)} (${parseStack(choice).q.label} → ${parseStack(choice).q.up().label})',
       StationKind.research => _d.species(choice)?.name ?? choice,
-      StationKind.out => _d.itemName(def.outId ?? ''),
+      StationKind.out || StationKind.ore || StationKind.boost || StationKind.relay => _d.itemName(choice),
     };
   }
 
   String _eta(StationView v) {
+    final def = v.def;
     if (v.full) return _t('deposit_full');
     if (v.workers.isEmpty) return _t('empty_slot');
+    if (def.helper) return 'Em serviço.';
     if (v.plan == null) return 'Escolha o que ela faz.';
     if (v.fullAtUtc case final at?) {
       final m = ((at - _now) / 60).ceil();
@@ -177,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final choices = stationChoices(_s, _d, def);
     final eligible = [
       for (final c in _s.collection)
-        if (canWork(def, c, _s.balance.home) && _s.home.stationOf(c.uid) == null && !_s.works.holds(c.uid)) c,
+        if (canWork(def, c, _s.balance.home) && _s.home.stationOf(c.uid) == null && !_s.works.holds(c.uid) && !_s.field.holds(c.uid)) c,
     ];
     return Container(
       key: Key('home-station-${def.id}'),
@@ -186,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: cardBox(line: v.full ? kEssence : null),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          UiIcon('icons/${def.icon}', size: 32),
+          UiIcon('icons/${def.icon}', size: 48),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -194,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(_t('family_only').replaceAll('{familia}', family), style: const TextStyle(fontSize: 8, color: kDim, height: 1.6)),
             ]),
           ),
-          Text('${v.ready}/${v.cap}', key: Key('home-ready-${def.id}'), style: TextStyle(fontSize: 12, color: v.full ? kEssence : kSignal)),
+          if (!def.helper) Text('${v.ready}/${v.cap}', key: Key('home-ready-${def.id}'), style: TextStyle(fontSize: 12, color: v.full ? kEssence : kSignal)),
         ]),
         const SizedBox(height: 6),
         Text(def.about, style: const TextStyle(fontSize: 8, color: kDim, height: 1.6)),
@@ -210,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (inside) ...[
           const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
-            PixelButton(key: Key('home-collect-${def.id}'), label: 'Recolher', color: kSignal, onTap: () => _result(collect(_s, _d, _here, def.id, _now))),
+            if (!def.helper) PixelButton(key: Key('home-collect-${def.id}'), label: 'Recolher', color: kSignal, onTap: () => _result(collect(_s, _d, _here, def.id, _now))),
             if (eligible.isNotEmpty && v.workers.length < slots)
               PixelButton(key: Key('home-assign-${def.id}'), label: 'Pôr para trabalhar', color: kVeil, onTap: () => setState(() => _open = _open == 'assign:${def.id}' ? null : 'assign:${def.id}')),
             if (choices.isNotEmpty)
@@ -281,6 +297,61 @@ class _HomeScreenState extends State<HomeScreen> {
           for (final c in candidates.reversed) _pick('home-keep-${c.uid}', _creatureName(c.uid), () => _result(storeCreature(_s, _d, _here, c.uid))),
       ],
     ];
+  }
+
+  /// 1.0: os Núcleos de estação do mundo: cravados, a estação vale em casa.
+  List<Widget> _cores(bool inside) {
+    final f = _d.field;
+    final mine = [for (final st in f.stationTypes.values) if (_s.field.cores.contains(st.id)) st.name];
+    final loose = [for (final st in f.stationTypes.values) if (_s.count(st.core) > 0 && !_s.field.cores.contains(st.id)) st];
+    if (mine.isEmpty && loose.isEmpty) return const [];
+    return [
+      const SectionTitle('Núcleos'),
+      if (mine.isNotEmpty) Text('Cravados em casa: ${mine.join(', ')}. Valem como a estação da rua.', key: const Key('home-cores'), style: KTexto.corpoPequeno),
+      for (final st in loose)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: KitRow(
+            key: Key('home-core-${st.id}'),
+            leading: UiIcon('icons/${st.core.replaceFirst('item.', '').replaceAll('.', '_')}'),
+            title: _d.itemName(st.core),
+            subtitle: inside ? 'Toque para cravar: ${st.name} em casa.' : 'Crave em casa.',
+            onTap: inside ? () => installCore(_s, f, st.core) : null,
+          ),
+        ),
+    ];
+  }
+
+  /// 1.0: a Mesa de fósseis: as lascas viram o fóssil inteiro, e o inteiro acorda um Eco Antigo.
+  List<Widget> _fossils() {
+    final b = _d.field.dig;
+    return [
+      for (final x in kFossils)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: UiFrame(
+            name: 'panel',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                UiIcon('icons/${x.replaceFirst('item.', '').replaceAll('.', '_')}', opacity: _s.count(x) > 0 ? 1 : 0.4),
+                const SizedBox(width: 10),
+                Expanded(child: Text(_d.itemName(x), style: KTexto.corpo)),
+                Text('${_s.count(fossilChip(x))}/${b.fossilPieces}', style: KTexto.corpo),
+              ]),
+              const SizedBox(height: 8),
+              if (_s.count(x) > 0)
+                KitButton(key: Key('fossil-wake-$x'), label: 'Acordar (${b.reviveEcto} Ectoplasma)', primary: true, onTap: _s.count('item.ectoplasm') < b.reviveEcto ? null : () => _wake(x))
+              else
+                KitButton(key: Key('fossil-join-$x'), label: 'Juntar as lascas', onTap: _s.count(fossilChip(x)) < b.fossilPieces ? null : () => assembleFossil(_s, b, x)),
+            ]),
+          ),
+        ),
+    ];
+  }
+
+  void _wake(String fossil) {
+    final c = reviveFossil(_s, _d.field.dig, fossil, _now);
+    if (c != null) _say('${_d.species(c.speciesId)?.name ?? c.speciesId}, na forma Antiga, acordou no nível ${c.level}. Está na coleção.', NoticeKind.success);
   }
 
   List<Widget> _furniture() => [

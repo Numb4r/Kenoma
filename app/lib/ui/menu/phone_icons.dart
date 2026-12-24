@@ -46,6 +46,19 @@ const Map<String, List<String>> phoneIconArt = {
     '............', '....vvvv....', '..vvllllvv..', '.vllllllllv.', '.vllllllllv.', 'tttttttttttt',
     '.t..t..t..t.', '.tttttttttt.', '.t..t..t..t.', '.tttttttttt.', '.t..t..t..t.', 'cccccccccccc',
   ],
+  // 1.0: a ocarina com o bico e os furos, a picareta sobre a terra e a trilha até a bandeira.
+  PhoneAppId.instrument: [
+    '............', '........oo..', '.......ooo..', '..ooooooo...', '.oooooooooo.', 'oottoottoooo',
+    'oottoottoooo', 'oooooooooooo', 'ooottooooooo', '.oottooooo..', '..ooooooo...', '............',
+  ],
+  PhoneAppId.dig: [
+    '............', '..llllll....', '.ll...llll..', '.......tlll.', '......tt.ll.', '.....tt...l.',
+    '....tt....l.', '...tt.......', '..tt........', 'oooooooooooo', 'oomoooocoooo', 'oooomooooomo',
+  ],
+  PhoneAppId.expeditions: [
+    '.......l....', '.......lvvv.', '.......lvvv.', '.......lvv..', '.......l....', '......cl....',
+    '....cc......', '...c........', '....cc......', '......cc....', '.......c....', '..cccc......',
+  ],
   // Do criativo (0.24.1): o amuleto no cordão.
   PhoneAppId.loadout: [
     'l..........l', 'l..........l', '.l........l.', '..l......l..', '...vvvvvv...', '..vvoooovv..',

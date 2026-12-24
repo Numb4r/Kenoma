@@ -187,9 +187,9 @@ void main() {
     expect(ability, startsWith('À noite e na tempestade, '));
     expect(ability, contains('Próxima, no nível'));
     expect(ability, isNot(contains('em breve')));
-    // O trabalho da família na Casa, que entra na fase 2.
+    // O trabalho da família na Casa: desde a 1.0 toda família tem a sua estação.
     await tester.dragUntilVisible(find.byKey(const Key('species-work')), find.byKey(const Key('pane-2')), const Offset(0, -200));
-    expect(find.text('Trabalho: energia (em breve)'), findsOneWidget);
+    expect(find.textContaining('Trabalho: energia. Na Casa: '), findsOneWidget);
     expect(find.text('Máquinas da fábrica e da mina só rodam em velocidade cheia com um Hum ligado.'), findsOneWidget);
     expect(find.text('FUNDIR 2/5'), findsOneWidget);
   });

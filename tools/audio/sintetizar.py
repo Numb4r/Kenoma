@@ -10,12 +10,14 @@ sequência uma vez com o bordão e um final curto) e a peça longa da tempestade
 curtas vêm de app/assets/data/cancoes.json (o jogo reconhece as canções pelo mesmo arquivo).
 
     uv run tools/audio/sintetizar.py            # gera tudo (precisa do ffmpeg com libvorbis)
+    uv run tools/audio/sintetizar.py --faltando # só o que falta (uma canção nova)
     uv run tools/audio/sintetizar.py --medir A.ogg [B.wav ...]   # envelope, vibrato e espectro de uma gravação
 
 As cinco notas: Dó Ré Mi Sol Lá (pentatônica maior, C5 a A5), numeradas de 1 a 5.
 """
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,6 +28,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 SR = 44100
+FALTANDO = "--faltando" in sys.argv  # só o que ainda não existe (uma canção nova não reescreve as outras)
 ROOT = Path(__file__).resolve().parents[2]
 _DATA = json.loads((ROOT / "app" / "assets" / "data" / "cancoes.json").read_text())
 NOTES = [(n["id"], n["hz"]) for n in _DATA["notes"]]
@@ -169,6 +172,8 @@ def storm(p, seed):
 
 
 def write_ogg(path, x, gain):
+    if FALTANDO and path.exists():
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     gain = min(gain, 0.95 / (np.abs(x).max() + 1e-9))  # com o bordão ou o arpejo, nunca passa de 0,95: sem distorção
     y = x * gain
@@ -177,8 +182,22 @@ def write_ogg(path, x, gain):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp.name, "-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", str(path)], check=True)
 
 
+def adopted():
+    """1.0: copia o instrumento escolhido (`adopted` do cancoes.json) para o app, com nomes que não mudam com a escolha."""
+    a = _DATA["adopted"]
+    src, dst = ROOT / "docs" / "audio" / a["instrument"], ROOT / "app" / "assets" / "audio" / "instrumento"
+    dst.mkdir(parents=True, exist_ok=True)
+    for old in dst.glob("*.ogg"):
+        old.unlink()
+    for k, (name, _) in enumerate(NOTES, start=1):
+        shutil.copyfile(src / f"{a['timbre']}_{k}_{name}.ogg", dst / f"nota_{k}.ogg")
+    for s in _DATA["songs"]:
+        shutil.copyfile(src / f"{a['timbre']}_{s['id']}_{a['option']}_completa.ogg", dst / f"{s['id']}.ogg")
+    print(f"adotado: {a['instrument']}, {a['timbre']}, opção {a['option']}: {len(list(dst.glob('*.ogg')))} arquivos no app")
+
+
 def generate():
-    for inst in INSTR:  # os nomes mudam entre etapas (opções A e B): nada velho fica para trás
+    for inst in () if FALTANDO else INSTR:  # os nomes mudam entre etapas (opções A e B): nada velho fica para trás
         for old in (ROOT / "docs" / "audio" / inst).glob("*.ogg"):
             old.unlink()
     for inst, variants in INSTR.items():
@@ -242,3 +261,4 @@ if __name__ == "__main__":
             measure(a)
     else:
         generate()
+        adopted()

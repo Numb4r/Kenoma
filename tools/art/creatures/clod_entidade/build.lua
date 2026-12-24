@@ -20,24 +20,23 @@ local L, R = C.L, C.R
 local floor, sqrt, abs, sin, cos, max, pi, rad = math.floor, math.sqrt, math.abs, math.sin, math.cos, math.max, math.pi, math.rad
 local stone = C.stone
 
-local CX, CY, RR = 23, 28, 15.5
+local CX, CY, RR = 21, 28, 14
 -- de onde sai cada coisa (na bola) e para onde aponta; flip: de cabeça para baixo; o último é o olho aceso
-local HEADS = { { 35.5, 32.6, 45, 34.6 }, { 11.6, 19.4, 2.6, 18.6, flip = true, eye = 'I' }, { 29.6, 13.4, 29.8, 4.4 } }
-local LEGS = { { 18, 14, 15.6, 7.6 }, { 9.6, 33.4, 4.6, 36 }, { 37, 22.6, 41.6, 20.4 } }
--- no mapa a cabeça é desenhada pixel a pixel (focinho para a direita): escudo de placas, duas orelhas, olho, focinho
--- Tatu-bola: o escudo de placas cobre o alto da cabeça da nuca à ponta do focinho (é ele que diz tatu); as orelhas
--- são tocos redondos atrás do escudo; o focinho é curto e o rosto fica na sombra da aba.
+local HEADS = { { 32.6, 32.6, 45, 34.6 }, { 13.6, 20.6, 5.6, 19.2, flip = true, eye = 'I' }, { 26.6, 14.6, 26.8, 4.4 } }
+local LEGS = { { 16, 15.4, 13.6, 8.6 }, { 10.6, 33.4, 6.2, 35.6 }, { 33, 21, 38.6, 17.4 } }
+-- No mapa a cabeça é desenhada pixel a pixel (focinho para a direita): duas orelhas em pé de 2 px, o escudo em três
+-- fileiras de placas (2 degraus mais claro que a bola), o olho de 1 px (E) no rosto e a ponta do focinho escura.
 local HEAD = {
-  '...n..n........',
-  '..nN.nN........',
-  '..nN1nN1l1.....',
-  '..1l12l12l1l...',
-  '.l12l12l12l12..',
-  '.12l12l12l12l1.',
-  '.KMMMMMMMMMM12.',
-  '.KKoWKKKlKKKMMo',
-  '..lKooKKKKKllo.',
-  '...lllllll.....',
+  '..rN..rN.......',
+  '..rN..rN.......',
+  '..NN..NN.......',
+  '...66666666....',
+  '..6112112116...',
+  '.611211211211..',
+  '.3333333333NN..',
+  '.nNNNNNNWENNNN.',
+  '..nNNNNNNNNNNoo',
+  '....nnnnnnnn...',
 }
 local DUST = { { 3, 13 }, { 6, 41, 's' }, { 40, 42 }, { 44.6, 9, 's' }, { 13, 5 }, { 2.4, 34 }, { 37, 44.6, 's' }, { 45, 39 }, { 24, 3.6 },
   { 8, 9 }, { 41, 14, 's' }, { 3.6, 27 }, { 44, 30 }, { 10, 43 }, { 30, 45, 's' }, { 36, 8 }, { 19, 4.6 }, { 45.6, 22 } }
@@ -61,47 +60,49 @@ local function draw(g, sg, k, o, ox, oy)
     return sin(t6 + n * 2.1) > -0.3 and 0 or -1
   end
   local function wig(n) return still and 0 or 0.7 * sin(t6 * 2 + n * 1.9) end
+  local SKULL = { { -2, -2.6 }, { -1.6, 2.6 }, { 1.6, 3.8 }, { 5, 2.8 }, { 8, 0.8 }, { 11.4, -0.4 }, { 11.6, -2.2 },
+    { 7, -3 }, { 2, -3.6 } }
   local function head(t, q, e)
     local x0, y0, x1, y1 = q[1], q[2], q[3], q[4]
     local dx, dy = x1 - x0, y1 - y0
     local len = sqrt(dx * dx + dy * dy)
     local ux, uy = dx / len, dy / len
-    x1, y1 = x1 + ux * e, y1 + uy * e
     x0, y0 = x0 + ux * e, y0 + uy * e
     local nx, ny = -uy, ux
     if (ny > 0) ~= (q.flip == true) then nx, ny = -nx, -ny end
-    for i = 0, 1 do                                               -- duas orelhas: tocos redondos atrás do escudo
-      local bx, by = x0 + ux * (-0.6 + i * 2) + nx * 3, y0 + uy * (-0.6 + i * 2) + ny * 3
-      t:cap(bx, by, bx + nx * 2.8 - ux * 0.6, by + ny * 2.8 - uy * 0.6, 1.2, 0.9, function(x, y, u, v)
-        return ((u - bx) * ux + (v - by) * uy > -0.1) and 'N' or 'n'
-      end)
+    local function at(s, b) return x0 + ux * s + nx * b, y0 + uy * s + ny * b end
+    for i = 0, 1 do                                               -- duas orelhas em pé, ovais, com o miolo rosado
+      local bx, by = at(-0.4 + i * 3.2, 3)
+      local tx, ty = at(-1.4 + i * 3.2, 6.6)
+      t:cap(bx, by, tx, ty, 1.2, 0.8, function(x, y, u, v) return ((u - bx) * ux + (v - by) * uy > 0.1) and 'r' or 'N' end)
     end
-    x1, y1 = x1 - ux * 1.2, y1 - uy * 1.2                         -- focinho curto
-    t:cap(x0, y0, x1, y1, 3.6, 1.8, function(x, y, u, v)
+    local ex, ey = at(5.6, -0.6)
+    C.paint(t.g, k, ox, oy + (o.dy or 0), function(u, v)
       local s = (u - x0) * ux + (v - y0) * uy
-      local a = s / (len - 1.2)
       local b = (u - x0) * nx + (v - y0) * ny
-      if a > 0.97 and b < 0.5 then return 'o' end                 -- o nariz
-      local lip = 0.1 + a * 0.3
-      if b > lip then                                             -- o escudo: placas em fileiras, da nuca ao focinho
-        local row = floor((b - lip) / 1.5)
-        local c = (s + (row % 2) * 0.75) / 1.5
-        if (b - lip) % 1.5 < 1.1 / k or (c % 1) * 1.5 < 1.1 / k then return 'M' end   -- a junta: 1 px
-        return ((c % 1) > 0.66 or C.rnd(floor(c), row, 4) > 0.75) and '2' or '1'
+      if not C.inpoly(s, b, SKULL) then return end
+      if (u - ex) ^ 2 + (v - ey) ^ 2 < 0.8 then
+        return q.eye or (((u - ex + 0.3) ^ 2 + (v - ey + 0.3) ^ 2 < 0.12) and 'W' or 'o')
       end
-      if b > lip - 0.7 then return 'M' end                        -- a sombra da aba do escudo
-      return b < -2.2 and 'l' or 'K'                              -- o rosto, na sombra
+      if s > 9.6 then return 'o' end                              -- a ponta do focinho
+      local lip = -0.2 + s * 0.02
+      if b > lip then                                             -- o escudo: três fileiras de placas
+        local row = floor((b - lip) / 1.35)
+        local c = (s + (row % 2) * 0.9) / 1.8
+        if (b - lip) % 1.35 < 0.45 or (c % 1) * 1.8 < 0.45 then return '3' end
+        if C.rnd(floor(c), row, 4) > 0.8 then return '7' end
+        return (c % 1) < 0.55 and '6' or '1'
+      end
+      if b > lip - 0.6 then return '4' end                        -- a sombra da aba
+      return b < -2.2 and 'n' or 'N'                              -- o rosto
     end)
-    local ex, ey = x0 + dx * 0.36 - nx * 1.5, y0 + dy * 0.36 - ny * 1.5
-    t:ell(ex, ey, 0.85, 0.85, q.eye or 'o')
-    if not q.eye then t:ell(ex - 0.2, ey - 0.2, 0.25, 0.25, 'W') end
   end
   local function leg(t, q, w)
     local x0, y0, x1, y1 = q[1], q[2], q[3] + w, q[4] + w * 0.6
     local a = math.atan(y1 - y0, x1 - x0)
     t:cap(x0, y0, x1, y1, 1.9, 1.4, R.mat('fMl', R.hor(p), 0.5))
     for c = -1, 1 do
-      t:cap(x1, y1, x1 + cos(a + c * 0.6) * 2.6, y1 + sin(a + c * 0.6) * 2.6, 0.7, 0.3, R.mat('DC', R.ver(p), c == 1 and 0 or 1))
+      t:cap(x1, y1, x1 + cos(a + c * 0.7) * 3.2, y1 + sin(a + c * 0.7) * 3.2, 0.7, 0.45, 'C')
     end
   end
   local function stamp(t, x0, y0, mode, lit)
@@ -110,7 +111,7 @@ local function draw(g, sg, k, o, ox, oy)
       for i = 1, #row do
         local c = row:sub(i, i)
         if c ~= '.' then
-          if lit and (c == 'o' or c == 'W') and i < 8 then c = c == 'W' and 'I' or 'T' end
+          if c == 'E' then c = lit and 'T' or 'o' end
           local x, y = i - 1, j - 1
           if mode == 'flip' then x, y = #row - 1 - x, #HEAD - 1 - y elseif mode == 'up' then x, y = #HEAD - 1 - (j - 1), #row - 1 - (i - 1) end
           L.set(t.g, x0 + x, y0 + y, c)
@@ -125,6 +126,9 @@ local function draw(g, sg, k, o, ox, oy)
       local hw = RR * sqrt(max(0.02, 1 - (b / RR) ^ 2))
       local lon = a / hw
       local sh = (u - CX) / RR * 0.45 + (v - CY) / RR * 0.9
+      local rr = sqrt((u - CX) ^ 2 + (v - CY) ^ 2)
+      if rr > RR - 2.2 and sh > 0.35 then return '5' end          -- núcleo de sombra
+      if rr > RR - 1.1 and sh < -0.45 then return '2' end         -- luz de recorte
       local near = 99                                             -- distância até a saída mais próxima
       for _, q in ipairs(HEADS) do                                -- a trinca em volta de cada saída
         local r = sqrt((u - q[1]) ^ 2 + (v - q[2]) ^ 2)
@@ -139,8 +143,8 @@ local function draw(g, sg, k, o, ox, oy)
       -- a trinca acesa se espalha da saída pelo rejunte do cascalho
       local pulse = still and 0 or sin(t6 - near * 0.7)             -- a luz corre da saída para fora
       local function crack(c)
-        if c ~= '5' or near > 13 + glow * 6 then return c end
-        return near < 5.2 and 'Y' or ((near < 8 or pulse > 0.6) and 'J' or 'H')
+        if c ~= '5' or near > 24 + glow * 6 then return c end
+        return near < 8 and 'Y' or ((near < 13 or pulse > 0.2) and 'J' or 'H')
       end
       -- as três cintas do tatu, em concreto e entulho, com a junta escura entre elas
       for n, sx in ipairs({ -0.36, -0.12, 0.12, 0.36 }) do
@@ -153,25 +157,25 @@ local function draw(g, sg, k, o, ox, oy)
         local band = floor((lon + 0.36) / 0.24)
         local pp = ((lon + 0.36) / 0.24) % 1
         if ((b + band * 1.1) / 2.7) % 1 < (k > 1 and 0.13 or 0.26) then                  -- as placas de cada cinta
-          return near < 11.5 + glow * 6 and (near < 6 and 'J' or 'H') or '4'              -- a trinca atravessa a cinta, curta
+          return near < 19 + glow * 6 and (near < 9 and 'J' or 'H') or '4'              -- a trinca atravessa a cinta, curta
         end
         if k > 1 and C.rnd(x, y, 9) > 0.9 then return '3' end                           -- poros
         if band == 1 and C.rnd(floor(b / 2.7 + 0.4), 3, 9) > 0.6 then                   -- um caco de tijolo preso na cinta do meio
           return sh > 0.3 and 't' or (pp < 0.4 and 'p' or 'q')
         end
         local i = (pp < 0.35 and 1 or 2) + (sh > 0.25 and 1 or 0) + (sh > 0.65 and 1 or 0)
-        return ('1234'):sub(i, i)
+        return ('2345'):sub(i, i)
       end
       if lon > 0 then                                             -- o escudo da frente: parede e entulho
         if b < -1 then
           local row = floor(v / 1.7)
           local bx = (u + (row % 2) * 1.7) % 3.4
-          if bx < 0.5 or v % 1.7 < 0.45 then return near < 9 + glow * 6 and (near < 5.6 and 'J' or 'H') or '4' end
+          if bx < 0.5 or v % 1.7 < 0.45 then return near < 18 + glow * 6 and (near < 9 and 'J' or 'H') or '4' end
           return R.pick('tqp', 0.6 - sh * 0.5, R.noise(p, 8)(x, y))
         end
-        return crack(stone(x, y, 3 * k, 21, sh > 0.3 and C.RUBD or C.RUB, '5', 0.32 * k, k))
+        return crack(stone(x, y, 3 * k, 21, C.RUBD, '5', 0.32 * k, k))
       end
-      return crack(stone(x, y, 2.3 * k, 7, sh > 0.4 and C.GRAVD or C.GRAV, '5', 0.3 * k, k))
+      return crack(stone(x, y, 2.3 * k, 7, C.GRAVD, '5', 0.3 * k, k))
     end)
     t:suture({ { 14.6, 37 }, { 19, 41.4 }, { 26, 42.4 } }, 'Z', 1.3, k > 1 and 3 or nil)
   end, o.dark and '' or C.SOLID)
@@ -179,7 +183,7 @@ local function draw(g, sg, k, o, ox, oy)
   d:layer(function(t)
     for n, q in ipairs(LEGS) do leg(t, q, wig(n)) end
     if k == 1 then
-      stamp(t, 31 + out(1), 27, nil); stamp(t, 2 - out(2), 13, 'flip', true); stamp(t, 24, 3 - out(3), 'up')
+      stamp(t, 31 + out(1), 27, nil); stamp(t, 2 - out(2), 13, 'flip', true); stamp(t, 21, 3 - out(3), 'up')
     else
       for n, q in ipairs(HEADS) do head(t, q, out(n)) end
     end

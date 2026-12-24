@@ -129,7 +129,9 @@ void main() {
         }
       }
       // A porta do Véu (0.29.0) não é da cena da cidade: o jogo a desenha de pé na célula da casa, sem giro (game_map_game.dart).
-      expect(seen, containsAll(uprightStampKinds.where((k) => !k.startsWith('veil_door') && !k.startsWith('work_'))), reason: 'todo sprite de pé foi desenhado e conferido');
+      // As obras e as estações e casas de morador (1.0, field_layer.dart) também: field_layer_test.dart confere o giro delas.
+      const byGame = ['veil_door', 'work_', 'station_', 'dweller_'];
+      expect(seen, containsAll(uprightStampKinds.where((k) => !byGame.any(k.startsWith))), reason: 'todo sprite de pé foi desenhado e conferido');
     });
   }
 

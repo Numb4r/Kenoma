@@ -20,7 +20,7 @@ import '../support/fixtures.dart';
 void main() {
   final data = loadGameData();
   const t = 1790040000;
-  const order = ['vision', 'radar', 'bestiary', 'circle', 'bag', 'loadout', 'bench', 'home', 'works', 'chat', 'forum', 'profile', 'routes', 'patrol', 'sky', 'settings'];
+  const order = ['vision', 'radar', 'bestiary', 'circle', 'bag', 'loadout', 'bench', 'home', 'works', 'instrument', 'dig', 'expeditions', 'chat', 'forum', 'profile', 'routes', 'patrol', 'sky', 'settings'];
 
   GameState state(int level) => GameState(groupCode: 'KENOMA-TESTE', balance: data.progress)..levelOverride = level;
 
@@ -44,6 +44,7 @@ void main() {
                 patrol: () => const PhoneScreen(title: 'Patrulha', child: SizedBox()),
                 sky: () => const PhoneScreen(title: 'Céu', child: SizedBox()),
                 works: () => WorksScreen(state: s, data: data, nowUtc: () => t, here: () => null),
+                field: (id) => PhoneScreen(title: id, child: const SizedBox()),
                 nowUtc: () => t,
                 epochId: () => 1,
                 weather: () => ClimateInfo.legacy(Weather.rain),
@@ -72,7 +73,7 @@ void main() {
 
   test('a tabela vem do balance.json e os ícones são todos de 12 x 12', () {
     expect([for (final a in data.phone.apps) a.id], order);
-    expect({for (final a in data.phone.apps) a.id: a.unlockLevel}, {'vision': 1, 'radar': 5, 'bestiary': 1, 'circle': 1, 'bag': 1, 'loadout': 1, 'bench': 2, 'home': 10, 'works': 15, 'chat': 2, 'forum': 2, 'profile': 1, 'routes': 1, 'patrol': 1, 'sky': 1, 'settings': 1});
+    expect({for (final a in data.phone.apps) a.id: a.unlockLevel}, {'vision': 1, 'radar': 5, 'bestiary': 1, 'circle': 1, 'bag': 1, 'loadout': 1, 'bench': 2, 'home': 10, 'works': 15, 'instrument': 4, 'dig': 6, 'expeditions': 10, 'chat': 2, 'forum': 2, 'profile': 1, 'routes': 1, 'patrol': 1, 'sky': 1, 'settings': 1});
     for (final id in order) {
       final art = phoneIconArt[id]!;
       expect(art.length, 12, reason: id);
@@ -80,13 +81,13 @@ void main() {
         expect(row.length, 12, reason: id);
       }
     }
-    for (final id in ['radar', 'bench', 'home', 'works', 'chat', 'forum']) {
+    for (final id in ['radar', 'bench', 'home', 'works', 'instrument', 'dig', 'expeditions', 'chat', 'forum']) {
       expect(data.mentor.phoneUnlock[id], isNotNull, reason: id);
     }
   });
 
-  testWidgets('a grade lista os 13 apps na ordem e todos têm toque de pelo menos 48 dp', (tester) async {
-    await openPhone(tester, state(5)..setSetting('phone_seen_radar', true));
+  testWidgets('a grade lista os 19 apps na ordem e todos têm toque de pelo menos 48 dp', (tester) async {
+    await openPhone(tester, state(5)..setSetting('phone_seen_radar', true)..setSetting('phone_seen_instrument', true));
     final pos = <double>[];
     for (final id in order) {
       final f = find.byKey(Key('app-$id'));
@@ -97,13 +98,13 @@ void main() {
     }
     expect(pos, [...pos]..sort(), reason: 'ordem de leitura');
     expect(find.text('VISÃO ESPECTRAL'), findsOneWidget);
-    expect(find.text('???'), findsNWidgets(2), reason: 'só a Casa, que abre no nível 10, e as Obras, no 15');
+    expect(find.text('???'), findsNWidgets(4), reason: 'o Subsolo (nível 6), a Casa e as Expedições (10) e as Obras (15)');
   });
 
   testWidgets('apps acima do nível mostram ??? e não abrem; os do nível 1 abrem', (tester) async {
     final s = state(1);
     await openPhone(tester, s);
-    expect(find.text('???'), findsNWidgets(6));
+    expect(find.text('???'), findsNWidgets(9));
     expect(find.text('CHAT'), findsNothing);
     await tester.tap(find.byKey(const Key('app-chat')));
     await settle(tester);
@@ -159,13 +160,13 @@ void main() {
 
   testWidgets('o Radar fica bloqueado com ??? até o nível 5 e abre a partir dele', (tester) async {
     await openPhone(tester, state(4));
-    expect(find.text('???'), findsNWidgets(3), reason: 'só o Radar, a Casa e as Obras ainda não vieram');
+    expect(find.text('???'), findsNWidgets(5), reason: 'o Radar, o Subsolo, a Casa, as Expedições e as Obras ainda não vieram');
     expect(find.text('RADAR'), findsNothing);
     await tester.tap(find.byKey(const Key('app-radar')));
     await settle(tester);
     expect(find.byKey(const Key('phone-back')), findsNothing, reason: 'bloqueado não abre');
     await closePhone(tester);
-    final s = state(5)..setSetting('phone_seen_radar', true);
+    final s = state(5)..setSetting('phone_seen_radar', true)..setSetting('phone_seen_instrument', true);
     await tester.pumpWidget(const SizedBox());
     await openPhone(tester, s);
     expect(find.text('RADAR'), findsOneWidget);

@@ -34,7 +34,7 @@ local function draw(g, sg, k, o, ox, oy)
   local s2 = alert and 1.5 or (crouch and -1.5 or (still and 0 or sin(t6 - 1.2)))
   local glow = alert and 1.3 or (crouch and 0.7 or 1 + 0.2 * sin(t6))
   d:layer(function(t)                                               -- a folha de lá, mais fechada
-    Ru.gateLeaf(t, k, { 28.6, 24.6 }, { -9.6 - s2 * 0.6, -11.6 + s2 * 0.5 }, { 2, -8.6 }, 3, 0, Ru.IRONP)
+    Ru.gateLeaf(t, k, { 28.6, 24.6 }, { -9.6 - s2 * 0.6, -11.6 + s2 * 0.5 }, { 2, -8.6 }, 3, 0.6, Ru.IRONP)
   end, sol)
   d:layer(function(t)                                               -- o besouro
     t:ell(18, 31.6, 11, 5, function(x, y, u, v)                     -- o abdome aberto: anéis de ferro, luz dentro
@@ -43,7 +43,7 @@ local function draw(g, sg, k, o, ox, oy)
       if e > 0.7 or v > 33.6 then return iron(0, 1, x, y, sh, k) end
       if (u - 8.4) % 3.4 < 0.9 then return iron(0, 0.5, x, y, sh, k) end
       local gl = (((u - 19.4) / 9) ^ 2 + ((v - 30.2) / 3.2) ^ 2) / glow
-      return gl < 0.2 and 'I' or (gl < 0.6 and 'M' or 'D')
+      return gl < 0.3 and 'I' or (gl < 0.95 and 'M' or 'D')
     end)
     t:cap(33, 24, 37.4, 21.6, 1.1, 0.5, function(x, y) return iron(0, 1, x, y, -0.2, k, Ru.IRONP) end)                       -- o chifre do pronoto
     t:ell(31, 29.6, 5, 6.6, function(x, y, u, v) return Ru.plate(x, y, (v - 29.6) / 6.6 * 0.85 + (u - 31) / 5 * 0.3, k) end)  -- pronoto
@@ -57,7 +57,7 @@ local function draw(g, sg, k, o, ox, oy)
     t:suture({ { 12.6, 26.8 }, { 25.6, 26 } }, 'Z', 1.3, k > 1 and 3 or nil, Ru.SOLID:gsub('[LMDIZ]', ''))   -- a costura, na dobradiça
   end, sol)
   d:layer(function(t)                                               -- a folha de cá, aberta
-    Ru.gateLeaf(t, k, { 25.6, 25.6 }, { -19, -6 + s1 * 0.9 }, { -1 - s1 * 0.5, -13 }, 4, 0.55)
+    Ru.gateLeaf(t, k, { 25.6, 25.6 }, { -19, -6 + s1 * 0.9 }, { -1 - s1 * 0.5, -13 }, 4, 0.8)
     t:ell(25.6, 25, 1.3, 1.3, R.mat('345', R.chk(p), 0.6))          -- a dobradiça
   end, sol)
   -- os vergalhões: o pé no chão, a ponta onde alcança o corpo (ela sobe com ele)
@@ -75,6 +75,8 @@ local function draw(g, sg, k, o, ox, oy)
   rebar({ { 39, 45.5 }, { 36.4, 41 }, { 37.8, 34.6 } })
   rebar({ { 43.6, 45.5 }, { 45, 37 }, { 44.6, 28 }, { 44, 22 } })   -- esta segura o chifre
   rebar({ { 3, 45.5 }, { 2.6, 34 }, { 4.6, 26 + s1 * 0.9 }, { 7, 20.4 + s1 * 0.9 } })   -- e esta, a ponta da folha
+  Ru.relief(g, k > 1 and 4 or 2)
+  Ru.dim(g, k > 1 and 4 or 2)
   if not o.dark then Ru.behind(g, k, ox, oy + all, legs) end       -- na silhueta escura do nascer os vergalhões ainda não vieram
   Ru.dust(g, sg, k, ox, oy, DUST, ph, NL)
 end

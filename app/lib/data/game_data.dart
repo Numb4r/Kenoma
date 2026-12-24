@@ -8,6 +8,7 @@ import '../world/map_touch.dart' show TouchBalance;
 import '../world/personal_layer.dart' show PersonalBalance;
 import '../player/bestiary.dart';
 import '../player/research.dart';
+import '../player/song_book.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
@@ -31,6 +32,7 @@ import '../story/mentor_script.dart';
 import '../ui/menu/phone_apps.dart';
 import 'balance_version.dart';
 import 'climate_catalog.dart';
+import 'field_data.dart';
 import 'tuning_data.dart';
 
 class Recipe {
@@ -41,6 +43,7 @@ class Recipe {
     required this.inputs,
     this.anyOf = const {},
     this.bench = false,
+    this.worldStation,
     this.discovery = Discovery.start,
     this.page,
     this.needs = const Needs(),
@@ -62,6 +65,9 @@ class Recipe {
 
   /// Feita na Bancada de casa (`station: bench`); senão, no improviso, em qualquer lugar.
   final bool bench;
+
+  /// Só numa estação do mundo deste tipo (`still`, `sigil`, `workshop`, `sanctuary`), ou `null` (1.0).
+  final String? worldStation;
 
   /// Como entra no grimório; sem o campo, a receita é de começo (as da 0.23 e antes).
   final Discovery discovery;
@@ -101,6 +107,8 @@ class GameData {
     required this.recipes,
     this.craft = const CraftingBook(),
     this.home = const HomeData(),
+    this.field = const FieldData(),
+    this.songs = const SongBook([], []),
     this.mapTouch = const TouchBalance(),
     this.npc = const NpcData(),
     this.npcBalance = const NpcBalance(),
@@ -143,6 +151,8 @@ class GameData {
       events: await json('eventos').then<Map<String, dynamic>?>((j) => j).catchError((_) => null),
       mapTexts: await json('mapa').catchError((_) => <String, dynamic>{}), // sem o arquivo, o toque no mapa sem textos
       npc: await json('npc').then<Map<String, dynamic>?>((j) => j).catchError((_) => null), // sem o arquivo, NPCs sem texto
+      field: await json('campo').then<Map<String, dynamic>?>((j) => j).catchError((_) => null), // sem o arquivo, o mundo sem pontos
+      songs: await json('cancoes').then<Map<String, dynamic>?>((j) => j).catchError((_) => null),
       home: await json('home').then<Map<String, dynamic>?>((j) => j).catchError((_) => null), // sem o arquivo, a Casa sem estações
     )..remember();
   }
@@ -163,9 +173,13 @@ class GameData {
     Map<String, dynamic>? mapTexts,
     Map<String, dynamic>? npc,
     Map<String, dynamic>? home,
+    Map<String, dynamic>? field,
+    Map<String, dynamic>? songs,
   }) =>
       GameData(
         home: HomeData.fromJson(home),
+        field: FieldData.fromJson(field),
+        songs: songs == null ? const SongBook([], []) : SongBook.fromJson(songs),
         mapTouch: TouchBalance.fromJson(balance['map_touch'] as Map<String, dynamic>?),
         npc: npc == null ? const NpcData() : NpcData.fromJson(npc),
         npcBalance: NpcBalance.fromJson(balance['npc'] as Map<String, dynamic>?),
@@ -222,6 +236,7 @@ class GameData {
                   if (((i as List<dynamic>)[0] as String).startsWith('any:')) (i[0] as String).substring(4): i[1] as int,
               },
               bench: r['station'] == 'bench',
+              worldStation: r['station'] == 'bench' ? null : r['station'] as String?,
               discovery: r['discovery'] == null ? Discovery.start : Discovery.values.byName(r['discovery'] as String),
               page: r['page'] as String?,
               needs: Needs.fromJson(r['needs'] as Map<String, dynamic>?),
@@ -252,6 +267,12 @@ class GameData {
 
   /// 0.28.0: as estações da Casa e os textos do app (`home.json`).
   final HomeData home;
+
+  /// `campo.json` (1.0): pontos do mundo, Constelações, estabilidade, iscas, expedições e escavação.
+  final FieldData field;
+
+  /// `cancoes.json` (1.0): as canções do instrumento adotado.
+  final SongBook songs;
 
   /// O mapa que responde ao toque (0.24.2): os limites (`map_touch` do `balance.json`) e os textos (`mapa.json`).
   final TouchBalance mapTouch;

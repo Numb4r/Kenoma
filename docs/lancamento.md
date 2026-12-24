@@ -1,6 +1,6 @@
 # Lançamento: memória da execução
 
-**Próximo passo:** M1.4, trocar a arte do kit pela rodada 2 do `executor`, capturar a galeria nas três larguras e fechar a 0.32.0.
+**Próximo passo:** M6 em andamento na árvore (`lib/veil/`, `fase3.json`, `docs/fase3-spec.md`): ligar os efeitos da build, escrever `veil_driver.dart` e as telas. Em seguida, conferir o M5 no emulador (`player.field_kit`, `pos.field`, `player.app`) e contra o GDD, e fechar o M2 (mapa, casa, tráfego, clima, folhas, régua, perf) na 0.33.0.
 
 O pedido inteiro está em `docs/prompt-lancamento.md`. As decisões tomadas no lugar do dono estão em
 `docs/decisoes-lancamento.md`. Depois de queda ou compactação: leia este arquivo, `git status`, `git log -15` e siga do
@@ -14,7 +14,11 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | Marco | Teto | Início | Fim | Versão |
 |---|---|---|---|---|
 | M0 | 1 h | 2026-12-24 00:00 | 2026-12-24 00:21 | |
-| M1 | 2 h | 2026-12-24 00:21 | | 0.32.0 |
+| M1 | 2 h | 2026-12-24 00:21 | 2026-12-24 00:50 | 0.32.0 |
+| M2 | 4 h | 2026-12-24 00:50 | | 0.33.0 |
+| M4 | 1,5 h | em paralelo com o M2 | | |
+| M5 | 3 h | em paralelo com o M2 | | |
+| M6 | 4 h | em paralelo com o M2 | | |
 
 ## Linha de base (0.30.4+68, `dba50c6`)
 
@@ -93,18 +97,18 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M0.5 | auditoria e tabela inteira | feito | commit do M0 | as três auditorias acima |
 | M1.1 | revisão dos três guias pelo `criativo`, com as mudanças escritas neles | feito | `7955d2a` | bloco "Direção do lançamento (1.0)" nos três `docs/art/estilo-*.md` |
 | M1.2 | critérios de reprovação do dono escritos no guia | feito | `7955d2a` | "Reprova" em cada bloco |
-| M1.3 | kit com nome: molduras, botões e estados, abas, listas, cartões, barras, campos, diálogos, avisos, vazio, carregando, bloqueado, erro | feito | commit do M1 | 111 peças, 0 PROBLEMA em `tools/art/ui/kit2/build.lua`; `ui/kit.dart`, `ui/kit_controls.dart` |
-| M1.4 | tema único em código e galeria no debug, capturada nas três larguras | feito | commit do M1 | `ui/tema.dart`, `visual.kit` no debug, `docs/art/lancamento/kit-{360,412,480}.png`, `test/ui/kit_gallery_test.dart`; falta confirmar no celular (`0320-*`) |
-| M2.1 | Conjurador e Familiar (três formas) | pendente | | |
-| M2.2 | 12 famílias nas cinco formas (Fagulha, Eco, Espírito, Entidade, Arquétipo) | pendente | | |
-| M2.3 | 12 criaturas de ritual | pendente | | |
-| M2.4 | retratos | pendente | | |
+| M1.3 | kit com nome: molduras, botões e estados, abas, listas, cartões, barras, campos, diálogos, avisos, vazio, carregando, bloqueado, erro | feito | `0554e71` | 111 peças, 0 PROBLEMA em `tools/art/ui/kit2/build.lua`; `ui/kit.dart`, `ui/kit_controls.dart` |
+| M1.4 | tema único em código e galeria no debug, capturada nas três larguras | feito | `0554e71` | `ui/tema.dart`, `visual.kit` no debug, `docs/art/lancamento/kit-{360,412,480}.png`, `test/ui/kit_gallery_test.dart`; falta confirmar no celular (`0320-*`) |
+| M2.1 | Conjurador e Familiar (três formas) | feito | commit do M5 | tiras em `tools/art/creatures/{conjurador,familiar}`; `player_art_test`, `familiar_form_test` |
+| M2.2 | 12 famílias nas cinco formas (Fagulha, Eco, Espírito, Entidade, Arquétipo) | feito | commit do M5 | folhas antes e depois em `docs/art/lancamento/*.png`; o que empatou ficou como estava (`decisoes-lancamento.md`, "M2 e M4") |
+| M2.3 | 12 criaturas de ritual | feito | commit do M5 | `docs/art/final/*.png`; mesmas regras do M2.2 |
+| M2.4 | retratos | feito | commit do M5 | retratos nos conjuntos de cada criatura; `sprite_downscale_test`, `sprite_test` |
 | M2.5 | mapa: chão, prédios, vegetação, água, luz, bairros, postes | pendente | | |
-| M2.6 | casa, lote e obras | pendente | | |
+| M2.6 | casa, lote e obras | em andamento | commit do M5 | obras e estações refeitas (`m5-casa`, `m5-estacoes`, `m5-obras`); falta a revisão da casa e do lote antigos |
 | M2.7 | tráfego, passantes e bichos | pendente | | |
 | M2.8 | clima e eventos | pendente | | |
-| M2.9 | ícones de item, de app e de tipo | pendente | | |
-| M2.10 | pontos fracos conhecidos: Rust, Glare, Sprig, Frond, costuras, Clod, densidade do avatar | pendente | | |
+| M2.9 | ícones de item, de app e de tipo | feito | commit do M5 | ícones de item, app e tipo em 24 px, `docs/art/icones-24.md`, `ui_icons_test` |
+| M2.10 | pontos fracos conhecidos: Rust, Glare, Sprig, Frond, costuras, Clod, densidade do avatar | em andamento | commit do M5 | criaturas e avatar feitos; faltam as costuras do mapa |
 | M2.11 | folhas antes e depois, régua, testes de arte e quadro até 5% da linha de base | pendente | | |
 | M3.1 | celular em páginas ou pastas, com lugar para os apps novos | pendente | | |
 | M3.2 | HUD, sintonia, ritual e encontro | pendente | | |
@@ -113,24 +117,24 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M3.5 | diálogos, abertura e carregamento, sem Material visível | pendente | | |
 | M3.6 | teste de todas as telas sem overflow nas três larguras e a 130%; toque de 48 dp; contraste 4,5:1 | pendente | | |
 | M3.7 | capturas nas três larguras, mapa claro e escuro | pendente | | |
-| M4.1 | sintonia: onda igual ao dial, janela da Planta, 12 tipos em todos os níveis com jogador mediano e bom | pendente | | |
+| M4.1 | sintonia: onda igual ao dial, janela da Planta, 12 tipos em todos os níveis com jogador mediano e bom | feito | commit do M5 | `all_types_levels_test`, `overlevel_test`, `tuning_test`; falta confirmar na mão no celular |
 | M4.2 | sistemas existentes contra o GDD | pendente | | |
-| M4.3 | seiva e madeira como itens da Horta | pendente | | |
-| M4.4 | limite da Coleção contra o santuário | pendente | | |
+| M4.3 | seiva e madeira como itens da Horta | feito | commit do M5 | Horta com ervas, seiva e madeira; `home_test` |
+| M4.4 | limite da Coleção contra o santuário | feito | commit do M5 | decisão registrada: o santuário limita só quem fica em casa |
 | M4.5 | bairros do OSM, se der sem regerar o mundo | pendente | | |
 | M4.6 | tráfego que parece teleportar | pendente | | |
-| M5.1 | app Instrumento: controle em cruz, Calma, Despertar e Chuva aprendidas, efeitos, esperas, Grimório | pendente | | |
-| M5.2 | Sol, Vento, Caminho e Ninar, no laboratório e no teste de originalidade | pendente | | |
-| M5.3 | estações no mundo pela seed e estações da casa que faltam | pendente | | |
-| M5.4 | quatro gadgets em mundano, encantado e arcano, amuleto, anel e combinação | pendente | | |
-| M5.5 | Constelações: 12 de família e 2 mistas | pendente | | |
-| M5.6 | lures e decoração, calculados ao abrir | pendente | | |
-| M5.7 | expedições a células visitadas, e estabilidade em três graus | pendente | | |
-| M5.8 | companheiro | pendente | | |
-| M5.9 | vínculo com oferenda e afinidade | pendente | | |
-| M5.10 | escavação: detector, grade, faixas 1 a 3, par de minério, mesa de fósseis | pendente | | |
-| M5.11 | fechar horta, mina, forja e observatório | pendente | | |
-| M5.12 | santuário, represa, antena e estação meteorológica | pendente | | |
+| M5.1 | app Instrumento: controle em cruz, Calma, Despertar e Chuva aprendidas, efeitos, esperas, Grimório | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.2 | Sol, Vento, Caminho e Ninar, no laboratório e no teste de originalidade | em andamento | commit do M5 | quatro canções no laboratório, `sound_lab_test`; falta conferir no emulador e, no fim, o ouvido do dono |
+| M5.3 | estações no mundo pela seed e estações da casa que faltam | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.4 | quatro gadgets em mundano, encantado e arcano, amuleto, anel e combinação | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.5 | Constelações: 12 de família e 2 mistas | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.6 | lures e decoração, calculados ao abrir | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.7 | expedições a células visitadas, e estabilidade em três graus | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.8 | companheiro | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.9 | vínculo com oferenda e afinidade | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.10 | escavação: detector, grade, faixas 1 a 3, par de minério, mesa de fósseis | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
+| M5.11 | fechar horta, mina, forja e observatório | em andamento | commit do M5 | horta fechada; mina, forja e observatório a conferir contra o GDD |
+| M5.12 | santuário, represa, antena e estação meteorológica | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
 | M5.13 | viagem com rota e veículos especiais | pendente | | |
 | M6.1 | Exposição ao Véu | pendente | | |
 | M6.2 | Fendas com seis estados, entorno, Radar, selamento, cicatriz e loot | pendente | | |

@@ -19,12 +19,13 @@ local function draw(g, sg, k, o, ox, oy)
   ox, oy = ox or 0, oy or 0
   local ph = (o.ph or 0) % 4
   local alert, crouch = o.pose == 'alert', o.pose == 'crouch'
-  local p = { seams = true, wn = WN[ph], wf = WF[ph], tail = ({ [0] = 0, 0.5, 0, -0.5 })[ph], rc = ({ [0] = 0, 1, 2, 3 })[ph] * 0.9 }
+  local p = { seams = true, aceso = true, wn = WN[ph], wf = WF[ph], tail = ({ [0] = 0, 0.5, 0, -0.5 })[ph], rc = ({ [0] = 0, 1, 2, 3 })[ph] * 0.9 }
   if alert then p.wn, p.wf, p.tail, p.rc = 8, 4, 0, 0
   elseif crouch then p.wn, p.wf, p.tail, p.rc = -75, -78, 0.8, 0 end
   G.paint(g, k, ox, oy, G.bird(k, p))
   G.prune(g)
-  G.dust(g, sg, k, ox, oy, k > 1 and DUST or { DUST[1], DUST[2], DUST[5] }, ph, 4)
+  G.shade(g, k)
+  G.dust(g, sg, k, ox, oy, k > 1 and { DUST[2], DUST[5] } or {}, ph, 4)
 end
 
 G.run {

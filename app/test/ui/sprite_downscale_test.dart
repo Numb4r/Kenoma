@@ -29,15 +29,6 @@ void main() {
       });
     }
 
-    test('o Conjurador nos três quadros cabe em 18 pixels e continua legível', () {
-      for (final f in [playerSprite, playerStepASprite, playerStepBSprite]) {
-        final small = downscaleRows(f, 18);
-        expect(small.length, 18);
-        expect(solid(small), greaterThan(50));
-        expect(small.first.split('').every((c) => c == '.') && small.last.split('').every((c) => c == '.'), isFalse, reason: 'ocupa a altura');
-      }
-    });
-
     test('os cantos continuam transparentes e o redesenho é determinístico', () {
       final a = downscaleRows(sootlingSprite, 20), b = downscaleRows(sootlingSprite, 20);
       expect(a, b);

@@ -17,7 +17,24 @@ SPAWN = {'hum': 'lightning_lamp', 'rill': 'puddle', 'clod': 'ground', 'wisp': 'f
          'glare': 'glint_rainbow', 'bit': 'static_sign', 'rust': 'grate', 'sprig': 'whirl'}  # GDD: de onde cada família nasce
 
 
+def sync_player() -> None:
+    """O Conjurador e o Familiar (0.33.0): cada tira vai composta (corpo, LEDs e brilho) numa imagem só."""
+    from PIL import Image
+    dst = ROOT / 'app/assets/art/player'
+    dst.mkdir(parents=True, exist_ok=True)
+    for name in ('conjurador', 'familiar'):
+        for body in sorted((SRC / name).glob('*.png')):
+            leds, glow = (body.with_name(f'{body.stem}_{k}.png') for k in ('leds', 'glow'))
+            if not (leds.exists() and glow.exists()):
+                continue
+            out = Image.open(body).convert('RGBA')
+            for layer in (leds, glow):
+                out.alpha_composite(Image.open(layer).convert('RGBA'))
+            out.save(dst / body.name, optimize=True)
+
+
 def main() -> None:
+    sync_player()
     species = json.loads((ROOT / 'app/assets/data/creatures.json').read_text())['species']
     by_name = {s['name'].lower(): s['id'] for s in species}
     index_path = DST / 'index.json'

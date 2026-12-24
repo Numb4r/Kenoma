@@ -7,11 +7,15 @@ import 'package:flutter/material.dart';
 import '../../data/game_data.dart';
 import '../../core/species_ids.dart';
 import '../../player/attributes.dart';
+import '../../player/field_actions.dart';
 import '../../player/game_state.dart';
 import '../colors.dart';
+import '../game_notice.dart';
+import '../kit_controls.dart';
 import '../menu/phone_shell.dart';
 import '../menu/screen_frame.dart' show cardBox;
 import '../sprites/sprite_image.dart';
+import '../tema.dart';
 import '../type_label.dart';
 
 class CollectionScreen extends StatefulWidget {
@@ -63,7 +67,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 const SizedBox(height: 8),
                 if (s.collection.isEmpty)
                   const Text('NENHUMA AINDA. TOQUE NUM ECO DENTRO DA AURA.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
-                for (final c in s.collection.reversed) _CreatureTile(creature: c, data: widget.data, sprite: _sprites[c.speciesId], date: _date(c.capturedUtc)),
+                for (final c in s.collection.reversed) _CreatureTile(creature: c, state: s, data: widget.data, sprite: _sprites[c.speciesId], date: _date(c.capturedUtc)),
               ],
             );
           },
@@ -73,9 +77,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
 }
 
 class _CreatureTile extends StatelessWidget {
-  const _CreatureTile({required this.creature, required this.data, required this.sprite, required this.date});
+  const _CreatureTile({required this.creature, required this.state, required this.data, required this.sprite, required this.date});
 
   final CreatureInstance creature;
+  final GameState state;
   final GameData data;
   final EcoSprite? sprite;
   final String date;
@@ -121,6 +126,20 @@ class _CreatureTile extends StatelessWidget {
             for (final (i, t) in attrs.traits.indexed)
               Text('VARIANTE ${t.name.toUpperCase()} · ${t.description.toUpperCase()}',
                   key: Key(i == 0 && creature.traits.isEmpty ? 'variant-${creature.uid}' : 'trait-${creature.uid}-${t.key}'), style: TextStyle(fontSize: 8, color: Color(t.tint), height: 1.8)),
+            if (creature.stability > 0) Text(data.field.text('stability.${creature.stability}.name'), key: Key('stability-${creature.uid}'), style: KTexto.corpoPequeno.copyWith(color: KCores.sinalCiano)),
+            if (stabilityCost(creature, data) case final cost? when !creature.debug)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: KitButton(
+                  key: Key('stabilize-${creature.uid}'),
+                  label: 'Estabilizar: ${state.count(cost.itemId)}/${cost.qty} ${data.itemName(cost.itemId)}',
+                  onTap: state.count(cost.itemId) < cost.qty
+                      ? null
+                      : () {
+                          if (stabilize(state, data, creature.uid)) showGameNotice(context, data.field.text('stability.${creature.stability + 1}'), kind: NoticeKind.success);
+                        },
+                ),
+              ),
             Text('CAPTURADO $date', style: const TextStyle(fontSize: 8, color: kDim)),
           ]),
         ),

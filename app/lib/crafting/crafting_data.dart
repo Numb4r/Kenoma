@@ -60,7 +60,15 @@ enum MoonGroup {
 }
 
 /// Os efeitos que um equipável pode dar (`effects` em `items.json`). Só estes têm uso no código.
-const kEffectKeys = ['bag_slots', 'belt_slots', 'planted_slots', 'seal_tolerance', 'tonic_time', 'fill_speed'];
+const kEffectKeys = ['bag_slots', 'belt_slots', 'planted_slots', 'seal_tolerance', 'tonic_time', 'fill_speed', ...kGadgetKeys, ...kTuneKeys];
+
+/// 1.0, os aparelhos: até onde o fone ouve um Oculto e a lanterna o mostra à noite (metros), quantos Ectoplasmas por dia a
+/// bateria dá aos selos, se ela faz na rua o que pede a Forja de sigilos, os graus a mais do scanner e quantos Pós a mais
+/// rende cada conversão de passos.
+const kGadgetKeys = ['whisper_m', 'uv_m', 'ecto_day', 'sigil_field', 'scanner', 'step_dust'];
+
+/// 1.0, os anéis de gema: a tolerância a mais contra Ecos de um tipo (`tune_fire`).
+const kTuneKeys = ['tune_fire', 'tune_water', 'tune_plant', 'tune_electric', 'tune_shadow', 'tune_light', 'tune_spectral', 'tune_earth', 'tune_metal', 'tune_digital', 'tune_fae', 'tune_draconic'];
 
 class ItemDef {
   const ItemDef({
@@ -137,7 +145,7 @@ class ItemDef {
 
   BagTab get tab => switch (kind) {
         'vessel' || 'condition' => BagTab.conditions,
-        'seal' || 'tonic' || 'tool' || 'lure' || 'furniture' => BagTab.use,
+        'seal' || 'tonic' || 'tool' || 'lure' || 'furniture' || 'offering' || 'field_tool' || 'core' => BagTab.use,
         'bag' || 'belt' || 'grimoire' || 'amulet' || 'jewel' || 'gadget' || 'vehicle_bike' || 'vehicle_car' => BagTab.equip,
         'quest' => BagTab.quest,
         _ => BagTab.materials,

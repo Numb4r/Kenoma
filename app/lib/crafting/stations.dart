@@ -13,14 +13,18 @@ import '../player/lot.dart';
 import '../player/research.dart' show researchLevel;
 import '../player/works.dart' show WorksData;
 import 'grimoire.dart' show isKnown;
+import '../player/dig.dart' show oreExists, oreOf, reachableTier;
+import '../player/field_actions.dart' show kAncientVariant, kAncientWorkSpeed;
 import 'quality.dart';
 
 /// O que uma estação pode fazer: um item sem insumo (`out`), receitas (`recipe`, a Forja), os selos de receita conhecida
 /// (`seals`), envelhecer Essência (`age`, a Adega) ou pesquisa do Bestiário (`research`, o Arquivo).
-enum StationKind { out, recipe, seals, age, research }
+/// (1.0: `ore`, a Lavra, tira o minério das faixas que o jogador alcança; `boost`, o Gerador, e `relay`, o Relé, não fazem
+/// item: um acelera as outras estações e o outro leva a produção delas ao Armazém.)
+enum StationKind { out, recipe, seals, age, research, ore, boost, relay }
 
 class StationDef {
-  const StationDef({required this.id, required this.family, required this.name, required this.icon, required this.about, required this.kind, this.outId, this.recipes = const []});
+  const StationDef({required this.id, required this.family, required this.name, required this.icon, required this.about, required this.kind, this.outs = const [], this.recipes = const [], this.boostPct = 0});
 
   factory StationDef.fromJson(Map<String, dynamic> j) {
     final products = [for (final p in j['products'] as List<dynamic>) p as Map<String, dynamic>];
@@ -33,7 +37,13 @@ class StationDef {
                 ? StationKind.age
                 : first.containsKey('research')
                     ? StationKind.research
-                    : StationKind.out;
+                    : first.containsKey('ore')
+                        ? StationKind.ore
+                        : first.containsKey('boost')
+                            ? StationKind.boost
+                            : first.containsKey('relay')
+                                ? StationKind.relay
+                                : StationKind.out;
     return StationDef(
       id: j['id'] as String,
       family: j['family'] as String,
@@ -41,15 +51,23 @@ class StationDef {
       icon: j['icon'] as String,
       about: j['about'] as String,
       kind: kind,
-      outId: first['out'] as String?,
+      outs: [for (final p in products) if (p['out'] case final String o) o],
       recipes: [for (final p in products) if (p['recipe'] case final String r) r],
+      boostPct: (first['boost'] as int?) ?? 0,
     );
   }
 
   final String id, family, name, icon, about;
   final StationKind kind;
-  final String? outId;
+  /// Os itens sem insumo que ela sabe fazer (`out`); o primeiro é o que ela faz sem escolha (1.0: a Horta tem três).
+  final List<String> outs;
   final List<String> recipes;
+
+  /// Quanto o Gerador acelera as outras, em por cento.
+  final int boostPct;
+
+  /// Não faz item: só ajuda as outras.
+  bool get helper => kind == StationKind.boost || kind == StationKind.relay;
 }
 
 /// `home.json`: as estações e os textos do app.
@@ -122,9 +140,13 @@ List<String> stationChoices(GameState s, GameData data, StationDef def) {
   bool known(String id) => data.recipes[id] != null && isKnown(s, data.recipes[id]!);
   switch (def.kind) {
     case StationKind.out:
-      return const [];
+      return def.outs.length > 1 ? def.outs : const [];
     case StationKind.recipe:
-      return [for (final r in def.recipes) if (data.recipes[r] != null && known(r)) r];
+      return [for (final r in def.recipes) if (data.recipes[r] != null && known(r) && oreExists(s.seed, data.field.dig, data.recipes[r]!)) r];
+    case StationKind.ore:
+      return [for (final t in data.field.dig.tiers) if (t.n <= reachableTier(s, data.field.dig).n) oreOf(s.seed, t)];
+    case StationKind.boost || StationKind.relay:
+      return const [];
     case StationKind.seals:
       return [
         for (final r in data.recipes.values)
@@ -153,7 +175,11 @@ bool stationPlaced(GameState s, GameData data, String id) => s.home.lot.placed.a
 UnitPlan? planOf(GameData data, StationDef def, String? choice) {
   switch (def.kind) {
     case StationKind.out:
-      return def.outId == null ? null : UnitPlan(outId: def.outId);
+      return def.outs.isEmpty ? null : UnitPlan(outId: def.outs.contains(choice) ? choice : def.outs.first);
+    case StationKind.ore:
+      return UnitPlan(outId: choice ?? data.field.dig.tiers.firstOrNull?.ores.first);
+    case StationKind.boost || StationKind.relay:
+      return null;
     case StationKind.recipe || StationKind.seals:
       final r = choice == null ? null : data.recipes[choice];
       return r == null ? null : UnitPlan(need: r.inputs, outId: r.outId, outN: r.outQty);
@@ -167,11 +193,26 @@ UnitPlan? planOf(GameData data, StationDef def, String? choice) {
 }
 
 /// As criaturas que trabalham em [st] agora (as que sumiram da coleção não contam).
-List<Worker> workersOf(GameState s, StationState st) => [
+/// [speed] (1.0): o Gerador ([stationSpeed]); quem saiu de um fóssil trabalha 25% mais rápido.
+List<Worker> workersOf(GameState s, StationState st, {double speed = 1}) => [
       for (final uid in st.workers)
         if (s.creature(uid) case final c?)
-          if (s.balance.home.periodOf(c.speciesId, c.level) case final p?) Worker(uid, p, workQuality(c)),
+          if (s.balance.home.periodOf(c.speciesId, c.level) case final p?) Worker(uid, workPeriodS(c, p, speed), workQuality(c)),
     ];
+
+int workPeriodS(CreatureInstance c, int periodS, double speed) {
+  final k = speed * (c.variant == kAncientVariant ? kAncientWorkSpeed : 1);
+  return k == 1 ? periodS : math.max(1, (periodS / k).round());
+}
+
+/// O passo de [def] agora: mais rápido com um Gerador colocado e alguém nele.
+double stationSpeed(GameState s, GameData data, StationDef def) {
+  if (def.kind == StationKind.boost) return 1;
+  for (final g in data.home.stations.where((g) => g.kind == StationKind.boost)) {
+    if ((s.home.stations[g.id]?.workers.isNotEmpty ?? false) && stationPlaced(s, data, g.id)) return 1 + g.boostPct / 100;
+  }
+  return 1;
+}
 
 /// Quantas peças cabem no depósito: a produção de [HomeBalance.depositS] de quem trabalha, no mínimo uma.
 int depositUnits(List<Worker> ws, HomeBalance b) => ws.isEmpty ? 0 : math.max(1, ws.fold<double>(0, (a, w) => a + b.depositS / w.periodS).floor());
@@ -231,7 +272,7 @@ class StationView {
 
 StationView stationView(GameState s, GameData data, StationDef def, int t) {
   final st = s.home.stations[def.id] ?? StationState();
-  final ws = workersOf(s, st);
+  final ws = workersOf(s, st, speed: stationSpeed(s, data, def));
   final p = planOf(data, def, st.choice);
   if (p == null) return StationView(def: def, workers: ws, plan: null, ready: 0, cap: depositUnits(ws, s.balance.home), placed: stationPlaced(s, data, def.id));
   if (!stationPlaced(s, data, def.id)) return StationView(def: def, workers: ws, plan: p, ready: _stockUnits(st, p), cap: depositUnits(ws, s.balance.home), placed: false);
@@ -247,7 +288,7 @@ StationView stationView(GameState s, GameData data, StationDef def, int t) {
 /// Leva a produção de [st] até [t]: o que saiu entra no depósito, a carga gasta sai, e cada um conta de novo do ponto
 /// certo (quem parou com o depósito cheio volta a contar de [t]).
 void settle(GameState s, GameData data, StationDef def, StationState st, int t) {
-  final ws = workersOf(s, st);
+  final ws = workersOf(s, st, speed: stationSpeed(s, data, def));
   final p = stationPlaced(s, data, def.id) ? planOf(data, def, st.choice) : null; // fora do lote, parada
   if (p == null) {
     for (final w in ws) {

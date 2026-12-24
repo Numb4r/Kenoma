@@ -20,7 +20,7 @@ RT.install(Fr.LEG, Fr.LIT)
 -- o retrato nativo: o vão com fundo, pedra com poros e trincas, folha seca em fios; a borda recortada pela nervura
 local RETRATO = {
   margin = false,                                             -- sem rasgo: a fronde cabe inteira na moldura
-  vao = { seed = 'QW', set = 'kQW', keep = 'UZ', depth = 2, star = { 'U', 'Z' }, sky = 75 },
+  vao = { seed = 'QW', set = 'kQW', keep = 'UZ', depth = 1, star = { 'U', 'Z' }, sky = 75 },
   light = { ramps = { { '4321', RT.tex.stone(0.3) }, { 'nNM', RT.tex.fur(1, -0.45, 0.3, 5) }, { 'abcde', RT.tex.fur(1, -0.45, 0.25, 4) },
       { 'JjiI', RT.tex.pit(0.35) }, { 'qpo' } },
     lights = 'BDEHG', lw = 0.28, R = 5, rim = { 'D', 'B' } },
@@ -81,29 +81,31 @@ local function draw(g, sg, k, o)
   local function slit(u, v)
     local q = (v - 32.6) / 18
     if abs(q) >= 1 then return nil end
-    local tt = abs(u - cx) / (3 * (1 - q * q) ^ 0.6 + 0.01)
+    local tt = abs(u - cx) / (4 * (1 - q * q) ^ 0.6 + 0.01)
     return tt <= 1 and tt or nil
   end
   for y = 0, g.h - 1 do for x = 0, g.w - 1 do
     local tt = slit((x - d.ox - (k - 1) / 2) / k, (y - d.oy - (k - 1) / 2) / k)
     if tt then
       local ch = 'k'
-      if tt > 0.62 then ch = 'Q'
-      elseif tt > 0.3 and (x // p + y // p) % 2 == 0 then ch = 'W'
-      elseif tt > 0.12 and (x // p) % 2 == 0 and (y // p) % 2 == 0 then ch = 'W' end
+      if tt > 0.72 then ch = 'Q'
+      elseif tt > 0.5 and (x // p + y // p) % 2 == 0 then ch = 'W'
+      elseif tt > 0.3 and (x // p) % 2 == 0 and (y // p) % 2 == 0 then ch = 'W' end
       d.g[y][x] = ch
     end
   end end
   -- a mesma fronde, para dentro: cada uma nasce do tamanho da de fora, encolhe e afunda no eixo
-  for lv = 0, 3 do
-    local q = lv - 1 + (still and 0 or fr)
-    local f = 0.5 * 0.52 ^ q
-    local ch = q < 0.5 and (o.bust and '!' or 'Q') or (q < 1.5 and 'U' or 'Z')
-    for i = 0, 6 do
-      local y0, len = 32.6 + (46.6 - i * 4.5 - 32.6) * f, (6.5 + i * 1.5) * f * 0.42
-      for _, sd in ipairs({ -1, 1 }) do
-        d:wire({ { cx, y0 }, { cx + sd * len, y0 - len * 0.6 } }, ch, nil, 0.5, 'kQW')
+  for lv = 0, 2 do                                            -- três repetições, uma dentro da outra
+    local f = 0.82 * 0.6 ^ (lv + (still and 0 or fr))
+    local ch = lv == 1 and 'U' or (lv == 0 and o.bust and '!' or 'Z')
+    for _, sd in ipairs({ -1, 1 }) do
+      local pts = {}
+      for i = 0, 14 do                                        -- o contorno da fronde, serrilhado como o de fora
+        local t2 = i / 7 - 1
+        local hw = 4 * (1 - t2 * t2) ^ 0.6 * f * (i % 2 == 0 and 1 or 0.6)
+        pts[#pts + 1] = { cx + sd * hw, 32.6 + t2 * 18 * f }
       end
+      d:wire(pts, ch, nil, 0.5, 'kQW')
     end
   end
   for _, y in ipairs({ 20.6, 30.6, 40.6 }) do                 -- três lobinhos de pedra ainda atravessam o vão

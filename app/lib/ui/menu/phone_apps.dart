@@ -16,6 +16,9 @@ abstract final class PhoneAppId {
   static const bench = 'bench';
   static const home = 'home';
   static const works = 'works';
+  static const instrument = 'instrument';
+  static const dig = 'dig';
+  static const expeditions = 'expeditions';
   static const loadout = 'loadout';
   static const chat = 'chat';
   static const forum = 'forum';
@@ -36,6 +39,9 @@ const Map<String, String> phoneAppLabels = {
   PhoneAppId.bench: 'Bancada',
   PhoneAppId.home: 'Casa',
   PhoneAppId.works: 'Obras',
+  PhoneAppId.instrument: 'Ocarina',
+  PhoneAppId.dig: 'Subsolo',
+  PhoneAppId.expeditions: 'Expedições',
   PhoneAppId.loadout: 'Loadout',
   PhoneAppId.chat: 'Chat',
   PhoneAppId.forum: 'Fórum',

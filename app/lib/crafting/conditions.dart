@@ -52,7 +52,7 @@ const kSunnyClimates = {'clear', 'strong_sun', 'heat_wave'};
 
 /// O momento e o lugar do jogador (ou de um coletor plantado).
 class Here {
-  const Here({required this.utc, required this.lat, required this.lon, required this.sunAltDeg, required this.climate, this.events = const [], this.waterM, this.biome});
+  const Here({required this.utc, required this.lat, required this.lon, required this.sunAltDeg, required this.climate, this.events = const [], this.waterM, this.biome, this.stations = const {'bench'}, this.atStation});
 
   final int utc;
   final double lat;
@@ -70,6 +70,25 @@ class Here {
 
   /// A chave de bioma da célula (`green`, `water`, `sacred`, `urban`...).
   final String? biome;
+
+  /// 1.0: as estações que dá para usar aqui (`bench`, `still`, `sigil`, `workshop`, `sanctuary`): a do mundo ao alcance, as
+  /// cravadas em casa e as que a Bancada substitui por não haver nenhuma por perto.
+  final Set<String> stations;
+
+  /// A estação do mundo em que o jogador está: o que se faz nela sai um nível melhor.
+  final String? atStation;
+
+  Here withStations(Set<String> usable, String? at) =>
+      Here(utc: utc, lat: lat, lon: lon, sunAltDeg: sunAltDeg, climate: climate, events: events, waterM: waterM, biome: biome, stations: usable, atStation: at);
+
+  /// O lugar com as obras do jogador em volta: o Santuário vira o lugar em Sagrado e a Represa põe água perto.
+  Here withWorks({required bool sacred, double? damM}) => Here(
+      utc: utc, lat: lat, lon: lon, sunAltDeg: sunAltDeg, climate: climate, events: events, stations: stations, atStation: atStation,
+      waterM: damM == null ? waterM : (waterM == null || damM < waterM! ? damM : waterM), biome: sacred ? 'sacred' : biome);
+
+  /// O clima tocado no instrumento (a bolha pessoal) no lugar do clima do mundo.
+  Here withClimate(String id) =>
+      Here(utc: utc, lat: lat, lon: lon, sunAltDeg: sunAltDeg, climate: id, events: events, waterM: waterM, biome: biome, stations: stations, atStation: atStation);
 
   List<String> get climates => climate.split('+');
   MoonGroup get moon => moonGroupAt(utc);

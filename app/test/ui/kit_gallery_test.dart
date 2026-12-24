@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenoma/ui/craft/ui_art.dart';
-import 'package:kenoma/ui/kit.dart';
 import 'package:kenoma/ui/kit_controls.dart';
 import 'package:kenoma/ui/lab/kit_gallery_screen.dart';
 

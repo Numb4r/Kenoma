@@ -15,6 +15,9 @@ const double kSoundVolume = 0;
 const String kSoundSetting = 'sound';
 final ValueNotifier<bool> soundOn = ValueNotifier<bool>(true);
 
+/// 1.0: o volume do instrumento (0 a 1), dos Ajustes.
+final ValueNotifier<double> instrumentVolume = ValueNotifier<double>(0.8);
+
 Future<void> playChime() async {
   if (!soundOn.value || kSoundVolume <= 0) return;
   try {

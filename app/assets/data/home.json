@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "note": "A Casa da fase 2 (GDD rev 400, 'Primeiro recorte da casa'): as seis estações, a família que trabalha em cada uma e o que cada uma faz. Os números (vagas, ritmo, depósito) estão em balance.json, 'home'.",
+  "note": "A Casa da fase 2 (GDD rev 400, 'Primeiro recorte da casa'): as estações (as seis de 0.28 e as seis da 1.0), a família que trabalha em cada uma e o que cada uma faz. Os números (vagas, ritmo, depósito) estão em balance.json, 'home'.",
   "stations": [
     { "id": "forge", "family": "soot", "name": "Forja", "icon": "station_forge", "about": "Faz no fogo o refino que o sol faria: Cal viva, Espelho de lata e Ervas secas.",
       "products": [ { "recipe": "recipe.refine.quicklime" }, { "recipe": "recipe.refine.tin_mirror" }, { "recipe": "recipe.refine.dried_herbs" } ] },
-    { "id": "garden", "family": "frond", "name": "Horta", "icon": "station_garden", "about": "Cultiva Ervas, com ou sem chuva.",
-      "products": [ { "out": "item.herbs" } ] },
+    { "id": "garden", "family": "frond", "name": "Horta", "icon": "station_garden", "about": "Cultiva Ervas, tira Seiva ou corta Madeira, com ou sem chuva.",
+      "products": [ { "out": "item.herbs" }, { "out": "item.sap" }, { "out": "item.wood" } ] },
     { "id": "still", "family": "rill", "name": "Destilaria", "icon": "station_still", "about": "Passa a água pelo barro até sobrar Água pura.",
       "products": [ { "out": "item.pure_water" } ] },
     { "id": "cellar", "family": "shade", "name": "Adega", "icon": "station_cellar", "about": "Guarda a Essência no escuro, e ela sobe de qualidade.",
@@ -13,7 +13,13 @@
     { "id": "archive", "family": "wisp", "name": "Arquivo", "icon": "station_archive", "about": "Avança a pesquisa do Bestiário sem sair de casa.",
       "products": [ { "research": true } ] },
     { "id": "sealworks", "family": "rust", "name": "Fábrica de selos", "icon": "station_sealworks", "about": "Faz selos das receitas que você já conhece.",
-      "products": [ { "seals": true } ] }
+      "products": [ { "seals": true } ] },
+    {"id": "generator", "family": "hum", "name": "Gerador", "icon": "station_generator", "about": "Liga as outras estações na tomada: todas trabalham 15% mais rápido.", "products": [{"boost": 15}]},
+    {"id": "pit", "family": "clod", "name": "Lavra", "icon": "station_pit", "about": "Tira do chão da casa o minério da faixa do bairro.", "products": [{"ore": true}]},
+    {"id": "lapidary", "family": "glare", "name": "Lapidação", "icon": "station_lapidary", "about": "Corta a gema bruta na luz certa, até ela sair lapidada.", "products": [{"recipe": "recipe.gem.ruby.cut"}, {"recipe": "recipe.gem.sapphire.cut"}, {"recipe": "recipe.gem.emerald.cut"}, {"recipe": "recipe.gem.topaz.cut"}, {"recipe": "recipe.gem.onyx.cut"}, {"recipe": "recipe.gem.diamond.cut"}, {"recipe": "recipe.gem.amethyst.cut"}, {"recipe": "recipe.gem.amber.cut"}]},
+    {"id": "relay", "family": "bit", "name": "Relé", "icon": "station_relay", "about": "Leva sozinho para o Armazém o que as outras estações deixaram pronto.", "products": [{"relay": true}]},
+    {"id": "veilgarden", "family": "sprig", "name": "Jardim do Véu", "icon": "station_veilgarden", "about": "Dá Pena, Folha seca e Flor de ipê, em qualquer época do ano.", "products": [{"out": "item.feather"}, {"out": "item.dry_leaf"}, {"out": "item.ipe_flower"}]},
+    {"id": "oldfurnace", "family": "wyrm", "name": "Fornalha antiga", "icon": "station_oldfurnace", "about": "Transmuta o minério de uma faixa em minério de outra, a fogo lento.", "products": [{"recipe": "recipe.transmute.bone.copper"}, {"recipe": "recipe.transmute.bone.tin"}, {"recipe": "recipe.transmute.copper.iron"}, {"recipe": "recipe.transmute.tin.lead"}, {"recipe": "recipe.transmute.iron.copper"}, {"recipe": "recipe.transmute.lead.tin"}]}
   ],
   "lot_note": "0.29.0 (GDD rev 402): as peças do lote. layer: floor (piso), flat (tapete, por cima do piso, anda-se por cima), wall, attach (na parede), object. w × h é a pegada de frente; turn: none, floor2 (_h/_v), two (_s/_l), four (_s, _l, _n, _o). tab: a aba do modo construir.",
   "pieces": [
@@ -37,7 +43,14 @@
     {"item": "item.station.sealworks", "layer": "object", "sprite": "sealworks", "tab": "station", "w": 2, "h": 2, "turn": "four", "station": "sealworks", "effect": "press"},
     {"item": "item.furniture.chest", "layer": "object", "sprite": "chest", "tab": "storage", "turn": "four", "opens": "storage"},
     {"item": "item.furniture.shelf", "layer": "object", "sprite": "shelf", "tab": "storage", "w": 2, "h": 1, "turn": "four", "opens": "storage"},
-    {"item": "item.furniture.sanctum", "layer": "object", "sprite": "sanctum", "tab": "storage", "turn": "four", "opens": "storage"}
+    {"item": "item.furniture.sanctum", "layer": "object", "sprite": "sanctum", "tab": "storage", "turn": "four", "opens": "storage"},
+    {"item": "item.station.generator", "layer": "object", "sprite": "generator", "tab": "station", "w": 2, "h": 2, "turn": "four", "station": "generator", "effect": "mote"},
+    {"item": "item.station.pit", "layer": "object", "sprite": "pit", "tab": "station", "w": 2, "h": 2, "turn": "four", "station": "pit", "effect": "dust"},
+    {"item": "item.station.lapidary", "layer": "object", "sprite": "lapidary", "tab": "station", "w": 2, "h": 2, "turn": "four", "station": "lapidary", "effect": "mote"},
+    {"item": "item.station.relay", "layer": "object", "sprite": "relay", "tab": "station", "w": 2, "h": 2, "turn": "four", "station": "relay", "effect": "card"},
+    {"item": "item.station.veilgarden", "layer": "object", "sprite": "veilgarden", "tab": "station", "w": 2, "h": 2, "turn": "four", "station": "veilgarden", "effect": "leaves"},
+    {"item": "item.station.oldfurnace", "layer": "object", "sprite": "oldfurnace", "tab": "station", "w": 2, "h": 2, "turn": "four", "station": "oldfurnace", "effect": "ember"},
+    {"item": "item.furniture.fossil_table", "layer": "object", "sprite": "fossil_table", "tab": "decor", "w": 2, "h": 1, "turn": "four", "opens": "fossils"}
   ],
   "lot_tabs": [["floor", "Piso"], ["wall", "Parede"], ["door", "Porta"], ["window", "Janela"], ["light", "Luz"], ["decor", "Decoração"], ["station", "Estações"], ["storage", "Armazém"]],
   "lot_starter": { "floor": "item.lot.floor_plank", "floor_from": [-2, -2], "floor_size": [4, 4], "bench": [-1, -2] },
@@ -106,7 +119,11 @@
       { "id": "observatory", "name": "Observatório", "family": "glare", "kit": "item.work.observatory", "radius_m": 150, "footprint_m": [8, 8],
         "about": "Adianta no app Céu as chuvas de meteoros e os eclipses. Mais meteoro cai perto; mais Luz e Dracônicos à noite.",
         "upkeep": [["item.glass_shard", 1], ["item.ectoplasm", 1]],
-        "spawn": { "light": 2.0, "draconic": 2.0 }, "night_only": true, "meteors": true }
+        "spawn": { "light": 2.0, "draconic": 2.0 }, "night_only": true, "meteors": true },
+      {"id": "shrine", "name": "Santuário", "family": "wisp", "kit": "item.work.shrine", "radius_m": 80, "footprint_m": [8, 8], "about": "Sal grosso e Cera em ciclo. O entorno vira Sagrado, com velas e chão varrido; mais Espectral no raio.", "product": {"by_biome": {"default": ["item.salt", "item.wax", "item.salt", "item.salt", "item.wax", "item.salt"]}}, "upkeep": [["item.chalk", 2], ["item.ectoplasm", 1]], "spawn": {"spectral": 2.0}, "sacred": true},
+      {"id": "dam", "name": "Represa", "family": "rill", "kit": "item.work.dam", "radius_m": 100, "footprint_m": [12, 10], "about": "Água pura em quantidade. Uma lagoa que não seca e poças o ano inteiro; mais Água no raio.", "product": {"out": "item.pure_water", "n": 4}, "upkeep": [["item.ref.white_clay", 1], ["item.scrap", 2]], "spawn": {"water": 2.0}, "pool": true},
+      {"id": "antenna", "name": "Antena", "family": "bit", "kit": "item.work.antenna", "radius_m": 150, "footprint_m": [6, 6], "about": "Estende o Radar na área e mostra os Ocultos do raio. Avisa quando algo raro nasce; mais Digital.", "upkeep": [["item.scrap", 3], ["item.dust.electric", 2]], "spawn": {"digital": 2.0}, "radar": true},
+      {"id": "weather", "name": "Estação meteorológica", "family": "hum", "kit": "item.work.weather", "radius_m": 120, "footprint_m": [6, 6], "about": "Adianta no app Céu o clima dos próximos dias. No raio, o sorteio pende para o clima daqui; mais Elétrico.", "upkeep": [["item.scrap", 2], ["item.pure_water", 1]], "spawn": {"electric": 2.0}, "forecast": true}
     ],
     "texts": {
       "app": "Obras",
@@ -130,7 +147,7 @@
       "count_over": "{obras} · limite {limite} (debug)",
       "miss_close": "Perto demais de outra obra sua (mínimo 200 m).",
       "miss_limit": "Limite de obras do seu nível. O próximo abre no nível {n}.",
-      "miss_max": "Você já tem as quatro obras.",
+      "miss_max": "Você já tem todas as obras que o seu nível deixa.",
       "miss_kit": "Sem kit na Bolsa. Monte um na Bancada.",
       "away": "Chegue a {m} m da obra.",
       "deposit": "Depósito",

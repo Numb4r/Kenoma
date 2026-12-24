@@ -190,17 +190,3 @@ int mapPxOf(String speciesId) => switch (tierOfId(speciesId)) {
       SpeciesTier.major => mapMajorPx,
       SpeciesTier.archetype => mapArchetypePx,
     };
-
-/// Os quadros do Conjurador para o mapa: os de 24 × 24 desenhados à mão na grade de 2 dp (0.25.0), ou os reduzidos por
-/// código se [mapPlayerPx] não for 24.
-Future<List<ui.Image>> loadPlayerFramesMap() async => [
-      for (final (hand, big) in [(playerMap24, playerSprite), (playerMapStepA24, playerStepASprite), (playerMapStepB24, playerStepBSprite)])
-        await spriteToImage(mapPlayerPx == 24 ? hand : downscaleRows(big, mapPlayerPx, keep: 'C'), palette: playerPalette),
-    ];
-
-/// Os quadros do Conjurador: parado e os dois do passo, nesta ordem.
-Future<List<ui.Image>> loadPlayerFrames() async => [
-      await spriteToImage(playerSprite, palette: playerPalette),
-      await spriteToImage(playerStepASprite, palette: playerPalette),
-      await spriteToImage(playerStepBSprite, palette: playerPalette),
-    ];

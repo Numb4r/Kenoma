@@ -61,6 +61,10 @@ class WorkDef {
     this.nightOnly = false,
     this.meteors = false,
     this.melts = const {},
+    this.sacred = false,
+    this.pool = false,
+    this.radar = false,
+    this.forecast = false,
     this.about = '',
   });
 
@@ -77,6 +81,10 @@ class WorkDef {
         nightOnly: (j['night_only'] as bool?) ?? false,
         meteors: (j['meteors'] as bool?) ?? false,
         melts: {for (final c in (j['melts'] as List<dynamic>?) ?? const []) c as String},
+        sacred: (j['sacred'] as bool?) ?? false,
+        pool: (j['pool'] as bool?) ?? false,
+        radar: (j['radar'] as bool?) ?? false,
+        forecast: (j['forecast'] as bool?) ?? false,
         about: (j['about'] as String?) ?? '',
       );
 
@@ -101,6 +109,10 @@ class WorkDef {
 
   /// Os climas cuja neve no chão derrete no raio (a Forja).
   final Set<String> melts;
+
+  /// 1.0: o raio conta como lugar sagrado (o Santuário); tem água o ano inteiro (a Represa); estende o Radar e mostra os
+  /// Ocultos (a Antena); adianta o clima no app Céu (a Estação meteorológica).
+  final bool sacred, pool, radar, forecast;
 }
 
 /// As obras e os textos do app (`home.json`, `works`).

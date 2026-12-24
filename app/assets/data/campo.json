@@ -1,0 +1,726 @@
+{
+ "format": 1,
+ "points": {
+  "station.bench": {
+   "block_shift": 5,
+   "chance": 1
+  },
+  "station.still": {
+   "block_shift": 5,
+   "chance": 1
+  },
+  "station.sigil": {
+   "block_shift": 5,
+   "chance": 1
+  },
+  "station.workshop": {
+   "block_shift": 5,
+   "chance": 1
+  },
+  "station.sanctuary": {
+   "block_shift": 5,
+   "chance": 1
+  },
+  "dweller": {
+   "block_shift": 5,
+   "chance": 0.85
+  },
+  "dig": {
+   "block_shift": 4,
+   "chance": 0.9,
+   "window_s": 21600
+  }
+ },
+ "stations": {
+  "bench": {
+   "name": "Bancada",
+   "core": "item.core.bench",
+   "core_uses": 8,
+   "looks": {
+    "urban": "Bancada de banca fechada",
+    "green": "Toco serrado de praça",
+    "water": "Mesa de pescador na margem",
+    "residential": "Mesa de dominó da calçada",
+    "lit": "Balcão de quiosque apagado",
+    "sacred": "Banco de pedra do adro"
+   }
+  },
+  "still": {
+   "name": "Alambique",
+   "core": "item.core.alembic",
+   "core_uses": 8,
+   "looks": {
+    "urban": "Caixa de água de laje, com serpentina",
+    "green": "Bica de bambu com garrafão",
+    "water": "Bomba manual de beira de lagoa",
+    "residential": "Filtro de barro esquecido no muro",
+    "lit": "Máquina de caldo de cana parada",
+    "sacred": "Pia de água benta rachada"
+   }
+  },
+  "sigil": {
+   "name": "Forja de sigilos",
+   "core": "item.core.sigil_forge",
+   "core_uses": 8,
+   "looks": {
+    "urban": "Tambor de brasa de serralheiro",
+    "green": "Churrasqueira de tijolo do parque",
+    "water": "Fogareiro de lata de pescador",
+    "residential": "Forno de barro na calçada",
+    "lit": "Chapa de carrinho de lanche que não esfria",
+    "sacred": "Velário de ferro com cera velha"
+   }
+  },
+  "workshop": {
+   "name": "Oficina tecnomágica",
+   "core": "item.core.workshop",
+   "core_uses": 8,
+   "looks": {
+    "urban": "Banca de conserto de celular",
+    "green": "Caixa de irrigação aberta",
+    "water": "Casa de bomba com o painel aceso",
+    "residential": "Caixa de telefone aberta no poste",
+    "lit": "Totem de recarga sem dono",
+    "sacred": "Caixa de som de quermesse"
+   }
+  },
+  "sanctuary": {
+   "name": "Oratório",
+   "core": "item.core.oratory",
+   "core_uses": 8,
+   "looks": {
+    "urban": "Nicho de santo em pilar de viaduto",
+    "green": "Pé de árvore com fitas e velas",
+    "water": "Barquinho de oferenda encalhado",
+    "residential": "Capelinha de esquina",
+    "lit": "Altar de balcão com vela elétrica",
+    "sacred": "Cruzeiro de pedra"
+   }
+  }
+ },
+ "dwellers": {
+  "level": 8, "days": 5,
+  "families": {
+   "urban": [
+    "rust",
+    "hum",
+    "bit"
+   ],
+   "lit": [
+    "glare",
+    "hum"
+   ],
+   "residential": [
+    "soot",
+    "clod",
+    "shade"
+   ],
+   "green": [
+    "frond",
+    "sprig"
+   ],
+   "water": [
+    "rill"
+   ],
+   "sacred": [
+    "wisp",
+    "shade"
+   ],
+   "default": [
+    "clod",
+    "soot"
+   ]
+  },
+  "offerings": [
+   "item.offering.herbs",
+   "item.offering.scrap",
+   "item.offering.glass"
+  ],
+  "prefers": {
+   "frond": "item.offering.herbs",
+   "sprig": "item.offering.herbs",
+   "rill": "item.offering.herbs",
+   "rust": "item.offering.scrap",
+   "clod": "item.offering.scrap",
+   "hum": "item.offering.scrap",
+   "soot": "item.offering.scrap",
+   "glare": "item.offering.glass",
+   "shade": "item.offering.glass",
+   "wisp": "item.offering.glass",
+   "bit": "item.offering.scrap",
+   "wyrm": "item.offering.glass"
+  }
+ },
+ "constellations": [
+  {
+   "id": "tri_soot",
+   "name": "A Fornalha",
+   "about": "Três Soot no Círculo: o bônus de Aura deles fica 50% maior.",
+   "hint": "Três brasas juntas clareiam mais longe do que uma.",
+   "family": "soot",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_frond",
+   "name": "O Canteiro",
+   "about": "Três Frond no Círculo: o alcance a mais da coleta fica 50% maior.",
+   "hint": "Três frondes esticam a mão mais longe.",
+   "family": "frond",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_rill",
+   "name": "A Enxurrada",
+   "about": "Três Rill no Círculo: na chuva, as poças a mais vêm 50% mais numerosas.",
+   "hint": "Três fios de água já molham a rua inteira.",
+   "family": "rill",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_hum",
+   "name": "O Transformador",
+   "about": "Três Hum no Círculo: à noite e na tempestade, os Elétricos a mais junto dos postes vêm 50% mais.",
+   "hint": "Três zumbidos no mesmo poste.",
+   "family": "hum",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_clod",
+   "name": "O Entulho",
+   "about": "Três Clod no Círculo: a chance de material a mais na coleta fica 50% maior.",
+   "hint": "Três pedras que rolaram e pararam no mesmo lugar.",
+   "family": "clod",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_rust",
+   "name": "O Portão",
+   "about": "Três Rust no Círculo: a chance de não gastar o selo na falha fica 50% maior.",
+   "hint": "Três ferrugens seguram o que uma deixa cair.",
+   "family": "rust",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_glare",
+   "name": "A Vidraça",
+   "about": "Três Glare no Círculo: de dia, o ganho de tolerância da sintonia fica 50% maior.",
+   "hint": "Três reflexos na mesma hora do dia.",
+   "family": "glare",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_shade",
+   "name": "A Marquise",
+   "about": "Três Shade no Círculo: à noite, a chance do Eco a mais em becos e marquises fica 50% maior.",
+   "hint": "Três sombras debaixo do mesmo toldo.",
+   "family": "shade",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_wisp",
+   "name": "A Procissão",
+   "about": "Três Wisp no Círculo: na neblina e no Sagrado, os Espectrais a mais vêm 50% mais.",
+   "hint": "Três velas andando em fila.",
+   "family": "wisp",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_bit",
+   "name": "O Chuvisco",
+   "about": "Três Bit no Círculo: a chance a mais de Oculto fica 50% maior.",
+   "hint": "Três vezes o mesmo pombo, cada um um pouco atrasado.",
+   "family": "bit",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_sprig",
+   "name": "A Revoada",
+   "about": "Três Sprig no Círculo: a chance a mais de variante fica 50% maior.",
+   "hint": "Três asas no mesmo crepúsculo.",
+   "family": "sprig",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "tri_wyrm",
+   "name": "A Cratera",
+   "about": "Três Wyrm no Círculo: a Essência a mais na destilação fica 50% maior.",
+   "hint": "Três escamas no fundo do mesmo buraco.",
+   "family": "wyrm",
+   "ability_mult": 1.5
+  },
+  {
+   "id": "elemental",
+   "name": "A Trempe",
+   "about": "Fogo, Água e Planta no Círculo: o sinal dos tipos elementais vagueia 25% menos.",
+   "hint": "Três pedras seguram uma panela: a que queima, a que molha e a que cresce.",
+   "types": [
+    "fire",
+    "water",
+    "plant"
+   ],
+   "wander_mult": 0.75,
+   "wander_types": [
+    "fire",
+    "water",
+    "plant",
+    "earth",
+    "electric"
+   ]
+  },
+  {
+   "id": "eclipse",
+   "name": "O Eclipse",
+   "about": "Luz e Sombra no Círculo: Espectrais se sintonizam sem resistência.",
+   "hint": "Ponha no mesmo Círculo quem acende e quem apaga.",
+   "types": [
+    "light",
+    "shadow"
+   ],
+   "no_resistance": [
+    "spectral"
+   ]
+  }
+ ],
+ "stability": {
+  "cost": [
+   4,
+   8,
+   14
+  ],
+  "power_pct": [
+   10,
+   20,
+   35
+  ]
+ },
+ "companion": {
+  "spark_pickup_m": 4
+ },
+ "lures": {
+  "keep_h": 24,
+  "decor_pct": 2,
+  "decor_max_pct": 30,
+  "kinds": [
+   {
+    "item": "item.lure.common",
+    "hours": 12,
+    "chance": 0.22,
+    "families": [
+     [
+      "soot",
+      3
+     ],
+     [
+      "frond",
+      3
+     ],
+     [
+      "rill",
+      3
+     ],
+     [
+      "hum",
+      2
+     ],
+     [
+      "clod",
+      3
+     ],
+     [
+      "rust",
+      2
+     ],
+     [
+      "glare",
+      2
+     ],
+     [
+      "sprig",
+      1
+     ],
+     [
+      "bit",
+      1
+     ]
+    ]
+   },
+   {
+    "item": "item.lure.vigil",
+    "hours": 12,
+    "chance": 0.4,
+    "night_only": true,
+    "families": [
+     [
+      "shade",
+      4
+     ],
+     [
+      "wisp",
+      4
+     ],
+     [
+      "hum",
+      2
+     ],
+     [
+      "bit",
+      1
+     ],
+     [
+      "wyrm",
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "expeditions": {
+  "hours": [
+   2,
+   4,
+   8
+  ],
+  "max": 2,
+  "tables": {
+   "urban": [
+    [
+     "item.scrap",
+     5
+    ],
+    [
+     "item.glass_shard",
+     3
+    ],
+    [
+     "item.chalk",
+     3
+    ],
+    [
+     "item.ectoplasm",
+     1
+    ]
+   ],
+   "lit": [
+    [
+     "item.glass_shard",
+     5
+    ],
+    [
+     "item.scrap",
+     3
+    ],
+    [
+     "item.prism_shard",
+     1
+    ]
+   ],
+   "residential": [
+    [
+     "item.chalk",
+     4
+    ],
+    [
+     "item.herbs",
+     3
+    ],
+    [
+     "item.scrap",
+     3
+    ],
+    [
+     "item.wood",
+     1
+    ]
+   ],
+   "green": [
+    [
+     "item.herbs",
+     5
+    ],
+    [
+     "item.wood",
+     3
+    ],
+    [
+     "item.sap",
+     2
+    ],
+    [
+     "item.feather",
+     2
+    ],
+    [
+     "item.dry_leaf",
+     1
+    ]
+   ],
+   "water": [
+    [
+     "item.pure_water",
+     6
+    ],
+    [
+     "item.herbs",
+     2
+    ],
+    [
+     "item.feather",
+     1
+    ]
+   ],
+   "sacred": [
+    [
+     "item.chalk",
+     4
+    ],
+    [
+     "item.ectoplasm",
+     4
+    ],
+    [
+     "item.rune",
+     1
+    ]
+   ],
+   "default": [
+    [
+     "item.chalk",
+     4
+    ],
+    [
+     "item.scrap",
+     3
+    ],
+    [
+     "item.herbs",
+     2
+    ]
+   ]
+  }
+ },
+ "dig": {
+  "cols": 6,
+  "rows": 6,
+  "firmness": 26,
+  "crack_pct": 35,
+  "detector_m": 150,
+  "reveal_m": 18,
+  "finds": [
+   3,
+   5
+  ],
+  "fossil_pieces": 3, "revive_ectoplasm": 5, "fossils": {"item.fossil.charnia": "frond", "item.fossil.dickinsonia": "clod", "item.fossil.tribrachidium": "wyrm"},
+  "tiers": [
+   {
+    "n": 1,
+    "level": 1,
+    "ores": [
+     "item.bone"
+    ],
+    "tools": [
+     "item.tool.spade.scrap"
+    ]
+   },
+   {
+    "n": 2,
+    "level": 6,
+    "ores": [
+     "item.ore.copper",
+     "item.ore.tin"
+    ],
+    "tools": [
+     "item.tool.pick.copper",
+     "item.tool.pick.tin"
+    ]
+   },
+   {
+    "n": 3,
+    "level": 11,
+    "ores": [
+     "item.ore.iron",
+     "item.ore.lead"
+    ],
+    "tools": [
+     "item.tool.pick.iron",
+     "item.tool.pick.lead"
+    ]
+   }
+  ],
+  "tables": {
+   "urban": [
+    [
+     "ore",
+     9
+    ],
+    [
+     "item.scrap",
+     3
+    ],
+    [
+     "fossil",
+     1
+    ],
+    [
+     "item.gem.topaz.raw",
+     1
+    ],
+    [
+     "item.gem.onyx.raw",
+     1
+    ]
+   ],
+   "lit": [
+    [
+     "ore",
+     7
+    ],
+    [
+     "item.glass_shard",
+     3
+    ],
+    [
+     "fossil",
+     1
+    ],
+    [
+     "item.gem.diamond.raw",
+     1
+    ],
+    [
+     "item.gem.topaz.raw",
+     1
+    ]
+   ],
+   "residential": [
+    [
+     "ore",
+     6
+    ],
+    [
+     "item.chalk",
+     3
+    ],
+    [
+     "fossil",
+     2
+    ],
+    [
+     "item.gem.ruby.raw",
+     1
+    ],
+    [
+     "item.gem.onyx.raw",
+     1
+    ]
+   ],
+   "green": [
+    [
+     "ore",
+     4
+    ],
+    [
+     "fossil",
+     5
+    ],
+    [
+     "item.gem.amber.raw",
+     2
+    ],
+    [
+     "item.gem.emerald.raw",
+     1
+    ]
+   ],
+   "water": [
+    [
+     "ore",
+     4
+    ],
+    [
+     "fossil",
+     2
+    ],
+    [
+     "item.gem.sapphire.raw",
+     2
+    ],
+    [
+     "item.gem.diamond.raw",
+     1
+    ],
+    [
+     "item.gem.emerald.raw",
+     1
+    ]
+   ],
+   "sacred": [
+    [
+     "ore",
+     4
+    ],
+    [
+     "fossil",
+     3
+    ],
+    [
+     "item.gem.amethyst.raw",
+     2
+    ],
+    [
+     "item.gem.ruby.raw",
+     1
+    ]
+   ],
+   "default": [
+    [
+     "ore",
+     6
+    ],
+    [
+     "item.chalk",
+     2
+    ],
+    [
+     "fossil",
+     2
+    ],
+    [
+     "item.gem.amber.raw",
+     1
+    ]
+   ]
+  }
+ },
+ "texts": {
+  "constellation.unknown": "???",
+  "constellation.found": "Constelação descoberta: {nome}. Ficou no grimório.",
+  "resident.aff_0": "{nome} mora aqui. Viu você e não saiu do lugar.",
+  "resident.aff_1": "{nome} cheirou o que você deixou. Ainda não chega perto.",
+  "resident.aff_2": "{nome} já espera no mesmo canto, na mesma hora.",
+  "resident.aff_3": "{nome} guardou a oferenda de ontem. Está lá, inteira.",
+  "resident.aff_4": "{nome} veio até a beira da sua Aura e ficou.",
+  "resident.aff_5": "{nome} está na porta, esperando você chamar.",
+  "resident.fed_today": "Hoje {nome} já recebeu. Volte amanhã: aqui se contam os dias, não as oferendas.",
+  "resident.wants": "Hoje {nome} quer {item}. Deixou isso claro, do jeito de quem não fala.",
+  "resident.joined": "{nome} se juntou a você. Sem selo. Veio porque quis.",
+  "lure.armed": "Isca armada. Ela trabalha por {tempo}, com você aqui ou não.",
+  "lure.armed_vigil": "Isca de vigília armada. Vá dormir: ela fica acordada por você.",
+  "lure.arrived": "Chegaram {n:criatura} enquanto você estava fora. Ainda estão por aqui.",
+  "lure.arrived_one": "Chegou um enquanto você estava fora. Ainda está por aqui.",
+  "lure.none": "Nada veio. A isca queimou até o fim e a rua ficou quieta.",
+  "expedition.depart": "{nome} partiu para {lugar}. Volta em {tempo}.",
+  "expedition.way": "{nome} está a caminho. Faltam {tempo}.",
+  "expedition.back": "{nome} voltou de {lugar} e trouxe {itens}.",
+  "expedition.unvisited": "Só dá para mandar a lugares onde você já pisou.",
+  "stability.1": "Parou de tremer na mão. Mais Poder.",
+  "stability.1.name": "Assentada",
+  "stability.2": "O contorno fecha sozinho. Mais Poder.",
+  "stability.2.name": "Firme",
+  "stability.3": "Não sai mais do lugar que escolheu. Mais Poder e um Traço além do teto da camada.",
+  "stability.3.name": "Ancorada",
+  "dig.found": "O detector parou de tremer. É aqui embaixo.",
+  "dig.collapse": "A parede cedeu. O que ainda estava na terra ficou lá.",
+  "dig.cracked": "O achado rachou no golpe. Dá para levar o que sobrou.",
+  "dig.too_hard": "Camada dura demais para esta ferramenta. Ela pede {ferramenta}."
+ }
+}

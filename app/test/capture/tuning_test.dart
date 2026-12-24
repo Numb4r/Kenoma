@@ -63,6 +63,14 @@ void main() {
       expect(r(15), closeTo(0.72, 1e-12));
     });
 
+    test('do nível 16 ao 40 sobe devagar, de 0,72 a 0,80: a dificuldade nova vem das criaturas, não do mesmo Eco (1.0)', () {
+      expect(r(16), closeTo(0.7232, 1e-12));
+      expect(r(40), closeTo(0.80, 1e-12));
+      for (var l = 2; l <= 40; l++) {
+        expect(r(l), greaterThanOrEqualTo(r(l - 1)), reason: 'nível $l');
+      }
+    });
+
     test('soma 0,045 por nível do Eco acima do Conjurador; abaixo não conta', () {
       expect(r(1, 3), closeTo(0.09, 1e-12));
       expect(r(6, 8), closeTo(0.39, 1e-12));
@@ -94,7 +102,8 @@ void main() {
     });
 
     test('limitada entre 0 e 1', () {
-      expect(r(99, 99), 1.0);
+      expect(r(40, 45), 1.0, reason: '0,80 + 5 × 0,045 passa de 1 e fica em 1');
+      expect(r(99, 104), 1.0);
       expect(r(1, 1), 0.0);
     });
   });

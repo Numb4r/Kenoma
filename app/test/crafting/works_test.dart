@@ -210,7 +210,7 @@ void main() {
 
   test('v17 vira v18 sem obra nenhuma', () {
     final out = migrateSave({'schema_version': 17, 'group_code': 'KENOMA-TESTE'});
-    expect(out['schema_version'], 18);
+    expect(out['schema_version'], saveSchemaVersion);
     expect(GameState.fromJson(out, data.progress).works.list, isEmpty);
   });
 }

@@ -88,7 +88,7 @@ bool canWorkAt(WorkDef def, CreatureInstance c, GameState s) => familyOfId(c.spe
 List<Worker> workWorkers(GameState s, WorkState w) => [
       for (final uid in w.station.workers)
         if (s.creature(uid) case final c?)
-          if (s.balance.home.periodOf(c.speciesId, c.level) case final p?) Worker(uid, math.max(1, (p / _b(s).speed).round()), workQuality(c)),
+          if (s.balance.home.periodOf(c.speciesId, c.level) case final p?) Worker(uid, math.max(1, workPeriodS(c, p, _b(s).speed)), workQuality(c)),
     ];
 
 /// As receitas que a Forja da obra pode fazer: as do kit que o jogador já conhece.
@@ -334,6 +334,17 @@ List<DropBoost> workDropBoosts(GameState s, GameData data, int playerKey) {
 /// O Observatório que está adiantando o céu em [t]: no lugar, firmado, com a manutenção em dia e alguém trabalhando.
 WorkState? activeObservatory(GameState s, GameData data, int t) => s.works.list
     .where((w) => (data.home.works.byId(w.kind)?.meteors ?? false) && w.active(_b(s), t) && workWorkers(s, w).isNotEmpty)
+    .firstOrNull;
+
+/// A obra ativa em [t] que cumpre [what] e cujo raio cobre ([x], [y]) (células z21), ou `null`.
+WorkState? workAround(GameState s, GameData data, bool Function(WorkDef d) what, double x, double y, int t) => s.works.standing.where((w) {
+      final def = data.home.works.byId(w.kind);
+      return def != null && what(def) && w.active(_b(s), t) && (w.distanceM(x, y) ?? double.infinity) <= def.radiusM;
+    }).firstOrNull;
+
+/// A Estação meteorológica que está adiantando o clima em [t]: no lugar, em dia e com alguém nela.
+WorkState? activeForecast(GameState s, GameData data, int t) => s.works.list
+    .where((w) => (data.home.works.byId(w.kind)?.forecast ?? false) && w.active(_b(s), t) && workWorkers(s, w).isNotEmpty)
     .firstOrNull;
 
 /// A receita do kit de [def] (a Bancada), ou `null`.

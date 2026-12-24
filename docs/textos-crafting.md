@@ -16,7 +16,7 @@ Como ler:
 | --- | --- | --- |
 | `item.meteorite` | Meteorito | Bruto |
 | `item.rune` | Runa caída | Bruto |
-| `item.wood` | Galho de gelo | Bruto |
+| `item.wood` | Madeira | Bruto |
 | `item.vessel.glass` | Garrafa de vidro | Peça (coletor) |
 | `item.vessel.dark` | Frasco escuro | Peça (coletor) |
 | `item.vessel.candle` | Pote de vela | Peça (coletor) |
@@ -86,8 +86,12 @@ Já caem no mundo pelas épocas (chuva de meteoros, Chuva de Runas, chuva congel
 - descrição: Um sinal que choveu inteiro e ninguém sabe ler.
 
 ### item.wood
-- nome: Galho de gelo
-- descrição: Galho que o gelo quebrou, e que continua frio dentro da bolsa.
+- nome: Madeira
+- descrição: Galho seco e firme. A Horta corta aos poucos; a chuva congelante derruba de uma vez.
+
+### item.sap
+- nome: Seiva
+- descrição: Escorre devagar e gruda no dedo. Tudo que é vivo sente o cheiro.
 
 ## Recipientes
 
@@ -659,8 +663,8 @@ Vêm da página `page.gear`. As bolsas aparecem na página com o nível que libe
 
 ### recipe.jewel.rune
 - saída: item.jewel.rune
-- entra: Runa caída ×1, Galho de gelo ×1, Tinta oculta ×1
-- substituto: Giz consagrado ×8 no lugar da Runa caída, Fibra trançada ×8 no lugar do Galho de gelo
+- entra: Runa caída ×1, Madeira ×1, Tinta oculta ×1
+- substituto: Giz consagrado ×8 no lugar da Runa caída, Fibra trançada ×8 no lugar da Madeira
 - pista: um sinal que ninguém lê
 - condição: na Bancada
 

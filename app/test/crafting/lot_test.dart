@@ -44,7 +44,8 @@ void main() {
     expect(g.floor.length, 16, reason: 'piso de 4 × 4');
     expect(s.home.lot.placed.where((p) => data.home.pieces[p.item]?.opens == 'bench'), hasLength(1));
     for (final def in data.home.stations) {
-      expect(s.home.storage[data.home.pieceOfStation(def.id)!.item], 1, reason: def.id);
+      // 1.0: as seis da 0.28.0 vêm de presente; as outras se fabricam.
+      expect(s.home.storage[data.home.pieceOfStation(def.id)!.item], stationIsGift(data, def.id) ? 1 : null, reason: def.id);
     }
     ensureLotStarted(s, data);
     expect(s.home.lot.placed.length, 17, reason: 'uma vez só');
@@ -170,7 +171,7 @@ void main() {
     final s = housed();
     final n = buildExampleHouse(s, data, t0);
     final g = lotGrid(s, data);
-    for (final def in data.home.stations) {
+    for (final def in data.home.stations.where((d) => stationIsGift(data, d.id))) {
       expect(g.hasStation(def.id), isTrue, reason: def.id);
     }
     expect(n, s.home.lot.placed.length, reason: 'nenhuma peça recusada');

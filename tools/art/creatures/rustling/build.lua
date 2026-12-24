@@ -11,7 +11,9 @@
 local Ru = dofile(assert(KENOMA_ART, 'defina KENOMA_ART') .. 'creatures/_rust.lua')
 local L = Ru.L
 
-local DUST = { { 6.2, 6 }, { 8.6, 5.2, 's' }, { 4.6, 7.6 }, { 9.6, 7.4 }, { 1.4, 25.4 }, { 14, 26, 's' }, { 25.4, 25 } }
+local DUST = { { 6.2, 6 }, { 25.4, 24 } }
+-- costuras: duas no pronoto e uma na traseira do élitro, a 2 px ou mais da luz
+local SEAMS = { { { 18.2, 11.4 }, { 22.2, 13.6 } }, { { 18.2, 18.2 }, { 22.2, 19.4 } }, { { 3.2, 13 }, { 3.2, 18 } } }
 
 local function draw(g, sg, k, o, ox, oy)
   ox, oy = ox or 0, oy or 0
@@ -21,7 +23,7 @@ local function draw(g, sg, k, o, ox, oy)
   local all = o.jump and (o.dy or 0) or 0
   local by = ((o.dy or 0) - all) / k + (crouch and 0.8 or 0)
   oy = oy + all
-  local glow = alert and 1.3 or (crouch and 0.6 or ({ [0] = 1, 1.12, 1.2, 1.08 })[ph])
+  local glow = alert and 1.05 or (crouch and 0.45 or ({ [0] = 0.75, 0.84, 0.9, 0.81 })[ph])
   local wob = still and 0 or ({ [0] = 0, 0.4, 0, -0.4 })[ph]
   local st = o.lean and ({ [0] = 0.8, 0, -0.8, 0 })[ph] or 0
   local cx, cy, rx, ry = 10.6, 15.4, 8.6, 6.6
@@ -33,13 +35,11 @@ local function draw(g, sg, k, o, ox, oy)
   Ru.leg(parts, { { 18.4, 19.4 + by }, { 20.4 + st, 21.6 }, { 21 + st, 24 } }, 0.62, '4', '2')
   Ru.leg(parts, { { 12.4, 20.8 + by }, { 11.4 - st, 22.8 }, { 12.3 - st, 24.4 } }, 0.62, '4', '2')
   Ru.leg(parts, { { 6.2, 19.8 + by }, { 4.3 + st, 22 }, { 4.7 + st, 24.2 } }, 0.62, '4', '2')
-  local sw, sp = k > 1 and 0.3 or 0.38, k > 1 and 1.1 or nil
   Ru.paint(g, k, ox, oy, function(u, v0, x, y)
     local v = v0 - by
     local pe = ((u - 19) / 3.6) ^ 2 + ((v - 15.2) / 5.1) ^ 2
     if pe <= 1 then
       local sh = (v - 15.2) / 5.1 * 0.85 + (u - 19) / 3.6 * 0.3
-      if Ru.seam(u, v, { 17.8, 12.4 }, { 19.2, 13.8 }, sw, sp) or Ru.seam(u, v, { 19.4, 16.8 }, { 20.8, 18.2 }, sw, sp) then return 'Z' end
       if k > 1 and pe > 0.52 and pe < 0.8 and (math.atan(v - 15.2, u - 19) * 2.2) % 1 < 0.22 then return sh < 0 and '5' or '3' end
       return Ru.plate(x, y, sh, k)
     end
@@ -49,7 +49,6 @@ local function draw(g, sg, k, o, ox, oy)
     if he <= 1 then
       if k > 1 and (u - 22.8) ^ 2 + (v - 15.3) ^ 2 < 0.07 then return 'W' end
       if (u - 23.0) ^ 2 + (v - 15.6) ^ 2 < 0.42 then return 'o' end
-      if Ru.seam(u, v, { 21.4, 17 }, { 22.6, 17.8 }, sw, sp) then return 'Z' end
       if u > 23.6 and v > 17 then return 'r' end
       return v < 15.4 and '3' or (v < 17 and '2' or '1')
     end
@@ -58,7 +57,10 @@ local function draw(g, sg, k, o, ox, oy)
     return Ru.caps(u, v0, parts)
   end)
   Ru.prune(g)
-  Ru.dust(g, sg, k, ox, oy, k > 1 and DUST or { DUST[1], DUST[3], DUST[6] }, ph, 4)
+  Ru.relief(g, k > 1 and 4 or 2)
+  Ru.dim(g, k > 1 and 4 or 2)
+  for _, s in ipairs(SEAMS) do Ru.stitch(g, s[1], s[2], k, ox, oy + by * k) end
+  Ru.dust(g, sg, k, ox, oy, DUST, ph, 4)
 end
 
 Ru.run {

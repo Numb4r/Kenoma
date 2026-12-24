@@ -62,7 +62,7 @@ local function dome(u, v, x, y, k, pr)
     if k > 1 and onb and ont and dd * dd + min(t1 * t1, t2 * t2) < 0.4 then return '5' end   -- rebite
     return iron(onb and dd or (abs(t1) < bw and t1 or t2), bw, x, y, sh, k)
   end
-  if d < pr.reach then return 'D' end                                    -- o vazamento nos vãos
+  if d < pr.reach then return d < pr.reach - 0.7 and 'M' or 'D' end                                    -- o vazamento nos vãos
   if k > 1 then                                                          -- escorrido de ferrugem sob as travessas
     for n, tt in ipairs({ t1, t2 }) do
       if tt > bw and tt < bw + 0.5 + ((hash(floor(q / 3), n, 77) >> 4) % 10) * 0.12 and hash(floor(q / 3), n, 77) % 2 == 0
@@ -86,7 +86,7 @@ local function draw(g, sg, k, o, ox, oy)
   local lum = alert and 1.5 or (crouch and 0.6 or ({ [0] = 1, 1.1, 1.2, 1.08 })[ph])
   local pr = { wid = alert and 3.2 or (crouch and 1.2 or 2.4), lum = lum }
   pr.reach = alert and 5.2 or (crouch and 1.2 or 2.5 * lum)
-  pr.mf = min(0.9, 0.65 + 0.1 * (lum - 1))
+  pr.mf = min(0.95, 0.82 + 0.1 * (lum - 1))
   local st = o.lean and ({ [0] = 0.8, 0, -0.8, 0 })[ph] or 0
   local ts = still and 0 or ({ [0] = 0, 0.4, 0, -0.4 })[ph]               -- ponta do chifre
   local ls = still and 0 or ({ [0] = 0, 0.4, 0, -0.4 })[ph] * (o.lean and 2.2 or 1)   -- cadeado
@@ -143,8 +143,10 @@ local function draw(g, sg, k, o, ox, oy)
     return Ru.caps(u, v0, near) or Ru.caps(u, v0, far)
   end)
   Ru.prune(g)
+  Ru.relief(g, k > 1 and 4 or 2)
+  Ru.dim(g, k > 1 and 4 or 2)
   if not o.dark then L.outline(g, 'A', Ru.SOLID) end
-  Ru.dust(g, sg, k, ox, oy, k > 1 and DUST or { DUST[1], DUST[4], DUST[6], DUST[8] }, ph, 4)
+  Ru.dust(g, sg, k, ox, oy, k > 1 and DUST or { DUST[1], DUST[4], DUST[8] }, ph, 4)
 end
 
 Ru.run {

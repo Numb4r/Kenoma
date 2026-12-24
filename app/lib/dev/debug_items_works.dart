@@ -38,7 +38,7 @@ List<DebugEntry> worksEntries(DebugEnv env) {
       keywords: const ['obra', 'horta', 'mina', 'forja', 'observatório', 'plantar'],
       info: 'Planta a obra onde o Conjurador está, sem nível, limite, kit, lugar nem distância (vai para o ponto aberto mais perto em que cabe, se houver). Com o mapa aberto.',
       params: const [
-        DebugParam('kind', 'obra', options: [DebugOption('garden', 'Horta'), DebugOption('mine', 'Mina'), DebugOption('forge', 'Forja'), DebugOption('observatory', 'Observatório')], fallback: 'garden'),
+        DebugParam('kind', 'obra', options: [DebugOption('garden', 'Horta'), DebugOption('mine', 'Mina'), DebugOption('forge', 'Forja'), DebugOption('observatory', 'Observatório'), DebugOption('shrine', 'Santuário'), DebugOption('dam', 'Represa'), DebugOption('antenna', 'Antena'), DebugOption('weather', 'Estação meteorológica')], fallback: 'garden'),
       ],
       run: (c) async {
         final s = _live();

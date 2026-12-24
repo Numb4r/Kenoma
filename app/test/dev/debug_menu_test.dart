@@ -54,8 +54,9 @@ Future<DebugRegistry> pumpMenu(WidgetTester tester, DebugPrefs prefs, {DebugEnv?
 }
 
 /// As gravações das preferências vão em fila: cada uma espera a anterior terminar no disco.
-Future<void> flushPrefs(WidgetTester tester) async {
-  for (var i = 0; i < 30; i++) {
+/// Espera a fila de gravação esvaziar (com o disco ocupado pela suíte inteira, um tempo fixo não basta).
+Future<void> flushPrefs(WidgetTester tester, DebugPrefs prefs) async {
+  for (var i = 0; prefs.saving && i < 2000; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     await tester.pump();
   }
@@ -171,7 +172,7 @@ void main() {
     await openTab(tester, DebugTab.visual);
     expect(find.byKey(const Key('world.clock')), findsNothing);
     expect(find.byKey(const Key('visual.biome_grid')), findsOneWidget);
-    await flushPrefs(tester);
+    await flushPrefs(tester, prefs);
     final restored = DebugPrefs(file: prefs.file);
     await tester.runAsync(restored.load);
     expect(restored.tab, DebugTab.visual);
@@ -196,7 +197,7 @@ void main() {
     expect(prefs.tab, DebugTab.visual);
     expect(find.byKey(const Key('visual.relief')), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 700)); // o contorno acende e apaga
-    await flushPrefs(tester);
+    await flushPrefs(tester, prefs);
 
     final restored = DebugPrefs(file: file);
     await tester.runAsync(restored.load);

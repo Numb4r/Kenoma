@@ -14,46 +14,47 @@ class _DiskBundle extends CachingAssetBundle {
   Future<ByteData> load(String key) async => ByteData.sublistView(Uint8List.fromList(await File(key).readAsBytes()));
 }
 
-/// 0.26.0: os ícones do Aseprite cobrem tudo o que os dados listam (app, clima, evento, tipo, as oito luas), em 16 px, e os
-/// extras do tráfego (barco, canoa, cachorro e o carro da corrida) carregam.
+/// 0.26.0: os ícones do Aseprite cobrem tudo o que os dados listam (app, clima, evento, tipo, as oito luas), e os
+/// extras do tráfego (barco, canoa, cachorro e o carro da corrida) carregam. 0.33.0: apps e tipos em 24 px (o tipo
+/// pequeno em 12); clima, evento e lua seguem em 16.
 void main() {
   (int, int) sizeOf(String path) {
     final b = File(path).readAsBytesSync();
     return (b.buffer.asByteData().getUint32(16), b.buffer.asByteData().getUint32(20)); // o IHDR do PNG
   }
 
-  void icon16(String path) {
+  void icon(String path, [int side = 16]) {
     expect(File(path).existsSync(), isTrue, reason: path);
-    expect(sizeOf(path), (16, 16), reason: path);
+    expect(sizeOf(path), (side, side), reason: path);
   }
 
-  test('todo app do celular tem ícone, e o bloqueado é uma tira de 3 quadros', () {
+  test('todo app do celular tem ícone, e o bloqueado também, em 24 px', () {
     for (final a in loadGameData().phone.apps) {
-      icon16('assets/art/ui/apps/${a.id}.png');
+      icon('assets/art/ui/apps/${a.id}.png', 24);
     }
     for (final extra in ['collection', 'distill', 'fusion']) {
-      icon16('assets/art/ui/apps/$extra.png');
+      icon('assets/art/ui/apps/$extra.png', 24);
     }
-    expect(sizeOf('assets/art/ui/apps/locked.png'), (48, 16));
+    expect(sizeOf('assets/art/ui/apps/locked.png'), (24, 24));
   });
 
   test('todo clima e todo evento dos dados têm ícone', () {
     for (final id in (loadJson('assets/data/clima.json')['climates'] as Map<String, dynamic>).keys) {
-      icon16('assets/art/ui/climate/$id.png');
+      icon('assets/art/ui/climate/$id.png');
     }
     final ev = loadJson('assets/data/eventos.json');
     for (final id in ((ev['events'] ?? ev) as Map<String, dynamic>).keys) {
-      icon16('assets/art/ui/event/$id.png');
+      icon('assets/art/ui/event/$id.png');
     }
   });
 
-  test('as oito luas e os doze tipos (em 16 e em 8)', () {
+  test('as oito luas e os doze tipos (em 24 e em 12)', () {
     for (var i = 0; i < 8; i++) {
-      icon16('assets/art/ui/moon/moon_$i.png');
+      icon('assets/art/ui/moon/moon_$i.png');
     }
     for (final t in EcoType.values) {
-      icon16('assets/art/ui/types/${t.name}.png');
-      expect(sizeOf('assets/art/ui/types/${t.name}_8.png'), (8, 8));
+      icon('assets/art/ui/types/${t.name}.png', 24);
+      expect(sizeOf('assets/art/ui/types/${t.name}_12.png'), (12, 12));
     }
   });
 

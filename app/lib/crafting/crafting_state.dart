@@ -113,14 +113,17 @@ enum LoadoutSlot {
   jewel2('Joia'),
   // 0.24.5 (Veículos do Véu): um espaço por faixa do modo trânsito. Só aparência: nenhum item deles tem efeito.
   vehicleBike('Veículo na faixa de bicicleta'),
-  vehicleCar('Veículo na faixa de carro');
+  vehicleCar('Veículo na faixa de carro'),
+  // 1.0: os aparelhos (GDD, "Equipamento e gadgets"). Os nomes entram no fim: o save guarda pelo nome.
+  gadget1('Aparelho'),
+  gadget2('Aparelho');
 
   const LoadoutSlot(this.label);
 
   final String label;
 
   /// O `kind` de item que o espaço aceita.
-  String get kind => switch (this) { jewel1 || jewel2 => 'jewel', vehicleBike => 'vehicle_bike', vehicleCar => 'vehicle_car', _ => name };
+  String get kind => switch (this) { jewel1 || jewel2 => 'jewel', gadget1 || gadget2 => 'gadget', vehicleBike => 'vehicle_bike', vehicleCar => 'vehicle_car', _ => name };
 }
 
 class CraftingState {

@@ -41,7 +41,7 @@ const _nightTint = ui.Color(0xFF3F4A8C);
 const _neonKeys = {'neon_a', 'neon_b', 'neon_c'};
 
 /// O que fica no chão; o resto fica de pé (ordenado pela linha do pé, com sombra).
-const _groundKinds = {'work_bed', 'work_dirt', 'work_track', 'work_track_b', 'work_soot', 'work_soot_small', 'pebble', 'tuft', 'tuft_b', 'flower_a', 'flower_b', 'flower_c', 'work_sprout'};
+const _groundKinds = {'work_bed', 'work_dirt', 'work_track', 'work_track_b', 'work_soot', 'work_soot_small', 'pebble', 'tuft', 'tuft_b', 'flower_a', 'flower_b', 'flower_c', 'work_sprout', 'work_pond', 'work_swept'};
 
 class WorksPainter {
   final _imgs = <String, ui.Image>{};

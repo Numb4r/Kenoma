@@ -52,9 +52,9 @@ void main() {
     });
 
     test('o sobrenível não depende do teto de 1,0 da intensidade', () {
-      // Conjurador 30 com Eco 60: a intensidade já está no teto, mas g = 30 − 5 = 25.
+      // Conjurador 40 com Eco 70: a intensidade já está no teto, mas g = 30 − 5 = 25.
       final seal = sealById('item.seal.simple');
-      final setup = TuningSetup(type: EcoType.fire, ecoLevel: 60, playerLevel: 30, seal: seal);
+      final setup = TuningSetup(type: EcoType.fire, ecoLevel: 70, playerLevel: 40, seal: seal);
       expect(setup.intensity(b), 1.0);
       expect(setup.overlevel(b), 25);
       final s = setup.start(b, Pcg32(fnv1a64([1]), saltKenoma));

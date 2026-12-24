@@ -1,0 +1,5 @@
+{
+  "frame": 24,
+  "anims": { "idle": { "frames": 4, "fps": 6 }, "walk": { "frames": 6, "fps": 10 } },
+  "portrait": { "frame": 96, "frames": 4, "fps": 6 }
+}

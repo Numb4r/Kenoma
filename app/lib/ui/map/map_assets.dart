@@ -21,7 +21,9 @@ import '../../world/region_reach.dart';
 import '../../core/climate.dart' show ClimateEvent;
 import '../../world/climate_world.dart';
 import '../../data/game_data.dart';
-import '../../player/circle.dart' show MapAbilities, abilitiesOf;
+import '../../player/circle.dart' show MapAbilities;
+import '../../player/field_actions.dart' show mapAbilitiesOf;
+import '../../player/songs.dart' show songAuras;
 import '../../player/game_state.dart';
 import '../../world/debug_force.dart';
 import '../../world/personal_layer.dart';
@@ -192,7 +194,7 @@ WorldView worldViewFor({
     balance: data.personal,
     points: assets.trafficPoints,
     hidden: personalHidden ?? () => false,
-    works: () => workAuras(state, data),
+    works: () => [...workAuras(state, data), ...songAuras(state, data.songs)],
   );
   cw.personalPuddles = personal.puddlesAt;
   cw.dropBoosts = () => workDropBoosts(state, data, personal.playerKey);
@@ -207,7 +209,7 @@ WorldView worldViewFor({
     touchRangeM: assets.balance.touchRangeM,
     viewM: assets.balance.viewM,
     trackerM: assets.balance.trackerM,
-    abilities: abilities ?? () => abilitiesOf(state, data),
+    abilities: abilities ?? () => mapAbilitiesOf(state, data),
     ritual: data.ritual,
     itemName: data.itemName,
     onMessage: onMessage,

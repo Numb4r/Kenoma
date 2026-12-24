@@ -31,7 +31,7 @@ import '../pressable.dart';
 import '../game/creature_anim.dart';
 import '../game/creature_art.dart';
 import '../menu/home_screen.dart';
-import '../sprites/familiar_sprite.dart';
+import '../sprites/player_art.dart';
 import '../sprites/sprite_image.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'lot_camera.dart';
@@ -91,7 +91,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
 
   final _wander = <String, _Wander>{};
   List<ui.Image> _playerFrames = const [];
-  ui.Image? _familiar;
+  List<ui.Image> _familiar = const [];
   final _sprites = <String, ui.Image>{};
 
   // O modo construir.
@@ -120,7 +120,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
 
   Future<void> _load() async {
     final frames = await loadPlayerFramesMap();
-    final fam = await loadFamiliarImage(school: _s.conjurer.school);
+    final fam = await loadFamiliarFrames(school: _s.conjurer.school);
     if (!mounted) return;
     setState(() {
       _playerFrames = frames;
@@ -255,6 +255,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
       _walkTo((cx, cy));
       if (d?.station != null) _open(HomeScreen(state: _s, data: _d, ctx: widget.ctx, inLot: true, focus: 'station:${d!.station}'));
       if (d?.opens == 'bench') _open(CraftBenchScreen(state: _s, data: _d, ctx: widget.ctx));
+      if (d?.opens == 'fossils') _open(HomeScreen(state: _s, data: _d, ctx: widget.ctx, inLot: true, focus: 'fossils'));
       if (d?.opens == 'storage') _open(HomeScreen(state: _s, data: _d, ctx: widget.ctx, inLot: true, focus: 'storage'));
       return;
     }
@@ -330,10 +331,10 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
 
   List<LotBeing> _beings(LotGrid g) {
     final out = <LotBeing>[];
-    final frame = _playerFrames.isEmpty ? null : _playerFrames[_walking ? ((_time * 8).floor() % _playerFrames.length) : 0];
+    final frame = _playerFrames.isEmpty ? null : _playerFrames[playerFrameAt(_time, moving: _walking)];
     out.add(LotBeing(image: frame, src: frame == null ? Rect.zero : Rect.fromLTWH(0, 0, frame.width.toDouble(), frame.height.toDouble()), x: _px, y: _py, sizePx: mapPlayerPx, flip: _left));
-    final fam = _familiar;
-    out.add(LotBeing(image: fam, src: fam == null ? Rect.zero : Rect.fromLTWH(0, 0, fam.width.toDouble(), fam.height.toDouble()), x: _fx, y: _fy, sizePx: 16, flip: _left));
+    final fam = idleFrameAt(_familiar, _time);
+    out.add(LotBeing(image: fam, src: fam == null ? Rect.zero : Rect.fromLTWH(0, 0, fam.width.toDouble(), fam.height.toDouble()), x: _fx, y: _fy, sizePx: mapPlayerPx, flip: _left));
     // Quem trabalha fica na frente da estação, uma casa para cada; quem passa da largura fica ao lado.
     for (final p in g.state.placed) {
       final station = _d.home.pieces[p.item]?.station;

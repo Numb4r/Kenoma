@@ -87,7 +87,8 @@ class _PhoneSheetState extends State<PhoneSheet> with SingleTickerProviderStateM
                     // 0.30.0: com o 16º app (Obras) as linhas passam de cinco: o ladrilho achata o bastante para todas caberem
                     // sem rolar (o conteúdo dele já encolhe sozinho); com folga, fica no 0,95 de antes.
                     child: LayoutBuilder(builder: (context, box) {
-                      const cols = 3, pad = KEspaco.s3, gap = KEspaco.s2;
+                      final cols = apps.length > 16 ? 4 : 3; // 1.0: com 19 apps, quatro colunas de uns 75 dp
+                      const pad = KEspaco.s2, gap = KEspaco.s1;
                       final rows = (apps.length / cols).ceil();
                       final tileW = (box.maxWidth - 2 * pad - (cols - 1) * gap) / cols;
                       final fitH = (box.maxHeight - 2 * pad - (rows - 1) * gap) / rows;
@@ -145,7 +146,7 @@ class _AppTile extends StatelessWidget {
                 child: mode == PhoneIconMode.normal
                     ? UiIcon('apps/${app.id}', size: 48, fallback: CustomPaint(painter: PhoneIconPainter(app.id, mode: mode, t: t)))
                     : mode == PhoneIconMode.locked
-                        ? UiPiece('apps/locked', box: const Size(48, 48), frames: 3, frame: app.id.length % 3, fallback: CustomPaint(size: const Size(48, 48), painter: PhoneIconPainter(app.id, mode: mode, t: t)))
+                        ? UiIcon('apps/locked', size: 48, fallback: CustomPaint(size: const Size(48, 48), painter: PhoneIconPainter(app.id, mode: mode, t: t)))
                         : CustomPaint(size: const Size(48, 48), painter: PhoneIconPainter(app.id, mode: mode, t: t)),
               ),
             ),

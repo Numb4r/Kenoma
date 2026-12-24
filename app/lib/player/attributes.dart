@@ -7,10 +7,11 @@ import '../core/species_ids.dart';
 import '../data/game_data.dart';
 import '../data/tuning_data.dart';
 import 'circle.dart' show abilityBandIndex, abilityEffect, abilityLabel;
+import 'field_actions.dart' show stabilityPowerMult, stabilityTrait;
 import 'game_state.dart';
 
-/// Poder: cresce com o nível e com a camada (Espírito acima do Eco). Sem estabilidade ainda.
-int powerOf(CreatureInstance c, GameData data) => data.progress.conjurer.power(tierOfId(c.speciesId).name, c.level);
+/// Poder: cresce com o nível, com a camada (Espírito acima do Eco) e com a estabilidade (1.0).
+int powerOf(CreatureInstance c, GameData data) => (data.progress.conjurer.power(tierOfId(c.speciesId).name, c.level) * stabilityPowerMult(c, data.field)).round();
 
 /// O texto de uma habilidade de mapa no [level], por extenso, com a faixa atual e a próxima: "A Aura pega... Faixa 2 de 3
 /// (níveis 10 a 19). Próxima, no nível 20: Aura +8 m."
@@ -40,7 +41,8 @@ class TraitLine {
 List<String> traitKeysOf(CreatureInstance c, GameData data) {
   final own = [if (c.shiny) 'shiny', if (c.variant != null) c.variant!];
   final keys = c.traits.isNotEmpty ? c.traits : own;
-  return keys.take(data.progress.traitCapFor(c.speciesId)).toList();
+  final kept = keys.take(data.progress.traitCapFor(c.speciesId)).toList();
+  return [...kept, ?stabilityTrait(c, data, kept)]; // o terceiro grau de estabilidade passa do teto
 }
 
 /// Os traços da criatura com nome e descrição (os textos estão em `creatures.json`, `variants`).
@@ -51,7 +53,7 @@ List<TraitLine> traitsOf(CreatureInstance c, GameData data) => [
     ];
 
 /// "Traços 1/1": quantos a criatura tem e o teto da camada dela.
-String traitsCounter(CreatureInstance c, GameData data) => 'Traços ${traitKeysOf(c, data).length}/${data.progress.traitCapFor(c.speciesId)}';
+String traitsCounter(CreatureInstance c, GameData data) => 'Traços ${traitKeysOf(c, data).length}/${data.progress.traitCapFor(c.speciesId) + (c.stability >= data.field.stabilityCost.length && data.field.stabilityCost.isNotEmpty ? 1 : 0)}';
 
 /// Tudo o que a Coleção mostra, de uma vez.
 class CreatureAttributes {

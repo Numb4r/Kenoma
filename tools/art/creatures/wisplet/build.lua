@@ -1,7 +1,7 @@
 -- Wisplet (wisp.eco), arte final: o Eco da família Wisp, a partir do conceito aprovado. A coruja-buraqueira de pé nas
 -- pernas compridas, numa poça de névoa, em proporção natural. O errado é pouco: no lugar de cada olho há uma chama de
 -- vela que sobe além da cabeça, e embaixo de cada uma escorre uma lágrima de cera.
--- Costuras do Véu: três, de 1 px (asa, barriga, alto da cabeça), só no glow; apagadas ficam quase na cor da pena.
+-- Costuras do Véu: três, de 1 px com ponto atravessado (asa e duas no tronco), só no glow; apagadas ficam quase na cor da pena.
 -- Camadas: corpo; leds = os dois olhos de vela (piscam); glow = as costuras e o frio solto.
 -- Bicho de chão: o tronco sobe e desce (body_dy) e os pés ficam; na deriva ela anda; na fuga, salta. No alerta estica
 -- o pescoço e as chamas crescem; encolhida, afunda a cabeça e as chamas baixam (a reverência da buraqueira).
@@ -18,9 +18,16 @@ local MIST = { { 9, 'nopomonpoonm' }, { 7, 'mnoponmnopononom' }, { 5, 'mnmnonopo
 -- a ponta da chama acima da cabeça, três linhas, por fase: reta, inclina para a frente, baixa e larga, inclina para trás
 local TIP = { [0] = { { 1, 'F' }, { 1, 'G' }, { 1, 'G' } }, { { 2, 'F' }, { 1, 'G' }, { 1, 'H' } }, { false, { 1, 'F' }, { 0, 'FG' } },
   { { 0, 'F' }, { 1, 'G' }, { 1, 'G' } } }
-local SEAMS = { { 11, 13 }, { 11, 14 }, { 12, 15 }, { 12, 16 }, { 17, 12 }, { 18, 13 }, { 18, 14 }, { 19, 15 } }        -- no tronco
+-- três costuras de 5 px (asa, dois no tronco), cada uma com o ponto atravessado no meio
+local SEAMS = { { { 11, 12 }, { 11, 13 }, { 11, 14 }, { 12, 15 }, { 12, 16 }, side = { 1, 0 } },
+  { { 17, 12 }, { 17, 13 }, { 18, 14 }, { 18, 15 }, { 19, 16 }, side = { 1, 0 } },
+  { { 13, 18 }, { 14, 18 }, { 15, 18 }, { 16, 18 }, { 17, 18 }, side = { 0, 1 } } }
 local function rows(g, list, x, y)
   for j, r in ipairs(list) do L.put(g, r[1] + x, y + j - 1, { r[2] }) end
+end
+-- tira a faísca azul-violeta (T); as brancas (S, s) ficam
+local function white(sg)
+  for y = 0, sg.h - 1 do for x = 0, sg.w - 1 do if sg[y][x] == 'T' then sg[y][x] = '.' end end end
 end
 local function rot(s, n) n = n % #s; return s:sub(n + 1) .. s:sub(1, n) end
 
@@ -47,13 +54,21 @@ local function drawMap(g, sg, o)
     local pat = TIP[(ph + n - 1) % 4]
     if alert then pat = { { 1, 'G' }, { 1, 'G' }, { 1, 'H' } }; L.set(g, c + 1, 2 + hy, 'F')
     elseif crouch then pat = { false, false, { 1, 'F' } } end
-    for j = 1, 3 do if pat[j] then L.put(g, c + pat[j][1], 2 + hy + j, { pat[j][2] }) end end
+    for j = (alert and 1 or 2), 3 do if pat[j] then L.put(g, c + pat[j][1], 2 + hy + j, { pat[j][2] }) end end
   end
   local function seam(x, y) if Wi.FEATHER:find(L.get(g, x, y), 1, true) then g[y][x] = 'X' end end
-  for _, q in ipairs(SEAMS) do seam(q[1], q[2] + b) end
-  seam(12 + hx, 7 + hy); seam(13 + hx, 6 + hy)
+  for _, q in ipairs(SEAMS) do
+    for i, p in ipairs(q) do
+      seam(p[1], p[2] + b)
+      if i == 3 then
+        seam(p[1] - q.side[1], p[2] - q.side[2] + b)
+        if p[1] == 18 then seam(p[1] + 1, p[2] + b) end       -- na asa (borda da silhueta) e embaixo vai um lado só (teto do Eco)
+      end
+    end
+  end
   local function id(v) return v end
-  Wi.motes(g, sg, id, id, 1, { { 23, 9 }, { 4, 16 }, { 24, 19 }, { 22, 4 }, { 5, 10 } }, ph, 4)
+  Wi.motes(g, sg, id, id, 1, { { 23, 9 }, { 4, 16 }, { 22, 4 } }, ph, 4)
+  white(sg)
 end
 
 local function draw(g, sg, k, o)
@@ -117,10 +132,11 @@ local function draw(g, sg, k, o)
   Wi.layer(g, function(t) Wi.mist(t, X(13.6), Y(24.3 + f), 5.4 * k, 1.5 * k, 3, p) end)
   -- costuras do Véu: três, finas
   local cx, cy = 13.8 + hx, 9.4 + hb
-  for _, q in ipairs({ { 9, 12.8 + b, 11, 18.2 + b }, { 14.4, 13.4 + b, 17, 18 + b }, { cx - 3.4, cy - 2, cx + 0.2, cy - 2.9 } }) do
+  for _, q in ipairs({ { 9, 12.8 + b, 11, 18.2 + b }, { 14.4, 13.4 + b, 17, 18 + b }, { 11.6, 19.4 + b, 16, 19.8 + b } }) do
     Wi.seam(P, { { q[1], q[2] }, { q[3], q[4] } }, 1, 'X', Wi.FEATHER, k > 1 and 1.3 or nil)
   end
-  Wi.motes(g, sg, X, Y, k, { { 23, 9 }, { 4, 16 }, { 24, 19 }, { 22, 4 }, { 5, 10 } }, ph, 4)
+  Wi.motes(g, sg, X, Y, k, { { 23, 9 }, { 4, 16 }, { 22, 4 } }, ph, 4)
+  white(sg)
 end
 
 Wi.run {

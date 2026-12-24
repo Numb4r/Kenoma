@@ -92,6 +92,8 @@ Future<void> showPhoneMenu(
   Widget Function()? patrol,
   Widget Function()? sky,
   Widget Function()? works,
+  Widget? Function(String id)? field,
+  Widget Function(bool inside)? lure,
   required int Function() epochId,
   ClimateInfo Function()? weather,
   double Function()? lat,
@@ -113,7 +115,7 @@ Future<void> showPhoneMenu(
       PhoneAppId.circle => CircleScreen(state: state, data: data),
       PhoneAppId.bag => BagScreen(state: state, data: data, ctx: ctx(), onOpenRecipe: (r) => nav().push(phoneRoute<void>(CraftBenchScreen(state: state, data: data, ctx: ctx(), openRecipe: r)))),
       PhoneAppId.bench => CraftBenchScreen(state: state, data: data, ctx: ctx()),
-      PhoneAppId.home => HomeScreen(state: state, data: data, ctx: ctx()),
+      PhoneAppId.home => HomeScreen(state: state, data: data, ctx: ctx(), lure: lure),
       PhoneAppId.loadout => LoadoutScreen(state: state, data: data, nowUtc: nowUtc),
       PhoneAppId.chat => ChatScreen(state: state, data: data),
       PhoneAppId.forum => ForumScreen(state: state, data: data, nowUtc: nowUtc, epochId: epochId, rumors: rumors),
@@ -128,6 +130,7 @@ Future<void> showPhoneMenu(
       PhoneAppId.patrol => patrol?.call(),
       PhoneAppId.sky => sky?.call(),
       PhoneAppId.works => works?.call(),
+      PhoneAppId.instrument || PhoneAppId.dig || PhoneAppId.expeditions => field?.call(id),
       _ => null, // vision
     };
     if (screen == null) {

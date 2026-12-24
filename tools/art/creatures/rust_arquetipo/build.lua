@@ -18,11 +18,12 @@ local Ru = dofile(assert(KENOMA_ART, 'defina KENOMA_ART') .. 'creatures/_rust.lu
 local L, R = Ru.L, Ru.R
 local floor, sqrt, abs, sin, cos, max, pi, rad = math.floor, math.sqrt, math.abs, math.sin, math.cos, math.max, math.pi, math.rad
 local RT = dofile(KENOMA_ART .. 'creatures/_retrato.lua')(Ru)
+Ru.LIT.L = { '}', 'w' }; Ru.LIT.M = { '}', 'w' }; Ru.LIT.D = { '3', 'w' }; Ru.LIT.I = { 'z', 'l' }
 RT.install(Ru.LEG, Ru.LIT)
 local RETRATO = {
   margin = false,
-  vao = { seed = 'Xx', set = 'OXx', depth = 2.4, star = { 'M', 'L' }, sky = 30 },
-  light = { ramps = { { '09876', RT.tex.fur(1, 0.2, 0.1, 7) } }, lights = 'LMD', lw = 0.2, R = 5, blur = 0, rim = { 'M', 'D' }, rimR = 3 },
+  vao = { seed = 'Xx', set = 'OXx', depth = 1.6, star = { 'M', 'L' }, sky = 60 },
+  light = { ramps = { { '09876', RT.tex.pit(0.3, 7) } }, lights = 'LMD', sign = -1, lw = 0.25, R = 5, blur = 0, rim = { 'L', 'M' }, rimR = 3, rimVao = false },
 }
 
 local CX, CY, RX, RY = 25, 40.5, 12.6, 20
@@ -75,7 +76,7 @@ local function draw(g, sg, k, o, ox, oy)
       local lon = a / hw
       local sh = lon * 0.6 + b / RY * 0.5
       if (1 - sqrt(e)) * RX < 1.5 then return iron(0, 1, x, y, sh, k) end
-      for _, s in ipairs({ -0.66, -0.33, 0, 0.33, 0.66 }) do
+      for _, s in ipairs({ -0.72, -0.38, 0.38, 0.72 }) do
         local dd = (lon - s) * hw
         if abs(dd) < 0.75 then
           if abs(b + 7) < 0.9 or abs(b - 6) < 0.9 then return 'L' end                -- o rebite, aceso
@@ -84,9 +85,12 @@ local function draw(g, sg, k, o, ox, oy)
         end
       end
       if abs(b + 7) < 0.7 or abs(b - 6) < 0.7 then return y % 2 == 0 and '8' or '9' end
-      local r = sqrt((lon * 0.8) ^ 2 + (b / RY) ^ 2)                -- atrás das barras: o vão, em faixas que descem
-      if (y - roll) % 3 == 0 then return 'O' end
-      return r < 0.36 and 'X' or 'x'
+      -- atrás das barras: o vão. A borda (junto das barras e da moldura) é X, o meio x, e faixas escuras descem só no miolo
+      local db = 99
+      for _, s in ipairs({ -0.72, -0.38, 0.38, 0.72 }) do db = math.min(db, abs(lon - s) * hw - 0.75) end
+      if db < 0.8 or (1 - sqrt(e)) * RX < 2.2 then return 'X' end
+      if (abs(lon) < 0.34 and db > 1.2) or (y - roll) % 3 == 0 then return 'O' end
+      return 'x'
     end)
   end, sol)
   -- o colar vazio, onde a cabeça encaixava
@@ -106,29 +110,51 @@ local function draw(g, sg, k, o, ox, oy)
       return math.max(0, math.min(1, (1 - e) * 1.8))
     end
     RT.finish(g, o, RETRATO)
+    -- regra 5: junto das barras fica o par que de dia é #45378A (!) e #32286A (@); o fundo só no miolo
+    for y = 0, S - 1 do for x = 0, S - 1 do
+      local c = g[y][x]
+      if c == '$' or c == '%' or c == '=' or c == '*' then
+        local u, v = (x - d.ox - (k - 1) / 2) / k, (y - d.oy - (k - 1) / 2) / k
+        local a0 = (u - CX) * cr + (v - CY) * sr
+        local b0 = -(u - CX) * sr + (v - CY) * cr
+        local hw = RX * sqrt(max(0.02, 1 - (b0 / RY) ^ 2))
+        local db = 99
+        for _, s in ipairs({ -0.72, -0.38, 0.38, 0.72 }) do db = math.min(db, abs(a0 / hw - s) * hw - 0.75) end
+        db = math.min(db, (1 - sqrt((a0 / RX) ^ 2 + (b0 / RY) ^ 2)) * RX - 1.5)
+        if db < 0.6 then g[y][x] = '!' elseif db < 1.5 then g[y][x] = '@' end
+      end
+    end end
   end
-  -- as patas saem do vão, por entre as barras; nenhuma toca o chão
-  local legs = {}
+  Ru.relief(g, k > 1 and 4 or 2)
+  Ru.dim(g, k > 1 and 4 or 2, 'LM', Ru.DIM0)
+  -- as patas saem do vão, por entre as barras; nenhuma toca o chão. Linha contínua, acesa, só no vazio.
+  local th = k > 1 and 2 or 1
+  local function seg(a, b, c)
+    local x0, y0, x1, y1 = a[1] * k + d.ox, a[2] * k + d.oy, b[1] * k + d.ox, b[2] * k + d.oy
+    local m = math.ceil(max(abs(x1 - x0), abs(y1 - y0)))
+    for i = 0, m do
+      local x, y = floor(x0 + (x1 - x0) * i / m), floor(y0 + (y1 - y0) * i / m)
+      for dy = 0, th - 1 do for dx = 0, th - 1 do
+        if x + dx > 0 and y + dy > 0 and x + dx < S - 1 and y + dy < S - 1 and g[y + dy][x + dx] == '.' then g[y + dy][x + dx] = c or '{' end
+      end end
+    end
+  end
   for n, q in ipairs(LEGS) do
     local w = still and 0 or 0.8 * sin(t6 + n * 1.7)
     local x0, y0 = rim(rad(q[1]), 0.93)
     local pts = { { x0, y0 } }
     for i, e in ipairs(q[2]) do pts[#pts + 1] = { e[1], e[2] + (i > 1 and w or w * 0.5) } end
-    Ru.leg(legs, pts, 0.55, 'm', 'n', 4)
+    for i = 1, #pts - 1 do seg(pts[i], pts[i + 1], '[') end
     local e = pts[#pts]                                             -- a garra
-    legs[#legs + 1] = { e[1], e[2], e[1] + 1.4, e[2] - 1.5, 0.4, 0.3, 'm', 'n' }
+    seg(e, { e[1] + 1.4, e[2] - 1.5 })
   end
-  Ru.behind(g, k, d.ox, d.oy, legs)
+  Ru.prune(g)
   local n1 = max(1, floor(k * 0.6 + 0.5))
-  for n = 0, 15 do
+  for n = 0, 5 do
     if (n + ph) % 3 ~= 0 then
       local a = n * 2.4
       local x, y = floor((30 + cos(a) * (26 + (n * 7) % 5)) * k + ox), floor((32 + sin(a) * (27 + (n * 5) % 4)) * k + oy)
-      for dy = 0, n1 - 1 do for dx = 0, n1 - 1 do
-        if x + dx > 0 and y + dy > 0 and x + dx < S - 1 and y + dy < S - 1 and g[y + dy][x + dx] == '.' then
-          sg[y + dy][x + dx] = n % 3 == 0 and 's' or 'S'
-        end
-      end end
+      Ru.spark(g, sg, x, y, n1, n % 2 == 0 and 1 or -1)
     end
   end
 end

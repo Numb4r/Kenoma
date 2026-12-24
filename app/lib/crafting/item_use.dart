@@ -10,8 +10,11 @@ import 'loadout.dart';
 import 'quality.dart';
 
 /// O multiplicador de tolerância de um selo na qualidade [q], com o bônus do equipamento (`seal_tolerance`).
-double sealToleranceMult(GameState s, CraftingBook book, Quality q, int utc) =>
-    book.balance.sealTolerance[q.index] * (1 + loadoutEffects(s, book, utc)['seal_tolerance']!);
+/// [target] (1.0): o tipo do Eco, para os anéis de gema.
+double sealToleranceMult(GameState s, CraftingBook book, Quality q, int utc, {String? target}) {
+  final e = loadoutEffects(s, book, utc);
+  return book.balance.sealTolerance[q.index] * (1 + e['seal_tolerance']! + (e['tune_$target'] ?? 0));
+}
 
 /// Os segundos a mais que o tônico [t] na qualidade [q] dá, com o bônus do equipamento (`tonic_time`).
 double tonicSeconds(GameState s, CraftingBook book, Tonic t, Quality q, int utc) =>

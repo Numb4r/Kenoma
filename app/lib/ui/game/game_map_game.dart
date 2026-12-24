@@ -25,6 +25,8 @@ import '../colors.dart' show kCycleway, kDim, kEssence, kOutline, kSignal, kVeil
 import '../../core/astro.dart';
 import '../../core/weather.dart';
 import '../../world/companion.dart';
+import '../../world/field_driver.dart' show FieldMark;
+import '../field/field_layer.dart';
 import '../../world/creature_wind.dart';
 import '../../world/debug_creatures.dart' show isDebugUid;
 import '../../core/tiles.dart';
@@ -42,6 +44,7 @@ import '../../world/world_view.dart';
 import '../../world/map_balance.dart';
 import '../../world/visual_map.dart';
 import '../map/map_renderer.dart';
+import '../sprites/player_art.dart';
 import '../sprites/sprite_downscale.dart' show snapSpriteSize;
 import '../sprites/sprite_image.dart' show mapEcoPx, mapPlayerPx, mapSpiritPx;
 import 'art_renderer.dart';
@@ -116,7 +119,7 @@ class GameMapGame extends FlameGame {
     this.climateBalance = const ClimateBalance(),
     this.reduceFlashes = _off,
     this.variantTint,
-    this.familiarImage,
+    this.familiarFrames = const [],
     this.familiarOffsetM = 6,
     this.sprites = const {},
     this.typeOf = _noType,
@@ -232,6 +235,9 @@ class GameMapGame extends FlameGame {
 
   /// O Familiar que anda ao lado do Conjurador.
   final companion = Companion();
+
+  /// 1.0: as estações, os moradores, os pontos de escavação e quem anda ao lado. `null` até o mapa ligar.
+  FieldLayer? field;
   bool _familiarFacingLeft = false;
 
   /// Se os nomes de rua estão ligados nos Ajustes (lido a cada quadro).
@@ -249,7 +255,7 @@ class GameMapGame extends FlameGame {
   /// A paleta da variante ou do Brilhante (0xAARRGGBB), ou `null`; o sprite do Familiar e a que distância (m) o Familiar
   /// anda ao lado do Conjurador.
   final VariantTintOf? variantTint;
-  ui.Image? familiarImage;
+  List<ui.Image> familiarFrames;
   final double familiarOffsetM;
 
   /// O custo de rasterizar o mapa no estilo Simplificado (média móvel, ms).
@@ -521,8 +527,10 @@ class GameMapGame extends FlameGame {
     _animate(dt);
     if (avatar.hasPosition) {
       companion.update(dt, ax: avatar.x, ay: avatar.y, vx: avatar.velocityX, vy: avatar.velocityY, offsetCells: familiarOffsetM / metersPerCell(_lat));
+      field?.updatePal(dt, ax: avatar.x, ay: avatar.y, vx: avatar.velocityX, vy: avatar.velocityY, offsetCells: familiarOffsetM / metersPerCell(_lat));
     } else {
       companion.clear();
+      field?.clearPal();
     }
     if (size.x > 0) _updateClimate(dt);
     _lightIn -= dt;
@@ -651,6 +659,7 @@ class GameMapGame extends FlameGame {
           _paintSpawns(canvas, view, cam, wv, center, (s) => !s.isEco && !s.isSpark);
           _paintHome(canvas, view, cam, wv);
           _paintCollectors(canvas, view, cam, wv);
+          field?.paint(canvas, view, cam, nowUtc(), playerSizePx / mapPlayerPx);
           if (_works.isNotEmpty) {
             worksPainter.paintUpright(canvas, view, cam, _works, mpc: mpc, night: light.night, sunAltDeg: sunAltDeg, sunAzDeg: sunAzDeg, revision: cityTiles.revision, cityPx: CityRenderer.pixelSize(balance.artPixelDp, dpr) / dpr);
           }
@@ -1083,13 +1092,12 @@ class GameMapGame extends FlameGame {
     final playerSize = playerSizePx;
     if (travelLayer?.hidesPlayer != true) {
       if (streetLifeEnabled) _paintFamiliar(canvas, cam, view);
-      // Parado, o Conjurador respira: dois quadros, o segundo um pixel de arte mais alto.
-      final breath = avatar.moving || ((_time / 0.7).floor() % 2 == 0) ? 0.0 : -balance.artPixelDp;
+      field?.paintPal(canvas, view, cam, _time, ecoSizePx);
       // 0.24.5: na faixa de bicicleta ou de carro, o veículo equipado dela (só aparência), em volta do Conjurador parado.
       final veh = _vehicleStrips();
       final vframe = avatar.moving ? (_stepClock / (_stepS / 2)).floor() % 2 : 0;
       if (veh != null) paintPlayerVehicle(canvas, center, strip: veh.back, frame: vframe, size: playerSize, mirrored: _facingLeft, dpr: dpr, glow: veh.glow);
-      paintPlayerMarker(canvas, veh == null ? center.translate(0, breath) : center, sprite: veh == null ? _playerFrame : playerFrames.firstOrNull, size: playerSize, mirrored: _facingLeft, dpr: dpr);
+      paintPlayerMarker(canvas, center, sprite: veh == null ? _playerFrame : playerFrames.firstOrNull, size: playerSize, mirrored: _facingLeft, dpr: dpr);
       if (veh != null) {
         paintPlayerVehicle(canvas, center, strip: veh.front, frame: vframe, size: playerSize, mirrored: _facingLeft, dpr: dpr, glow: veh.glow);
         if (veh.sparks && avatar.moving) paintVehicleSparks(canvas, center, size: playerSize, mirrored: _facingLeft, t: _time);
@@ -1099,7 +1107,7 @@ class GameMapGame extends FlameGame {
       final st = worldView?.state;
       if (art != null && st != null) {
         final g = avatarGear(st);
-        paintPlayerGear(canvas, center.translate(0, breath), size: playerSize, mirrored: _facingLeft, dpr: dpr, layers: [
+        paintPlayerGear(canvas, center, size: playerSize, mirrored: _facingLeft, dpr: dpr, layers: [
           if (g.bag)
             if (art.image('gear_bag') case final b?) (b, 0),
           for (var i = 0; i < g.bottles; i++)
@@ -1174,12 +1182,13 @@ class GameMapGame extends FlameGame {
   /// O Familiar, ao lado do Conjurador: o mesmo cuidado do avatar (suavizado, olha para o lado em que anda na tela, com um
   /// leve balanço ao andar).
   void _paintFamiliar(Canvas canvas, MapCamera cam, Size view) {
-    if (familiarImage == null || !companion.hasPosition) return;
+    final sprite = idleFrameAt(familiarFrames, _time);
+    if (sprite == null || !companion.hasPosition) return;
     final screenVx = math.cos(companion.heading + cam.rotation);
     if (companion.moving && screenVx.abs() > 1e-3) _familiarFacingLeft = screenVx < 0;
     final (sx, sy) = cam.cellToScreen(companion.x, companion.y, view.width, view.height);
     final bob = companion.moving ? (math.sin(_time * 7) * 1.5).roundToDouble() : (math.sin(_time * 2) * 1.0).roundToDouble();
-    paintPlayerMarker(canvas, Offset(sx.roundToDouble(), sy.roundToDouble() + bob), sprite: familiarImage, size: familiarSizePx, mirrored: _familiarFacingLeft, dpr: dpr);
+    paintPlayerMarker(canvas, Offset(sx.roundToDouble(), sy.roundToDouble() + bob), sprite: sprite, size: familiarSizePx, mirrored: _familiarFacingLeft, dpr: dpr);
   }
 
   /// Sobreposição de debug: a grade de biomas (a camada lógica) e a das células de spawn, translúcidas por
@@ -1222,14 +1231,14 @@ class GameMapGame extends FlameGame {
   /// Tamanho das Fagulhas e dos materiais na tela, em pixels.
   double get sparkSizePx => sparkSizeM / metersPerCell(_lat) * follow.pixelsPerCell;
 
-  // Animação do Conjurador: parado, ou dois quadros de passo que se alternam enquanto ele anda. O sprite
+  // Animação do Conjurador (player_art.dart): o ciclo de parado, ou o de andar enquanto ele anda. O sprite
   // olha para o lado em que anda, vendo o movimento na tela (com o mapa girado).
   static const double _stepS = 0.18;
   double _stepClock = 0;
   bool _facingLeft = false;
 
-  /// Qual quadro do Conjurador desenhar: 0 parado, 1 ou 2 andando.
-  int get playerFrameIndex => !avatar.moving ? 0 : 1 + (_stepClock / _stepS).floor() % 2;
+  /// Qual quadro do Conjurador desenhar: os de parado primeiro, depois os de andar.
+  int get playerFrameIndex => playerFrameAt(avatar.moving ? _stepClock : _time, moving: avatar.moving);
 
   /// Se o sprite está espelhado (olhando para a esquerda da tela).
   bool get facingLeft => _facingLeft;
@@ -1498,6 +1507,9 @@ class GameMapGame extends FlameGame {
     ];
     return touchHitAt(screen, view, cam, tiles: tiles, birds: _traffic.birds, puddles: puddles);
   }
+
+  /// 1.0: o ponto do campo (estação, morador, escavação) sob [screen], ou `null`.
+  FieldMark? fieldAt(Offset screen) => size.x <= 0 ? null : field?.at(screen, Size(size.x, size.y), follow.camera, nowUtc(), playerSizePx / mapPlayerPx);
 
   /// O coletor plantado desenhado em [screen], ou `null`.
   Vessel? collectorAt(Offset screen) {

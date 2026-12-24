@@ -14,9 +14,12 @@ import '../../capture/tuning_setup.dart';
 import '../../data/game_data.dart';
 import '../../data/tuning_data.dart';
 import '../../player/circle.dart';
+import '../../player/field_actions.dart' show constellationTuning;
 import '../../player/conjurer_balance.dart' show School;
 import '../../player/game_state.dart';
 import '../../player/progression.dart' show tuningXp;
+import '../../player/song_book.dart' show SongEffectKind;
+import '../../player/songs.dart' show useSongEffect;
 import '../../world/debug_creatures.dart' show isDebugUid;
 import '../../world/spawn_field.dart';
 import '../../world/world_view.dart';
@@ -77,6 +80,9 @@ Future<void> runEncounter(
     final tonic = prep.tonic && best != null && state.spend({stackKey(best.tonic.id, best.q): 1})
         ? Tonic(id: best.tonic.id, name: best.tonic.name, extraTimeS: best.seconds)
         : null;
+    // 1.0: a Constelação do Círculo e a canção que vale para a próxima sintonia.
+    final stars = constellationTuning(state, data, species.type.name);
+    final lullaby = useSongEffect(state, SongEffectKind.lullaby, nowUtc());
     final run = await navigator.push<TuningRun>(MaterialPageRoute(
       builder: (_) => TuningScreen(
         encounter: true,
@@ -88,17 +94,19 @@ Future<void> runEncounter(
           seal: prep.seal,
           tonic: tonic,
           circleStrong: strongInCircle(state, data, species.type),
-          toleranceMult: sealToleranceMult(state, data.craft, sealQ, nowUtc()) * // selo bom e perfeito, e o equipamento
+          toleranceMult: sealToleranceMult(state, data.craft, sealQ, nowUtc(), target: species.type.name) * // selo bom e perfeito, e o equipamento
               state.cb.toleranceMultFor(state.conjurer.school) *
               world.climate.toleranceMult * // Aurora
               data.researchToleranceMult(state.bestiary, species.id) * // pesquisa do Bestiário, nível 4
               (world.sightTags.contains('day') ? 1 + world.abilities().of('day_tolerance_pct') / 100 : 1), // Glimlet no Círculo, de dia
           progressUpMult: state.cb.progressUpMultFor(state.conjurer.school),
-          intensityAdd: species.isSpirit ? state.cb.spiritResistanceAdd : 0, // Espírito: resistência forte do tipo
+          // Espírito: resistência forte do tipo; a Canção de Ninar a enfraquece e o Eclipse (Constelação) a tira.
+          intensityAdd: stars.noResistance ? -1 : (species.isSpirit ? state.cb.spiritResistanceAdd : 0) + (lullaby ? data.songs.byId('ninar')?.effect.intensityAdd ?? 0 : 0),
           wanderScale: switch (eco.behavior) {
                 EcoBehavior.hidden => data.street.hiddenWanderScale,
                 _ => 1.0,
               } *
+              stars.wanderMult *
               world.climate.wanderFor(state.conjurer.school?.id), // Estática: ruído, menos para o Tecnomante
         ),
         balance: data.tuning.balance,
@@ -155,6 +163,10 @@ Future<void> runEncounter(
     }
     // Xamã Urbano: o Eco não foge depois de uma sintonia falha.
     if (o.fled && state.conjurer.school != School.shaman) {
+      if (useSongEffect(state, SongEffectKind.calm, nowUtc())) {
+        onMessage?.call('A Canção da Calma segurou o Eco', NoticeKind.success);
+        continue;
+      }
       state.markDone(eco.uid, nowUtc()); // a fuga entra no registro
       onExit?.call(eco, tuned: false); // 0.25.0: a animação de fuga
       world.remove(eco);

@@ -12,6 +12,7 @@ import '../../crafting/grimoire.dart';
 import '../../crafting/quality.dart';
 import '../../crafting/tutorial.dart';
 import '../../data/game_data.dart';
+import '../../player/dig.dart' show oreExists;
 import '../../player/game_state.dart';
 import '../colors.dart';
 import '../tema.dart';
@@ -26,7 +27,10 @@ import '../game_notice.dart';
 import '../kit_controls.dart';
 
 class CraftBenchScreen extends StatefulWidget {
-  const CraftBenchScreen({required this.state, required this.data, required this.ctx, this.openRecipe, super.key});
+  const CraftBenchScreen({required this.state, required this.data, required this.ctx, this.openRecipe, this.station, super.key});
+
+  /// 1.0: abre já na aba desta estação do mundo.
+  final String? station;
 
   final GameState state;
   final GameData data;
@@ -41,6 +45,9 @@ class CraftBenchScreen extends StatefulWidget {
 
 class _CraftBenchScreenState extends State<CraftBenchScreen> {
   bool _bench = false;
+
+  /// A aba de estação do mundo aberta (`still`, `sigil`, `workshop`, `sanctuary`), ou `null`.
+  String? _station;
   bool _showMissing = false;
 
   CraftingBook get _book => widget.data.craft;
@@ -48,13 +55,19 @@ class _CraftBenchScreenState extends State<CraftBenchScreen> {
   @override
   void initState() {
     super.initState();
-    _bench = widget.openRecipe?.bench ?? false;
+    _bench = widget.openRecipe?.bench ?? widget.station == 'bench';
+    _station = widget.openRecipe?.worldStation ?? (widget.station == 'bench' ? null : widget.station);
     UiArt.load().then((_) {
       if (!mounted) return;
       setState(() {});
       if (widget.openRecipe != null) _open(widget.openRecipe!);
     });
   }
+
+  void _tab(bool bench, [String? station]) => setState(() {
+        _bench = bench;
+        _station = station;
+      });
 
   void _say(String text, NoticeKind kind) => showGameNotice(context, text, kind: kind);
 
@@ -76,7 +89,11 @@ class _CraftBenchScreenState extends State<CraftBenchScreen> {
             final s = widget.state;
             final h = widget.ctx.here();
             final benchOpen = s.playerLevel >= _book.balance.benchLevel;
-            final g = groupRecipes(s, widget.data.recipes.values, _book, h, bench: _bench && benchOpen);
+            final dig = widget.data.field.dig;
+            final recipes = [for (final r in widget.data.recipes.values) if (oreExists(s.seed, dig, r)) r];
+            final stations = [for (final st in widget.data.field.stationTypes.values) if (st.id != 'bench' && h.stations.contains(st.id)) st];
+            final station = stations.any((st) => st.id == _station) ? _station : null;
+            final g = groupRecipes(s, recipes, _book, h, bench: _bench && benchOpen, station: station);
             final step = currentStep(s);
             // O passo da quest: a garrafa (a) e as receitas que usam o que um coletor pegou (d) ganham a marca do mentor.
             // Um item com mais de um caminho conta se algum deles usa o que um coletor pegou (o tônico com Água de chuva).
@@ -86,13 +103,15 @@ class _CraftBenchScreenState extends State<CraftBenchScreen> {
             return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
               TutorialCard(state: s, script: widget.data.mentor),
               Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                _Tab(key: const Key('bench-tab-improv'), label: 'Improviso · aqui', on: !_bench, onTap: () => setState(() => _bench = false)),
+                _Tab(key: const Key('bench-tab-improv'), label: 'Improviso · aqui', on: !_bench && station == null, onTap: () => _tab(false)),
                 _Tab(
                   key: const Key('bench-tab-home'),
                   label: benchOpen ? 'Bancada · casa' : 'Bancada · nv ${_book.balance.benchLevel}',
-                  on: _bench && benchOpen,
-                  onTap: () => benchOpen ? setState(() => _bench = true) : _say('A bancada de casa abre no nível ${_book.balance.benchLevel}', NoticeKind.alert),
+                  on: _bench && benchOpen && station == null,
+                  onTap: () => benchOpen ? _tab(true) : _say('A bancada de casa abre no nível ${_book.balance.benchLevel}', NoticeKind.alert),
                 ),
+                for (final st in stations)
+                  _Tab(key: Key('bench-tab-${st.id}'), label: h.atStation == st.id ? '${st.name} · aqui' : st.name, on: station == st.id, onTap: () => _tab(false, st.id)),
                 _Button(
                   key: const Key('bench-experiment'),
                   label: 'Experimentar',
@@ -188,7 +207,7 @@ class _RecipeRow extends StatelessWidget {
             name: 'cell',
             padding: const EdgeInsets.all(6),
             child: Row(children: [
-              ItemIcon(itemId: recipe.outId, name: data.itemName(recipe.outId), size: 32, tint: itemTint(data.craft, recipe.outId)),
+              ItemIcon(itemId: recipe.outId, name: data.itemName(recipe.outId), size: 48, tint: itemTint(data.craft, recipe.outId)),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

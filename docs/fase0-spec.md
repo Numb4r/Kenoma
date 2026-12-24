@@ -331,7 +331,8 @@ A intensidade vai de 0 a 1:
 
 - Níveis 1 a 3 do Conjurador: 0.
 - Níveis 4 a 9: 0,3.
-- Nível 10 em diante: 0,3 + 0,07 × (nível − 9). Vale 0,37 no nível 10, 0,44 no 11 e 0,72 no 15.
+- Níveis 10 a 15: 0,3 + 0,07 × (nível − 9). Vale 0,37 no nível 10, 0,44 no 11 e 0,72 no 15.
+- Nível 16 em diante: 0,72 + 0,0032 × (nível − 15). Vale 0,80 no nível 40. Antes a reta de 0,07 seguia até 1,0 no nível 19, e dali em diante um jogador mediano não selava quase nada (`test/capture/all_types_levels_test.dart`).
 - Soma-se 0,045 por nível que o Eco tiver acima do Conjurador, até `overlevel_free` (5) níveis. Conjurador 15 contra Eco 17 dá 0,72 + 2 × 0,045 = 0,81. Passando de 5 níveis, a intensidade para de crescer e o sobrenível assume (abaixo).
 - O resultado é limitado entre 0 e 1.
 

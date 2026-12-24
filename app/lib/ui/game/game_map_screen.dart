@@ -32,14 +32,14 @@ import '../../world/climate_world.dart' show ClimateWorld;
 import '../../world/high_tiers.dart' show archetypeOccurrencesAt, nearestBairro;
 import '../../world/high_tiers_driver.dart';
 import '../../crafting/bag.dart' show acceptable;
-import '../../crafting/home_actions.dart' show canEnterLot;
+import '../../crafting/home_actions.dart' show canEnterLot, runRelay;
 import '../../crafting/work_actions.dart' show activeObservatory;
 import '../lot/lot_screen.dart';
 import '../lot/seam_route.dart';
 import '../../crafting/collector_tick.dart';
 import '../../crafting/quality.dart' show parseStack;
 import '../../crafting/tutorial.dart' show syncTutorial;
-import '../../crafting/loadout.dart' show rideBandOf;
+import '../../crafting/loadout.dart' show loadoutEffects, rideBandOf;
 import '../../travel/travel_balance.dart' show Vehicle;
 import '../craft/craft_context.dart';
 import '../craft/planted_list.dart';
@@ -60,11 +60,21 @@ import '../../data/climate_catalog.dart';
 import '../flashes.dart';
 import 'climate_driver.dart';
 import '../chime.dart';
-import '../sprites/familiar_sprite.dart';
+import '../sprites/player_art.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart' show GameState;
 import '../../player/conjurer_balance.dart' show School;
+import '../../player/dig.dart' show detectorPulseS;
 import '../../player/mark.dart';
+import '../../player/song_book.dart' show Song;
+import '../../core/climate.dart' show ClimateSource;
+import '../../world/field_driver.dart';
+import '../../world/world_points.dart';
+import '../craft/bench_screen.dart';
+import '../field/dig_screen.dart';
+import '../field/field_layer.dart';
+import '../field/field_sheets.dart';
+import '../field/instrument_screen.dart';
 import '../../player/progression.dart' show localDay;
 import '../../dev/dev_tools.dart';
 import '../../save/ksv_save_store.dart';
@@ -93,7 +103,8 @@ import '../../data/sha_memo.dart';
 import '../../world/places.dart' show kUnicamp;
 import '../../core/epochs.dart' show EpochSchedule;
 import '../../net/signed_feed.dart' show loadEpochsJson;
-import '../../player/circle.dart' show abilitiesOf, circleAbilities;
+import '../../player/circle.dart' show circleAbilities;
+import '../../player/field_actions.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import '../menu/phone_menu.dart';
 import '../menu/phone_shell.dart';
@@ -177,7 +188,10 @@ class GameMapScreen extends StatefulWidget {
 }
 
 class _Ready {
-  _Ready(this.assets, this.game, this.tracker, this.sub, this.data, this.session, this.world, this.layers, this.travel);
+  _Ready(this.assets, this.game, this.tracker, this.sub, this.data, this.session, this.world, this.layers, this.travel, this.field);
+
+  /// 1.0: o campo em volta do jogador (estações, moradores, escavação, canções).
+  final FieldDriver field;
 
   final GameData data;
   final GameSession session;
@@ -378,8 +392,14 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     _tickLayers(r, st);
     _optionalSensors(r, st, now);
     _patrol?.tick();
+    _tickDetector(r);
     if (_collectorsIn-- <= 0) {
       _collectorsIn = 10;
+      if (r.world.hasPlayer) {
+        for (final line in r.field.tick(now)) {
+          _toast(line, NoticeKind.success, seconds: 5);
+        }
+      }
       _tickCollectors(r, st, now);
     }
     _radioTick(r, now);
@@ -519,7 +539,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       if (st.setting(kStepsSetting) && _stepsIn-- <= 0) {
         _stepsIn = 30;
         final tracker = StepTracker(state: st, balance: r.data.steps, read: const DeviceSensors().readSteps, nowUtc: () => tools.clock.nowUtc);
-        unawaited(tracker.sync(r.data.schedule.select(now).epoch).then((n) {
+        unawaited(tracker.sync(r.data.schedule.select(now).epoch, bonus: loadoutEffects(st, r.data.craft, now)['step_dust']!.round()).then((n) {
           if (n > 0 && mounted) _toast('+$n ${n == 1 ? 'Fagulha' : 'Fagulhas'} pelos seus passos', NoticeKind.collect);
         }));
       }
@@ -688,6 +708,93 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     _toast('Simulador em ${lat.toStringAsFixed(5)}, ${lon.toStringAsFixed(5)}', NoticeKind.info);
   }
 
+  /// 1.0: toque numa estação, na casa de um morador ou num ponto de escavação: a pé e ao alcance da mão.
+  Future<void> _tapField(_Ready r, FieldMark m) async {
+    final f = r.field, d = m.point.distanceM(r.world.playerX, r.world.playerY);
+    final name = m.station?.look(m.biome) ?? (m.speciesId != null ? 'Alguém mora aqui' : 'Terra remexida');
+    if (d > r.world.touchRangeM) return _toast('$name, a ${d.round()} m', NoticeKind.info);
+    if (r.game.avatar.speedMps > r.data.patrol.walkMaxMps) return _toast('$name: pare antes de mexer.', NoticeKind.alert);
+    _busy = true;
+    try {
+      if (m.speciesId != null) {
+        await showDwellerSheet(context, f, m);
+      } else {
+        await Navigator.of(context).push(phoneRoute<void>(m.station == null
+            ? DigWallScreen(driver: f, point: m.point)
+            : CraftBenchScreen(state: r.session.state, data: r.data, ctx: _craftContext(r), station: m.station!.id)));
+      }
+    } finally {
+      _busy = false;
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// As telas do campo no celular.
+  Widget? _fieldScreen(_Ready r, String id) => switch (id) {
+        PhoneAppId.instrument => InstrumentScreen(state: r.session.state, data: r.data, nowUtc: () => tools.clock.nowUtc, onSong: (s) => _playSong(r, s)),
+        PhoneAppId.dig => DigScreen(driver: r.field),
+        PhoneAppId.expeditions => ExpeditionsScreen(driver: r.field),
+        _ => null,
+      };
+
+  /// Toca [song] onde o Conjurador está; a bolha muda o céu na hora.
+  ({bool ok, String text}) _playSong(_Ready r, Song song) {
+    final (cx, cy) = (r.world.playerX.floor() ~/ 2, r.world.playerY.floor() ~/ 2);
+    final event = _climate?.world.causeAt(cx, cy, tools.clock.nowUtc).source != ClimateSource.season;
+    final out = r.field.play(song, eventClimate: _climate != null && event, path: () => _songPath(r));
+    if (out.ok) _updateWeather();
+    return out;
+  }
+
+  /// A Canção do Caminho: o pé do arco-íris ou, sem arco, o próximo evento do céu.
+  String _songPath(_Ready r) {
+    final (x, y) = (r.world.playerX, r.world.playerY);
+    if (_rainbowFoot(r) case final foot?) {
+      final (fx, fy) = latLonToTileFraction(foot.$1, foot.$2, biomeZoom);
+      final m = math.sqrt((fx - x) * (fx - x) + (fy - y) * (fy - y)) * r.world.metersPerCell21;
+      return 'O pé do arco-íris está a ${m.round()} m, para o ${compassPoint((math.atan2(fx - x, y - fy) * 180 / math.pi + 360) % 360)}.';
+    }
+    final next = _climate == null ? null : nextCalendarItems(world: _climate!.world, catalog: r.data.climates, nowUtc: tools.clock.nowUtc).firstOrNull;
+    return next == null ? 'Nenhum arco no céu, e nada marcado para os próximos dias.' : 'Nenhum arco no céu. O próximo evento é ${next.event}, em ${spanText(next.startUtc - tools.clock.nowUtc)}.';
+  }
+
+  /// Quem chegou à isca: o encontro, com o jogador em casa.
+  void _visitLure(_Ready r, LureVisitor v) {
+    final c = r.session.state.home.center;
+    if (c == null) return;
+    _backToMap();
+    unawaited(_startEncounter(WorldSpawn(uid: v.uid, kind: 'eco', entryId: v.speciesId, quantity: 1, x: c.$1, y: c.$2, cellX: c.$1 ~/ 2, cellY: c.$2 ~/ 2, window: 0, level: v.level, personal: true)));
+  }
+
+  Widget _lurePanel(_Ready r, bool inside) {
+    final st = r.session.state, c = st.home.center;
+    final (lat, lon) = c == null ? (r.game.playerLat, r.game.playerLon) : tileFractionToLatLon(c.$1, c.$2, biomeZoom);
+    return LurePanel(
+      driver: r.field,
+      playerKey: r.world.personal!.playerKey,
+      inside: inside,
+      night: (t) => sunAltitudeDeg(lat, lon, t) < r.data.craft.balance.nightSunDeg,
+      onVisit: (v) => _visitLure(r, v),
+    );
+  }
+
+  /// O detector: perto de um ponto, vibra, e mais rápido quanto mais perto. Sem direção.
+  Timer? _detectorTimer;
+  void _tickDetector(_Ready r) {
+    if (_detectorTimer?.isActive ?? false) return;
+    final hit = r.field.detected(tools.clock.nowUtc);
+    final every = hit == null || _busy || _inBackground || r.travel.quiet ? null : detectorPulseS(hit.m, r.data.field.dig);
+    if (every == null) return;
+    try {
+      unawaited(Vibration.vibrate(duration: 60).catchError((_) {}));
+    } catch (_) {}
+    if (!r.session.state.setting('dig_hint') && hit!.m <= r.data.field.dig.revealM) {
+      r.session.state.setSetting('dig_hint', true);
+      _toast(r.data.field.text('dig.found'), NoticeKind.info, seconds: 4);
+    }
+    _detectorTimer = Timer(Duration(milliseconds: (every * 1000).round()), () => mounted && _ready != null ? _tickDetector(_ready!) : null);
+  }
+
   /// 0.29.0: a porta do Véu. A até 40 m da casa, a costura se abre e o Conjurador entra no lote; mais longe, o aviso.
   Future<void> _tapDoor(_Ready r, Offset door) async {
     if (!canEnterLot(r.session.state, r.world.playerX, r.world.playerY)) return _toast(r.data.home.text('lot_door_far'), NoticeKind.alert);
@@ -720,7 +827,10 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     if (r.game.homeDoorAt(at) case final door?) return _tapDoor(r, door);
     if (r.game.collectorAt(at) case final v?) return _tapCollector(r, v);
     final spawn = r.game.spawnAt(at);
-    if (spawn == null) return _touchMap(r, at);
+    if (spawn == null) {
+      if (r.game.fieldAt(at) case final m?) return _tapField(r, m);
+      return _touchMap(r, at);
+    }
     switch (r.world.touch(spawn, tools.clock.nowUtc)) {
       case TouchResult.collected:
         break; // o aviso já saiu do WorldView
@@ -914,11 +1024,11 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final GameSession session;
     final sprites = <String, ui.Image>{};
     final List<ui.Image> playerFrames;
-    final ui.Image familiar;
+    final List<ui.Image> familiar;
     try {
       data = await dataF;
       playerFrames = await loadPlayerFramesMap();
-      familiar = await loadFamiliarImage();
+      familiar = await loadFamiliarFrames();
       // O sprite provisório do mapa (0.26.2): só fora da release, que nunca o desenha (1 s a menos na abertura do g54).
       final onMap = [if (provisionalArt) for (final s in data.tuning.species) if (appearsOnMap(s.id)) s];
       for (final s in onMap) {
@@ -974,7 +1084,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       onMessage: _toast,
       personalHidden: () => tools.hidePersonal,
       abilities: () => switch (tools.testCircle) {
-        null => abilitiesOf(session.state, data),
+        null => mapAbilitiesOf(session.state, data),
         final ids => circleAbilities([for (final id in ids) if (data.species(id) case final sp?) (species: sp, level: 10)], data.tuning.abilityBands),
       },
     );
@@ -1032,7 +1142,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       climateBalance: data.climateBalance,
       reduceFlashes: () => session.state.setting(kReduceFlashesSetting),
       variantTint: (s) => data.variantInfo(biome: s.variant, shiny: s.shiny)?.tint ?? data.climates.tags[s.tag]?.tint, // o Eco carregado do raio é ciano
-      familiarImage: familiar,
+      familiarFrames: familiar,
       floorTile: assets.world!.isFloorTile,
       buildings: assets.buildings,
       simpleStyle: () => session.state.setting(kSimpleGraphicsSetting),
@@ -1287,7 +1397,21 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     unawaited(CreatureArt.loadAll(widget.bundle)); // as famílias fora da época, depois do mapa: as criaturas com arte animada
     world.onShiny = _onShiny;
     world.onEnteredRange = _onEnteredRange;
-    _climate = ClimateDriver(data: data, world: climate, online: () => session.state.setting('weather_online'));
+    final field = FieldDriver(
+      state: session.state,
+      data: data,
+      world: world,
+      points: WorldPoints(seed: world.field.seed, epochIdAt: (t) => data.schedule.select(t).epoch.id, snapper: world.field.snapper!),
+      nowUtc: () => tools.clock.nowUtc,
+    );
+    world
+      ..dressHere = field.dress
+      ..extraPickupM = field.pickupM
+      ..aids = field.aids;
+    game.field = FieldLayer(field);
+    unawaited(FieldLayer.load(data.field.stationTypes.keys, widget.bundle));
+    runRelay(session.state, data, tools.clock.nowUtc);
+    _climate = ClimateDriver(data: data, world: climate, online: () => session.state.setting('weather_online'))..bubble = field.bubbleAt;
     final epochNow = data.schedule.select(tools.clock.nowUtc).epoch, highTiers = epochNow.highTiers, layered = assets.world;
     if (highTiers != null && layered != null) {
       _highTiers = HighTiersDriver(
@@ -1399,7 +1523,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     if (known != null) world.warm(lat: start.$1, lon: start.$2, tUtc: tools.clock.nowUtc);
     await artF;
     if (!mounted) return 'fechado';
-    _ready = _Ready(assets, game, tracker, sub, data, session, world, layers, travel);
+    _ready = _Ready(assets, game, tracker, sub, data, session, world, layers, travel, field);
     if (tools.pickTeleport) _toast('Toque longo no mapa: o simulador vai até lá', NoticeKind.info, seconds: 5);
     _progress.value = 1;
     _revealAfterFrames(game);
@@ -1442,8 +1566,8 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   }
 
   Future<void> _reloadFamiliar(GameMapGame game, GameState state) async {
-    final image = await loadFamiliarImage(school: state.conjurer.school);
-    if (mounted) game.familiarImage = image;
+    final frames = await loadFamiliarFrames(school: state.conjurer.school);
+    if (mounted) game.familiarFrames = frames;
   }
 
   /// Garante a permissão (explicando antes) e liga a fonte. O simulador não precisa de permissão.
@@ -1538,6 +1662,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     _toastTimer?.cancel();
     _longTimer?.cancel();
     _storyTimer?.cancel();
+    _detectorTimer?.cancel();
     for (final t in _thunders) {
       t.cancel();
     }
@@ -1638,7 +1763,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
             },
           ),
         PhoneAppId.settings => _settings(r),
-        _ => null,
+        _ => _fieldScreen(r, id),
       };
 
   /// 0.30.0: o que o Observatório funcionando adianta (as épocas vistas da célula dele).
@@ -1943,6 +2068,8 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
                 patrol: () => _appScreen(r, PhoneAppId.patrol)!,
                 sky: () => _appScreen(r, PhoneAppId.sky)!,
                 works: () => _appScreen(r, PhoneAppId.works)!,
+                field: (id) => _fieldScreen(r, id),
+                lure: (inside) => _lurePanel(r, inside),
                 nowUtc: () => tools.clock.nowUtc,
                 weather: () => _climate!.info,
                 lat: () => game.playerLat,
@@ -2089,6 +2216,17 @@ _GameMapScreenState? _live;
 
 /// O save do mapa aberto agora, ou `null`: o debug grava nele em vez de gravar por baixo (o mapa sobrescreveria).
 GameState? liveGameState() => _live?._ready?.session.state;
+
+/// 1.0: o campo do mapa aberto agora, ou `null` (debug).
+FieldDriver? liveField() => _live?._ready?.field;
+
+/// 1.0: abre o app [id] por cima do mapa aberto (debug). `false` sem mapa.
+bool liveOpenApp(String id) {
+  final s = _live, r = s?._ready;
+  if (s == null || r == null || !s.mounted) return false;
+  s._openApp(r, id);
+  return true;
+}
 
 /// 0.28.0: onde o jogador está no mapa aberto agora (graus), ou `null` (o debug define a casa aqui).
 ({double lat, double lon})? livePlayerPos() {

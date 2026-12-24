@@ -11,6 +11,7 @@ import 'package:kenoma/core/tiles.dart';
 import 'package:kenoma/data/heading_source.dart';
 import 'package:kenoma/player/conjurer_balance.dart';
 import 'package:kenoma/ui/game/compass_button.dart';
+import 'package:kenoma/ui/sprites/player_art.dart';
 import 'package:kenoma/world/spawn_field.dart';
 import 'package:kenoma/dev/debug_capture.dart';
 import 'package:kenoma/dev/debug_commands.dart';
@@ -240,20 +241,22 @@ void main() {
       expect(env.game.follow.followX, closeTo(x, 0.5), reason: 'saltou: o centro está a ~10 km');
     });
 
-    testWidgets('animação: parado fica no quadro de parado; andando alterna os dois quadros de passo', (tester) async {
+    testWidgets('animação: parado gira o ciclo de parado; andando percorre os seis quadros de passo', (tester) async {
       final env = await pumpGame(tester);
       expect(env.game.avatar.moving, isFalse);
-      expect(env.game.playerFrameIndex, 0);
+      expect(env.game.playerFrameIndex, lessThan(kPlayerIdleFrames));
       env.sim.setJoystick(1, 0);
       await env.live(6); // chega a andar
       expect(env.game.avatar.moving, isTrue);
       final seen = <int>{};
       await env.live(4, each: () => seen.add(env.game.playerFrameIndex));
-      expect(seen, {1, 2}, reason: 'os dois quadros do passo, e nunca o de parado enquanto anda');
+      expect(seen, {for (var i = 0; i < kPlayerWalkFrames; i++) kPlayerIdleFrames + i}, reason: 'todos os quadros do passo, e nunca o de parado enquanto anda');
       env.sim.setJoystick(0, 0);
       await env.live(6); // as leituras param de andar e o marcador chega e para
       expect(env.game.avatar.moving, isFalse);
-      expect(env.game.playerFrameIndex, 0);
+      final still = <int>{};
+      await env.live(2, each: () => still.add(env.game.playerFrameIndex));
+      expect(still, {for (var i = 0; i < kPlayerIdleFrames; i++) i}, reason: 'parado, só o ciclo de parado');
     });
 
     testWidgets('o sprite olha para o lado em que anda, e mantém o lado ao parar; com o mapa girado vale o lado na tela', (tester) async {
@@ -875,7 +878,7 @@ void main() {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       expect(find.text('BANCADA'), findsNothing, reason: 'nível 2');
-      expect(find.text('???'), findsNWidgets(6), reason: 'Radar, Bancada, Chat, Fórum, Casa e Obras');
+      expect(find.text('???'), findsNWidgets(9), reason: 'Radar, Bancada, Chat, Fórum, Casa e Obras');
       await tester.tap(find.text('CÍRCULO'));
       await env.settle(20);
       expect(find.byType(CircleScreen), findsOneWidget);
@@ -1173,15 +1176,15 @@ void main() {
     testWidgets('escolher a escola troca a forma do Familiar no mapa na hora', (tester) async {
       final env = await pumpGame(tester);
       final state = env.game.worldView!.state;
-      final before = env.game.familiarImage;
-      expect(before, isNotNull);
+      final before = env.game.familiarFrames;
+      expect(before, hasLength(kPlayerIdleFrames));
       state.levelOverride = 3;
       expect(state.chooseSchool(School.shaman), isTrue);
-      for (var i = 0; i < 20 && identical(env.game.familiarImage, before); i++) {
+      for (var i = 0; i < 20 && identical(env.game.familiarFrames, before); i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pump(const Duration(milliseconds: 50)); // 0.26.4: o esmaecer da tela de carregamento anda
       }
-      expect(identical(env.game.familiarImage, before), isFalse, reason: 'a imagem foi recarregada com a paleta da escola');
+      expect(identical(env.game.familiarFrames, before), isFalse, reason: 'os quadros foram recarregados na forma da escola');
     });
   });
 }

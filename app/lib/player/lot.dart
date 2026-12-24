@@ -54,6 +54,9 @@ class PieceDef {
   /// A aba da paleta do modo construir.
   final String tab;
 
+  /// Conta como decoração para as visitas da casa (1.0).
+  bool get decor => tab == 'decor' || tab == 'light';
+
   /// A pegada em casas, olhando de frente (giro 0).
   final int w, h;
   final PieceTurn turn;

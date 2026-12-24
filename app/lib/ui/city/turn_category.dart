@@ -75,6 +75,16 @@ const Set<String> uprightStampKinds = {
   'work_garden', 'work_garden_site', 'work_garden_paused', 'work_mine', 'work_mine_site', 'work_mine_paused', //
   'work_forge', 'work_forge_site', 'work_forge_paused', 'work_observatory', 'work_observatory_site', 'work_observatory_paused', 'work_rubble', //
   'work_sapling', // 0.30.1
+  'work_shrine', 'work_shrine_site', 'work_shrine_paused', 'work_dam', 'work_dam_site', 'work_dam_paused', // 1.0
+  'work_antenna', 'work_antenna_site', 'work_antenna_paused', 'work_weather', 'work_weather_site', 'work_weather_paused', 'work_candles', 'work_rush',
+  // 1.0 (M5): as estações do mundo, por bioma, e a casa do morador.
+  'dweller_nest', 'dweller_nest_full', 'station_bench_green', 'station_bench_lit', 'station_bench_residential',
+  'station_bench_sacred', 'station_bench_urban', 'station_bench_water', 'station_sanctuary_green', 'station_sanctuary_lit',
+  'station_sanctuary_residential', 'station_sanctuary_sacred', 'station_sanctuary_urban', 'station_sanctuary_water', 'station_sigil_green',
+  'station_sigil_lit', 'station_sigil_residential', 'station_sigil_sacred', 'station_sigil_urban', 'station_sigil_water',
+  'station_still_green', 'station_still_lit', 'station_still_residential', 'station_still_sacred', 'station_still_urban',
+  'station_still_water', 'station_workshop_green', 'station_workshop_lit', 'station_workshop_residential', 'station_workshop_sacred',
+  'station_workshop_urban', 'station_workshop_water',
 };
 
 /// Os carimbos e módulos que são chão ou textura (giram com o chão ou com o telhado), ou que o mapa não desenha como sprite.
@@ -88,5 +98,8 @@ const Set<String> groundStampKinds = {
   // 0.30.1: as mudas, as trilhas e a fuligem de chão; as máscaras da sombra das obras (não são desenhadas como sprite).
   'work_sprout', 'work_track', 'work_track_b', //
   'work_garden_shadow', 'work_garden_site_shadow', 'work_mine_shadow', 'work_mine_site_shadow', //
-  'work_forge_shadow', 'work_forge_site_shadow', 'work_observatory_shadow', 'work_observatory_site_shadow',
+  'work_forge_shadow', 'work_forge_site_shadow', 'work_observatory_shadow', 'work_observatory_site_shadow', //
+  'work_pond', 'work_swept', 'work_shrine_shadow', 'work_shrine_site_shadow', 'work_dam_shadow', 'work_dam_site_shadow', // 1.0
+  'work_antenna_shadow', 'work_antenna_site_shadow', 'work_weather_shadow', 'work_weather_site_shadow',
+  'dig_spot', // 1.0 (M5): a terra remexida
 };

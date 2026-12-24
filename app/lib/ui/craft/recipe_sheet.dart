@@ -12,6 +12,7 @@ import '../../crafting/grimoire.dart';
 import '../../crafting/quality.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart';
+import '../../player/world_stations.dart' show noteStationUse;
 import '../colors.dart';
 import '../game_notice.dart' show NoticeKind;
 import '../tema.dart';
@@ -80,7 +81,7 @@ class _RecipeSheetState extends State<_RecipeSheet> {
           return SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(d.itemName(r.outId).toUpperCase(), style: const TextStyle(fontSize: 16, color: kText)),
-              Text((r.bench ? 'Bancada de casa' : 'Improviso, em qualquer lugar').toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+              Text((r.worldStation != null ? d.field.stationTypes[r.worldStation]!.name : r.bench ? 'Bancada de casa' : 'Improviso, em qualquer lugar').toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
               if (paths.length > 1) ...[
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, children: [
@@ -154,7 +155,10 @@ class _RecipeSheetState extends State<_RecipeSheet> {
                   onTap: () {
                     if (blocker != null) return widget.say(blocker, NoticeKind.alert);
                     final q = craftAt(s, r, _book, h, pick: _pick, times: _times);
-                    if (q != null) widget.say('+${r.outQty * _times} ${d.itemName(r.outId)}, ${q.phrase}', NoticeKind.success);
+                    if (q != null) {
+                      final core = noteStationUse(s, d.field, r, h);
+                      widget.say('+${r.outQty * _times} ${d.itemName(r.outId)}, ${q.phrase}${core == null ? '' : '. A estação soltou um ${d.itemName(core)}: crave-o em casa.'}', NoticeKind.success);
+                    }
                     setState(() => _times = 1);
                   },
                   child: UiFrame(
@@ -187,7 +191,7 @@ class _Ingredient extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        ItemIcon(itemId: id, name: label ?? data.itemName(id), size: 40, tint: itemTint(data.craft, id)),
+        ItemIcon(itemId: id, name: label ?? data.itemName(id), tint: itemTint(data.craft, id)),
         Text(result ? '×$need' : '${have ?? 0}/$need', style: TextStyle(fontSize: 8, color: result ? kText : ((have ?? 0) >= need ? kSignal : KCores.textoMudo))),
         // 0.24.1: o nome quebra em até três linhas ("Pó de Essência / de Sombra"), sem cortar.
         SizedBox(width: 96, child: Text((label ?? data.itemName(id)).toUpperCase(), maxLines: 3, softWrap: true, textAlign: TextAlign.center, style: const TextStyle(fontSize: 8, color: kDim, height: 1.4))),

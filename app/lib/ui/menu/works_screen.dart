@@ -182,7 +182,7 @@ class _WorksScreenState extends State<WorksScreen> {
       decoration: cardBox(line: color),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          UiIcon('icons/work_kit_${def.id}', size: 32),
+          UiIcon('icons/work_kit_${def.id}', size: 48),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

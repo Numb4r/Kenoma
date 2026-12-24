@@ -29,18 +29,20 @@ Ru.LEG = {
   e = '#B06A3C', E = '#874A2E', m = '#C2C5CB', n = '#4C4E58',  -- perna fina, sem contorno (ferrugem; cinza no Arquétipo)
   ['6'] = '#C2C5CB', ['7'] = '#9A9DA6', ['8'] = '#70737D', ['9'] = '#4C4E58', ['0'] = '#33343D', -- cinza de aço (Arquétipo)
   l = '#2C2D36', j = '#272830', d = '#22232B',                 -- vãos apagados (corpo)
-  L = MT.l, M = MT.m, D = MT.d,                                -- a luz atrás da grade (glow)
-  I = MT.l,                                                    -- o miolo dela (leds: pisca)
-  S = MT.m, s = MT.l,                                          -- limalha solta (só no glow)
+  L = MT.ll, M = MT.l, D = MT.m,                               -- a luz atrás da grade (glow); D só na borda de fora
+  I = MT.ll,                                                   -- o miolo dela (leds: pisca)
+  S = MT.l, s = MT.ll,                                         -- faísca de solda: cabeça s, rastro S (só no glow)
+  ['<'] = '#221F28', ['>'] = '#35261F',                        -- ferro e ferrugem junto da luz (luma <= 45)
+  ['{'] = MT.l, ['}'] = MT.d, ['['] = MT.m,                                  -- as patas do Arquétipo: acesa (glow) e apagada
   v = '#4A4658', Z = VEU,                                      -- costura do Véu apagada e acesa (glow)
   O = '#120D1C',                                               -- o vão apagado (mais escuro que o contorno)
   X = VEU, x = '#5A45A8',                                      -- o vão do Arquétipo (glow)
 }
 Ru.LIT = {
-  L = { 'l', 'w' }, M = { 'j', 'w' }, D = { 'd', 'w' }, I = { 'l', 'l' }, Z = { 'v', 'w' },
-  X = { 'O', 'w' }, x = { 'O', 'w' },
+  L = { 'z', 'w' }, M = { 'z', 'w' }, D = { '>', 'w' }, I = { 'd', 'l' }, Z = { 'v', 'w' },
+  X = { 'O', 'w' }, x = { 'O', 'w' }, ['{'] = { '}', 'w' }, ['['] = { '}', 'w' },
 }
-Ru.NOPULL = 'AeEmnSs'
+Ru.NOPULL = 'AeEmnSs{}['
 Ru.SOLID = ''
 for ch in pairs(Ru.LEG) do if not Ru.NOPULL:find(ch, 1, true) then Ru.SOLID = Ru.SOLID .. ch end end
 Ru.BODY_KEYS = { '1', '2', '3', '4', '5', 'r', 'R', 'q', 'Q', 'g', 'G', 'b', 'B', 'e', 'E', 'm', 'n', '6', '7', '8', '9', '0' }
@@ -185,7 +187,7 @@ function Ru.elytra(u, v, x, y, k, cx, cy, rx, ry, glow)
   dd = (lat + 0.08) * hh
   if abs(dd) < bw then return iron(dd, bw, x, y, sh, k) end
   local gl = ((u - cx - 0.6) / (rx * 0.64 * glow)) ^ 2 + ((lat - 0.05) / (0.8 * glow)) ^ 2
-  if gl < 0.07 then return 'I' elseif gl < 0.3 then return 'M' elseif gl < 0.62 then return 'D' end
+  if gl < 0.1 then return 'I' elseif gl < 0.5 then return 'M' elseif gl < 0.62 then return 'D' end
   return 'z'
 end
 -- Costura do Véu num ponto: verdade a menos de w da linha a-b; step: pontos atravessados (retrato).
@@ -200,19 +202,86 @@ function Ru.seam(u, v, a, b, w, step)
     if tt > 0 and tt < len and dn < w + 0.8 and abs((tt % step) - step / 2) < 0.2 then return true end
   end
 end
--- Limalha solta em sg (só no glow), onde o corpo está vazio: sobe e some. list = { { u, v, ch } }.
+local DOWN = { ['5'] = '4', ['4'] = '3', ['3'] = '2', ['2'] = '1', ['1'] = '<', Q = 'q', q = 'R', R = 'r', r = '>',
+  G = 'g', g = '1', ['6'] = '7', ['7'] = '8', ['8'] = '9', ['9'] = '0', ['0'] = '<' }
+local UP = { ['<'] = '1', ['1'] = '3', ['2'] = '3', ['3'] = '4', ['4'] = '5', ['>'] = 'r', r = 'R', R = 'q', q = 'Q',
+  g = 'G', ['0'] = '8', ['9'] = '7', ['8'] = '7', ['7'] = '6' }
+local DIM0 = { ['5'] = '1', ['4'] = '1', ['3'] = '<', ['2'] = '<', ['1'] = '<', Q = '>', q = '>', R = '<', r = '<',
+  G = '1', g = '<', ['6'] = '1', ['7'] = '1', ['8'] = '<', ['9'] = '<', ['0'] = '<' }
+local DIM = { ['5'] = '4', ['4'] = '3', ['3'] = '2', ['2'] = '1', ['1'] = '<', Q = 'q', q = 'q', R = 'R', r = 'r',
+  G = 'g', g = '1', ['6'] = '1', ['7'] = '1', ['8'] = '<', ['9'] = '<', ['0'] = '<' }
+Ru.DIM0 = DIM0
+-- Regra 1: núcleo de sombra de r px embaixo à direita e 1 px de luz de recorte em cima à esquerda, só no ferro.
+function Ru.relief(g, r)
+  local src = {}
+  for y = 0, g.h - 1 do src[y] = {}; for x = 0, g.w - 1 do src[y][x] = g[y][x] end end
+  local function empty(x, y) return x < 0 or y < 0 or x >= g.w or y >= g.h or src[y][x] == '.' or src[y][x] == 'A' end
+  for y = 0, g.h - 1 do for x = 0, g.w - 1 do
+    local c = src[y][x]
+    local lo, hi = false, empty(x - 1, y - 1) or empty(x, y - 1)
+    for d = 1, r do lo = lo or empty(x + d, y + d) or empty(x, y + d) end
+    if lo and not hi and DOWN[c] then g[y][x] = DOWN[DOWN[c]] or DOWN[c]
+    elseif hi and not lo and UP[c] then g[y][x] = UP[c] end
+  end end
+end
+-- Regra 3: o ferro a até r px de uma luz do tipo desce para luma 45 ou menos.
+function Ru.dim(g, r, lights, tab)
+  tab = tab or DIM
+  lights = lights or 'ILMD'
+  local near = {}
+  for y = 0, g.h - 1 do for x = 0, g.w - 1 do
+    if lights:find(g[y][x], 1, true) then
+      for j = -r, r do for i = -r, r do
+        if i * i + j * j <= r * r + 1 then near[(y + j) * g.w + x + i] = true end
+      end end
+    end
+  end end
+  for y = 0, g.h - 1 do for x = 0, g.w - 1 do
+    if near[y * g.w + x] and tab[g[y][x]] then g[y][x] = tab[g[y][x]] end
+  end end
+end
+-- Costura do Eco (regra 4): linha contínua de 1 px (w no retrato) entre dois pontos, com um ponto atravessado a cada
+-- 3 px do mapa. Só em cima do corpo.
+function Ru.stitch(g, a, b, k, ox, oy)
+  local x0, y0 = floor(a[1] * k + ox), floor(a[2] * k + oy)
+  local x1, y1 = floor(b[1] * k + ox), floor(b[2] * k + oy)
+  local dx, dy = x1 - x0, y1 - y0
+  local n = max(abs(dx), abs(dy))
+  local px, py = 0, 1
+  if abs(dy) >= 2 * abs(dx) then px, py = 1, 0
+  elseif abs(dx) < 2 * abs(dy) then px, py = (dy > 0 and -1 or 1), (dx > 0 and 1 or -1) end
+  local w = k > 1 and 2 or 1
+  local every = max(3, floor(3 * k / 1.6))
+  local function set(x, y)
+    for j = 0, w - 1 do
+      local xx, yy = x + (abs(dx) >= abs(dy) and 0 or j), y + (abs(dx) >= abs(dy) and j or 0)
+      local c = K.L.get(g, xx, yy)
+      if c ~= '.' and c ~= 'A' then g[yy][xx] = 'Z' end
+    end
+  end
+  for i = 0, n do
+    local x, y = floor(x0 + dx * i / n + 0.5), floor(y0 + dy * i / n + 0.5)
+    set(x, y)
+    if i % every == every // 2 + 1 then
+      for s = 1, w do set(x + px * s, y + py * s); set(x - px * s, y - py * s) end
+    end
+  end
+end
+-- Faísca de solda em (x, y): cabeça de 1 px (n no retrato) e rastro de 2 px para baixo, para o lado side.
+function Ru.spark(g, sg, x, y, n, side)
+  for t = 0, 2 do
+    for j = 0, n - 1 do for i = 0, n - 1 do
+      local xx, yy = x - side * t * n + i, y + t * n + j
+      if xx > 0 and yy > 0 and xx < g.w - 1 and yy < g.h - 1 and g[yy][xx] == '.' then sg[yy][xx] = t == 0 and 's' or 'S' end
+    end end
+  end
+end
+-- Faíscas soltas em sg (só no glow), onde o corpo está vazio: sobem e somem. list = { { u, v } }.
 function Ru.dust(g, sg, k, ox, oy, list, ph, NL)
   local n = max(1, floor(k * 0.6 + 0.5))
   for i, d in ipairs(list) do
     local r = (ph + i) % NL
-    if r < NL - 1 then
-      local x, y = floor(d[1] * k + ox), floor((d[2] - r * 0.8) * k + oy)
-      for dy = 0, n - 1 do for dx = 0, n - 1 do
-        if x + dx > 0 and y + dy > 0 and x + dx < g.w - 1 and y + dy < g.h - 1 and g[y + dy][x + dx] == '.' then
-          sg[y + dy][x + dx] = d[3] or (i % 3 == 0 and 's' or 'S')
-        end
-      end end
-    end
+    if r < NL - 1 then Ru.spark(g, sg, floor(d[1] * k + ox), floor((d[2] - r * 0.8) * k + oy), n, i % 2 == 0 and 1 or -1) end
   end
 end
 -- Para as formas do _r2.lua: losango de lança e folha de portão em perspectiva. O é o pé da dobradiça, A vai até a
@@ -238,7 +307,7 @@ function Ru.gateLeaf(t, k, O, A, B, nb, glow, pal)
     if f < 0.34 then return iron((f - 0.17) * la / nb, 0.5, x, y, sh, k, pal) end
     if abs(tt - 0.45) < 0.6 / lb then return iron(0, 0.5, x, y, sh + 0.3, k, pal) end
     if s > glow then return nil end
-    return s < glow * 0.4 and 'M' or 'D'
+    return s < glow * 0.8 and 'M' or 'D'
   end)
 end
 

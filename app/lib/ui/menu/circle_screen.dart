@@ -9,10 +9,14 @@ import '../../data/game_data.dart';
 import '../../data/tuning_data.dart';
 import '../../player/attributes.dart' as attr;
 import '../../player/circle.dart';
+import '../../player/field_actions.dart';
 import '../../player/game_state.dart';
 import '../collection/collection_screen.dart';
 import '../colors.dart';
+import '../kit_controls.dart';
+import '../pressable.dart';
 import '../sprites/sprite_image.dart';
+import '../tema.dart';
 import '../type_label.dart';
 import 'screen_frame.dart';
 import '../game_notice.dart';
@@ -46,6 +50,36 @@ class _CircleScreenState extends State<CircleScreen> {
     });
   }
 
+  String _name(GameState s, CreatureInstance c) => widget.data.species(c.speciesId)?.name ?? c.speciesId;
+
+  /// 1.0: as Constelações: as que valem agora em cima, as descobertas com o efeito e as outras só com a pista.
+  List<Widget> _constellations(GameState s) {
+    final all = widget.data.field.constellations;
+    final on = {for (final c in activeConstellations(s, widget.data)) c.id}, known = s.field.constellations;
+    int rank(String id) => on.contains(id) ? 0 : known.contains(id) ? 1 : 2;
+    final list = [...all]..sort((a, b) => rank(a.id).compareTo(rank(b.id)));
+    return [
+      SectionTitle('Constelações · ${known.length}/${all.length}'),
+      if (!_allStars && on.isEmpty) Text('Certas combinações no Círculo acendem um desenho no céu do Véu.', style: KTexto.corpoPequeno),
+      for (final c in list)
+        if (_allStars || on.contains(c.id))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: KitRow(
+              key: Key('constellation-${c.id}'),
+              title: known.contains(c.id) || on.contains(c.id) ? c.name : widget.data.field.text('constellation.unknown'),
+              subtitle: known.contains(c.id) || on.contains(c.id) ? c.about : c.hint,
+              selected: on.contains(c.id),
+            ),
+          ),
+      const SizedBox(height: 6),
+      KitButton(key: const Key('constellations-all'), label: _allStars ? 'Recolher' : 'Ver todas', onTap: () => setState(() => _allStars = !_allStars)),
+      const SizedBox(height: 8),
+    ];
+  }
+
+  bool _allStars = false;
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -60,9 +94,18 @@ class _CircleScreenState extends State<CircleScreen> {
             Row(children: [
               for (var i = 0; i < circleSlots; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
-                Expanded(child: _Slot(creature: i < s.circle.length ? s.creature(s.circle[i]) : null, data: widget.data, sprites: _sprites, bands: bands)),
+                Expanded(
+                  child: Pressable(
+                    key: Key('circle-slot-$i'),
+                    onTap: i > 0 && i < s.circle.length ? () => leadCircle(s, s.circle[i]) : null,
+                    child: _Slot(creature: i < s.circle.length ? s.creature(s.circle[i]) : null, data: widget.data, sprites: _sprites, bands: bands),
+                  ),
+                ),
               ],
             ]),
+            const SizedBox(height: 6),
+            Text(companionOf(s) == null ? 'Quem estiver na frente anda ao seu lado no mapa.' : '${_name(s, companionOf(s)!)} vai na frente e anda ao seu lado: +${widget.data.field.companionPickupM.round()} m na coleta. Toque em outra para trocar.',
+                key: const Key('circle-lead'), style: KTexto.corpoPequeno),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -83,6 +126,7 @@ class _CircleScreenState extends State<CircleScreen> {
                     ),
               ]),
             ),
+            ..._constellations(s),
             const SectionTitle('Coleção'),
             GestureDetector(
               key: const Key('circle-open-collection'),

@@ -252,7 +252,7 @@ class _RadarShortcutState extends State<RadarShortcut> {
           frames: 9,
           frame: (ready.clamp(0.0, 1.0) * 8).floor(),
           overlay: (px, o) => [
-                Positioned(left: o.dx + 5.5 * px, top: o.dy + 5.5 * px, width: 16 * px, height: 16 * px, child: Opacity(opacity: ready >= 1 ? 1 : 0.4, child: UiIcon('apps/radar', size: 16 * px))),
+                Positioned(left: o.dx + 5.5 * px, top: o.dy + 5.5 * px, width: 16 * px, height: 16 * px, child: Opacity(opacity: ready >= 1 ? 1 : 0.4, child: UiIcon('apps/radar_16', size: 16 * px))),
               ],
           fallback: CustomPaint(size: const Size.square(HudSize.radar), painter: _RingPainter(ready.clamp(0.0, 1.0)))),
     );

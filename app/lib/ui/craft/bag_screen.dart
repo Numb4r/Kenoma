@@ -179,7 +179,7 @@ class _BagScreenState extends State<BagScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(children: [
-            ItemIcon(itemId: e.key, name: widget.data.itemName(e.key), size: 32),
+            ItemIcon(itemId: e.key, name: widget.data.itemName(e.key), size: 48),
             const SizedBox(width: 8),
             Expanded(child: Text('${widget.data.itemName(e.key).toUpperCase()} ×${e.value}', style: const TextStyle(fontSize: 8, color: kText))),
             _Small(key: Key('belt-${e.key}'), label: 'Cinto', mark: step == TutStep.belt, onTap: () => toBelt(s, e.key, _book, now) ? null : _say('Cinto cheio', NoticeKind.alert)),
@@ -267,7 +267,7 @@ class _VesselRow extends StatelessWidget {
         name: 'cell',
         padding: const EdgeInsets.all(6),
         child: Row(children: [
-          ItemIcon(itemId: v.content ?? v.kind, name: data.itemName(v.content ?? v.kind), size: 32),
+          ItemIcon(itemId: v.content ?? v.kind, name: data.itemName(v.content ?? v.kind), size: 48),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -371,7 +371,7 @@ class _Cell extends StatelessWidget {
           padding: const EdgeInsets.all(4),
           fallbackLine: pinned ? kVeil : kPanelLine,
           child: Stack(children: [
-            Center(child: ItemIcon(itemId: stackKey, name: name, tint: tint, size: 40)),
+            Center(child: ItemIcon(itemId: stackKey, name: name, tint: tint)),
             Positioned(top: 0, right: 0, child: QualityDots(parseStack(stackKey).q)),
             Positioned(right: 0, bottom: 0, child: Text('$qty', style: const TextStyle(fontSize: 8, color: kText, shadows: [Shadow(color: kOutline, offset: Offset(1, 1))]))),
           ]),

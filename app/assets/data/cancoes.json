@@ -1,5 +1,7 @@
 {
   "_doc": "0.31.0 (etapa 1d, aguardando a escolha): as cinco notas do instrumento (pentatônica maior, C5 a A5) e as canções, cada uma com as opções A e B (nota 1 a 5 e a duração em segundos). Canção comum (kind 'comum'): 6 notas, um motivo de 3 e a resposta dele; forte ('forte', a Tempestade): 8. O jogo reconhece a canção quando a sequência aparece no fim do que foi tocado. 'full' é a regra da versão completa (a sequência uma vez, com o bordão uma oitava abaixo da última nota, e o final curto: as duas últimas notas de novo, mais baixas, a última segurada). 'instruments' são os timbres da síntese. tools/audio/sintetizar.py e o laboratório de som do debug leem este arquivo.",
+  "adopted_note": "1.0: o instrumento do jogo. O dono ainda não confirmou: trocar aqui e rodar tools/audio/sintetizar.py muda o app inteiro.",
+  "adopted": {"instrument": "ocarina", "timbre": "limpa", "option": "a", "name": "Ocarina de barro", "unlock_level": 4},
   "notes": [
     {"id": "do", "name": "Dó", "hz": 523.25},
     {"id": "re", "name": "Ré", "hz": 587.33},
@@ -10,6 +12,11 @@
   "songs": [
     {
       "id": "chuva",
+      "group": "climate",
+      "cooldown_min": 1200,
+      "about": "Chama chuva em volta de você por 25 minutos, só no seu mapa. Os Ecos de Água vêm atrás.",
+      "effect": {"kind": "bubble", "climate": "rain", "minutes": 25, "radius_m": 150, "eco_chance": 0.15, "spawn": {"water": 2.0}},
+      "learn": {"sky": ["rain", "drizzle", "storm", "deluge", "freezing_rain"], "hint": "Dizem que se aprende debaixo de chuva, com o instrumento na mão."},
       "name": "Canção da Chuva",
       "kind": "comum",
       "options": {
@@ -19,6 +26,10 @@
     },
     {
       "id": "calma",
+      "cooldown_min": 60,
+      "about": "Por 10 minutos, a próxima sintonia que falhar não afugenta o Eco.",
+      "effect": {"kind": "calm", "minutes": 10},
+      "learn": {"level": 4, "hint": "O mentor ensina."},
       "name": "Canção da Calma",
       "kind": "comum",
       "options": {
@@ -28,6 +39,10 @@
     },
     {
       "id": "despertar",
+      "cooldown_min": 30,
+      "about": "Acorda os Ecos Ocultos a até 60 metros, sem o Radar.",
+      "effect": {"kind": "wake", "radius_m": 60},
+      "learn": {"level": 4, "hint": "O mentor ensina."},
       "name": "Canção do Despertar",
       "kind": "comum",
       "options": {
@@ -37,11 +52,66 @@
     },
     {
       "id": "tempestade",
+      "group": "climate",
+      "cooldown_min": 1200,
+      "about": "Chama uma tempestade em volta de você por 20 minutos, só no seu mapa. Elétricos e Ecos de Água vêm atrás.",
+      "effect": {"kind": "bubble", "climate": "storm", "minutes": 20, "radius_m": 150, "eco_chance": 0.2, "spawn": {"electric": 2.5, "water": 1.5}},
+      "learn": {"sky": ["storm", "hurricane", "dry_thunder"], "hint": "Só se ouve inteira quando o céu está trovejando."},
       "name": "Canção da Tempestade",
       "kind": "forte",
       "options": {
         "a": {"notes": [5, 3, 4, 4, 5, 5, 3, 2], "durations": [0.28, 0.28, 0.28, 0.5, 0.28, 0.28, 0.28, 0.9]},
         "b": {"notes": [5, 4, 3, 4, 4, 5, 5, 2], "durations": [0.28, 0.28, 0.28, 0.5, 0.28, 0.28, 0.28, 0.9]}
+      }
+    },
+    {
+      "id": "sol",
+      "group": "climate",
+      "cooldown_min": 1200,
+      "about": "Limpa o céu em volta de você por 25 minutos, só no seu mapa. Os Ecos de Luz e de Fogo vêm atrás.",
+      "effect": {"kind": "bubble", "climate": "clear", "minutes": 25, "radius_m": 150, "eco_chance": 0.15, "spawn": {"light": 2.0, "fire": 1.5}},
+      "learn": {"sky": ["strong_sun", "heat_wave"], "hint": "Pede um dia de sol forte."},
+      "name": "Canção do Sol",
+      "kind": "comum",
+      "options": {
+        "a": {"notes": [1, 3, 3, 3, 5, 5], "durations": [0.3, 0.3, 0.6, 0.3, 0.3, 1.0]}
+      }
+    },
+    {
+      "id": "vento",
+      "group": "climate",
+      "cooldown_min": 1200,
+      "about": "Chama vento por 20 minutos, só no seu mapa, e as Fagulhas vêm de 40 metros mais longe.",
+      "effect": {"kind": "bubble", "climate": "wind", "minutes": 20, "radius_m": 150, "eco_chance": 0.1, "spawn": {"fae": 2.0}, "spark_pull_m": 40},
+      "learn": {"sky": ["wind", "gale", "sandstorm"], "hint": "O vento assobia ela, para quem anda no vento."},
+      "name": "Canção do Vento",
+      "kind": "comum",
+      "options": {
+        "a": {"notes": [2, 4, 3, 3, 5, 4], "durations": [0.25, 0.5, 0.35, 0.25, 0.5, 1.0]}
+      }
+    },
+    {
+      "id": "caminho",
+      "cooldown_min": 30,
+      "about": "Aponta o pé do arco-íris ou, sem arco-íris, o próximo evento do céu.",
+      "effect": {"kind": "path"},
+      "learn": {"level": 12, "sky": ["rainbow"], "hint": "Aparece para quem anda debaixo de um arco-íris."},
+      "name": "Canção do Caminho",
+      "kind": "comum",
+      "options": {
+        "a": {"notes": [1, 2, 2, 4, 5, 5], "durations": [0.4, 0.4, 0.4, 0.4, 0.4, 0.9]}
+      }
+    },
+    {
+      "id": "ninar",
+      "cooldown_min": 60,
+      "about": "Por 10 minutos, a próxima sintonia começa com a resistência mais fraca.",
+      "effect": {"kind": "lullaby", "minutes": 10, "intensity_add": -0.2},
+      "learn": {"event": "ritual_done", "hint": "Uma criatura chamada por ritual costuma cantarolar."},
+      "name": "Canção de Ninar",
+      "kind": "comum",
+      "options": {
+        "a": {"notes": [3, 1, 3, 3, 1, 2], "durations": [0.6, 0.3, 0.6, 0.6, 0.3, 1.3]}
       }
     }
   ],

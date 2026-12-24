@@ -214,7 +214,8 @@ class StepTracker {
       );
 
   /// Lê o sensor e converte. Devolve quantas Fagulhas entraram. [epoch] é a vigente; o bioma vem de `last_biome`.
-  Future<int> sync(Epoch epoch) async {
+  /// [bonus]: Pós a mais por conversão (o relógio do loadout).
+  Future<int> sync(Epoch epoch, {int bonus = 0}) async {
     try {
       final reading = await read();
       if (reading == null) return 0;
@@ -234,9 +235,10 @@ class StepTracker {
       final biome = state.settings['last_biome'];
       final item = sparkForBiome(epoch, biome is String ? biome : null);
       if (item == null) return 0;
-      state.add(item, r.sparks);
-      state.recordEvent('steps', item.replaceFirst('item.dust.', ''), r.sparks);
-      return r.sparks;
+      final n = r.sparks * (1 + bonus);
+      state.add(item, n);
+      state.recordEvent('steps', item.replaceFirst('item.dust.', ''), n);
+      return n;
     } catch (_) {
       return 0;
     }

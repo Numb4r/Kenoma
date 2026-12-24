@@ -240,18 +240,18 @@
     { "give": ["item.snow", 3], "get": ["item.ref.lustral_water", 1], "min_rel": 0 },
     { "give": ["item.moonlight.waxing", 3], "get": ["item.ref.tin_mirror", 1], "min_rel": 0 },
     { "give": ["item.rift_smoke", 3], "get": ["item.ref.living_rust", 1], "min_rel": 0 },
-    { "give": ["item.ref.white_clay", 5], "get": ["item.ref.essence_salt", 2], "min_rel": 0 },
+    { "give": ["item.ref.white_clay", 5], "get": ["item.ref.essence_salt", 3], "min_rel": 0 },
     { "give": ["item.ref.cold_iron", 3], "get": ["item.comp.waning_salt", 1], "min_rel": 0 },
     { "give": ["item.ref.quicklime", 4], "get": ["item.comp.sun_lens", 1], "min_rel": 0 },
     { "give": ["item.ref.braided_fiber", 5], "get": ["item.comp.cold_setting", 1], "min_rel": 3 },
-    { "give": ["item.ref.essence_salt", 4], "get": ["item.comp.focus_extract", 2], "min_rel": 3 },
+    { "give": ["item.ref.essence_salt", 6], "get": ["item.comp.focus_extract", 2], "min_rel": 3 },
     { "give": ["item.comp.focus_extract", 2], "get": ["item.comp.cold_setting", 1], "min_rel": 3 },
     { "give": ["item.scrap", 5], "get": ["item.ref.dried_herbs", 2], "min_rel": 3 },
     { "give": ["item.chalk", 5], "get": ["item.ref.white_clay", 2], "min_rel": 3 },
     { "give": ["item.dust.plant", 5], "get": ["item.dust.electric", 4], "min_rel": 3 },
-    { "give": ["item.comp.cold_setting", 1], "get": ["item.comp.veil_weave", 1], "min_rel": 6 },
-    { "give": ["item.tonic.vigil", 1], "get": ["item.comp.hidden_ink", 1], "min_rel": 6 },
-    { "give": ["item.comp.seal_core", 3], "get": ["item.comp.veil_weave", 2], "min_rel": 6 },
-    { "give": ["item.comp.waning_salt", 2], "get": ["item.comp.veil_weave", 1], "min_rel": 6 }
+    { "give": ["item.comp.cold_setting", 4], "get": ["item.comp.veil_weave", 3], "min_rel": 6 },
+    { "give": ["item.tonic.vigil", 1], "get": ["item.comp.hidden_ink", 2], "min_rel": 6 },
+    { "give": ["item.comp.seal_core", 7], "get": ["item.comp.veil_weave", 2], "min_rel": 6 },
+    { "give": ["item.comp.waning_salt", 3], "get": ["item.comp.veil_weave", 1], "min_rel": 6 }
   ]
 }

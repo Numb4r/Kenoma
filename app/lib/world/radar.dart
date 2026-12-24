@@ -22,7 +22,8 @@ import 'spawn_field.dart';
 import 'street_life_balance.dart';
 
 /// O nível do scanner para o nível [playerLevel] do Conjurador: 1, ou 2 a partir do nível que o balanceamento diz.
-int scannerLevel(int playerLevel, StreetLifeBalance b) => playerLevel >= b.radarLevel2PlayerLevel ? 2 : 1;
+/// [bonus] (1.0): os graus do scanner avançado no loadout.
+int scannerLevel(int playerLevel, StreetLifeBalance b, {int bonus = 0}) => (playerLevel >= b.radarLevel2PlayerLevel ? 2 : 1) + bonus;
 
 final int saltTrce = salt('TRCE');
 
@@ -79,18 +80,21 @@ RadarOutcome sweep({
   required int playerLevel,
   required StreetLifeBalance balance,
   int showS = 300,
+  int scannerBonus = 0,
+  double? radiusM,
+  double rangeMult = 1,
 }) {
-  final level = scannerLevel(playerLevel, balance);
+  final level = scannerLevel(playerLevel, balance, bonus: scannerBonus);
   final traces = <Trace>[];
   final distortions = <Distortion>[];
   for (final s in all) {
     if (!s.isEco) continue;
     final d = distanceM(s);
-    if (s.behavior == EcoBehavior.hidden && d <= balance.radarRadiusM) {
+    if (s.behavior == EcoBehavior.hidden && d <= (radiusM ?? balance.radarRadiusM)) {
       distortions.add(Distortion(eco: s, untilUtc: tUtc + showS));
       continue; // perto demais para rastro: a distorção já diz onde está
     }
-    if (!s.isRare(playerLevel) || d > balance.traceRangeM || d < balance.traceHideWithinM) continue;
+    if (!s.isRare(playerLevel) || d > balance.traceRangeM * rangeMult || d < balance.traceHideWithinM) continue;
     traces.add(Trace(
       uid: s.uid,
       errorRad: traceError(seed: seed, uid: s.uid, tUtc: tUtc, maxDeg: balance.traceErrorDeg),

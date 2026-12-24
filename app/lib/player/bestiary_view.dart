@@ -154,5 +154,7 @@ typedef VariantDot = ({String key, FormStatus state});
 /// se capturada, só contorno se vista, escura se desconhecida.
 List<VariantDot> variantDots(String speciesId, GameData data, Map<String, BestiaryEntry> b) => [
       (key: '', state: formState(speciesId, b)),
-      for (final key in data.variants.keys) (key: key, state: formState('$speciesId@$key', b)),
+      // A Antiga só vem de fóssil: a bolinha dela aparece quando a forma existe para o jogador.
+      for (final key in data.variants.keys)
+        if (formState('$speciesId@$key', b) case final st when key != 'ancient' || st != FormStatus.unknown) (key: key, state: st),
     ];

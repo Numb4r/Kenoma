@@ -653,3 +653,234 @@ for n in ORDER:
     if n.endswith('_shadow') and ks != {'outline'}: errs.append(f'{n}: sombra com outra chave')
     print(f'{n}: {STAMPS[n].w} x {STAMPS[n].h}')
 print('ERROS:', errs or 'nenhum')
+
+# ------------------------------------------------------------------ M5: Santuário, Represa, Antena, Estação meteorológica
+# Depois de tudo acima, de propósito: as saídas das quatro obras antigas não mudam. Saídas novas: out/novas_obras.dart.txt
+# (para colar em map_style.dart) e docs/art/lancamento/m5-obras.png.
+PAL['signal'] = '5fd3c6'   # NOVA chave: a luz ciano da Antena (sinal das ferramentas), só nela
+
+
+def tile_roof(S, x, y, w, h):
+    """telhado em trapézio visto de cima: claro à esquerda, escuro à direita."""
+    for j in range(h):
+        a, b = x + (h - 1 - j) // 2 * 2, x + w - (h - 1 - j) // 2 * 2
+        for i in range(a, b): S.p(i, y + j, 'roof_slate_light' if i < a + (b - a) // 3 else 'roof_slate' if i < b - (b - a) // 4 else 'roof_slate_dark')
+
+
+def shrine(site=False):
+    d = new(30, 36); G, M, S, X = d['G'], d['M'], d['S'], d['X']
+    blob(G, 0, 22, 30, 36, 'dirt_light' if site else 'cement_light', cr=6)
+    if site: gabarito(G, 1, 24, 28, 34)
+    if not site:
+        tile_roof(S, 2, 6, 26, 9)
+        S.r(3, 15, 24, 1, 'roof_slate_dark'); S.r(5, 16, 20, 15, 'wall_sacred'); S.r(14, 2, 2, 4, 'pole_head'); S.r(12, 3, 6, 2, 'pole_head')
+        S.r(3, 31, 24, 3, 'cement')
+    else:
+        S.r(5, 22, 20, 12, 'wall_sacred')
+    S.outline()
+    if not site:
+        S.r(22, 16, 3, 15, 'wall_sacred_shade'); S.r(5, 16, 20, 1, 'wall_sacred_shade')
+        for j in (8, 11): S.r(6, j, 18, 1, 'roof_slate_dark')
+        arch = [(13, 17), (12, 18), (11, 19)]
+        for j, (a, b) in enumerate(arch + [(11, 19)] * 9): S.r(a, 19 + j, b - a, 1, 'window_off', True)
+        S.r(14, 26, 2, 4, 'flower_white', True); S.p(14, 25, 'window_on', True); S.p(14, 24, 'window_on', True)
+        S.r(11, 30, 8, 1, 'home_door', True); S.r(3, 33, 24, 1, 'cement_dark')
+        for x, h in ((3, 3), (7, 2), (21, 2), (25, 3)):
+            X.r(x, 35 - h, 2, h, 'flower_white'); X.p(x, 34 - h, 'window_on'); X.p(x, 35, 'outline')
+        flag(X, 4, 7)
+    else:
+        tapume6(S, 5, 20, 28); tapume6_details(S, 5, 20, 28)
+        scaf(S, 23, 8, 33); flag(X, 24, 4); pile6(X, 0, 31)
+    return d
+
+
+def dam(site=False):
+    d = new(36, 32); G, M, S, X = d['G'], d['M'], d['S'], d['X']
+    if site:
+        blob(G, 0, 12, 36, 32, 'dirt', cr=8); blob(G, 4, 20, 32, 30, 'dirt_dark', cr=5); gabarito(G, 2, 18, 33, 30)
+    else:
+        blob(G, 0, 15, 36, 32, 'water_dark', cr=8); blob(G, 3, 17, 33, 30, 'water', cr=6)
+        for x, y in ((7, 24), (8, 24), (9, 24), (24, 27), (25, 27), (26, 27), (27, 21), (28, 21)): G.p(x, y, 'water_light')
+        for x in range(13, 24): G.p(x, 18 + x % 2, 'foam')
+    top = 7 if not site else 12
+    S.r(1, top, 34, 3, 'cement_light'); S.r(1, top + 3, 34, 17 - top + 3 - 3 if not site else 6, 'cement')
+    if not site:
+        S.r(0, 5, 6, 17, 'cement'); S.r(30, 5, 6, 17, 'cement'); S.r(0, 4, 6, 2, 'cement_light'); S.r(30, 4, 6, 2, 'cement_light')
+    S.outline()
+    if not site:
+        S.r(31, 6, 4, 15, 'cement_dark'); S.r(4, 6, 1, 15, 'cement_dark'); S.r(6, 17, 24, 2, 'cement_dark')
+        for x in (10, 25): S.r(x, 11, 1, 6, 'cement_dark')
+        S.r(14, 7, 8, 3, 'water_dark', True)
+        S.r(14, 10, 8, 9, 'water', True); S.r(14, 10, 2, 9, 'water_light', True); S.r(20, 10, 2, 9, 'water_dark', True)
+        for x, y in ((17, 12), (18, 15), (16, 17)): S.r(x, y, 1, 2, 'foam', True)
+        S.r(17, 1, 2, 6, 'pole', True); S.r(14, 1, 8, 1, 'pole_head', True); S.r(14, 3, 8, 1, 'pole_head', True); S.p(14, 2, 'pole_head', True); S.p(21, 2, 'pole_head', True)
+        for x, h in ((1, 6), (3, 8), (5, 5), (30, 5), (32, 8), (34, 6)):
+            X.r(x, 30 - h, 1, h, 'canopy_light' if x % 2 else 'canopy'); X.r(x, 29 - h, 1, 2, 'home_door_dark')
+        flag(X, 27, 2)
+    else:
+        for x in range(4, 34, 6): S.r(x, top + 3, 1, 5, 'cement_dark')
+        tapume6(X, 8, 20, 25); tapume6_details(X, 8, 20, 25); scaf(S, 4, 2, 20); flag(X, 29, 2); pile6(X, 0, 28)
+    return d
+
+
+def antenna(site=False):
+    d = new(22, 50); G, M, S, X = d['G'], d['M'], d['S'], d['X']
+    blob(G, 0, 38, 22, 50, 'dirt' if site else 'cement_dark', cr=4)
+    if site: gabarito(G, 1, 39, 20, 48)
+    top = 6 if not site else 26
+    S.r(3, 40, 16, 3, 'cement_light'); S.r(3, 43, 16, 5, 'cement')
+    S.outline()
+    S.r(16, 43, 2, 4, 'cement_dark', True)
+    for y in range(top, 42):
+        half = 2 + (y - 6) * 4 // 35
+        S.p(10 - half, y, 'pole_head', True); S.p(11 + half, y, 'pole', True)
+        S.p(9 - half, y, 'outline'); S.p(12 + half, y, 'outline')
+        if (y - 6) % 6 == 0: S.r(10 - half, y, 2 * half + 2, 1, 'pole_head', True)
+        else:
+            k = (y - 6) % 6
+            S.p(10 - half + k * (2 * half + 1) // 5, y, 'pole', True)
+    if not site:
+        S.r(9, 2, 4, 4, 'signal', True); S.r(10, 3, 2, 2, 'flower_white', True)
+        for x, y in ((8, 2), (8, 3), (8, 4), (8, 5), (13, 2), (13, 3), (13, 4), (13, 5), (9, 1), (10, 1), (11, 1), (12, 1)): S.p(x, y, 'outline', True)
+        dish = Cv(8, 9)
+        for y, (a, b) in enumerate(((2, 5), (1, 6), (0, 7), (0, 7), (0, 7), (1, 6), (2, 5))): dish.r(a, y + 1, b - a + 1, 1, 'roof_metal')
+        dish.outline(); dish.r(2, 2, 2, 3, 'roof_metal_light'); dish.r(5, 5, 2, 2, 'roof_metal_dark'); dish.p(3, 4, 'outline', True); dish.p(4, 4, 'outline', True)
+        paste(X, dish, 12, 13)
+        box_ = Cv(9, 9); box_.r(0, 0, 9, 9, 'roof_metal'); box_.outline(); box_.r(1, 1, 7, 1, 'roof_metal_light'); box_.r(2, 3, 4, 3, 'window_off'); box_.p(3, 4, 'window_on'); box_.r(7, 2, 1, 6, 'roof_metal_dark')
+        paste(X, box_, 0, 39)
+        flag(X, 17, 34)
+    else:
+        scaf(S, 15, 14, 41); flag(X, 17, 9); pile6(X, 0, 45)
+    return d
+
+
+def weather(site=False):
+    d = new(28, 46); G, M, S, X = d['G'], d['M'], d['S'], d['X']
+    blob(G, 0, 32, 28, 46, 'dirt' if site else 'dirt_light', cr=5)
+    if site: gabarito(G, 1, 34, 26, 44)
+    top = 4 if not site else 22
+    S.r(6, top, 3, 42 - top, 'pole_head'); S.r(4, 41, 7, 3, 'cement')
+    if not site:
+        S.r(14, 25, 12, 3, 'flower_white'); S.r(15, 28, 10, 8, 'lit'); S.r(16, 36, 2, 7, 'home_door'); S.r(22, 36, 2, 7, 'home_door_dark')
+    S.outline()
+    S.r(8, top + 1, 1, 40 - top, 'pole', True)
+    if not site:
+        for y in (30, 32, 34): S.r(16, y, 8, 1, 'lit_dark')
+        S.r(23, 28, 2, 8, 'lit_dark')
+        # cata-vento (seta) no topo
+        S.r(1, 5, 14, 1, 'outline', True); S.r(1, 4, 3, 1, 'home_door', True); S.r(1, 3, 2, 1, 'home_door', True)
+        for x, y in ((12, 3), (13, 4), (14, 5), (12, 4), (12, 6), (13, 6), (12, 7)): S.p(x, y, 'flower_yellow', True)
+        # anemômetro
+        S.r(2, 11, 11, 1, 'pole', True)
+        for x in (1, 12): S.r(x, 9, 3, 3, 'flower_white', True); S.p(x, 9, 'outline', True)
+        # biruta
+        sock = Cv(12, 6)
+        for x in range(12):
+            h = 6 - x // 3
+            for y in range(h): sock.p(x, y + x // 6, 'roof_tile' if (x // 3) % 2 == 0 else 'flower_white')
+        sock.outline(); paste(X, sock, 9, 15)
+        # fio até o poste (contínuo, 1 px)
+        pts = [(9, 23), (15, 24), (20, 21), (24, 17), (27, 13)]
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            for i in range(bx - ax + 1): X.p(ax + i, round(ay + (by - ay) * i / (bx - ax)), 'outline')
+        flag(X, 20, 22)
+    else:
+        scaf(S, 12, 10, 42); tp = Cv(12, 6); tp.r(0, 0, 12, 6, 'home_door'); tp.outline(); tapume6_details(tp, 0, 12, 0); paste(X, tp, 15, 37)
+        flag(X, 13, 5); pile6(X, 18, 31)
+    return d
+
+
+NEW = {'shrine': shrine, 'dam': dam, 'antenna': antenna, 'weather': weather}
+BUILD.update(NEW)
+SIZE.update({'shrine': (30, 36), 'dam': (36, 32), 'antenna': (22, 50), 'weather': (28, 46)})
+XBOX.update({'shrine': (11, 20, 8, 10), 'dam': (14, 9, 8, 10), 'antenna': (6, 30, 10, 10), 'weather': (16, 29, 8, 7)})
+TUFT.update({'shrine': [(1, 33), (10, 33), (17, 34), (26, 33), (13, 35), (1, 27), (27, 28)],
+             'dam': [(1, 17), (8, 30), (15, 29), (22, 30), (28, 29), (33, 19), (12, 24)],
+             'antenna': [(1, 40), (19, 41), (2, 48), (8, 48), (14, 48), (19, 46), (1, 45)],
+             'weather': [(1, 36), (1, 43), (12, 44), (19, 44), (25, 42), (11, 36), (13, 40)]})
+SWAP['signal'] = 'window_off'
+
+NS = {}
+for t in NEW:
+    d_, ds = NEW[t](False), NEW[t](True)
+    NS[f'work_{t}'] = full(d_); NS[f'work_{t}_site'] = full(ds)
+    c = NEW[t](False); W, H = SIZE[t]
+    for L in c.values():
+        for y in range(H):
+            for x in range(W): L.g[y][x] = SWAP.get(L.g[y][x], L.g[y][x])
+    p = full(c); p.protect = False
+    x0, y0, w, h = XBOX[t]
+    for i in range(h):
+        for xx in (x0 + round((w - 1) * i / (h - 1)), x0 + (w - 1) - round((w - 1) * i / (h - 1))): p.p(xx, y0 + i, 'fence_dark', True)
+    for x, y in TUFT[t][:6]: p.p(x, y, 'weed_dark', True); p.p(x + 1, y, 'weed', True); p.p(x, y - 1, 'weed', True)
+    NS[f'work_{t}_paused'] = p
+    NS[f'work_{t}_shadow'] = shadow(d_); NS[f'work_{t}_site_shadow'] = shadow(ds)
+
+# entorno: velas acesas, junco, poça permanente, chão varrido
+NS['work_candles'] = rows_cv(['.y...y...', '.Y...Y.y.', '.wO..wO.Y', '.wO.ywOwO', '.wOYYwOwO', 'bbbbbbbbO', '.OOOOOOO.'],
+                             {'y': 'window_on', 'Y': 'flower_yellow', 'w': 'flower_white', 'O': 'outline', 'b': 'fence'})
+rush = rows_cv(['..q.......q.', '..q...q...q.', '..d...q...d.', '..g.g.d..gg.', '.gg.g.g..g..', '..gg.gg.gg.g',
+               'G.gg.gggg.gg', 'GGgGgGgGgGgG', '.DDDDDDDDDD.'],
+               {'q': 'home_door_dark', 'd': 'home_door', 'g': 'canopy_light', 'G': 'canopy', 'D': 'canopy_dark'})
+NS['work_rush'] = rush
+pond = Cv(26, 14); blob(pond, 0, 0, 26, 14, 'water_dark', cr=6); blob(pond, 2, 2, 24, 12, 'water', cr=5, jit=False)
+for x, y in ((6, 5), (7, 5), (8, 5), (16, 9), (17, 9), (18, 9)): pond.p(x, y, 'water_light')
+pond.p(9, 5, 'foam'); NS['work_pond'] = pond
+swept = Cv(22, 12); blob(swept, 0, 0, 22, 12, 'cement_light', cr=6)
+for y in (3, 6, 9):
+    for x in range(3 + y % 4, 19, 7): swept.r(x, y, 3, 1, 'sidewalk_light')
+NS['work_swept'] = swept
+
+# Dart, no formato dos carimbos existentes
+LET2 = {'outline': 'O'}
+st2, lg2 = [], []
+for n, c in NS.items():
+    for row in c.g:
+        for k in row:
+            if k and k not in LET2: LET2[k] = POOL[len(LET2)]
+    st2.append(f"  // {n} ({c.w} x {c.h})\n  '{n}': [\n" + ''.join(f"    '{''.join(LET2[k] if k else '.' for k in row)}',\n" for row in c.g) + '  ],\n')
+    used = sorted({k for row in c.g for k in row if k}, key=lambda k: LET2[k])
+    lg2.append(f"  '{n}': {{" + ', '.join(f"'{LET2[k]}': '{k}'" for k in used) + '},\n')
+WSH2 = {'shrine': (33, 29), 'dam': (24, 20), 'antenna': (47, 46), 'weather': (43, 40)}
+up = [f'work_{t}{s}' for t in NEW for s in ('', '_site', '_paused')] + ['work_candles', 'work_rush']
+gr = ['work_pond', 'work_swept'] + [f'work_{t}{s}_shadow' for t in NEW for s in ('', '_site')]
+q = lambda l: ', '.join(f"'{n}'" for n in l)
+open(f'{OUT}/novas_obras.dart.txt', 'w').write(
+    "// ---- cole dentro de mapPalette (só a Antena usa)\n  'signal': 0xFF5FD3C6,\n"
+    '\n// ---- cole dentro de mapStamps\n' + '\n'.join(st2) + '\n// ---- cole dentro de mapStampLegend\n' + ''.join(lg2)
+    + '\n// ---- acrescente em workShadow: (linha do chão, altura em px de arte)\n  '
+    + ', '.join(f"'{k}': ({a}, {b})" for k, (a, b) in WSH2.items())
+    + f'\n\n// ---- turn_category.dart, uprightStampKinds\n  {q(up)},\n// ---- turn_category.dart, groundStampKinds\n  {q(gr)},\n')
+
+# folha m5: 4x, dia e noite, sobre o chão
+EMIS.add('signal')
+SHEET2 = f'{ROOT}/docs/art/lancamento'
+os.makedirs(SHEET2, exist_ok=True)
+names = [n for n in NS if not n.endswith('_shadow')]
+rows_ = [names[0:3], names[3:6], names[6:9], names[9:12], names[12:]]
+RW, RH = 128, 54
+PH2 = RH * 4 + 24
+m5 = Image.new('RGB', (RW * 2 * 4, PH2 * 4), (20, 16, 36))
+S3 = 4
+grounds = [('grass', 'grass_dark', 'grass_light'), ('sidewalk', 'sidewalk_dark', 'sidewalk_light')]
+for col, night in enumerate((False, True)):
+    y = 0
+    for ri, row in enumerate(rows_):
+        h = RH if ri < 4 else 24
+        m5.paste(bgfill(RW * 4, h * 4, grounds[ri % 2], night), (col * RW * 4, y * 4))
+        x = col * RW + 4
+        for n in row:
+            render_to(m5, NS[n], x, y + h - 2 - NS[n].h, night, 4); x += NS[n].w + 8
+        if ri == 4:
+            render_to(m5, conj(), x, y + h - 18, night, 4)
+        y += h
+one = Image.new('RGB', (m5.width, 56), rgb('sidewalk'))
+x = 4
+for n in names: render_to(one, NS[n], x, 54 - NS[n].h, False, 1); x += NS[n].w + 4
+out_ = Image.new('RGB', (m5.width, m5.height + 56)); out_.paste(m5, (0, 0)); out_.paste(one, (0, m5.height))
+out_.save(f'{SHEET2}/m5-obras.png')
+for n, c in NS.items():
+    ks = {k for row in c.g for k in row if k}
+    assert ks <= set(PAL), (n, ks - set(PAL))
+    assert 'signal' not in ks or 'antenna' in n, n
+    print(f'{n}: {c.w} x {c.h}')

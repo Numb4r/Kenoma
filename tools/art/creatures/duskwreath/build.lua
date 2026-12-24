@@ -94,7 +94,8 @@ local function draw(g, sg, k, o)
     local x, y = A(q[1], q[2], q[3])
     local o2 = { x = x, y = y, ang = ang0 + (q[1] == 1 and aL or aR) + crown + tl + wig + (q[1] == 1 and -fan or fan),
       len = P(len * lf), wid = P(2.0), k = k, pal = n % 2 == 1 and H.NEAR or H.DARK, notch = n, vp = max(2, 1.5 * k) }
-    if rich then o2.litv, o2.spots = 0.4, 3 end
+    o2.litv = 0.55
+    if rich then o2.spots, o2.vp = 3, 7 else o2.vp = 4 end
     H.leaf(g, o2)
     if rich and (n == 2 or n == 6) then                -- mordidas no retrato
       local a = o2.ang * pi / 180
@@ -119,6 +120,7 @@ local function draw(g, sg, k, o)
   E(pt, 17.4, 29.6, 2.2, 1.1, 118, H.stripes('r', 'R'))
   E(hp, 20.5, 12.5, 4.4, 4.2, 0, H.feather(H.HEAD))
   E(hp, 22, 16.2, 2.1, 1.1, 0, H.stripes('u', 'U'))
+  E(hp, 22.2, 16.3, 1, 0.65, 0, function() return '{' end)
   do
     local x, y = hp(24.2, 12.6)
     H.beak(g, x, y, 8 + tl, k, false)

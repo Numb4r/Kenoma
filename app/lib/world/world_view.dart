@@ -50,6 +50,14 @@ enum TouchResult {
   bagFull,
 }
 
+/// O que ajuda o Radar em volta do jogador (1.0): os graus a mais do scanner, até onde o fone ouve um Oculto no pulso
+/// ([hearM]), o alcance dos rastros vezes [rangeMult] (a Antena) e as áreas em que os Ocultos aparecem sozinhos (células z21
+/// e metros).
+typedef RadarAids = ({int scannerBonus, double hearM, double rangeMult, List<({double x, double y, double m})> reveal});
+
+const RadarAids kNoRadarAids = (scannerBonus: 0, hearM: 0, rangeMult: 1, reveal: []);
+RadarAids _noAids(int t) => kNoRadarAids;
+
 class WorldView {
   WorldView({
     required this.field,
@@ -108,6 +116,12 @@ class WorldView {
   /// Modo Viagem: a faixa de coleta ao longo da rota, de bicicleta.
   double Function() travelPickupM = _noPickup;
 
+  /// 1.0: metros a mais na coleta (quem anda ao lado, a Canção do Vento).
+  double Function() extraPickupM = _noPickup;
+
+  /// 1.0: o que o equipamento e as obras fazem com o Radar e os Ocultos agora.
+  RadarAids Function(int tUtc) aids = _noAids;
+
   /// GPS simulado sem recompensa (o interruptor do debug desligado): o que se pega continua vindo, mas nada conta para XP,
   /// estatísticas nem bestiário, e a captura entra na coleção marcada como debug.
   bool Function() sandbox = _never;
@@ -120,6 +134,7 @@ class WorldView {
       abilities().pickupBonusM +
       (streetLifeEnabled ? street.familiarPickupBonusM : 0) +
       travelPickupM() +
+      extraPickupM() +
       state.cb.auraBonusFor(state.playerLevel) +
       (state.conjurer.school == School.shaman ? state.cb.shamanAuraBonusM : 0) +
       climate.auraAddM;
@@ -224,7 +239,7 @@ class WorldView {
   /// A condição de agora em ([lat], [lon]): o clima, os eventos, o bioma e a água a até [waterSearchM], do mesmo mundo do mapa.
   Here here(double lat, double lon, int t, {double waterSearchM = 300}) {
     final c = field.climate;
-    return probeHere(
+    return dressHere(probeHere(
       lat: lat,
       lon: lon,
       t: t,
@@ -232,8 +247,12 @@ class WorldView {
       climateAt: (x, y, t) => c?.idAt(x, y, t) ?? 'clear',
       eventsAt: c == null ? null : (x, y, t) => [for (final e in c.eventsBetween(x, y, t, t + 1)) e.id],
       waterSearchM: waterSearchM,
-    );
+    ), waterSearchM > 0);
   }
+
+  /// 1.0: o que o jogador põe no lugar (a canção, as obras e, com `true`, as estações ao alcance).
+  Here Function(Here h, bool stations) dressHere = _plainHere;
+  static Here _plainHere(Here h, bool stations) => h;
 
   /// A condição em volta do jogador na última atualização.
   Here hereNow(int t) => here(_lat, _lon, t);
@@ -388,6 +407,7 @@ class WorldView {
     ];
     // O Arquétipo só se vê: fica fora do Radar e do encontro.
     allEcos = [for (final s in all) if (s.isEco && !state.isDone(s.uid) && tierOfId(s.entryId) != SpeciesTier.archetype) s];
+    _revealByAids(tUtc);
     final collected = <WorldSpawn>[];
     final inAuraNow = <int>{};
     final silent = quiet();
@@ -445,10 +465,28 @@ class WorldView {
     _record('hidden_revealed', '', reached.where((d) => !isDebugUid(d.eco.uid)).length); // as de debug não contam
   }
 
+  /// 1.0: a lanterna UV, a Antena e a Canção do Despertar mostram os Ocultos do raio delas, sem o pulso.
+  void _revealByAids(int tUtc) {
+    final areas = aids(tUtc).reveal;
+    if (areas.isEmpty) return;
+    final found = [
+      for (final s in allEcos)
+        if (s.behavior == EcoBehavior.hidden && !state.isHiddenRevealed(s.uid, tUtc))
+          if (areas.any((a) => math.sqrt((s.x - a.x) * (s.x - a.x) + (s.y - a.y) * (s.y - a.y)) * _mpc <= a.m)) s.uid,
+    ];
+    if (found.isEmpty) return;
+    state.revealHidden(found, tUtc, tUtc + street.hiddenRevealS.round());
+    _record('hidden_revealed', '', found.where((u) => !isDebugUid(u)).length);
+  }
+
   /// Um pulso do Radar em [tUtc]: rastros dos Ecos raros por perto e distorções dos Ocultos bem perto. A recarga é
   /// conferida por quem chama (`radarWaitS`). Um Oculto só aparece no mapa quando o jogador chega à distorção dele.
   RadarOutcome radar(int tUtc) {
+    final a = aids(tUtc);
     final out = sweep(
+      scannerBonus: a.scannerBonus,
+      rangeMult: a.rangeMult,
+      radiusM: math.max(street.radarRadiusM, a.hearM),
       all: [for (final s in allEcos) if (!state.isDone(s.uid)) s],
       distanceM: distanceM,
       typeOf: typeOf,

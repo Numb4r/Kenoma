@@ -87,7 +87,8 @@ void main() {
   group('a quest que ensina o crafting', () {
     test('começa conhecendo só a garrafa, o frasco escuro, o selo simples e o tônico da chuva; a garrafa é 2 Cacos de vidro', () {
       final s = state();
-      expect({for (final r in data.recipes.values) if (isKnown(s, r)) r.id}, {'recipe.vessel.glass', 'recipe.vessel.dark', 'recipe.seal.simple', 'recipe.tonic.focus.rain'});
+      // 1.0: as das estações do mundo se conhecem na estação, fora do Grimório de bolso.
+      expect({for (final r in data.recipes.values) if (isKnown(s, r) && r.worldStation == null) r.id}, {'recipe.vessel.glass', 'recipe.vessel.dark', 'recipe.seal.simple', 'recipe.tonic.focus.rain'});
       expect(data.recipes['recipe.vessel.glass']!.inputs, {'item.glass_shard': 2});
       final withScrap = state({'item.glass_shard': 2});
       final g = groupRecipes(withScrap, data.recipes.values, book, here(), bench: false);

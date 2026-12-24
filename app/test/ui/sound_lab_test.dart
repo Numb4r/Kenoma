@@ -24,7 +24,7 @@ void main() {
       for (final o in (s['options'] as Map).keys) {
         for (final what in ['curta', 'completa', 'partitura']) {
           final key = Key('lab-$what-${s['id']}_$o');
-          await tester.scrollUntilVisible(find.byKey(key), 100, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)), maxScrolls: 80);
+          await tester.scrollUntilVisible(find.byKey(key), 100, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first, maxScrolls: 80);
           if (find.byKey(key).evaluate().isEmpty) missing.add('$what ${s['id']} $o');
         }
       }

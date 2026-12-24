@@ -3,14 +3,18 @@
 /// pior ingrediente), fabricar, experimentar sem gastar e as silhuetas com pista das desconhecidas. Dart puro.
 library;
 
+import 'dart:math' as math;
+
 import '../data/game_data.dart';
 import '../player/game_state.dart';
+import '../player/progression.dart' show localDay;
 import 'bag.dart';
 import 'collectors.dart';
 import 'conditions.dart';
 import 'crafting.dart' show essenceIds;
 import 'crafting_data.dart';
 import 'crafting_state.dart';
+import 'loadout.dart' show loadoutEffects;
 import 'quality.dart';
 
 bool isKnown(GameState s, Recipe r) =>
@@ -21,6 +25,17 @@ String? levelBlocker(GameState s, Recipe r, CraftingBalance b) {
   final need = b.unlockLevels[r.id] ?? (r.bench ? b.benchLevel : 1);
   return s.playerLevel < need ? 'Nível $need' : null;
 }
+
+const kEctoplasm = 'item.ectoplasm';
+
+/// Quantos Ectoplasmas a bateria do loadout ainda dá aos selos no dia de [utc].
+int ectoLeft(GameState s, CraftingBook book, int utc) => math.max(0, loadoutEffects(s, book, utc)['ecto_day']!.round() - s.field.ectoUsedOn(localDay(utc)));
+
+/// Dá para fazer [r] com as estações de [h]: as de casa e do improviso, em qualquer lugar; as do mundo, nelas.
+bool usableHere(Recipe r, Here h) => r.worldStation == null || h.stations.contains(r.worldStation);
+
+/// A qualidade que sai: a do pior ingrediente, um nível acima numa estação do mundo do tipo da receita.
+Quality outQuality(CraftPlan p, Recipe r, Here h) => h.atStation != null && h.atStation == (r.bench ? 'bench' : r.worldStation) ? p.quality.up() : p.quality;
 
 bool isCondition(CraftingBook book, String id) => book.items[id]?.kind == 'condition';
 
@@ -60,13 +75,15 @@ class CraftPlan {
 
 /// O plano de [times] vezes [r] com a escolha de qualidade [pick] (id -> qualidade; sem escolha, a pior primeiro).
 /// `null` se falta algum ingrediente.
-CraftPlan? planCraft(GameState s, Recipe r, CraftingBook book, {Map<String, Quality> pick = const {}, int times = 1}) {
+CraftPlan? planCraft(GameState s, Recipe r, CraftingBook book, {Map<String, Quality> pick = const {}, int times = 1, int freeEcto = 0}) {
   final stacks = <String, int>{};
   final vessels = <Vessel>[];
   final used = <String, Quality>{}; // id -> pior qualidade usada
   void note(String id, Quality q) => used[id] = used[id] == null ? q : Quality.worst([used[id]!, q]);
+  final free = book.items[r.outId]?.kind == 'seal' ? freeEcto : 0; // a bateria só serve aos selos
   for (final e in r.inputs.entries) {
-    final need = e.value * times;
+    final need = math.max(0, e.value * times - (e.key == kEctoplasm ? free : 0));
+    if (need == 0) continue;
     if (isCondition(book, e.key)) {
       final have = [for (final v in carriedWith(s, e.key)) if (pick[e.key] == null || v.quality == pick[e.key]) v];
       if (have.length < need) return null;
@@ -113,27 +130,32 @@ String? craftBlocker(GameState s, Recipe r, CraftingBook book, Here h, {Map<Stri
   if (lv != null) return lv;
   final unmet = unmetNeeds(r.needs, h, book.balance);
   if (unmet.isNotEmpty) return 'Pede ${unmet.first.what} (${unmet.first.when})';
-  final plan = planCraft(s, r, book, pick: pick, times: times);
+  if (!usableHere(r, h)) return 'Pede outra estação';
+  final plan = planCraft(s, r, book, pick: pick, times: times, freeEcto: ectoLeft(s, book, h.utc));
   if (plan == null) return 'Falta material';
-  if (!fitsAfter(s, book, h.utc, add: {stackKey(r.outId, plan.quality): r.outQty * times}, remove: plan.stacks)) return 'Bolsa cheia';
+  if (!fitsAfter(s, book, h.utc, add: {stackKey(r.outId, outQuality(plan, r, h)): r.outQty * times}, remove: plan.stacks)) return 'Bolsa cheia';
   return null;
 }
 
 /// Fabrica [times] vezes [r] em [h]. Devolve a qualidade que saiu, ou `null` (nada gasto) se não pode.
 Quality? craftAt(GameState s, Recipe r, CraftingBook book, Here h, {Map<String, Quality> pick = const {}, int times = 1}) {
   if (craftBlocker(s, r, book, h, pick: pick, times: times) != null) return null;
-  final plan = planCraft(s, r, book, pick: pick, times: times)!;
+  final free = ectoLeft(s, book, h.utc);
+  final plan = planCraft(s, r, book, pick: pick, times: times, freeEcto: free)!;
+  final q = outQuality(plan, r, h);
+  final ecto = book.items[r.outId]?.kind == 'seal' ? math.min(free, (r.inputs[kEctoplasm] ?? 0) * times) : 0;
+  if (ecto > 0) s.field.useEcto(localDay(h.utc), ecto);
   for (final v in plan.vessels) {
     useContent(s, v);
   }
-  s.craft(plan.stacks, r.outId, r.outQty * times, q: plan.quality);
+  s.craft(plan.stacks, r.outId, r.outQty * times, q: q);
   s.recordEvent('craft', r.id, times);
   if (book.items[r.outId]?.kind == 'vessel') s.recordEvent('vessel_made', r.outId, times);
   if (plan.vessels.isNotEmpty) s.recordEvent('condition_used', r.id, times);
   final tier = book.items[r.outId]?.tier;
   if (tier == Tier.refined) s.recordEvent('refine', r.id, times);
   if (tier == Tier.component) s.recordEvent('component', r.id, times);
-  return plan.quality;
+  return q;
 }
 
 /// Os três grupos da lista de receitas conhecidas da Bancada.
@@ -141,16 +163,18 @@ typedef RecipeGroups = ({List<(Recipe, Quality)> now, List<(Recipe, List<Unmet>)
 
 /// Os três grupos com uma linha por resultado (0.24.1): os caminhos de um mesmo item (`.alt`) contam como uma receita só,
 /// no melhor grupo que algum deles alcança (e, em "pode fazer agora", o que sai com a melhor qualidade).
-RecipeGroups groupRecipes(GameState s, Iterable<Recipe> recipes, CraftingBook book, Here h, {required bool bench}) {
+/// [station] (1.0): só as receitas daquela estação do mundo; sem ele, as da Bancada ou do improviso.
+RecipeGroups groupRecipes(GameState s, Iterable<Recipe> recipes, CraftingBook book, Here h, {required bool bench, String? station}) {
+  final free = ectoLeft(s, book, h.utc);
   final best = <String, (int, Recipe, Quality?, List<Unmet>)>{}; // saída -> (grupo 0 agora, 1 esperando, 2 falta)
   for (final r in recipes) {
-    if (r.bench != bench || !isKnown(s, r) || levelBlocker(s, r, book.balance) != null) continue;
-    final plan = planCraft(s, r, book);
+    if (r.worldStation != station || (station == null && r.bench != bench) || !isKnown(s, r) || levelBlocker(s, r, book.balance) != null) continue;
+    final plan = planCraft(s, r, book, freeEcto: free);
     final unmet = plan == null ? const <Unmet>[] : unmetNeeds(r.needs, h, book.balance);
     final rank = plan == null ? 2 : (unmet.isEmpty ? 0 : 1);
     final old = best[r.outId];
-    final better = old == null || rank < old.$1 || (rank == 0 && old.$1 == 0 && plan!.quality.index > old.$3!.index);
-    if (better) best[r.outId] = (rank, r, plan?.quality, unmet);
+    final better = old == null || rank < old.$1 || (rank == 0 && old.$1 == 0 && outQuality(plan!, r, h).index > old.$3!.index);
+    if (better) best[r.outId] = (rank, r, plan == null ? null : outQuality(plan, r, h), unmet);
   }
   return (
     now: [for (final e in best.values) if (e.$1 == 0) (e.$2, e.$3!)],
@@ -160,7 +184,7 @@ RecipeGroups groupRecipes(GameState s, Iterable<Recipe> recipes, CraftingBook bo
 }
 
 /// Os caminhos conhecidos para o mesmo resultado de [r] (ela inclusive), na ordem dos dados.
-List<Recipe> alternativesOf(GameState s, Iterable<Recipe> recipes, Recipe r) => [for (final x in recipes) if (x.outId == r.outId && x.bench == r.bench && isKnown(s, x)) x];
+List<Recipe> alternativesOf(GameState s, Iterable<Recipe> recipes, Recipe r) => [for (final x in recipes) if (x.outId == r.outId && x.bench == r.bench && x.worldStation == r.worldStation && isKnown(s, x)) x];
 
 /// As pistas do Experimentar quando os ingredientes estão certos e falta a condição (`docs/textos-crafting.md`).
 const kTryHints = {
@@ -188,6 +212,7 @@ TryResult experiment(GameState s, List<String> ids, Iterable<Recipe> recipes, Cr
   Set<String> inputsOf(Recipe r) => {...r.inputs.keys, for (final g in r.anyOf.keys) 'any:$g'};
   String? partial;
   for (final r in recipes) {
+    if (r.worldStation != null) continue; // as das estações do mundo se fazem nelas
     if (isKnown(s, r) && r.discovery != Discovery.experiment) continue;
     final need = inputsOf(r);
     final mapped = {for (final id in combo) need.contains(id) ? id : key(id)};

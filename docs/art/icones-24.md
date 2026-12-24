@@ -81,7 +81,7 @@ Onde `material_sprites.dart` já tem o material, a base é a do mapa e os outros
 | `seal_electric` | entalhe transparente em zigue de 2 px no alto à direita | raio em Z |
 | `seal_metal` | octógono com 4 parafusos nos lados retos | bigorna |
 | `seal_light` | 4 raios cardeais de 2 px e 4 diagonais de 1 px, com contorno | losango com ponto |
-| `seal_shadow` | mordida circular transparente (r=4) em cima à direita | crescente |
+| `seal_shadow` | mordida circular transparente (r=2,5) em cima à direita | crescente |
 | `seal_spectral` | barra de baixo em 3 pontas onduladas | espiral de uma volta |
 | `seal_digital` | borda em degraus de 2 px e 2 pixels soltos em cima à direita | grade 2×2 de quadrados |
 | `seal_fae` | duas asinhas de 3×5 nos lados | cogumelo |
@@ -108,13 +108,13 @@ Onde `material_sprites.dart` já tem o material, a base é a do mapa e os outros
 |---|---|
 | peça própria | `scrap`: engrenagem com furo transparente, um dente quebrado e um parafuso solto. `feather`: pena diagonal com raque e 2 falhas nas barbas. `ipe_flower`: 5 pétalas vistas de cima, cálice, latão por material. `herbs`: maço de 3 hastes amarrado, folhas para cima. `ref_dried_herbs`: o maço de cabeça para baixo, pendurado num barbante, em tons de pano |
 | `folha` | `dry_leaf`: folha de 3 lóbulos, enrolada, com furo de bicho, em couro. Nunca a folha diagonal com talo, que é do tipo Planta |
-| `bastao` | `chalk`: bastão com ponta gasta e 2 migalhas. `ref_consecrated_chalk`: o giz em pé com (f) na ponta. `wood`: galho em Y com casca de gelo no lado iluminado. `comp_white_wax`: bastão de lacre com a ponta derretida e uma gota |
-| `pedra` | `meteorite`: 3 crateras e uma fenda com 3 px de chama. `rune`: tablete chato em pé com glifo vazado em U. `ref_quicklime`: torrão rachado com 2 fios de vapor. `ref_cold_iron`: vergalhão dobrado em U com geada. Nunca lingote, que é do tipo Metal |
+| `bastao` | `chalk`: bastão com ponta gasta e 2 migalhas. `ref_consecrated_chalk`: o giz em pé com (f) na ponta. `wood`: galho em Y com casca de gelo no lado iluminado. `comp_white_wax`: bastão de lacre deitado com cinta de pano, ponta derretida, a gota caindo e o lacre redondo com a marca do sinete embaixo |
+| `pedra` | `meteorite`: 3 crateras e uma fenda com 3 px de chama. `rune`: seixo chato e torto, mais largo que alto, com um glifo em Véu (losango com duas pernas). `ref_quicklime`: torrão rachado com 2 fios de vapor. `ref_cold_iron`: vergalhão dobrado em U com geada. Nunca lingote, que é do tipo Metal |
 | `cristal` | `ice_crystal`: drusa de 3 pontas. `prism_shard`: lasca longa diagonal com leque de 3 cores saindo. `dew_prism`: pirâmide em pé com gota de orvalho no vértice. `glass_shard`: fundo de garrafa quebrado (meia-lua serrilhada). `essence`: losango vertical 12×18 facetado, neutro. `essence_trait` (novo, neutro): o losango com um anel horizontal em órbita. `essence_prismatic`: losango em 3 faixas de cor com um estilhaço satélite. `essence_crimson`: losango com gota escorrendo embaixo, vermelho do Fogo |
 | `monte` | `dust`: cone com 3 grãos, neutro. `ref_essence_salt`: 3 cubos iguais, um sobre dois. `comp_waning_salt`: monte desfeito à direita, grãos caindo em arco |
 | `massa`, `esfera` | `ectoplasm`: bolha escorrida com 3 pingos e 2 bolhas dentro. `ref_still_ectoplasm`: esfera perfeita pousada num anel. `ref_white_clay`: bolota com dedada funda. `comp_seal_core`: cilindro baixo de barro em 3/4 com furo central |
 | `lamina` | `ref_living_rust`: placa corroída com 2 furos transparentes e um broto de ferrugem. `ref_tin_mirror`: tampa oval de lata com borda serrilhada e reflexo diagonal de 2 px. `comp_cold_setting`: garra de 4 dentes vazia, de pé. `comp_sun_lens`: lente biconvexa em aro de latão, em 3/4, com um raio atravessando |
-| `pano`, fio | `comp_veil_weave`: pano dobrado com o canto virado mostrando o avesso em Véu. `ref_braided_fiber`: trança de 3 fios enrolada em laço. `comp_ether_filament`: carretel com o fio U esticado para fora |
+| `pano`, fio | `comp_veil_weave`: pano pendurado numa vara, 3 gomos, com o canto de baixo à direita virado mostrando o avesso em Véu. `ref_braided_fiber`: trança de 3 fios enrolada em laço. `comp_ether_filament`: carretel com o fio U esticado para fora |
 
 **Equipamento** (`cordao` + `engaste`, e os de couro).
 
@@ -132,7 +132,7 @@ Onde `material_sprites.dart` já tem o material, a base é a do mapa e os outros
 | `jewel_rune` | galho curto pendurado na horizontal, com runa em U |
 | `bag_satchel` | bolsa de lado com aba e fivela de latão |
 | `bag_deep` | alforje de dois bolsos pendentes, boca em Véu |
-| `belt_bandolier` | cinto em arco com 4 alças e 2 garrafinhas |
+| `belt_bandolier` | cinto reto com a fivela à esquerda e 3 frascos com rolha de couro enfiados nas alças |
 | `grimoire_field` | caderno de capa de pano com fita e lápis preso |
 | `vehicle_bike`, `vehicle_skate`, `vehicle_cart` (novos) | de perfil: quadro de ferro com aros finos; tábua com sigilo Véu e 2 rodas com 1 px de chama; carroça de madeira com lanterna na frente |
 
@@ -143,9 +143,9 @@ Onde `material_sprites.dart` já tem o material, a base é a do mapa e os outros
 | `lot_floor_plank`, `lot_floor_tile`, `lot_wall`, `lot_rug` | pilha de 3 tábuas desencontradas; ladrilho em losango com 2 cacos; trecho de parede com o reboco faltando num canto; tapete enrolado com a ponta aberta, azul da água |
 | `lot_door`, `lot_window`, `lot_picture` | porta entreaberta com dobradiça; caixilho de ferro com 4 fundos de garrafa; moldura torta com 3 telhados |
 | `lot_lamp`, `lot_candle`, `lot_vase`, `lot_table` | lampião de lata com alça e 3 px de chama; pires com 3 tocos de altura diferente; vaso de barro branco com muda; tampo sobre 2 caixotes |
-| `lot_chest`, `furniture_shelf`, `furniture_sanctum` | baú com cinta de ferro e tampa abaulada; 2 caixotes empilhados amarrados com fibra; nicho com frontão e um selo de costas |
+| `lot_chest`, `furniture_shelf`, `furniture_sanctum` | baú com cinta de ferro e tampa abaulada; estante de frente com 2 vãos escuros e coisas dentro; nicho com frontão e um selo de costas |
 | `lot_workbench`, `station_forge`, `station_garden`, `station_still` | tampo riscado de giz com almofariz; forno de tijolo com fole e brasa; canteiro com 3 brotos e estaca; caldeira de cobre (latão) com bico torto e gota |
-| `station_cellar`, `station_archive`, `station_sealworks` | 2 barris deitados; gaveteiro com uma gaveta aberta e fichas; prensa de ferro com alavanca e um selo embaixo |
+| `station_cellar`, `station_archive`, `station_sealworks` | 1 barril em pé com 2 cintas de ferro e torneira de latão pingando; gaveteiro com uma gaveta aberta e fichas; prensa de ferro com alavanca e um selo embaixo |
 | `work_kit_garden`, `_mine`, `_forge`, `_observatory` | caixote amarrado, com o que sai por cima: pá e 2 estacas de cerca; picareta e ponta de trilho; chaminé de tijolo; luneta e meia cúpula de zinco |
 
 ### 3. Apps (objeto sobre o `app_tile`; nada de glifo)
@@ -159,19 +159,19 @@ Arquivos em `app/assets/art/ui/apps/<id>.png`.
 | `bestiary` | livro grosso fechado, de frente, com marca de garra na capa e marcador |
 | `circle` | anel de giz em perspectiva com 3 selos de pé em cima |
 | `bag` | mochila de frente, boca aberta, alça para cima (diferente do `bag_satchel`) |
-| `loadout` | gancho de parede com um cinto e um amuleto pendurados |
+| `loadout` | busto de manequim com cinto e amuleto |
 | `bench` | almofariz e pilão sobre um pedaço de tampo |
 | `home` | casinha com telhado de 2 águas, chaminé e porta acesa (cera) |
-| `works` | carrinho de mão com tijolos e uma pá |
+| `works` | carrinho de mão de perfil com 3 tijolos |
 | `chat` | telefone de lata: 2 latas ligadas por barbante (sai o balão) |
 | `forum` | quadro de cortiça com 3 papéis e alfinetes |
-| `profile` | crachá com cordão: cartão com capuz sem rosto e um selo |
+| `profile` | crachá em pé com presilha de ferro e uma fita: capuz sem rosto e um selo |
 | `routes` | mapa dobrado em 3 com linha tracejada e alfinete |
 | `patrol` | distintivo-escudo de ferro com faixa Véu e apito pendurado |
 | `sky` | cata-vento: haste, seta e crescente no topo |
-| `settings` | caixa com 3 alavancas deslizantes em alturas diferentes (sai a engrenagem, que é a Sucata) |
+| `settings` | chave de boca cruzada com chave de fenda (sai a engrenagem, que é a Sucata) |
 | `collection`, `fusion`, `distill`, `locked` (arquivos que existem) | vitrine com 3 selos; cadinho recebendo 2 bicos; alambique; cadeado em 3/4 com corpo 14×11 |
-| `instrument` | ocarina de barro com 4 furos e cordão |
+| `instrument` | ocarina de barro de frente, bocal em cima à esquerda, 4 furos em arco e alça na ponta fina |
 | `companion` | guizo (esfera fendida) com fita em laço |
 | `dig` | pá de mão cravada num monte de terra, com 1 (f) |
 | `expeditions` | estaca com bandeirola e um rolo de corda ao pé |
@@ -199,10 +199,10 @@ Arquivos em `app/assets/art/ui/apps/<id>.png`.
 | `metal` | lingote em 3/4: topo claro, frente base, lado escuro, entalhe no topo | trapézio 10×6, topo de 2 px |
 | `light` | disco r=4 com 8 raios (cardeais de 3 px) | disco r=2 com 4 raios de 2 px |
 | `shadow` | **refeito:** crescente gorda, disco r=9 menos disco r=6,5 deslocado (+4, −2); miolo com 4 px, pontas com 2 px no mínimo; mordida transparente | disco r=5 menos r=3,5 deslocado (+3, −1); espessura de 2 a 3 px |
-| `spectral` | chama fria com miolo transparente 4×5 e cauda curva à esquerda | 8×10, miolo 2×3 |
+| `spectral` | mortalha: capuz vazio com barra ondulada | 8×10, mesmo desenho |
 | `digital` | bloco 10×10 com 3 pixels 2×2 soltando em cima à direita | bloco 6×6 com 2 pixels 2×2 |
 | `fae` | **refeito:** borboleta inteira; asas de cima 8×9, de baixo 6×6, entalhe de 2 px entre elas no lado de fora, corpo de 2 px no escuro | cada lado 5×9, entalhe de 1 px, corpo de 2 px escuro |
-| `draconic` | escama: arco em cima, ponta embaixo, quilha clara de 2 px | 8×10, quilha de 1 px |
+| `draconic` | chifre anelado: base larga embaixo, ponta de 2 px em cima à direita, 3 anéis | 8×10, 1 anel |
 
 ### 5. Clima, evento e lua
 
@@ -251,7 +251,7 @@ O que cai usa a rampa do material (água, gelo, chama). Nenhuma placa escura atr
 
   | Ícone | Antes | Agora | Motivo |
   |---|---|---|---|
-  | `settings` | engrenagem | caixa de alavancas | a engrenagem é a Sucata |
+  | `settings` | engrenagem | chave de boca cruzada com chave de fenda | a engrenagem é a Sucata |
   | `chat` | balão de fala | telefone de lata | balão é glifo |
   | `vision` | olho | monóculo | olho é glifo |
   | `ref_cold_iron` | lingote | vergalhão | o lingote é do tipo Metal |

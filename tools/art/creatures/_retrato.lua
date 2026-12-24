@@ -175,7 +175,7 @@ return function(K)
           local gl = sqrt(gx * gx + gy * gy)
           local form = gl > 0 and (gx * 0.6 + gy * 0.8) / gl * max(0, 1 - (de[y][x] - 1) / 6) or 0
           local lt = max(0, 1 - dl[y][x] / R) * (cfg.sign or 1)
-          local v = base + 0.3 * form + (cfg.lw or 0.3) * lt + (r[2] and r[2](x, y) or 0) + (bay(x, y) - 0.5) * 0.5 / (n - 1)
+          local v = base + 0.3 * form + (cfg.lw or 0.3) * lt + (r[2] and r[2](x, y) or 0) + (cfg.dither or 1) * (bay(x, y) - 0.5) * 0.5 / (n - 1)
           local i = floor(max(0, min(1, v)) * (n - 1) + 0.5) + 1
           c = r[1]:sub(i, i)
           -- a borda recortada pela luz do tipo: por fora, perto da luz; e em volta do vão

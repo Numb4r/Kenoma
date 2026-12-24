@@ -12,7 +12,8 @@ import '../../player/game_state.dart';
 import '../../player/profile_stats.dart';
 import '../../player/progression.dart' show localDay;
 import '../../world/steps.dart' show stepsToday;
-import '../sprites/familiar_sprite.dart';
+import '../sprites/player_art.dart';
+import '../sprites/strip_view.dart';
 import '../tema.dart';
 import 'phone_shell.dart';
 import 'profile_widgets.dart';
@@ -36,7 +37,8 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   GameState get s => widget.state;
-  Future<ui.Image>? _familiar;
+  final Future<List<ui.Image>> _portrait = loadPlayerPortrait();
+  late final Future<List<ui.Image>> _familiar = loadFamiliarPortrait(school: s.conjurer.school);
 
   @override
   void initState() {
@@ -109,6 +111,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: kToqueMinDp),
             child: Row(children: [
+              StripView(frames: _portrait, sizeDp: 96),
+              const SizedBox(width: KEspaco.s2),
               Expanded(child: Text(s.conjurer.displayName, style: KTexto.titulo, overflow: TextOverflow.ellipsis)),
               Text('EDITAR', style: KTexto.rotulo.copyWith(color: KCores.sinalCiano)),
             ]),
@@ -143,18 +147,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _school() {
     final school = s.conjurer.school;
-    _familiar ??= loadFamiliarImage(school: school);
     return ProfilePanel(
       title: 'Escola',
       child: Row(children: [
-        FutureBuilder<ui.Image>(
-          future: _familiar,
-          builder: (_, snap) => SizedBox(
-            width: 72,
-            height: 72,
-            child: snap.hasData ? RawImage(image: snap.data, fit: BoxFit.contain, filterQuality: FilterQuality.none) : null,
-          ),
-        ),
+        StripView(frames: _familiar, sizeDp: 96),
         const SizedBox(width: KEspaco.s2),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

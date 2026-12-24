@@ -36,6 +36,7 @@ local LEG = {
   -- J Y H I N: o pólen e o rosa do conceito, só de passagem no desenho (o fae() troca pela luz do tipo)
   J = '#CFEA6B', Y = '#F6FFC8', H = '#F5A3B5', I = '#FFE3EA', N = '#F5A3B5',
   W = '#FFA8E0', L = '#FFD6F1', O = '#C0669E',                                -- a luz do tipo Feérico
+  ['{'] = '#FFD6F1',                                                          -- o miolo da garganta (leds)
   M = '#FFA8E0', C = '#FFD6F1',                                               -- o pólen solto do desenho
   S = FA.m, s = FA.l,                                                         -- os soltos do K.run, na luz do tipo
   Z = '#9B7BFF', v = '#51465A',                                               -- costura do Véu e o par apagado
@@ -45,6 +46,7 @@ LEG.i = LEG.T; LEG.l = LEG.t                                                  --
 -- o que puxa contorno no desenho (a nervura acesa e o solto não puxam)
 local SOLID = '1234567uUrRkKqwabcdmnofFtTxzpPQBDEGjeyHIZv'
 
+local OPT = { classic = false }   -- classic: a arte de antes da direção do lançamento (o Arquétipo fica com ela)
 -- Elipse girada; sh(x, y, u, v, l) devolve o caractere (l: luz de cima à esquerda, -1..1).
 local function ell(g, cx, cy, rx, ry, deg, sh, mask)
   local a = rad(deg)
@@ -61,11 +63,12 @@ local function ell(g, cx, cy, rx, ry, deg, sh, mask)
     end
   end
 end
--- Pena: quatro tons, hachura de 1 px.
+-- Pena: quatro tons em fileiras com a borda clara recortada.
 local function feather(pal)
   return function(x, y, u, v, l)
     local i = l > 0.4 and 1 or l > -0.15 and 2 or 3
-    return pal[i + floor(y + x * 0.5) % 2]
+    if OPT.classic then return pal[i + floor(y + x * 0.5) % 2] end
+    return pal[i + ((y + (x // 2) % 2) % 3 == 0 and 0 or 1)]
   end
 end
 local function stripes(a, b)
@@ -139,9 +142,12 @@ local function leaf(g, o, mask)
         if aw <= hw then
           local ch
           local sk = o.skel and u >= (o.skelFrom or 0)
-          if aw < rw then ch = (t % vp) < max(1, rw) and 'Y' or 'J'
+          local lit = u < 0.3 and 'O' or (u < 0.75 and 'W' or 'L')
+          if not OPT.classic and o.vp ~= 99 and aw < rw then ch = lit
+          elseif aw < rw then ch = (t % vp) < max(1, rw) and 'Y' or 'J'
           elseif (t - aw * 0.8) % vp < (o.vt or (sk and 1.7 or 1)) and aw < hw - (sk and 0 or ew * 0.5) and u > 0.08 then
-            ch = (sk or (o.litv and aw < hw * o.litv)) and 'J' or (o.vein or o.pal[3])
+            if OPT.classic then ch = (sk or (o.litv and aw < hw * o.litv)) and 'J' or (o.vein or o.pal[3])
+            else ch = (sk or (o.vp ~= 99 and o.litv and aw < hw * o.litv)) and lit or (o.vein or o.pal[3]) end
           elseif sk then ch = aw > hw - 1.5 and o.pal[4] or nil
           elseif aw > hw - ew then ch = (w * side < 0) and o.pal[1] or o.pal[4]
           else
@@ -247,6 +253,12 @@ end
 --   comprimento (a asa vindo para a frente encurta); wwn = fator da largura; hd = graus da cabeça (positivo: bico
 --   para baixo), hx, hy = quanto ela anda; br = respiração (-1..1); tilt = graus do corpo inteiro (positivo: bico
 --   para baixo); tail = graus do rabo (positivo: sobe) }
+-- garganta em leds: o miolo aceso na mancha azul
+local function throat(g, x, y, rx, ry)
+  if OPT.classic then return end
+  ell(g, x, y, max(0.7, rx), max(0.6, ry), 0, function() return '{' end)
+end
+
 local function eco(k, S, a)
   a = a or {}
   local g = L.grid(S, S)
@@ -270,7 +282,7 @@ local function eco(k, S, a)
     o.ang, o.len, o.wid, o.k = ang + tl, P(len), P(wid), k
     leaf(g, o)
   end
-  wing(16.5, 13.8, -68 + (a.wf or 0), 11 * (a.lf or 1), 3.4, { pal = FAR, notch = rich and 7 or nil, spots = rich and 3 or nil })
+  wing(16.5, 13.8, -68 + (a.wf or 0), 11 * (a.lf or 1), 3.4, { litv = 0.35, vp = rich and 7 or 4, pal = FAR, notch = rich and 7 or nil, spots = rich and 3 or nil })
   -- cauda curta e o crisso vermelho
   do
     local x0, y0 = pt(9.5, 19.5)
@@ -290,6 +302,7 @@ local function eco(k, S, a)
   E(pt, 17.4, 14, 3, 2.6, -40, feather(BODY))
   E(hp, 19.2, 11.8, 3.3, 3.2, 0, feather(HEAD))
   E(hp, 20, 14.5, 2.1, 1.1, 20, stripes('u', 'U'))
+  do local x, y = hp(20.3, 14.6); throat(g, x, y, P(1), P(0.6)) end
   do
     local x, y = hp(22, 11.6)
     beak(g, x, y, tl + hd, k * 0.95)
@@ -297,7 +310,7 @@ local function eco(k, S, a)
     eyeAt(g, x, y, k)
   end
   wing(14, 15.8, -125 + (a.wn or 0), 15 * (a.ln or 1), 4.2 * (a.wwn or 1), { pal = NEAR, notch = rich and 11 or nil,
-    litv = rich and 0.4 or nil, spots = rich and 3 or nil })
+    litv = 0.25, vp = rich and 7 or 4, spots = rich and 3 or nil })
   -- coberteiras por cima do pecíolo
   E(pt, 14.6, 16.2, 2.3, 1.6, -28, feather(BODY))
   L.outline(g, 'A', SOLID)
@@ -343,7 +356,7 @@ local function espirito(k, S, a)
     o.ang, o.len, o.wid, o.k = ang + tl, P(len), P(wid), k
     leaf(g, o)
   end
-  wing(pt, 18, 15, -62 + w[1], 11.5 * l[1], 3.4, { pal = FAR, notch = rich and 5 or nil, spots = rich and 3 or nil })
+  wing(pt, 18, 15, -62 + w[1], 11.5 * l[1], 3.4, { litv = rich and 0.35 or 0, vp = rich and 7 or 4, pal = FAR, notch = rich and 5 or nil, spots = rich and 3 or nil })
   -- rabo de graveto
   do
     local tw = a.tw or 0
@@ -384,6 +397,7 @@ local function espirito(k, S, a)
   end)
   E(hp, 21.5, 11.5, 3.6, 3.5, 0, feather(HEAD))
   E(hp, 21.6, 14.6, 2.3, 1.2, 25, stripes('u', 'U'))
+  do local x, y = hp(21.9, 14.7); throat(g, x, y, P(1.1), P(0.7)) end
   do
     local x, y = hp(24.4, 11.2)
     beak(g, x, y, 8 + tl + hd, k * 1.1, true)
@@ -394,9 +408,9 @@ local function espirito(k, S, a)
   -- as asas de perto: a que já é só nervura, a seca escura e a seca maior
   wing(pt, 14.5, 18, 150 + w[2], 12.5 * l[2], 3.4, { pal = FAR, skel = true, vp = max(3, k * 1.5) })
   wing(pt, 14.5, 17.2, -168 + w[3], 13 * l[3], 3.6, { pal = DARK, notch = rich and 2 or nil,
-    litv = rich and 0.35 or nil, spots = rich and 3 or nil })
+    litv = rich and 0.4 or 0, vp = rich and 7 or 4, spots = rich and 3 or nil })
   wing(pt, 14.8, 16.6, -122 + w[4], 15 * l[4], 4.2, { pal = NEAR, notch = rich and 13 or nil,
-    litv = rich and 0.4 or nil, spots = rich and 3 or nil })
+    litv = rich and 0.55 or 0.2, vp = rich and 7 or 4, spots = rich and 3 or nil })
   E(pt, 15.4, 17.2, 2.4, 1.7, -50, feather(BODY))
   L.outline(g, 'A', SOLID)
   dot(g, P(3), P(6), k * 0.6); dot(g, P(13), P(1.5), k * 0.6, 's'); dot(g, P(29), P(5), k * 0.6); dot(g, P(2), P(13), k * 0.6, 'N')
@@ -433,13 +447,15 @@ local function entidade(k, S, a)
     ell(g, P(x), P(y), k * r, k * r * 0.94, 0, feather(HEAD))
     ell(g, P(x - sin(an) * f * r * 0.75 + cos(an) * r * 0.2), P(y + cos(an) * f * r * 0.75 + sin(an) * r * 0.2), k * r * 0.62, k * r * 0.32, ang, stripes('u', 'U'))
     scream(g, P(x + cos(an) * r * 0.62), P(y + sin(an) * r * 0.62), ang, k * s, f)
+    throat(g, P(x - sin(an) * f * r * 0.75 + cos(an) * r * 0.2), P(y + cos(an) * f * r * 0.75 + sin(an) * r * 0.2), k * r * 0.24, k * r * 0.18)
     local ex, ey = P(x + cos(an) * r * 0.2 + sin(an) * f * r * 0.38), P(y + sin(an) * r * 0.2 - cos(an) * f * r * 0.38)
     L.disc(g, ex, ey, 1.15 * k, 'w'); L.disc(g, ex, ey, 0.62 * k, 'z')          -- olho de maritaca: pequeno, escuro, anel claro fino
     L.set(g, ex - (rich and 1 or 0), ey - 1, 'I')                              -- o brilho, 1 px
   end
   local function wing(x, y, ang, len, pal, n, wid)
     leaf(g, { x = P(x), y = P(y), ang = ang, len = k * len, wid = k * (wid or 3.6), pal = pal, k = k, notch = rich and n or nil,
-      spots = rich and 3 or nil, litv = 0.64 })
+      spots = rich and 3 or nil, litv = OPT.classic and 0.64 or (rich and 0.95 or 0.45), vt = not OPT.classic and (rich and 2.5 or 1) or nil,
+      vp = not OPT.classic and (rich and 7 or 4) or nil })
   end
   local function bob(n) return a.crouch and 1 or 0.8 * sin(t + n * 1.6) end
   wing(21, 25, -96 + flap * 9, 19.6, FAR, 1)                                           -- a asa de lá
@@ -462,7 +478,8 @@ local function entidade(k, S, a)
   head(10.4, 22.6 + bob(0), 4.1, 184, 1.25, 15.6, 27, true)                           -- e a virada para trás
   L.outline(g, 'A', SOLID .. 'JY')
   fae(g)
-  for n, q in ipairs({ { 4, 8 }, { 44, 9 }, { 42.6, 36 }, { 3, 33 }, { 36, 4 }, { 10, 4.6 }, { 44.6, 42 }, { 15, 45 }, { 38.6, 44.6 }, { 2.6, 43 }, { 24, 5 }, { 30, 3.6 }, { 45, 22 }, { 2.6, 14 }, { 8, 40 }, { 40, 40 }, { 18, 3 }, { 46, 30 }, { 1.6, 26 }, { 32, 45.4 }, { 12, 9 }, { 41, 3 }, { 6, 17 }, { 27, 45 }, { 46, 16 }, { 20, 2.6 } }) do
+  for n, q in ipairs(OPT.classic and { { 4, 8 }, { 44, 9 }, { 42.6, 36 }, { 3, 33 }, { 36, 4 }, { 10, 4.6 }, { 44.6, 42 }, { 15, 45 }, { 38.6, 44.6 }, { 2.6, 43 }, { 24, 5 }, { 30, 3.6 }, { 45, 22 }, { 2.6, 14 }, { 8, 40 }, { 40, 40 }, { 18, 3 }, { 46, 30 }, { 1.6, 26 }, { 32, 45.4 }, { 12, 9 }, { 41, 3 }, { 6, 17 }, { 27, 45 }, { 46, 16 }, { 20, 2.6 } }
+    or { { 4, 8 }, { 44, 9 }, { 42.6, 36 }, { 3, 33 }, { 36, 4 }, { 10, 4.6 }, { 44.6, 42 }, { 15, 45 }, { 45, 22 }, { 2.6, 14 } }) do
     dot(g, P(q[1]), P(q[2]), k * 0.6, n % 3 == 0 and 'C' or 'M')
   end
   return g
@@ -506,13 +523,14 @@ local function arquetipo(k, S, ox, oy, a)
     ell(g, PX(hx - cos(an) * r * 0.3 + sin(an) * f * r * 0.5), PY(hy - sin(an) * r * 0.3 - cos(an) * f * r * 0.5), k * r * 0.62, k * r * 0.36, face, stripes('6', '7'))
     ell(g, PX(hx - sin(an) * f * r * 0.75 + cos(an) * r * 0.2), PY(hy + cos(an) * f * r * 0.75 + sin(an) * r * 0.2), k * r * 0.6, k * r * 0.3, face, stripes('u', 'U'))
     scream(g, PX(hx + cos(an) * r * 0.62), PY(hy + sin(an) * r * 0.62), face, k * q[4], f, gape)
+    throat(g, PX(hx - sin(an) * f * r * 0.75 + cos(an) * r * 0.2), PY(hy + cos(an) * f * r * 0.75 + sin(an) * r * 0.2), k * r * 0.24, k * r * 0.18)
   end
   -- as asas: folha morta, da metade para a ponta só nervura; cada uma bate no seu passo
   for n, q in ipairs({ { -160, 23 }, { -134, 21 }, { 174, 24 }, { 150, 21 }, { 126, 16 }, { -112, 15 } }) do
     local x, y = pol(q[1], 8)
     leaf(g, { x = PX(x), y = PY(y), ang = q[1] + (n % 2 == 0 and 5 or -4) + fl * (n % 2 == 0 and -0.6 or 1) + am * 4 * sin(t + n * 1.3),
       len = k * q[2], wid = k * 5.2, pal = n % 2 == 0 and { 'B', 'D', 'E', 'G' } or ASHL, k = k,
-      skel = true, skelFrom = 0.66, litv = 0.3, vp = max(3, k * 1.5) })
+      skel = true, skelFrom = 0.66, litv = OPT.classic and 0.3 or 0.7, vt = not OPT.classic and 1.7 or nil, vp = max(3, k * 1.5) })
   end
   -- dois rabos, o crisso ainda vermelho
   for n, an in ipairs({ 163, 200 }) do
@@ -550,17 +568,18 @@ local function arquetipo(k, S, ox, oy, a)
       if tg[y][x] == 'X' and (g[y][x] == '.' or g[y][x] == 'V') then g[y][x] = a.inner or 'X' end
     end end
   end
-  for n = 0, 17 do
+  for n = 0, OPT.classic and 17 or 9 do
     local an, r = n * 2.4, 26 + (n * 7) % 5
     d:dot(31 + cos(an) * r * 1.08, 31.5 + sin(an) * r, n % 3 == 0 and 'C' or 'M')
   end
   return g
 end
 
-local Sp = { L = L, K = K, hash = hash, LEG = LEG }
+local vol = dofile(ART .. 'creatures/_vol.lua')
+local Sp = { L = L, K = K, hash = hash, LEG = LEG, OPT = OPT }
 Sp.C = { eco = eco, espirito = espirito, entidade = entidade, arquetipo = arquetipo, LEG = LEG }
 Sp.LIT = {
-  W = { 'e', 'w' }, L = { 'h', 'l' }, O = { 'g', 'w' }, Z = { 'v', 'w' }, X = { '0', 'w' }, V = { '0', 'w' },
+  W = { 'c', 'w' }, L = { 'b', 'l' }, O = { 'd', 'w' }, ['{'] = { 'u', 'l' }, Z = { 'v', 'w' }, X = { '0', 'w' }, V = { '0', 'w' },
 }
 Sp.NOPULL = 'AilSsMCJYHIN'
 Sp.BODY_KEYS = { '1', '2', '3', '4', '5', '6', '7', 'u', 'U', 'r', 'R', 'k', 'K', 'q', 'w', 'a', 'b', 'c', 'd', 'm', 'n', 'o', 'f', 'F',
@@ -582,6 +601,7 @@ end
 function Sp.place(g, sg, src, a)
   local k, ph, NL = a.k, a.ph, a.NL
   local piv = floor((a.piv or src.h / k * 0.75) * k)
+  if not OPT.classic then vol(src, { '1234', '5674', 'BDEG', 'pPQ', 'tTxz', 'uU', 'rR', 'kK', 'fF' }, 'WLO{', k > 1 and 4 or 2) end
   if a.hot and a.hot > 0 then Sp.heat(src, a.hot) end
   local n = 0
   for y = 0, src.h - 1 do

@@ -165,6 +165,10 @@ const Map<String, (double, double)> kDecorM = {
   'pebble': (1, 0.7),
   'work_soot': (2, 1), // o miolo da mancha (a borda translúcida e roída passa um pouco)
   'work_soot_small': (2.7, 1.7), // a mancha de chão casada com a de muro (cabe na calçada estreita)
+  'work_candles': (2, 1),
+  'work_rush': (4, 1),
+  'work_pond': (8, 4.3),
+  'work_swept': (7, 4),
   'work_soot_wall': (3, 0.05), // só a linha do pé: o resto sobe na parede
 };
 
@@ -177,6 +181,7 @@ const Map<String, Set<Surface>> kDecorSurfaces = {
   'work_bed': _earth, 'work_sprout': _earth, 'tuft': _earth, 'tuft_b': _earth, 'flower_a': _earth, 'flower_b': _earth, 'flower_c': _earth, //
   'work_sapling': {Surface.sidewalk}, 'tree_a': {Surface.sidewalk}, 'tree_b': {Surface.sidewalk}, //
   'work_dirt': _open, 'work_track': _open, 'work_track_b': _open, 'work_rubble': _open, 'pebble': _open, //
+  'work_candles': {..._open, Surface.sidewalk}, 'work_rush': _earth, 'work_pond': _earth, 'work_swept': _open, //
   'work_soot': _walk, 'work_soot_small': _walk, 'work_soot_wall': {..._walk, Surface.other}, // o pé do muro pode ser a faixa entre a calçada e a parede
 };
 
@@ -189,12 +194,15 @@ const Map<String, List<(String, int, double)>> kWorkDecor = {
   // 0.30.2: a Mina mais esparsa e fora da pegada (margem de 3 m); a fuligem por código, mais perto da Forja.
   // 0.30.3: sem trilho solto no gramado: o trilho da Mina é o do carimbo dela, da boca ao carrinho.
   'mine': [('work_dirt', 4, 1), ('work_rubble', 3, 1), ('pebble', 10, 1)],
+  // 1.0: o Santuário varre o chão e põe velas; a Represa espalha poças e junco.
+  'shrine': [('work_swept', 8, 0.7), ('work_candles', 16, 1), ('flower_a', 6, 1)],
+  'dam': [('work_pond', 7, 1), ('work_rush', 12, 1), ('tuft', 10, 1)],
   'forge': [('work_soot', 18, 0.4), ('work_soot', 8, 1), ('work_soot_wall', 6, 1)],
 };
 
 /// As árvores novas ficam a pelo menos 4 m umas das outras; a terra revirada e o entulho da Mina, a 6 m.
 const _trees = {'work_sapling', 'tree_a', 'tree_b'};
-const _heaps = {'work_dirt', 'work_rubble'};
+const _heaps = {'work_dirt', 'work_rubble', 'work_pond', 'work_swept'};
 
 /// A folga em volta da pegada da obra onde o entorno não entra, em metros (a Mina, 3 m: a cerca dela fica limpa).
 double _margin(String kind) => kind == 'mine' ? 3 : 1;

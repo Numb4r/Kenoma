@@ -17,17 +17,19 @@ import 'npc_state.dart';
 import 'bestiary.dart';
 import 'conjurer.dart';
 import 'conjurer_balance.dart';
+import 'field_state.dart';
 import 'home.dart';
 import 'works.dart';
 import 'mark.dart';
 import 'personal_build.dart';
 import 'progress_balance.dart';
 import 'progression.dart';
+import 'songs.dart' show SongState, kSongsAtKey;
 
 /// O registro guarda só as últimas 48 horas (docs/fase0-spec.md, seção 3).
 const int registryKeepSeconds = 48 * 3600;
 
-const int saveSchemaVersion = 18;
+const int saveSchemaVersion = 19;
 
 /// 0.26.4: a célula z21 em que o mapa estava da última vez. Só no save deste aparelho: o backup e a exportação tiram a chave
 /// (`exportBackup`), o QR do grupo só leva o código do grupo, e nada a envia. Na abertura, o mapa prepara aquela área.
@@ -50,11 +52,16 @@ class CreatureInstance {
     this.debug = false,
     this.personal = false,
     this.hidden = false,
+    this.stability = 0,
   });
 
   /// Cópia com [level] e [xp] novos.
   CreatureInstance advanced({required int level, required int xp}) => CreatureInstance(
-      uid: uid, speciesId: speciesId, level: level, capturedUtc: capturedUtc, xp: xp, variant: variant, shiny: shiny, traits: traits, debug: debug, personal: personal, hidden: hidden);
+      uid: uid, speciesId: speciesId, level: level, capturedUtc: capturedUtc, xp: xp, variant: variant, shiny: shiny, traits: traits, debug: debug, personal: personal, hidden: hidden, stability: stability);
+
+  /// Cópia com um grau de estabilidade a mais (1.0).
+  CreatureInstance stabilized() => CreatureInstance(
+      uid: uid, speciesId: speciesId, level: level, capturedUtc: capturedUtc, xp: xp, variant: variant, shiny: shiny, traits: traits, debug: debug, personal: personal, hidden: hidden, stability: stability + 1);
 
   factory CreatureInstance.fromJson(Map<String, dynamic> j) => CreatureInstance(
         uid: j['uid'] as String,
@@ -68,6 +75,7 @@ class CreatureInstance {
         debug: (j['debug'] as bool?) ?? false,
         personal: (j['personal'] as bool?) ?? false,
         hidden: (j['hidden'] as bool?) ?? false,
+        stability: (j['stability'] as int?) ?? 0,
       );
 
   /// Uid do spawn, em texto (o inteiro de 64 bits com sinal, em decimal).
@@ -92,6 +100,9 @@ class CreatureInstance {
   final bool personal;
   final bool hidden;
 
+  /// O grau de estabilidade, de 0 a 3 (`field_actions.dart`).
+  final int stability;
+
   Map<String, dynamic> toJson() => {
         'uid': uid,
         'species': speciesId,
@@ -104,6 +115,7 @@ class CreatureInstance {
         if (debug) 'debug': true,
         if (personal) 'personal': true,
         if (hidden) 'hidden': true,
+        if (stability > 0) 'stability': stability,
       };
 }
 
@@ -135,6 +147,8 @@ class GameState extends ChangeNotifier {
     List<BuildEntry>? builds,
     HomeState? home,
     WorksState? works,
+    SongState? songs,
+    FieldState? field,
     Map<String, dynamic>? extra,
   })  : inventory = {...?inventory},
         collection = [...?collection],
@@ -155,6 +169,8 @@ class GameState extends ChangeNotifier {
         builds = [...?builds],
         home = home ?? HomeState(),
         works = works ?? WorksState(),
+        songs = songs ?? SongState(),
+        field = field ?? FieldState(),
         _extra = {...?extra};
 
   /// Jogo novo: seed nova e o inventário inicial do `balance.json`.
@@ -165,7 +181,7 @@ class GameState extends ChangeNotifier {
     const known = {
       'schema_version', 'group_code', 'player', 'level_override', 'inventory', 'collection', 'collected', 'circle', 'bestiary', 'bestiary_pins', 'personal_builds', 'marks', 'saved_utc',
       'founder', 'created_utc', 'last_seen_utc', 'app_version', 'epoch', 'settings', 'story', kVisitedCellsKey, 'radar', 'conjurer', 'crafting', 'touches', 'npcs',
-      kLastMapCellKey, 'home', kHomeCellKey, 'works', kWorksAtKey,
+      kLastMapCellKey, 'home', kHomeCellKey, 'works', kWorksAtKey, 'songs', kSongsAtKey, 'field', kBondsKey,
     };
     final progress = PlayerProgress.fromJson(j['player'] as Map<String, dynamic>?, balance)..settleBanked();
     final state = GameState(
@@ -199,6 +215,8 @@ class GameState extends ChangeNotifier {
       settings: {...?(j['settings'] as Map<String, dynamic>?)},
       home: HomeState.fromJson(j['home'] as Map<String, dynamic>?, cell: switch (j[kHomeCellKey]) { [final int x, final int y] => (x, y), _ => null }),
       works: WorksState.fromJson(j['works'] as Map<String, dynamic>?, at: j[kWorksAtKey] as Map<String, dynamic>?),
+      songs: SongState.fromJson(j['songs'] as Map<String, dynamic>?, at: j[kSongsAtKey]),
+      field: FieldState.fromJson(j['field'] as Map<String, dynamic>?, bonds: j[kBondsKey] as Map<String, dynamic>?),
       // Campos que esta versão não conhece são preservados (spec, seção 10).
       extra: {for (final e in j.entries) if (!known.contains(e.key)) e.key: e.value},
     );
@@ -324,8 +342,14 @@ class GameState extends ChangeNotifier {
   /// 0.30.0: as obras no mundo (a posição de cada uma vai na chave [kWorksAtKey], fora do backup).
   final WorksState works;
 
-  /// Em casa ou numa obra: fora do Círculo, da fusão e da destilação.
-  bool busy(String uid) => home.holds(uid) || works.holds(uid);
+  /// 1.0: as canções aprendidas, as esperas e os efeitos (o lugar da bolha vai em [kSongsAtKey], fora do backup).
+  final SongState songs;
+
+  /// 1.0: Constelações, vínculos ([kBondsKey], fora do backup), isca, expedições e estações do mundo.
+  final FieldState field;
+
+  /// Em casa, numa obra ou numa expedição: fora do Círculo, da fusão e da destilação.
+  bool busy(String uid) => home.holds(uid) || works.holds(uid) || field.holds(uid);
 
   /// Os números do Conjurador do `balance.json`: desbloqueios, escolas, fusão.
   ConjurerBalance get cb => balance.conjurer;
@@ -719,6 +743,10 @@ class GameState extends ChangeNotifier {
         'home': home.toJson(),
         if (!works.isEmpty) 'works': works.toJson(),
         if (works.atJson().isNotEmpty) kWorksAtKey: works.atJson(),
+        'songs': songs.toJson(),
+        kSongsAtKey: ?songs.atJson(),
+        'field': field.toJson(),
+        if (field.bonds.isNotEmpty) kBondsKey: field.bondsJson(),
         'settings': settings,
         'story': story.toJson(),
         kVisitedCellsKey: [for (final c in _visited) [c.$1, c.$2]],

@@ -33,6 +33,9 @@ class ClimateDriver {
   final ClimateWorld world;
   final WeatherService service;
 
+  /// 1.0: o clima da canção tocada, na bolha em volta de quem tocou (só neste aparelho). `null` fora dela.
+  String? Function(double lat, double lon, int now)? bubble;
+
   /// O id do clima que se vê agora (HUD e desenho).
   String shown = 'clear';
   String? _noticed;
@@ -47,6 +50,7 @@ class ClimateDriver {
     var id = forced == null ? service.shown(lat, lon, now) : world.idAt(latLonToTile(lat, lon, 20).$1, latLonToTile(lat, lon, 20).$2, now);
     // Até a época 5 o mundo tem quatro estados: o da rede também é mostrado como um deles.
     if (forced == null && data.schedule.select(now).epoch.climate == null) id = data.climates.of(id).base.id;
+    if (forced == null) id = bubble?.call(lat, lon, now) ?? id;
     final changed = id != shown;
     shown = id;
     String? notice;

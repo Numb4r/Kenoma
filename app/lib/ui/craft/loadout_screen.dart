@@ -12,7 +12,9 @@ import '../../crafting/quality.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart';
 import '../colors.dart';
+import '../../capture/eco_type.dart';
 import '../menu/screen_frame.dart';
+import '../type_label.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import '../kit.dart' show KitSwitch;
 
@@ -27,6 +29,13 @@ String effectText(String key, double v) {
       'seal_tolerance' => '+${(v * 100).round()}% de tolerância no selo',
       'tonic_time' => '+${(v * 100).round()}% de tempo no tônico',
       'fill_speed' => '+${(v * 100).round()}% de velocidade ao encher',
+      'whisper_m' => 'Ouve um Oculto a até $n m',
+      'uv_m' => 'À noite, mostra os Ocultos a até $n m',
+      'ecto_day' => '$n Ectoplasmas por dia para os selos',
+      'sigil_field' => 'Faz na rua o que pede a Forja de sigilos',
+      'scanner' => '+$n ${plural('grau', 'graus')} no scanner',
+      'step_dust' => '+$n Pó a cada conversão de passos',
+      _ when key.startsWith('tune_') => '+${(v * 100).round()}% de tolerância contra ${typeLabel(EcoType.parse(key.substring(5)))}',
       _ => '$key ${v.toStringAsFixed(2)}',
     };
 }

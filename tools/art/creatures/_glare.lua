@@ -213,25 +213,42 @@ function G.bird(k, p)
     if d <= 2.7 then
       if k > 1 and (u - 19.2) ^ 2 + (v - 9.8) ^ 2 < 0.06 then return 'W' end
       if (u - 19.5) ^ 2 + (v - 10.1) ^ 2 < 0.4 then return 'o' end
-      if p.seams and G.seam(u, v, { { 16.4, 9 }, { 18, 8 } }, k > 1 and 0.3 or 0.5, k > 1 and 1.2 or nil) then return 'V' end
+      if p.seams and G.seam(u, v, { { 16.4, 9 }, { 18, 8 } }, k > 1 and 0.22 or 0.4, k > 1 and 1.2 or nil) then return 'V' end
       local sh = (u - 18.4) * 0.5 + (v - 10.2)
       return sh < -1.2 and 'e' or (sh < 1 and 'f' or 'n')
     end
     local wu, wv = G.unrot(u, v, 15.4, 12.8, p.wn or 0)
-    local c = G.glass(wu, wv, k, G.WN, { pal = '123', edge = '4', c = 16.4 + rc, m = 2, len = k > 1 and 2.2 or 2.8, fn = p.seams and function(a, b)
-      if G.seam(a, b, { { 9.4, 7.4 }, { 12.6, 10.4 } }, k > 1 and 0.3 or 0.5, k > 1 and 1.2 or nil) then return 'X' end
+    local c
+    if not p.aceso then
+      c = G.glass(wu, wv, k, G.WN, { pal = '123', edge = '4', c = 16.4 + rc, m = 2, len = k > 1 and 2.2 or 2.8 })
+      if c then return G.star(wu, wv, 6.6, 6.2, 1.6) or c end
+    else
+      c = G.glass(wu, wv, k, G.WN, { pal = '123', edge = '4', ew = 0.45, fn = p.seams and function(a, b)
+      if G.seam(a, b, { { 9.4, 7.4 }, { 12.6, 10.4 } }, k > 1 and 0.22 or 0.4, k > 1 and 1.2 or nil) then return 'X' end
+      local s = math.fmod(rc, 2) * 0.5
+      local w = k > 1 and 0.22 or 0.45
+      if G.dseg(a, b, 6.4 + s, 6.6 + s, 8.6 + s, 4.4 + s) < w then return 'Y' end
+      if G.dseg(a, b, 10.6 + s, 9.8 + s, 12.8 + s, 7.6 + s) < w then return 'J' end
+      for i, ch in ipairs({ 'R', 'L', 'B' }) do                    -- o prisma na borda de fuga
+        local x, y = 2.2 + i * 2.4, 4.9 + i * 1.9
+        if G.dseg(a, b, x, y, x + 1.4, y + 1.1) < w then return ch end
+      end
     end or nil })
-    if c then return G.star(wu, wv, 6.6, 6.2, 1.6) or c end
+    if c then return (k > 1 and G.star(wu, wv, 6.6, 6.2, 1.6)) or c end
+    end
     -- papo: lente de farol
     local gd = ((u - 17.5) / 1.8) ^ 2 + ((v - 13.3) / 1.6) ^ 2
-    if gd <= 1 then
+    if p.aceso then
+      gd = ((u - 17.5) / 1.6) ^ 2 + ((v - 13.3) / 1.45) ^ 2
+      if gd <= 1 then return gd < 0.3 and 'I' or 'K' end                -- o papo aceso (leds)
+    elseif gd <= 1 then
       if gd >= 0.55 and k > 1 and (floor(u * k) + floor(v * k)) % 3 ~= 0 then return 'h' end   -- o aro da lente, em grão
       return gd < 0.14 and 'Y' or (gd < 0.55 and 'J' or 'H')
     end
     local du, dv = u - 13, v - 15.5
     local la, lb = du * AX + dv * AY, -du * AY + dv * AX
     if (la / 5.6) ^ 2 + (lb / 3.3) ^ 2 <= 1 then
-      if p.seams and G.seam(la, lb, { { -2.6, -1.4 }, { 0.6, 1.6 } }, k > 1 and 0.3 or 0.5, k > 1 and 1.2 or nil) then return 'V' end
+      if p.seams and G.seam(la, lb, { { -2.6, -1.4 }, { 0.6, 1.6 } }, k > 1 and 0.22 or 0.4, k > 1 and 1.2 or nil) then return 'V' end
       local i = lb < -0.9 and 1 or (lb < 1.3 and 2 or 3)
       if (la * 1.1 + (floor(lb * 1.3) % 2) * 0.5) % 1 < 0.34 then i = i + 1 end
       return ('abcd'):sub(i, i)
@@ -244,6 +261,9 @@ function G.bird(k, p)
     return G.caps(u, v, BILL)
   end
 end
+
+local vol = dofile(ART .. 'creatures/_vol.lua')
+function G.shade(g, k) vol(g, { 'abcd', 'efn' }, 'IKYJRLB', k > 1 and 4 or 2) end   -- o vidro tem as próprias faces: de dia fica claro
 
 function G.run(spec)
   spec.LEG = spec.LEG or G.LEG

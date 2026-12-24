@@ -847,3 +847,233 @@ for folder in (LOT, MAP, ICO):
                 if px[3] and '%02x%02x%02x' % px[:3] in bad: found.append(f)
 print('cores proibidas:', sorted(set(found)) or 'nenhuma')
 print('sprites:', len(A))
+
+# ---------------------------------------------------------------- M5: estações que faltam
+# generator, pit, lapidary, relay, veilgarden, oldfurnace, fossil_table. Mesmo formato (_s _l _o _n, _o = espelho de _l),
+# mas os PNG saem em tools/art/lot/out/ (quem copia para app/ é a thread principal). Depois de tudo, para não mexer no resto.
+# Topo visto de cima + face da frente, luz de cima à esquerda. Madeira e metais com os tons menos saturados da direção 1.0.
+P.update({'wd_l': '9a7a64', 'wd': '836552', 'wd_d': '6b5140', 'mt_l': 'b4c0c8', 'mt': '8a949e', 'mt_d': '5e6872',
+          'gn_l': '6f9a6a', 'gn': '4e7a50', 'gn_d': '35583c', 'st_l': 'a8a092', 'st': '8c867a', 'st_d': '6e6658',
+          'gem_l': '8ab4d0', 'gem': '4a7098', 'bone': 'e4ddc4', 'dry': 'a8894a'})
+M5 = {}
+
+
+def part(c, draw):
+    """peça numa camada própria, contornada por dentro e colada."""
+    p = C(c.w, c.h); draw(p); p.inline(); c.paste(p, 0, 0)
+
+
+def blk(c, x, y, w, top, face, m):
+    """caixa: topo claro, frente base, direita escura."""
+    def d(p):
+        p.r(x, y, w, top, m + '_l' if m != 'plank' else 'plank_light')
+        base = m if m != 'plank' else 'plank'; dark = m + '_d' if m != 'plank' else 'plank_dark'
+        p.r(x, y + top, w, face, base); p.r(x + w - 3, y + top, 3, face, dark); p.r(x, y + top + face - 2, w, 2, dark)
+    part(c, d)
+
+
+def generator(view):
+    c = C(32, 40)
+    blk(c, 2, 34, 28, 2, 4, 'mt')                                                     # trenó
+    if view in 'sn':
+        blk(c, 4, 18, 24, 6, 11, 'gn')
+        for x in (7, 11, 15): c.r(x, 19, 2, 4, 'gn_d')
+        blk(c, 22, 6, 5, 2, 12, 'mt')                                                 # escapamento
+        c.r(21, 4, 7, 3, 'mt_d'); c.frame(21, 4, 7, 3, 'outline')
+        if view == 's':
+            circle(c, 11, 29, 4, 'mt_d'); circle(c, 11, 29, 2, 'mt_l')
+            c.r(18, 26, 7, 6, 'window_off'); c.r(19, 27, 2, 2, 'window_on'); c.r(22, 27, 2, 2, 'grass'); c.r(19, 30, 5, 1, 'mt')
+        else:
+            for y in (26, 29, 32): c.r(7, y, 18, 1, 'outline')
+    else:
+        blk(c, 9, 14, 14, 10, 11, 'gn')
+        blk(c, 13, 4, 5, 2, 10, 'mt'); c.r(12, 2, 7, 3, 'mt_d'); c.frame(12, 2, 7, 3, 'outline')
+        circle(c, 16, 29, 4, 'mt_d'); circle(c, 16, 29, 2, 'mt_l'); c.r(10, 17, 8, 1, 'gn_d'); c.r(10, 20, 8, 1, 'gn_d')
+    for x, y in ((3, 30), (2, 31), (2, 32), (2, 33), (3, 34)): c.p(x, y, 'outline')       # cabo
+    return c
+
+
+def pit(view):
+    c = C(32, 40)
+    def rim(p):
+        p.r(1, 20, 30, 16, 'st'); p.r(1, 20, 30, 1, 'st_l'); p.r(1, 36, 30, 4, 'st_d'); p.r(1, 20, 1, 16, 'st_l')
+    part(c, rim)
+    c.r(5, 23, 22, 11, 'veil_void_dark'); c.frame(4, 22, 24, 13, 'outline'); c.r(5, 23, 22, 3, 'dirt_dark')
+    for x in (8, 16, 24): c.p(x, 36, 'outline'); c.p(x, 37, 'outline'); c.p(x, 38, 'outline')
+    for x, y in ((8, 29), (12, 31), (22, 28)): c.r(x, y, 3, 2, 'st_d'); c.p(x, y, 'st_l')
+    c.p(13, 31, 'gem_l'); c.p(23, 28, 'window_on')
+    if view == 'l':                                                                  # escada no buraco
+        for x in (9, 14): c.r(x, 17, 1, 16, 'wd_l')
+        for y in range(19, 33, 3): c.r(10, y, 4, 1, 'wd')
+        blk(c, 20, 30, 9, 3, 5, 'wd'); c.r(22, 29, 5, 2, 'st'); c.p(23, 29, 'gem_l')   # caixote de minério
+    else:                                                                            # sarilho
+        for x in (3, 25): blk(c, x, 6, 4, 2, 18, 'wd')
+        blk(c, 2, 5, 28, 2, 3, 'wd')
+        def rope(p): p.r(8, 10, 16, 5, 'wd_d'); p.r(8, 10, 16, 1, 'wd_l'); p.r(13, 11, 6, 3, 'lane')
+        part(c, rope)
+        c.r(15, 15, 1, 8, 'lane'); blk(c, 12, 22, 8, 2, 5, 'mt')
+        if view == 's':
+            c.r(27, 12, 4, 1, 'mt_l'); c.r(30, 12, 1, 5, 'mt_l')                         # manivela
+        else:
+            for y in (30, 32): c.r(5, y, 22, 1, 'st_d')
+    return c
+
+
+def lapidary(view):
+    c = C(32, 40) if view in 'sn' else C(16, 48)
+    if view in 'sn':
+        for x in (2, 26): blk(c, x, 28, 4, 1, 11, 'wd')
+        blk(c, 0, 18, 32, 9, 6, 'wd')
+        def wheel(p): circle(p, 10, 18, 7, 'st', 'st_l', 'st_d')
+        part(c, wheel); c.r(9, 17, 2, 2, 'mt_d')
+        for x, y, w in ((24, 12, 1), (23, 13, 3), (22, 14, 5), (23, 15, 3), (24, 16, 1)): c.r(x, y, w, 1, 'gem' if y > 14 else 'gem_l')
+        c.p(23, 13, 'flower_white')
+        for x, y in ((21, 14), (27, 14), (24, 11), (24, 17), (22, 12), (26, 12), (22, 16), (26, 16), (23, 12), (25, 12), (23, 16), (25, 16)): c.p(x, y, 'outline')
+        for x, y in ((29, 17), (29, 16), (29, 15), (29, 14), (29, 13), (29, 12), (29, 11), (29, 10), (28, 9), (27, 8), (26, 7), (25, 7)): c.p(x, y, 'mt_l'); c.p(x + 1, y, 'outline')
+        blk(c, 20, 6, 7, 2, 3, 'mt'); c.r(21, 11, 5, 1, 'window_on')                       # lâmpada
+        if view == 's':
+            c.r(7, 29, 9, 4, 'wd_d'); c.frame(6, 28, 11, 6, 'outline'); c.r(10, 30, 3, 1, 'mt_l')
+    else:
+        blk(c, 1, 14, 14, 26, 8, 'wd')
+        def wheel(p): p.r(4, 14, 8, 13, 'st'); p.r(4, 14, 3, 13, 'st_l'); p.r(10, 14, 2, 13, 'st_d')
+        part(c, wheel); c.r(7, 19, 2, 3, 'mt_d')
+        for j, w in enumerate((1, 3, 5, 3, 1)): c.r(8 - w // 2, 31 + j, w, 1, 'gem_l' if j < 2 else 'gem')
+        c.p(7, 32, 'flower_white')
+        c.r(7, 6, 2, 8, 'mt'); c.frame(6, 5, 4, 10, 'outline'); blk(c, 4, 2, 9, 2, 4, 'mt'); c.r(6, 8, 5, 1, 'window_on')
+    return c
+
+
+def relay(view):
+    c = C(32, 44)
+    blk(c, 3, 40, 26, 1, 3, 'mt')
+    x, w = (5, 22) if view in 'sn' else (9, 14)
+    blk(c, x, 14, w, 8, 19, 'mt')
+    c.r(15, 2, 2, 15, 'pole'); c.r(15, 2, 1, 15, 'pole_head')                             # antena
+    for y, hw in ((4, 6), (8, 4)): c.r(16 - hw, y, hw * 2, 1, 'pole_head'); c.r(16 - hw, y + 1, hw * 2, 1, 'outline')
+    c.r(14, 0, 4, 4, 'home_veil'); c.p(14, 0, 'home_veil_light'); c.frame(14, 0, 4, 4, 'outline'); c.p(15, 1, 'home_veil_light')
+    if view == 's':
+        c.r(8, 24, 16, 7, 'window_off'); c.frame(7, 23, 18, 9, 'outline')
+        for i, k in enumerate(('window_on', 'grass', 'window_on', 'gem_l')): c.r(9 + i * 4, 25, 2, 2, k)
+        c.r(9, 29, 14, 1, 'mt_d')
+        for y in (35, 37): c.r(9, y, 14, 1, 'outline')
+    elif view == 'l':
+        c.r(12, 25, 8, 5, 'window_off'); c.frame(11, 24, 10, 7, 'outline'); c.r(13, 26, 2, 2, 'window_on'); c.r(17, 26, 2, 2, 'grass')
+        for k, (px_, py) in enumerate(((23, 31), (24, 32), (25, 33), (26, 34), (26, 35), (26, 36), (27, 37), (28, 38), (29, 39))): c.p(px_, py, 'outline'); c.p(px_, py - 1, 'gem')
+    else:
+        for y in (26, 29, 32, 35): c.r(8, y, 16, 1, 'outline')
+    return c
+
+
+def veilgarden(view):
+    w, d = (32, 40) if view in 'sn' else (48, 24)
+    c = C(w, d + 12)
+    def bed_(p):
+        p.r(0, 8, w, d - 4, 'st'); p.r(0, 8, w, 1, 'st_l'); p.r(0, 8, 1, d - 4, 'st_l'); p.r(0, d + 4, w, 8, 'st_d')
+    part(c, bed_)
+    c.r(3, 11, w - 6, d - 10, 'dirt_dark'); c.frame(2, 10, w - 4, d - 8, 'home_veil')
+    for x in range(7, w - 2, 8): c.r(x, d + 5, 1, 6, 'outline')
+    spots = [(8, 16), (22, 14), (15, 24), (7, 34), (23, 32)] if view in 'sn' else [(8, 14), (22, 17), (36, 13), (15, 23), (41, 22)]
+    for i, (x, y) in enumerate(spots):
+        def plant(p, i=i, x=x, y=y):
+            k = i % 3
+            if k == 0:                                                               # ipê amarelo: copa verde com cachos
+                p.r(x + 1, y, 2, 5, 'wd_d'); circle(p, x + 2, y - 3, 5, 'canopy', 'canopy_light', 'canopy_dark')
+                for fx, fy in ((-1, -5), (3, -7), (4, -2), (0, -1)): p.r(x + fx, y + fy, 2, 2, 'flower_yellow')
+            elif k == 1:                                                             # pena deitada em diagonal, com o cálamo
+                p.rows(['.......ww.', '.....wwwlw', '....wwwlww', '...wwlww..', '..wwlww...', '..wlww....', '..lw......', '.l........', 'l.........'],
+                       x - 2, y - 5, {'w': 'flower_white', 'l': 'lit_dark'})
+            else:                                                                    # folha seca com nervura
+                p.rows(['......oo.', '...oooodo', '..ooooddo', '.oooodooo', '.ooodoooo', '.oodooooo', '..dooooo.', '.d.oooo..', 'd........'],
+                       x - 2, y - 5, {'o': 'dry', 'd': 'wd_d'})
+        part(c, plant)
+    for x, y in ((4, 20), (w - 6, 27), (w // 2, 12), (w - 8, 14)): c.p(x, y, 'home_veil_light'); c.p(x, y + 1, 'home_veil')
+    if view == 'n':
+        c.r(1, d + 5, w - 2, 6, 'st_d'); c.r(1, d + 8, w - 2, 1, 'outline')
+    return c
+
+
+def oldfurnace(view):
+    c = C(32, 44)
+    def dome(p):
+        for j in range(20):
+            half = int(round(15 * min(1, ((j + 2) / 14) ** .5)))
+            p.r(16 - half, 12 + j, half * 2, 1, 'st_d' if j > 15 else 'st')
+        p.r(1, 32, 30, 11, 'st_d')
+    cx = {'s': 21, 'n': 5, 'l': 6}[view]
+    blk(c, cx, 1, 7, 3, 18, 'st')
+    part(c, dome)
+    for x, y in ((7, 17), (8, 16), (9, 16), (6, 19), (10, 15), (11, 15), (6, 20)): c.p(x, y, 'st_l')
+    for x0, y0, n in ((3, 26, 26), (2, 33, 28), (2, 38, 28)):
+        c.r(x0, y0, n, 1, 'lot_wall_face_dark')
+    for x, y in ((11, 23), (22, 21), (7, 29), (19, 30), (10, 35), (23, 35), (6, 40), (17, 40)): c.r(x, y, 1, 3, 'lot_wall_face_dark')
+    for x, y in ((24, 17), (25, 18), (26, 18), (25, 19), (3, 41), (4, 41), (4, 40), (27, 41)): c.p(x, y, 'gn')
+    if view == 's':
+        for y, (a, b) in enumerate(((13, 19), (11, 21), (10, 22), (10, 22), (10, 22), (10, 22), (10, 22), (10, 22), (10, 22))):
+            c.r(a - 1, 29 + y, b - a + 2, 1, 'outline'); c.r(a, 30 + y, b - a, 1, 'forge_mouth')
+        c.r(12, 35, 8, 3, 'window_on'); c.r(14, 36, 4, 2, 'window_core'); c.r(10, 39, 12, 2, 'st_l'); c.frame(9, 38, 14, 4, 'outline')
+    elif view == 'l':
+        c.r(12, 32, 9, 6, 'veil_void_dark'); c.frame(11, 31, 11, 8, 'outline')
+        for x in (14, 17): c.r(x, 32, 1, 6, 'mt_d')
+        c.r(13, 36, 6, 2, 'forge_mouth')
+    c.outline()
+    return c
+
+
+def fossil_table(view):
+    c = C(32, 28) if view in 'sn' else C(16, 42)
+    if view in 'sn':
+        for x in (2, 26): blk(c, x, 18, 4, 1, 9, 'wd')
+        blk(c, 0, 2, 32, 15, 5, 'wd')
+        blk(c, 3, 4, 18, 9, 2, 'st')
+        for x, y in ((8, 7), (9, 6), (10, 6), (11, 6), (12, 7), (13, 8), (12, 10), (11, 10), (10, 10), (9, 9), (9, 8), (10, 8), (11, 8)): c.p(x, y, 'bone')
+        for x in (14, 16, 18): c.r(x, 7, 1, 4, 'bone')
+        c.r(13, 9, 7, 1, 'bone')
+        c.r(24, 5, 6, 2, 'bone'); c.p(24, 4, 'bone'); c.p(24, 7, 'bone'); c.p(29, 4, 'bone'); c.p(29, 7, 'bone'); c.r(24, 8, 6, 1, 'outline')
+        c.r(23, 11, 5, 2, 'wd_d'); c.r(27, 11, 3, 2, 'lane')                                # pincel
+        if view == 's': c.r(10, 18, 12, 3, 'wd_d'); c.r(14, 19, 4, 1, 'mt_l')
+    else:
+        blk(c, 1, 2, 14, 30, 8, 'wd'); c.r(2, 40, 3, 2, 'outline'); c.r(11, 40, 3, 2, 'outline')
+        blk(c, 3, 6, 10, 17, 2, 'st')
+        for x, y in ((6, 9), (7, 8), (8, 8), (9, 9), (10, 10), (9, 12), (8, 12), (7, 11), (7, 10), (8, 10)): c.p(x, y, 'bone')
+        c.r(8, 14, 1, 7, 'bone')
+        for y in (15, 17, 19): c.r(6, y, 5, 1, 'bone')
+        c.r(4, 26, 8, 2, 'bone'); c.r(4, 25, 1, 4, 'bone'); c.r(11, 25, 1, 4, 'bone')
+    return c
+
+
+M5_NAMES = {'generator': generator, 'pit': pit, 'lapidary': lapidary, 'relay': relay, 'veilgarden': veilgarden,
+            'oldfurnace': oldfurnace, 'fossil_table': fossil_table}
+for nm, fn in M5_NAMES.items():
+    s_, l_, n_ = fn('s'), fn('l'), fn('n')
+    for v, im in (('s', s_), ('l', l_), ('o', l_.mirror()), ('n', n_)):
+        M5[f'{nm}_{v}'] = im; im.save(f'{OUT}/{nm}_{v}.png')
+
+# folha: dia e noite, sobre a dobra e a tábua do lote, 4x; embaixo, as frentes a 1x
+os.makedirs(f'{ROOT}/docs/art/lancamento', exist_ok=True)
+refs_ = [A['forge_s'], A['still_s'], A['workbench_s']]
+rh_ = [max(M5[f'{n}_{v}'].h for v in 'slon') + 4 for n in M5_NAMES]
+W5, H5 = 188, sum(rh_) + 56
+day = bg_tile(W5, H5, fold)
+for y in range(H5 // 2, H5):
+    for x in range(W5): day.g[y][x] = A['floor_plank_h'].g[y % 16][x % 16]
+y = 2
+for nm, h in zip(M5_NAMES, rh_):
+    x = 3
+    for v in 'slon': day.paste(M5[f'{nm}_{v}'], x, y + h - 4 - M5[f'{nm}_{v}'].h); x += M5[f'{nm}_{v}'].w + 4
+    y += h
+x = 3
+for r in refs_: day.paste(r, x, H5 - 2 - r.h); x += r.w + 4
+di = day.img(); ni = Image.blend(di, Image.new('RGBA', di.size, NIGHT + (255,)), .55)
+for yy in range(di.height):
+    for xx in range(di.width):
+        if '%02x%02x%02x' % di.getpixel((xx, yy))[:3] in EMIS: ni.putpixel((xx, yy), di.getpixel((xx, yy)))
+m5 = Image.new('RGBA', (W5 * 2 + 4, H5), (26, 20, 36, 255)); m5.paste(di, (0, 0)); m5.paste(ni, (W5 + 4, 0))
+one = Image.new('RGBA', (m5.width * 4, 60), '#' + P['plank'])
+x = 4
+for nm in M5_NAMES: one.alpha_composite(M5[f'{nm}_s'].img(), (x, 58 - M5[f'{nm}_s'].h)); x += M5[f'{nm}_s'].w + 6
+big = m5.resize((m5.width * 4, m5.height * 4), Image.NEAREST)
+out_ = Image.new('RGBA', (big.width, big.height + 60)); out_.paste(big, (0, 0)); out_.paste(one, (0, big.height))
+out_.save(f'{ROOT}/docs/art/lancamento/m5-casa.png')
+for n, im in M5.items():
+    assert not bad & {h for row in im.g for h in row if h}, n
+print('m5:', {n: f"s {M5[n + '_s'].w}x{M5[n + '_s'].h}, l {M5[n + '_l'].w}x{M5[n + '_l'].h}" for n in M5_NAMES})

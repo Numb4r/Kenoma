@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kenoma/core/seed.dart';
 import 'package:kenoma/core/tiles.dart';
+import 'package:kenoma/crafting/fusion.dart';
 import 'package:kenoma/crafting/home_actions.dart';
 import 'package:kenoma/crafting/lot_actions.dart';
 import 'package:kenoma/crafting/quality.dart';
@@ -43,13 +44,15 @@ void main() {
     return s;
   }
 
-  /// Com casa e as seis estações colocadas no lote (0.29.0: fora do lote, estação não produz).
+  final gifts = [for (final d in data.home.stations) if (stationIsGift(data, d.id)) d];
+
+  /// Com casa e as seis estações de presente colocadas no lote (0.29.0: fora do lote, estação não produz).
   GameState housed({int level = 10}) {
     final s = make(level: level)
       ..home.cell = cell
       ..home.setUtc = t0;
     ensureLotStarted(s, data);
-    for (final (i, def) in data.home.stations.indexed) {
+    for (final (i, def) in gifts.indexed) {
       expect(placePiece(s, data, data.home.pieceOfStation(def.id)!.item, -8 + 3 * (i % 5), 2 + 4 * (i ~/ 5), 0, t0), LotResult.ok, reason: def.id);
     }
     return s;
@@ -61,7 +64,7 @@ void main() {
     expect([for (final id in ['frond.eco', 'frond.spirit', 'frond.ritual', 'frond.major']) b.periodOf(id, 1)], [3 * h, 2 * h, 5400, h]);
     expect(b.periodOf('frond.archetype', 1), isNull, reason: 'o Arquétipo não trabalha');
     expect(b.periodOf('frond.eco', 21), (3 * h / 1.2).round(), reason: '1% por nível');
-    expect([for (final s in data.home.stations) '${s.id}:${s.family}'], ['forge:soot', 'garden:frond', 'still:rill', 'cellar:shade', 'archive:wisp', 'sealworks:rust']);
+    expect([for (final s in gifts) '${s.id}:${s.family}'], ['forge:soot', 'garden:frond', 'still:rill', 'cellar:shade', 'archive:wisp', 'sealworks:rust']);
     expect(data.phone.apps.firstWhere((a) => a.id == 'home').unlockLevel, 10, reason: 'o app Casa abre no 10');
   });
 
@@ -210,6 +213,45 @@ void main() {
     expect((s.count('item.chalk'), s.home.storage['item.chalk']), (2, 3));
     expect(storeCreature(s, data, home, 'e21'), HomeResult.ok);
     expect(s.toggleCircle('e21'), isFalse, reason: 'guardada em casa');
+  });
+
+  test('a Horta faz Ervas sem escolha, e Seiva ou Madeira quando se escolhe; trocar recolhe o que já fez', () {
+    final s = housed();
+    final garden = data.home.station('garden')!;
+    expect(stationChoices(s, data, garden), ['item.herbs', 'item.sap', 'item.wood']);
+    for (final id in garden.outs) {
+      expect(data.craft.item(id)?.kind, 'material', reason: id);
+    }
+    assign(s, data, home, 'garden', 'e1', t0);
+    expect(choose(s, data, home, 'garden', 'item.sap', t0 + 3 * h), HomeResult.ok);
+    expect(s.home.storage, containsPair('item.herbs', 1), reason: 'as ervas prontas foram para o Armazém');
+    collect(s, data, home, 'garden', t0 + 6 * h);
+    expect(s.home.storage, containsPair('item.sap', 1));
+    choose(s, data, home, 'garden', 'item.wood', t0 + 6 * h);
+    collect(s, data, home, 'garden', t0 + 9 * h);
+    expect(s.home.storage, containsPair('item.wood', 1));
+    expect(choose(s, data, home, 'garden', 'item.scrap', t0 + 9 * h), HomeResult.invalid);
+  });
+
+  test('o santuário só conta as criaturas da casa: cheio, não bloqueia captura nem fusão (1.0)', () {
+    final s = housed(level: 20);
+    final cap = sanctumCap(s, data);
+    for (var i = 0; i < cap; i++) {
+      s.addCreature(CreatureInstance(uid: 'g$i', speciesId: 'clod.eco', level: 1, capturedUtc: t0));
+      expect(storeCreature(s, data, home, 'g$i'), HomeResult.ok, reason: '$i');
+    }
+    expect(storeCreature(s, data, home, 'e1'), HomeResult.sanctumFull);
+    final before = s.collection.length;
+    s.capture(uid: 77, speciesId: 'soot.eco', level: 5, nowUtc: t0);
+    expect(s.collection, hasLength(before + 1), reason: 'a captura entra na Coleção com o santuário cheio');
+    final n = s.cb.fusionEcoCount;
+    for (var i = 0; i < n; i++) {
+      s.addCreature(CreatureInstance(uid: 'f$i', speciesId: 'hum.eco', level: 10, capturedUtc: t0));
+    }
+    s.add('item.essence.electric', 99);
+    final out = fuse(s, data, 'hum', [for (var i = 0; i < n; i++) 'f$i'], nowUtc: t0);
+    expect(out?.speciesId, 'hum.spirit', reason: 'a fusão também');
+    expect(sanctumUsed(s), cap);
   });
 
   test('privacidade: a célula da casa fica no save do aparelho, nunca no backup nem no QR', () {

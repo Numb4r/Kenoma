@@ -29,11 +29,6 @@ Color onButtonFace(Color c) => switch (c) {
       _ => c,
     };
 
-/// O tamanho em dp de [art] pixels de arte na tela: no pixel do kit ([uiPixelOf]), nunca ampliado além dele, para a tela não
-/// misturar tamanhos de pixel; num lugar menor que isso, a maior escala inteira de pixel físico que cabe em [target] dp.
-double snapUiSize(int art, double target, double dpr) =>
-    math.min((uiPixelOf(dpr) * dpr).round(), (target * dpr / art + 0.01).floor()).clamp(1, 1 << 20) * art / dpr;
-
 /// Um ícone de [name] (`apps/radar`, `moon/moon_3`, `climate/storm`...) em pixel inteiro, do tamanho mais próximo de
 /// [size] dp que fica nítido. [flip] espelha (a lua no hemisfério norte). Sem a arte, [fallback] ou nada.
 class UiIcon extends StatelessWidget {
@@ -79,7 +74,7 @@ class _IconPainter extends CustomPainter {
   bool shouldRepaint(_IconPainter old) => old.img != img || old.flip != flip || old.opacity != opacity;
 }
 
-/// O ícone do tipo: o de 16 px, ou o de 8 (chapado, para etiquetas) quando [small].
+/// O ícone do tipo: o de 24 px, ou o de 12 (chapado, para etiquetas) quando [small].
 class TypeIcon extends StatelessWidget {
   const TypeIcon(this.type, {this.size = 24, this.small = false, super.key});
 
@@ -88,11 +83,11 @@ class TypeIcon extends StatelessWidget {
   final bool small;
 
   @override
-  Widget build(BuildContext context) => UiIcon('types/${type.name}${small ? '_8' : ''}',
+  Widget build(BuildContext context) => UiIcon('types/${type.name}${small ? '_12' : ''}',
       size: size, fallback: DecoratedBox(decoration: BoxDecoration(color: typeColor(type), border: Border.all(color: kOutline))));
 }
 
-/// A etiqueta de tipo: o ícone de 8 e o nome no tom claro, sobre o fundo escuro neutro com o aro no tom escuro do tipo
+/// A etiqueta de tipo: o ícone de 12 e o nome no tom claro, sobre o fundo escuro neutro com o aro no tom escuro do tipo
 /// (cor + ícone, nunca só cor). O tom claro sobre o escuro do próprio tipo ficava abaixo de 4,5:1 (2,0 a 4,2).
 class TypeTag extends StatelessWidget {
   const TypeTag(this.type, {super.key});

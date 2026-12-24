@@ -3,8 +3,8 @@
 -- sombra sai dos pés dele, inclinada atrás do corpo, menor, com uma asa aberta, e é ela que olha.
 -- TRAÇO: a sombra não acompanha o corpo. O body_dy move só a lasca e o morcego; a sombra fica onde está e abre e
 -- fecha a asa em outro ritmo. No alerta quem reage é ela (abre a asa, ergue a cabeça, arregala); ele continua dormindo.
--- Costuras do Véu: quatro, de 1 px, prendendo a sombra ao corpo, só no glow (apagadas quase da cor da sombra).
--- Camadas: corpo; leds = os dois olhos da sombra; glow = a borda da sombra, as costuras e a poeira solta.
+-- Costuras do Véu: três, de 1 px, com ponto atravessado (capa do morcego e asa da sombra), só no glow.
+-- Camadas: corpo; leds = os dois olhos da sombra; glow = a borda da sombra e as costuras.
 -- Rodar: KENOMA_ART='<repo>/tools/art/'; dofile(KENOMA_ART .. 'creatures/umbrel/build.lua')
 local Sh = dofile(assert(KENOMA_ART, 'defina KENOMA_ART') .. 'creatures/_shade.lua')
 local L, R = Sh.L, Sh.R
@@ -55,9 +55,6 @@ local function draw(g, sg, k, o)
     t:poly({ { 8.4, 23 + hy }, { 7, 25.4 + hy }, { 10, 24.8 + hy }, { 11.4, 25.6 + hy }, { 13.2, 24 + hy } }, sf)
     t:rim(Sh.SHADE, 'R', false, 0.7, k > 1 and 4 or nil)
     Sh.eye(t, 9.6 + look, 22 + hy, alert); Sh.eye(t, 12 + look, 23 + hy, alert)
-    for _, e in ipairs({ { 15.4, 10.4 }, { 13.4, 14 }, { 11.6, 17.4 }, { 14.6, 19.6 } }) do
-      t:wire({ { e[1] - 1, e[2] - 0.5 }, { e[1] + 1, e[2] + 0.5 } }, 'Z', nil, 0.34, 'efgR')
-    end
   end)
   local db = Sh.ctx(g, k, 0, dy)
   db:layer(function(t)
@@ -107,7 +104,43 @@ local function draw(g, sg, k, o)
       if g[y][x] == 'A' and ('efgRZ'):find(g[y][x - 1], 1, true) and g[y][x + 1] ~= '.' and g[y][x + 1] ~= 'A' then g[y][x] = 'e' end
     end end
   end
-  Sh.dust(ds, sg, { { 3, 23, 'K' }, { 5.4, 25.6, 's' }, { 14.6, 26, 'S' }, { 26, 12, 'K' } }, ph, 4)
+  -- luz de recorte em cima à esquerda, na membrana e na cabeça (degrau claro do corpo, não emissivo)
+  local edge = {}
+  for y = 1, g.h - 2 do for x = 1, g.w - 2 do
+    local c = g[y][x]
+    local ch = ('mnoi'):find(c, 1, true) and 'd' or (('abc'):find(c, 1, true) and 'd') or nil
+    if ch then
+      local l, u = L.get(g, x - 1, y), L.get(g, x, y - 1)
+      local function out(v) return ('.AefgR'):find(v, 1, true) end
+      if (out(l) or out(u)) and x < db:X(22) then edge[#edge + 1] = { x, y, ch } end
+    end
+  end end
+  for _, e in ipairs(edge) do g[e[2]][e[1]] = e[3] end
+  -- três costuras do Véu (regra 4): as duas abas da capa e a asa da sombra; ponto atravessado a cada 3 px
+  -- cada uma: pontos do mapa em degraus; o ponto atravessado no meio
+  for n, q in ipairs({ { { 19, 8 }, { 18, 9 }, { 18, 10 }, { 17, 11 }, { 17, 12 }, ch = 'X' },
+      { { 25, 11 }, { 24, 12 }, { 24, 13 }, { 23, 14 }, { 23, 15 }, ch = 'X' },
+      { { 10, 13 }, { 10, 14 }, { 11, 15 }, { 12, 16 }, { 12, 17 }, ch = 'Z' } }) do
+    local v0 = n < 3 and dy or 0
+    if k == 1 then
+      for i, p in ipairs(q) do
+        local x, y = p[1], p[2] + v0
+        if g[y][x] ~= '.' then g[y][x] = q.ch end
+        if i == 3 then
+          for _, sd in ipairs({ { -1, n == 3 and 1 or 0 }, { 1, n == 3 and -1 or 0 } }) do
+            local c = g[y + sd[2]][x + sd[1]]
+            if c ~= '.' and c ~= 'A' then g[y + sd[2]][x + sd[1]] = q.ch end
+          end
+        end
+      end
+    else
+      local d = n < 3 and db or ds
+      local a, m, z = q[1], q[3], q[#q]
+      local mask = 'abcdefgmnoijR'
+      d:wire({ a, m, z }, q.ch, nil, 0.34, mask)
+      d:wire({ { m[1] - 0.8, m[2] + (n == 3 and 0.8 or 0) }, { m[1] + 0.8, m[2] - (n == 3 and 0.8 or 0) } }, q.ch, nil, 0.34, mask)
+    end
+  end
 end
 
 Sh.run {

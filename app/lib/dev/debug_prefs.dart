@@ -83,13 +83,22 @@ class DebugPrefs extends ChangeNotifier {
   }
 
   Future<void> _queue = Future.value();
+  int _pending = 0;
+
+  /// Ainda há gravação na fila.
+  bool get saving => _pending > 0;
 
   /// Grava em fila: duas gravações juntas no mesmo arquivo poderiam terminar fora de ordem.
-  Future<void> _save() => _queue = _queue.then((_) async {
+  Future<void> _save() {
+    _pending++;
+    return _queue = _queue.then((_) async {
         try {
           await file?.writeAsString(jsonEncode({'favorites': _favorites, if (_tab != null) 'tab': _tab, if (_creatureForm != null) 'creature_form': _creatureForm}), flush: true);
         } catch (_) {
           // sem disco: vale só nesta sessão
+        } finally {
+          _pending--;
         }
       });
+  }
 }

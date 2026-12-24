@@ -50,6 +50,12 @@ HomeResult setHome(GameState s, (int, int) cell, int now, {bool ignoreCooldown =
   return HomeResult.ok;
 }
 
+/// 1.0: se a estação [id] vem de presente com o lote (as seis da 0.28.0) ou se fabrica (tem receita).
+bool stationIsGift(GameData data, String id) {
+  final piece = data.home.pieceOfStation(id);
+  return piece != null && !data.recipes.values.any((r) => r.outId == piece.item);
+}
+
 /// 0.29.0: o lote novo já vem com um piso pequeno e a Bancada colocados, e as seis estações (uma de cada) no Armazém.
 /// Vale uma vez por casa; um save da 0.28.0 recebe na primeira vez que a casa é aberta.
 void ensureLotStarted(GameState s, GameData data) {
@@ -71,7 +77,7 @@ void ensureLotStarted(GameState s, GameData data) {
   }
   for (final def in data.home.stations) {
     final piece = data.home.pieceOfStation(def.id);
-    if (piece == null) continue;
+    if (piece == null || !stationIsGift(data, def.id)) continue; // as que se fabricam não vêm de presente
     final have = (s.home.storage[piece.item] ?? 0) + s.count(piece.item) + lot.placed.where((p) => p.item == piece.item).length;
     if (have == 0) s.home.storage[piece.item] = 1;
   }
@@ -163,12 +169,12 @@ HomeResult assign(GameState s, GameData data, HerePos? here, String stationId, S
   final g = _gate(s, here);
   if (g != HomeResult.ok) return g;
   final def = data.home.station(stationId), c = s.creature(uid);
-  if (def == null || c == null || !canWork(def, c, s.balance.home) || s.home.stationOf(uid) != null || s.works.holds(uid)) return HomeResult.invalid;
+  if (def == null || c == null || !canWork(def, c, s.balance.home) || s.home.stationOf(uid) != null || s.works.holds(uid) || s.field.holds(uid)) return HomeResult.invalid;
   final st = s.home.station(stationId);
   if (st.workers.length >= s.balance.home.slotsAt(s.playerLevel)) return HomeResult.slotsFull;
   final fromStored = s.home.stored.contains(uid);
   if (!fromStored && sanctumUsed(s) >= sanctumCap(s, data)) return HomeResult.sanctumFull;
-  settle(s, data, def, st, now);
+  _settleBefore(s, data, def, st, now);
   s.home.stored.remove(uid);
   s.circle.remove(uid);
   st.workers.add(uid);
@@ -184,7 +190,7 @@ HomeResult unassign(GameState s, GameData data, HerePos? here, String stationId,
   if (g != HomeResult.ok) return g;
   final def = data.home.station(stationId), st = s.home.stations[stationId];
   if (def == null || st == null || !st.workers.contains(uid)) return HomeResult.invalid;
-  settle(s, data, def, st, now);
+  _settleBefore(s, data, def, st, now);
   st.workers.remove(uid);
   st.since.remove(uid);
   s.changed();
@@ -222,7 +228,37 @@ HomeResult collect(GameState s, GameData data, HerePos? here, String stationId, 
   if (g != HomeResult.ok) return g;
   final def = data.home.station(stationId);
   if (def == null) return HomeResult.invalid;
-  final st = s.home.station(stationId);
+  final full = _toStorage(s, data, def, now);
+  s.changed();
+  return full ? HomeResult.storageFull : HomeResult.ok;
+}
+
+/// Antes de mudar quem trabalha: fecha a produção até agora. No Gerador, a de todas, que andavam no passo dele.
+void _settleBefore(GameState s, GameData data, StationDef def, StationState st, int now) {
+  settle(s, data, def, st, now);
+  if (def.kind != StationKind.boost) return;
+  for (final o in data.home.stations) {
+    if (s.home.stations[o.id] case final x? when o.id != def.id) settle(s, data, o, x, now);
+  }
+}
+
+/// 1.0, o Relé: com ele colocado e alguém nele, o que as outras estações fizeram vai sozinho para o Armazém, com o jogador
+/// onde estiver. Devolve se levou algo.
+bool runRelay(GameState s, GameData data, int now) {
+  final on = data.home.stations.any((r) => r.kind == StationKind.relay && (s.home.stations[r.id]?.workers.isNotEmpty ?? false) && stationPlaced(s, data, r.id));
+  if (!on) return false;
+  final before = s.home.storage.values.fold<int>(0, (a, b) => a + b);
+  for (final def in data.home.stations) {
+    if (!def.helper && s.home.stations[def.id] != null) _toStorage(s, data, def, now);
+  }
+  final moved = s.home.storage.values.fold<int>(0, (a, b) => a + b) != before;
+  if (moved) s.changed();
+  return moved;
+}
+
+/// Leva o depósito de [def] ao Armazém e recarrega os insumos. Devolve se sobrou algo por falta de espaço.
+bool _toStorage(GameState s, GameData data, StationDef def, int now) {
+  final st = s.home.station(def.id);
   settle(s, data, def, st, now);
   var full = false;
   for (final e in [...st.stock.entries]) {
@@ -247,8 +283,7 @@ HomeResult collect(GameState s, GameData data, HerePos? here, String stationId, 
     }
   }
   _refill(s, data, def, st);
-  s.changed();
-  return full ? HomeResult.storageFull : HomeResult.ok;
+  return full;
 }
 
 /// Tira do Armazém os insumos para o depósito inteiro (o que falta para a carga cobrir as peças que ainda cabem), a pior
@@ -256,7 +291,7 @@ HomeResult collect(GameState s, GameData data, HerePos? here, String stationId, 
 void _refill(GameState s, GameData data, StationDef def, StationState st) {
   final p = planOf(data, def, st.choice);
   if (p == null || p.need.isEmpty) return;
-  final cap = depositUnits(workersOf(s, st), s.balance.home);
+  final cap = depositUnits(workersOf(s, st, speed: stationSpeed(s, data, def)), s.balance.home);
   final stockUnits = (st.stock.values.fold<int>(0, (a, b) => a + b) / p.outN).ceil();
   final loaded = p.need.entries.map((e) => (st.load[e.key] ?? 0) ~/ e.value).fold(1 << 30, math.min);
   int have(String key) => key.contains('@') || p.fixed != null ? (s.home.storage[key] ?? 0) : [for (final k in stackKeys(key)) s.home.storage[k] ?? 0].fold(0, (a, b) => a + b);

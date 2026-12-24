@@ -1,7 +1,7 @@
 -- Rillet (rill.eco), arte final: o Eco da família Rill, a partir do conceito aprovado. O sapo-cururu sentado, de
 -- perfil, em proporção natural: pele de verruga cor de barro, glândula atrás do olho, íris ocre com a pupila deitada,
 -- barriga creme. O errado é pouco: o dorso é um espelho d'água que reflete um céu com nuvem, e do queixo pinga.
--- Costuras do Véu: três, curtas e de 1 px (coxa, flanco, alto da cabeça), só no glow, longe do espelho.
+-- Costuras do Véu: três, de 1 px, com ponto atravessado (dorso, coxa, flanco), só no glow, longe do espelho.
 -- Camadas: corpo; leds = as nuvens do espelho (piscam); glow = o céu do espelho, as costuras e as gotas soltas.
 -- Animação: o papo enche e esvazia (respira), o céu corre no espelho, a gota do queixo cai. O tronco sobe e os
 -- dedos ficam; na fuga ele salta. No alerta o papo enche e o espelho acende; na antecipação agacha.
@@ -9,6 +9,29 @@
 local Rl = dofile(assert(KENOMA_ART, 'defina KENOMA_ART') .. 'creatures/_rill.lua')
 local L, F = Rl.L, Rl.F
 local SKIN, BELLY = Rl.SKIN, Rl.BELLY
+Rl.LIT.X = { 'b', 'w' }                                     -- a costura apagada some na pele
+
+-- costura de 1 px, contínua, com um ponto atravessado a cada 3 px (modelo: Ru.stitch, _rust.lua)
+local function stitch(g, P, a, b, k)
+  local x0, y0 = math.floor(P:X(a[1]) + 0.5), math.floor(P:Y(a[2]) + 0.5)
+  local dx, dy = math.floor(P:X(b[1]) + 0.5) - x0, math.floor(P:Y(b[2]) + 0.5) - y0
+  local n = math.max(math.abs(dx), math.abs(dy))
+  local flat = math.abs(dx) >= math.abs(dy)
+  local every = math.max(3, math.floor(3 * k / 1.6))
+  local function set(x, y)
+    local c = L.get(g, x, y)
+    if c ~= '.' and c ~= 'A' then g[y][x] = 'X' end
+  end
+  for i = 0, n do
+    local x, y = math.floor(x0 + dx * i / n + 0.5), math.floor(y0 + dy * i / n + 0.5)
+    set(x, y)
+    if i % every == every // 2 + 1 then
+      for s = 1, (k > 1 and 2 or 1) do
+        set(x + (flat and 0 or s), y + (flat and s or 0)); set(x - (flat and 0 or s), y - (flat and s or 0))
+      end
+    end
+  end
+end
 
 local function draw(g, sg, k, o, ox, oy)
   ox, oy = ox or 0, oy or 0
@@ -41,18 +64,25 @@ local function draw(g, sg, k, o, ox, oy)
   P:ell(15.4, 11.9 + b, 2.7, 1.3, 'e', SKIN, -14)
   P:ell(15.4, 12.3 + b, 2.5, 0.8, 'd', 'e', -14)
   -- costuras, antes do espelho (ele passa por cima)
-  for _, q in ipairs({ { 5.6, 20.6, 7.4, 22.4 }, { 14.6, 19.2, 16.4, 20.4 }, { 21.4, 12.4, 22.8, 13.4 } }) do
-    Rl.seam(P, { { q[1], q[2] + b * 0.5 }, { q[3], q[4] + b * 0.5 } }, 1, 'X', SKIN .. 'h', k > 1 and 1.4 or nil)
+  for _, q in ipairs({ { 16.8, 14, 20.6, 13.4 }, { 4.6, 21.4, 8.2, 23 }, { 12.4, 20.8, 16, 20.8 } }) do   -- dorso, coxa, flanco
+    stitch(g, P, { q[1], q[2] + b * 0.5 }, { q[3], q[4] + b * 0.5 }, k)
   end
   -- espelho no dorso: o céu corre
   Rl.mirror(g, P, 9.4, 15.6 + b, 4.9, 2.1, SKIN .. 'X', { rot = -20, clouds = 4, sh = ph * 0.8 })
+  if k == 1 then                                              -- teto do Eco: no mapa a borda e a fileira de baixo do espelho não emitem
+    local low = 0
+    for y = 0, g.h - 1 do for x = 0, g.w - 1 do
+      if g[y][x] == 'B' then g[y][x] = 'u' elseif g[y][x] == 'D' or g[y][x] == 'E' then low = y end
+    end end
+    for x = 0, g.w - 1 do local c = g[low][x]; if c == 'D' or c == 'E' then g[low][x] = 'u' end end
+  end
   -- boca, narina, olho
   P:limb({ { 17.6, 15.6 + b }, { 22, 15.5 + b }, { 25.2, 14.6 + b } }, 0.3, 0.3, 'a', SKIN .. BELLY)
   P:px(24.8, 12.8 + b, 'a')
   Rl.eye(g, P, 20.4, 10.8 + b, 1)
   F.prune(g, '', 'rillet')
   Rl.drops(P, sg, k > 1 and { { 24.4, 19.4 }, { 23.6, 21 }, { 24.8, 17.4 } } or { { 24.4, 19.4 } }, ph, 4, false)
-  if k > 1 then Rl.drops(P, sg, { { 5, 13 }, { 3.6, 11 } }, ph, 4, true) else Rl.drops(P, sg, { { 3.6, 12 } }, ph, 4, true) end
+  -- só a gota do queixo: o resto do emissivo é do espelho e das costuras (teto do Eco)
 end
 
 Rl.run {

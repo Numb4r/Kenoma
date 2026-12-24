@@ -102,9 +102,11 @@ local function draw(g, sg, k, o, ox, oy)
     return Ru.caps(u, v0, parts)
   end)
   Ru.prune(g)
+  Ru.relief(g, k > 1 and 4 or 2)
+  Ru.dim(g, k > 1 and 4 or 2)
   if not o.dark then L.outline(g, 'A', Ru.SOLID) end               -- as patas finas entram depois do contorno
   Ru.behind(g, k, ox, oy, thin)
-  Ru.dust(g, sg, k, ox, oy, k > 1 and DUST or { DUST[1], DUST[3], DUST[5], DUST[6] }, ph, 4)
+  Ru.dust(g, sg, k, ox, oy, k > 1 and DUST or { DUST[1], DUST[3], DUST[6] }, ph, 4)
 end
 
 Ru.run {

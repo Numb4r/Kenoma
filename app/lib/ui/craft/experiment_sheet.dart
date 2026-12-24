@@ -112,7 +112,7 @@ class _ExperimentState extends State<_Experiment> {
                   _slots[_picking!] = id;
                   _picking = null;
                 }),
-                child: UiFrame(name: 'cell', padding: const EdgeInsets.all(2), child: ItemIcon(itemId: id, name: d.itemName(id), size: 32, tint: itemTint(_book, id))),
+                child: UiFrame(name: 'cell', padding: const EdgeInsets.all(2), child: ItemIcon(itemId: id, name: d.itemName(id), tint: itemTint(_book, id))),
               ),
           ]),
         ],

@@ -113,6 +113,10 @@ Saem sozinhas, uma vez cada, quando o acontecimento acontece, sem esperar a fila
 | `page_home` (mentor) | level_10 ≥ 1 | Dez. Você anda guardando criatura no bolso e material na meia. Chega. Escolha um lugar e chame de casa: o celular já sabe como. Lá, quem você prendeu trabalha enquanto você dorme, e o que você juntou tem onde ficar. Deixei a página dos móveis no grimório. Só não me conte onde é. Você contaria para quem? |
 | `home_set` (mentor) | home_set ≥ 1 | Então é aí. Eu não vejo onde, e prefiro assim: o Véu marca essa porta só para você. Ponha alguém para trabalhar antes de dormir. E não se apegue pouco à parede, que mudar leva trinta dias. Quem você vai deixar tomando conta? |
 | `page_works` (mentor) | level_15 ≥ 1 | Quinze. Até aqui você só pegou o que a cidade deixou cair. Agora deixe alguma coisa nela: monte um kit na Bancada e plante numa praça. Leva um dia para firmar, e só você vai ver. Isso te basta? |
+| `instrument_gift` (mentor) | level_4 ≥ 1 | Quatro. Deixei um barro oco no seu celular, com cinco furos. É mais velho que a rua. Duas canções eu ensino: a da Calma segura o Eco quando a sintonia falha, a do Despertar acorda os Ocultos por perto. As outras a cidade ensina, e a chuva é boa professora. Você sabe ouvir uma coisa até decorar? |
+| `dig_teach` (mentor) | level_6 ≥ 1 | Você pisa em mais coisa do que recolhe. Debaixo da calçada tem osso, metal e umas pedras com desenho de antes de haver bicho. Mandei a receita de um detector: ele treme mais depressa quanto mais perto você passa. A pá abre rápido e quebra; o pincel demora e não quebra. Com qual dos dois você costuma mexer nas coisas? |
+| `resident_teach` (mentor) | level_8 ≥ 1 | Nem tudo anda. Alguns moram: no mesmo muro, na mesma árvore, todo dia. Esses não querem selo. Leve uma oferenda feita na Bancada, uma por dia, cinco dias. Levar cinco de uma vez não adianta. No fim, quem escolhe não é você. Você já foi escolhido por alguma coisa? |
+| `gadget_combine` (mentor) | level_10 ≥ 1 | Fone num bolso, lanterna no outro, e você só tem duas mãos. Na Oficina, dois aparelhos viram um, e o que cada um fazia continua lá dentro. Comece pelo fone e pela lanterna. Depois há um terceiro, que eu não vou descrever. O que você prefere: ver, ouvir, ou não precisar escolher? |
 
 ## Falas de desbloqueio do celular
 
@@ -120,11 +124,14 @@ Quando um app novo do celular se forma (o nível do Conjurador liberou), o Famil
 
 | App | Texto |
 | --- | --- |
+| `instrument` | *O Familiar sopra o ícone novo e nenhum som sai. Tenta de novo, com o contorno todo, e sai uma nota torta. Parece dizer: agora você.* |
+| `dig` | *O Familiar encosta o ouvido no ícone novo e bate no chão com a ponta do contorno, três vezes. Parece dizer: tem coisa embaixo.* |
 | `radar` | *O Familiar encosta no ícone novo e uma onda fraca sai dele, em círculo. Parece dizer: agora eu alcanço mais longe.* |
 | `bench` | *O Familiar rodeia o ícone novo e solta um estalo seco, como giz riscando pedra. Parece dizer: aqui se faz coisa.* |
 | `chat` | *O Familiar vira o rosto para o ícone novo e fica imóvel. A tela pisca uma vez, sem som. Parece dizer: alguém está do outro lado.* |
 | `forum` | *O Familiar espia o ícone novo por cima do seu ombro e bate de leve na tela, duas vezes. Parece dizer: tem gente pedindo.* |
 | `home` | *O Familiar entra no ícone novo, dá duas voltas e se deita lá dentro. Parece dizer: aqui eu fico.* |
+| `expeditions` | *O Familiar puxa a ponta do ícone novo como quem puxa uma linha comprida, e solta. A linha vai sozinha rua afora. Parece dizer: alguém podia ir na frente.* |
 | `works` | *O Familiar finca o contorno no ícone novo, como uma estaca, e olha em volta medindo a rua. Parece dizer: aqui cabe uma coisa nossa.* |
 
 ## Fusão (nível 6)

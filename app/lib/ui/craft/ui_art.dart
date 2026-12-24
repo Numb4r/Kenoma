@@ -26,6 +26,11 @@ const double kPixelTie = 0.02;
 /// (`CityRenderer.pixelSize`), para a interface e o mapa terem pixels do mesmo tamanho na tela.
 double uiPixelOf(double dpr) => math.max(1, (kUiPixel * dpr).round()) / dpr;
 
+/// O tamanho em dp de [art] pixels de arte na tela: no pixel do kit ([uiPixelOf]), nunca ampliado além dele, para a tela não
+/// misturar tamanhos de pixel; num lugar menor que isso, a maior escala inteira de pixel físico que cabe em [target] dp.
+double snapUiSize(int art, double target, double dpr) =>
+    math.min((uiPixelOf(dpr) * dpr).round(), (target * dpr / art + 0.01).floor()).clamp(1, 1 << 20) * art / dpr;
+
 class UiArt {
   UiArt._(this.images, this.insets);
 
@@ -81,6 +86,7 @@ class UiArt {
     final kit = id.startsWith('item.work.') ? 'icons/work_kit_${id.substring(10)}' : null;
     final own = images[alias[id] ?? kit ?? 'icons/${id.replaceFirst('item.', '').replaceAll('.', '_')}'];
     if (own != null) return own;
+    if (id.startsWith('item.essence.trait')) return images['icons/essence_trait'];
     if (id.startsWith('item.essence')) return images['icons/essence'];
     if (id.startsWith('item.dust')) return images['icons/dust'];
     return null;
@@ -225,7 +231,7 @@ class QualityDots extends StatelessWidget {
 
 /// O ícone de 16 px de um item (48 dp). Sem arte, um quadrado com a inicial do nome.
 class ItemIcon extends StatelessWidget {
-  const ItemIcon({required this.itemId, required this.name, this.tint, this.size = 16 * kUiPixel, this.silhouette = false, super.key});
+  const ItemIcon({required this.itemId, required this.name, this.tint, this.size = 24 * kUiPixel, this.silhouette = false, super.key});
 
   final String itemId;
   final String name;
@@ -246,7 +252,12 @@ class ItemIcon extends StatelessWidget {
             decoration: BoxDecoration(color: tint?.withValues(alpha: 0.35) ?? kPanelLine, border: Border.all(color: kOutline, width: kUiPixel)),
             child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: TextStyle(fontSize: 16, color: tint ?? kText)),
           )
-        : RawImage(image: img, width: size, height: size, filterQuality: FilterQuality.none, fit: BoxFit.fill);
+        : SizedBox.square(
+            dimension: size,
+            child: Center(
+              child: RawImage(image: img, width: snapUiSize(img.width, size, MediaQuery.devicePixelRatioOf(context)), filterQuality: FilterQuality.none, fit: BoxFit.contain),
+            ),
+          );
     if (silhouette) w = ColorFiltered(colorFilter: const ColorFilter.mode(kOutline, BlendMode.srcIn), child: w);
     if (img != null && tint != null && !silhouette && (itemId.contains('essence') || itemId.contains('dust'))) {
       w = ColorFiltered(colorFilter: ColorFilter.mode(tint!.withValues(alpha: 0.55), BlendMode.srcATop), child: w);
