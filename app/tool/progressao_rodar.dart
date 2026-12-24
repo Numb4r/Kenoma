@@ -3,6 +3,7 @@
 ///     flutter test tool/progressao_rodar.dart                     # os 18 perfis de 90 dias
 ///     PERFIS=35 DIAS=30 flutter test tool/progressao_rodar.dart   # só o de 35 minutos, 30 dias
 ///     SO=sealer.true flutter test tool/progressao_rodar.dart      # só uma escola, com casa, e o detalhe
+///     SEMENTE=2 flutter test tool/progressao_rodar.dart           # outro jogador: uma rodada só varia uns 6%
 library;
 
 import 'dart:io';
@@ -27,7 +28,7 @@ void main() {
         for (final home in const [false, true]) {
           if (env['SO'] != null && env['SO'] != '${school.id}.$home') continue;
           final w = Stopwatch()..start();
-          final r = Simulador(Perfil(minutes: m, school: school, home: home, days: days), data, assets).run();
+          final r = Simulador(Perfil(minutes: m, school: school, home: home, days: days, seed: int.parse(env['SEMENTE'] ?? '1')), data, assets).run();
           stdout.writeln(linhaTabela(r));
           stdout.writeln('$m min ${school.id} ${home ? 'casa' : 'sem casa'}: ${linha(r)} (${w.elapsed.inSeconds} s)');
           if (env['SO'] != null) stdout.writeln('níveis ${r.levels}\npor dia ${r.daily}\nxp ${r.xp}\ncontagem ${r.count}\neventos ${r.firstDay}\nbolsa ${r.state.inventory}');

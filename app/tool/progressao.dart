@@ -337,6 +337,10 @@ class Simulador {
         _circle();
         return;
       }
+      if (sealSaved(eco.uid, t, w.abilities().of('seal_save_pct') + (v.fx(t)['seal_save_pct'] ?? 0))) {
+        s.add(seal.id, 1, q: q);
+        _n('selos poupados');
+      }
       if (_last.fled && s.conjurer.school != School.shaman) {
         s.markDone(eco.uid, t);
         w.remove(eco);

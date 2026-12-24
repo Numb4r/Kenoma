@@ -52,6 +52,7 @@ O campo e o fim de jogo: Instrumento, estações, escavação, Fendas, Incursõe
 - [ ] `0330-ocarina` **Ocarina.** Tocar uma canção pelos símbolos responde na hora do toque e o som agrada no alto-falante e no fone. _(no roteiro: `100-cancoes`)_
 - [ ] `0330-subsolo` **Escavação.** Com o detector, o celular vibra mais perto do ponto; as batidas na parede têm peso. _(no roteiro: `100-escavar`)_
 - [ ] `0330-sigilos` **Sigilos.** Os traços pegam de primeira com o dedo, andando ou parado, e o falso se distingue do verdadeiro a tempo. _(no roteiro: `100-sigilos`)_
+- [ ] `0330-so-teste` **O que só os testes viram.** Fazer uma vez cada, com o debug: capturar um Arquétipo por vínculo, montar um Artificial e um Implante, pôr um Guardião de Lugar, guardar alguém no Relicário, terminar o rito de uma Corrompida, trocar de escola pela Reconsagração, usar uma isca, uma expedição de ida e volta, uma receita de janela e engastar uma gema.
 - [ ] `0330-costura` **Exposição.** Junto de uma Fenda, a borda da tela ganha a costura aos poucos, sem atrapalhar o mapa.
 - [ ] `0330-fenda` **Fenda na rua.** O Radar acusa a Fenda e a direção bate com a rua; ela fica num lugar público a que se chega a pé. _(no roteiro: `100-fenda`)_
 - [ ] `0330-incursao` **Incursão.** Começa na entrada e continua de casa; uma dungeon leva de 10 a 20 min e uma Fenda de 15 a 30. _(no roteiro: `100-incursao`)_

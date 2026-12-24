@@ -1831,6 +1831,7 @@ O que a versão 1.0.0-rc.1 faz diferente do texto acima, para passar ao document
 - **Magias:** ficam embaixo do dial, e não sobre ele. `widen` e `hush` não existem; o Eco afinado e o Círculo já fazem isso.
 - **Céu na sintonia:** só vale do nível 8 em diante. O bônus de 10% da criatura no próprio bioma ficou de fora.
 - **Mina:** dá minério das faixas 2 e 3 e uma gema bruta do bioma.
+- **Raízes, do Xamã Urbano:** além do vínculo, dá tolerância e progresso na sintonia.
 - **Essência:** a Destilaria troca dez Pós de um tipo por uma Essência do mesmo tipo.
 - **Horta:** três produtos à escolha (ervas, seiva e madeira).
 - **Santuário:** limita só as criaturas deixadas em casa, e não a Coleção.

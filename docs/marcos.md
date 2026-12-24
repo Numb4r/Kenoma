@@ -1761,3 +1761,9 @@ timbre e o nome, e aprova as melodias.
   ocarina de Zelda. Regra no CLAUDE.md: toda canção entra no laboratório com a curta, a completa e a partitura
   (`test/ui/sound_lab_test.dart`). O laboratório ganhou o layout do app da etapa 2: o controle fixo embaixo, a pauta
   (recortada no espaço dela) logo acima e o resto rolando por cima.
+
+## 1.0 · Lançamento para amigos (1.0.0-rc.1)
+
+Fases 0 a 3 do Roadmap do GDD, do nível 1 ao 40, offline. O pedido é `docs/prompt-lancamento.md`, a tabela dos itens é
+`docs/lancamento.md` e o resumo é `docs/relatorio-lancamento.md`. O que falta para distribuir está em `docs/distribuicao.md`, seção 0,
+e a confirmação na rua, no topo de `docs/checklist-celular.md`.

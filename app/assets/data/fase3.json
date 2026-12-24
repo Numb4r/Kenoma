@@ -1476,13 +1476,13 @@
     },
     {
      "name": "Chão Conhecido",
-     "effect": "expo_rest_pct",
-     "value": 10
+     "effect": "tolerance",
+     "value": 0.05
     },
     {
      "name": "Pé no Barro",
-     "effect": "tune_earth",
-     "value": 0.03
+     "effect": "progress",
+     "value": 0.06
     }
    ],
    "majors": [

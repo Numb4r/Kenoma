@@ -52,6 +52,8 @@ passou do teto porque dividiu o tempo com quatro marcos em paralelo.
 | 60 carros e 80 passantes | 22 µs | 15 µs |
 | Cobertura do clima | 7,09 ms por bloco | 6,18 ms |
 | Obras no quadro (as quatro primeiras) | média 0,474 ms, p95 1,202 | média 0,346 ms, p95 0,503 |
+| Abertura no emulador, build de profile, três pares alternados | 1,11, 1,47 e 1,10 s | 1,31, 1,09 e 1,25 s (média igual, 1,22 s) |
+| Abertura no emulador, build de debug | 1,98 a 2,05 s | 2,65 a 2,89 s: só a build de debug piorou, porque há mais código a carregar |
 
 As medidas são do notebook, com programas do dono abertos nas duas vezes. Provam que nada piorou, e não que melhorou tanto assim.
 
@@ -137,7 +139,7 @@ As medidas são do notebook, com programas do dono abertos nas duas vezes. Prova
 | M3.3 | apps existentes, casa, construção, obras, chat, fórum | feito | commit do M3 | kit em todas; `all_screens_test` (24 apps) |
 | M3.4 | Ajustes: volumes, vibração, reduzir movimento, texto grande, modo daltônico, Completo e Simplificado | feito | commit do M3 | `ui/prefs.dart`, `settings/comfort_section.dart`; `prefs_test` |
 | M3.5 | diálogos, abertura e carregamento, sem Material visível | feito | commit do M3 | diálogos e folhas no kit; `all_screens_test` recusa widget Material visível |
-| M3.6 | teste de todas as telas sem overflow nas três larguras e a 130%; toque de 48 dp; contraste 4,5:1 | feito | commit do M3 | `all_screens_test` e `flow_screens_test` em 3 larguras e a 130%, toque de 48 dp |
+| M3.6 | teste de todas as telas sem overflow nas três larguras e a 130%; toque de 48 dp; contraste 4,5:1 | feito | commit do M3 | `all_screens_test` e `flow_screens_test` em 3 larguras e a 130%, toque de 48 dp; `contrast_test` cobra 4,5:1 |
 | M3.7 | capturas nas três larguras, mapa claro e escuro | feito | commit da 0.33.0 | capturas nas três larguras no emulador, mapa de dia e de noite; achados corrigidos (Perfil, Chat, Loadout, Bestiário, fonte, magias fora do dial) |
 | M4.1 | sintonia: onda igual ao dial, janela da Planta, 12 tipos em todos os níveis com jogador mediano e bom | feito | commit do M5 | `all_types_levels_test`, `overlevel_test`, `tuning_test`; falta confirmar na mão no celular |
 | M4.2 | sistemas existentes contra o GDD | feito | commit do M3 | faltava o céu na sintonia: `capture/sky_rules.dart`, `core/zodiac.dart`; `sky_rules_test` |
@@ -145,40 +147,40 @@ As medidas são do notebook, com programas do dono abertos nas duas vezes. Prova
 | M4.4 | limite da Coleção contra o santuário | feito | commit do M5 | decisão registrada: o santuário limita só quem fica em casa |
 | M4.5 | bairros do OSM, se der sem regerar o mundo | feito | commit do M3 | `pipeline/build_places.py`, 1.910 bairros; `high_tiers_test` |
 | M4.6 | tráfego que parece teleportar | feito | commit do M3 | `traffic_continuity_test`: 90 s em três bairros sem salto |
-| M5.1 | app Instrumento: controle em cruz, Calma, Despertar e Chuva aprendidas, efeitos, esperas, Grimório | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.2 | Sol, Vento, Caminho e Ninar, no laboratório e no teste de originalidade | feito | commit do M5 | quatro canções no laboratório, `sound_lab_test`; conferido no emulador; falta confirmar (ouvido) |
-| M5.3 | estações no mundo pela seed e estações da casa que faltam | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.4 | quatro gadgets em mundano, encantado e arcano, amuleto, anel e combinação | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.5 | Constelações: 12 de família e 2 mistas | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.6 | lures e decoração, calculados ao abrir | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.7 | expedições a células visitadas, e estabilidade em três graus | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.8 | companheiro | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.9 | vínculo com oferenda e afinidade | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.10 | escavação: detector, grade, faixas 1 a 3, par de minério, mesa de fósseis | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
+| M5.1 | app Instrumento: controle em cruz, Calma, Despertar e Chuva aprendidas, efeitos, esperas, Grimório | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); app aberto no emulador nas três larguras; canções só por teste |
+| M5.2 | Sol, Vento, Caminho e Ninar, no laboratório e no teste de originalidade | feito | commit do M5 | quatro canções no laboratório, `sound_lab_test`; falta confirmar (ouvido) |
+| M5.3 | estações no mundo pela seed e estações da casa que faltam | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); as cinco estações e a escavação vistas no mapa do emulador |
+| M5.4 | quatro gadgets em mundano, encantado e arcano, amuleto, anel e combinação | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); Bolsa e Loadout vistos no emulador; combinação só por teste |
+| M5.5 | Constelações: 12 de família e 2 mistas | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); lista das 14 no app Círculo vista no emulador; o bônus só por teste |
+| M5.6 | lures e decoração, calculados ao abrir | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); só por teste, sem conferir na tela: falta confirmar no celular |
+| M5.7 | expedições a células visitadas, e estabilidade em três graus | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); app Expedições visto no emulador; ida e volta só por teste |
+| M5.8 | companheiro | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); visto no emulador ao lado do Conjurador, com a Aura maior |
+| M5.9 | vínculo com oferenda e afinidade | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); morador visto no mapa do emulador; oferenda só por teste |
+| M5.10 | escavação: detector, grade, faixas 1 a 3, par de minério, mesa de fósseis | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); ponto de escavação e app Subsolo vistos no emulador |
 | M5.11 | fechar horta, mina, forja e observatório | feito | commit da 0.33.0 | horta com três produtos; mina com minério e gema (`works_test`); forja e observatório iguais ao GDD |
-| M5.12 | santuário, represa, antena e estação meteorológica | feito | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); conferido no emulador |
-| M5.13 | viagem com rota e veículos especiais | feito | commit do M6 | código e testes prontos: rota em `ui/travel/`; Carroça, carro funerário e fugitivo em `veil/visitors.dart` (`visitors_test`: mesma rota para o grupo, prêmio só de quem toca); conferido no emulador |
-| M6.1 | Exposição ao Véu | feito | commit do M6 | código e testes prontos: `veil/exposure.dart`; `veil_rules_test`; conferido no emulador |
-| M6.2 | Fendas com seis estados, entorno, Radar, selamento, cicatriz e loot | feito | commit do M6 | código e testes prontos: `veil/rift.dart`, folha e Radar; `veil_driver_test`, `veil_screens_test`; conferido no emulador |
-| M6.3 | Incursões de dungeon e de Fenda, 5 salas de cada tipo | feito | commit do M6 | código e testes prontos: `veil/incursion.dart`, `ui/veil/incursion_screen.dart`; `veil_rules_test`, `veil_screens_test`; conferido no emulador |
-| M6.4 | fase de pressão do ritual com sigilos falsos | feito | commit do M6 | código e testes prontos: `ritual_test` (pressão e sigilos falsos); conferido no emulador |
-| M6.5 | sete Soberanos, com arte, regra e fases | feito | commit do M6 | código e testes prontos: `tools/art/creatures/soberano_*`, folha `m6-soberanos`; `veil_rules_test`; conferido no emulador |
-| M6.6 | captura de Arquétipo por vínculo ou Incursão | feito | commit do M6 | código e testes prontos: `veil/rift_actions.dart` e Incursão; `veil_driver_test`; conferido no emulador |
-| M6.7 | Conjurador até 40 e bônus diário | feito | commit do M6 | código e testes prontos: `progression_test` (teto 40), `debug_commands_test`; conferido no emulador |
-| M6.8 | magias: 1 de estabilização, 6 utilitárias, 3 elite; build travada na rua | feito | commit do M6 | código e testes prontos: `veil/build.dart`, `ui/veil/build_screen.dart`; `veil_rules_test`; conferido no emulador |
-| M6.9 | linhas de especialização, transcrição, avançadas, troca de escola no 30 | feito | commit do M6 | código e testes prontos: `veil/build.dart`, Ateliê; `veil_screens_test`; conferido no emulador |
-| M6.10 | Tecnomante: Artificiais, Implantes, Sentinelas | feito | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; conferido no emulador |
-| M6.11 | Xamã: Guardiões de Lugar, Incorporação | feito | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; conferido no emulador |
-| M6.12 | Selador: Quimeras, Relicários, armadilhas | feito | commit do M6 | código e testes prontos: Ateliê; `veil_driver_test`; conferido no emulador |
-| M6.13 | Corrompidas e purificação | feito | commit do M6 | código e testes prontos: `veil_driver_test`; conferido no emulador |
-| M6.14 | grimórios com páginas e livros | feito | commit do M6 | código e testes prontos: app Grimórios; `veil_screens_test`; conferido no emulador |
-| M6.15 | rituais de mundo | feito | commit do M6 | código e testes prontos: `veil_driver_test`; conferido no emulador |
-| M6.16 | grandes obras do crafting | feito | commit do M6 | código e testes prontos: app Grimórios, aba das obras; `veil_screens_test`; conferido no emulador |
-| M6.17 | receitas de janela | feito | commit do M6 | código e testes prontos: `veil_rules_test`; conferido no emulador |
-| M6.18 | altares efêmeros | feito | commit do M6 | código e testes prontos: `veil_driver_test`, `veil_map_test`; conferido no emulador |
-| M6.19 | Mercador Errante | feito | commit do M6 | código e testes prontos: `veil_map_test`; conferido no emulador |
-| M6.20 | pescaria | feito | commit do M6 | código e testes prontos: app Pescaria; `veil_screens_test`; conferido no emulador |
-| M6.21 | minérios das faixas 4 a 7, gemas e ofícios | feito | commit do M6 | código e testes prontos: `fase3.json`, `items.json`; `veil_rules_test`; conferido no emulador |
+| M5.12 | santuário, represa, antena e estação meteorológica | feito | commit do M5 | testes (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); app das obras visto no emulador; as quatro novas só por teste e nas folhas de arte |
+| M5.13 | viagem com rota e veículos especiais | feito | commit do M6 | rota em `ui/travel/`; Carroça, carro funerário e fugitivo em `veil/visitors.dart` (`visitors_test`: mesma rota para o grupo, prêmio só de quem toca); Carroça, carro funerário e fugitivo vistos no emulador |
+| M6.1 | Exposição ao Véu | feito | commit do M6 | `veil/exposure.dart`; `veil_rules_test`; medidor visto no app Fendas do emulador; a costura na borda só por teste |
+| M6.2 | Fendas com seis estados, entorno, Radar, selamento, cicatriz e loot | feito | commit do M6 | `veil/rift.dart`, folha e Radar; `veil_driver_test`, `veil_screens_test`; os seis estados e a folha vistos no emulador; selar só por teste |
+| M6.3 | Incursões de dungeon e de Fenda, 5 salas de cada tipo | feito | commit do M6 | `veil/incursion.dart`, `ui/veil/incursion_screen.dart`; `veil_rules_test`, `veil_screens_test`; salas de Incursão vistas no emulador; percurso inteiro só por teste |
+| M6.4 | fase de pressão do ritual com sigilos falsos | feito | commit do M6 | `ritual_test` (pressão e sigilos falsos); ritual visto no emulador; a pressão só por teste |
+| M6.5 | sete Soberanos, com arte, regra e fases | feito | commit do M6 | `tools/art/creatures/soberano_*`, folha `m6-soberanos`; `veil_rules_test`; Oquor, Carmaz e Choronzon vistos no emulador; os outros quatro, na folha de arte |
+| M6.6 | captura de Arquétipo por vínculo ou Incursão | feito | commit do M6 | `veil/rift_actions.dart` e Incursão; `veil_driver_test`; só por teste, sem conferir na tela: falta confirmar no celular |
+| M6.7 | Conjurador até 40 e bônus diário | feito | commit do M6 | `progression_test` (teto 40), `debug_commands_test`; nível 40 visto no emulador com o debug; o bônus diário só por teste |
+| M6.8 | magias: 1 de estabilização, 6 utilitárias, 3 elite; build travada na rua | feito | commit do M6 | `veil/build.dart`, `ui/veil/build_screen.dart`; `veil_rules_test`; app de build visto no emulador; a trava na rua só por teste |
+| M6.9 | linhas de especialização, transcrição, avançadas, troca de escola no 30 | feito | commit do M6 | `veil/build.dart`, Ateliê; `veil_screens_test`; linhas e Reconsagração vistas no emulador; trocar de escola pelo rito só por teste |
+| M6.10 | Tecnomante: Artificiais, Implantes, Sentinelas | feito | commit do M6 | Ateliê; `veil_driver_test`; Ateliê e Sentinela no mapa vistos no emulador; montar Artificial e Implante só por teste |
+| M6.11 | Xamã: Guardiões de Lugar, Incorporação | feito | commit do M6 | Ateliê; `veil_driver_test`; Ateliê do Xamã visto no emulador; o Guardião no mapa só por teste |
+| M6.12 | Selador: Quimeras, Relicários, armadilhas | feito | commit do M6 | Ateliê; `veil_driver_test`; no emulador: armadilha posta no mapa e uma Quimera costurada; o Relicário só por teste |
+| M6.13 | Corrompidas e purificação | feito | commit do M6 | `veil_driver_test`; no emulador: criatura corrompida e rito aberto até os sigilos; o fim do rito só por teste |
+| M6.14 | grimórios com páginas e livros | feito | commit do M6 | app Grimórios; `veil_screens_test`; app Grimórios visto no emulador nas três larguras |
+| M6.15 | rituais de mundo | feito | commit do M6 | `veil_driver_test`; os quatro vistos no emulador, com o que falta em cada um; o efeito só por teste |
+| M6.16 | grandes obras do crafting | feito | commit do M6 | app Grimórios, aba das obras; `veil_screens_test`; app Grimórios visto no emulador; terminar uma obra só por teste |
+| M6.17 | receitas de janela | feito | commit do M6 | `veil_rules_test`; só por teste, sem conferir na tela: falta confirmar no celular |
+| M6.18 | altares efêmeros | feito | commit do M6 | `veil_driver_test`, `veil_map_test`; altar armado no emulador; o efeito só por teste |
+| M6.19 | Mercador Errante | feito | commit do M6 | `veil_map_test`; Mercador e a folha dele vistos no emulador |
+| M6.20 | pescaria | feito | commit do M6 | app Pescaria; `veil_screens_test`; visto no emulador, com a vara e a linha |
+| M6.21 | minérios das faixas 4 a 7, gemas e ofícios | feito | commit do M6 | `fase3.json`, `items.json`; `veil_rules_test`; só por teste, sem conferir na tela: falta confirmar no celular |
 | M7.1 | quatro atos do 1 ao 40 por chat e fórum | feito | commit do M7 e M8 | 52 mensagens nos quatro atos e 39 posts; `lore_complete_test` (sem buraco de mais de 3 níveis), `weekly_test` |
 | M7.2 | semanal do mentor e rumores | feito | commit do M7 e M8 | 10 desafios da semana e a conversa do fórum; `weekly_test`; save 21 |
 | M7.3 | Máscara sem boca e escolha final do nível 40 | feito | commit do M7 e M8 | escolha no Chat e máscara no Perfil; folha `m7-mascara.png`; `weekly_test` |
@@ -188,10 +190,10 @@ As medidas são do notebook, com programas do dono abertos nas duas vezes. Prova
 | M8.2 | ambientes: cidade, chuva, vento, noite | feito | commit do M7 e M8 | 4 laços em `assets/audio/amb`; `sound_test`; falta confirmar (ouvido) |
 | M8.3 | sete músicas em laço, com troca suave | feito | commit do M7 e M8 | 7 laços em `assets/audio/mus`, emenda medida pelo `trilha.py`; falta confirmar (ouvido) |
 | M8.4 | modo silencioso, foco de áudio e música do jogador | feito | commit do M7 e M8 | `GameAudio.kt` e `sound.dart`; falta confirmar no celular |
-| M9.1 | simulador de progressão e `docs/balanceamento.md` | pendente | | |
+| M9.1 | simulador de progressão e `docs/balanceamento.md` | feito | commit da 1.0.0-rc.1 | `app/tool/progressao.dart`, 18 perfis de 90 dias; a 35 min, 5 no dia 1–2, 12 no 11–12, 20 no 28–30, 30 no 52–54, 40 no 83–87; Xamã 3% atrás na média de três jogadores |
 | M9.2 | primeira hora sem beco sem saída e apresentação de cada sistema | feito | commit da 0.33.0 | `test/story/first_hour_test.dart`: da instalação ao nível 3, sem GPS, sem internet e com permissão negada; cada sistema se apresenta pelo Chat |
 | M9.3 | save: versões antigas, corrupção, disco cheio, morte na escrita, relógio | feito | commit da 0.33.0 | `test/save/robustness_test.dart` e as migrações de cada versão: corrupção, disco cheio, morte na escrita, relógio para trás, fuso |
-| M9.4 | desempenho contra a linha de base e roteiro do moto g54 | pendente | | |
+| M9.4 | desempenho contra a linha de base e roteiro do moto g54 | feito | commit da 1.0.0-rc.1 | tabela "Medidas da 0.33.0": perf abaixo da linha de base e abertura igual em profile; tamanho na tabela da rc.1; roteiro em `docs/medicao-celular.md`; quadro, memória e bateria: falta confirmar no moto g54 (`100-medidas`) |
 | M9.5 | bateria e segundo plano revistos em código | feito | commit da 0.33.0 | revisto em código: tudo para ao pausar, GPS com filtro de 2 m, Patrulha em precisão média; falta confirmar na rua (`100-bateria`) |
 | M9.6 | fuzz de 10 mil células em Campinas e em São Paulo | feito | commit da 0.33.0 | `test/world/fuzz_test.dart`: 10 mil células e janelas em Campinas e em São Paulo |
 | M10.1 | dois sabores de build e inspeção do APK dos amigos | pendente | | |
