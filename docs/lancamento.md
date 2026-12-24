@@ -1,7 +1,6 @@
 # Lançamento: memória da execução
 
-**Próximo passo:** 0.33.0 commitada. Fechar o M9 (tabela de `docs/balanceamento.md` e medidas no emulador) e o M10: sabores, inspeção,
-versão 1.0.0-rc.1, APKs com SHA-256 e `docs/relatorio-lancamento.md`.
+**Próximo passo:** nenhum nesta execução. A 1.0.0-rc.1 está pronta; o que falta é do dono e está no fim de `docs/relatorio-lancamento.md`.
 
 O pedido inteiro está em `docs/prompt-lancamento.md`. As decisões tomadas no lugar do dono estão em
 `docs/decisoes-lancamento.md`. Depois de queda ou compactação: leia este arquivo, `git status`, `git log -15` e siga do
@@ -23,11 +22,12 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M3 | 3 h | 2026-12-24 02:55 | 2026-12-24 04:17 | 0.33.0 |
 | M7 | 1,5 h | 2026-12-24 03:12 | 2026-12-24 04:39 | 0.33.0 |
 | M8 | 1 h | em paralelo com o M7 | 2026-12-24 04:39 | 0.33.0 |
-| M9 | 2 h | 2026-12-24 04:39 | FIMM9 | 0.33.0 |
-| M10 | 1 h | 2026-12-24 06:00 | FIMM10 | 1.0.0-rc.1 |
+| M9 | 2 h | 2026-12-24 04:39 | 2026-12-24 09:50 | 1.0.0-rc.1 |
+| M10 | 1 h | 2026-12-24 06:00 | 2026-12-24 20:55 | 1.0.0-rc.1 |
 
 Os fins do M4 ao M8 são a hora do commit de cada um; a conferência no emulador e os consertos vieram depois, até as 07:20. O M2
-passou do teto porque dividiu o tempo com quatro marcos em paralelo.
+passou do teto porque dividiu o tempo com quatro marcos em paralelo. O M10 inclui mais de nove horas paradas (10:23 a 20:01): o emulador
+caiu e o script de teste ficou esperando por ele sem limite de tempo.
 
 ## Linha de base (0.30.4+68, `dba50c6`)
 
@@ -56,6 +56,18 @@ passou do teto porque dividiu o tempo com quatro marcos em paralelo.
 | Abertura no emulador, build de debug | 1,98 a 2,05 s | 2,65 a 2,89 s: só a build de debug piorou, porque há mais código a carregar |
 
 As medidas são do notebook, com programas do dono abertos nas duas vezes. Provam que nada piorou, e não que melhorou tanto assim.
+
+## Medidas da 1.0.0-rc.1 (commit 0a8b5e5)
+
+| Medida | Linha de base | 1.0.0-rc.1 |
+|---|---|---|
+| Suíte principal | 2.290 testes, saída 0 | 2.499 testes, 4 pulados (os mesmos), saída 0 |
+| Suíte de perf | 7 testes, saída 0 | 7 testes, saída 0 |
+| Tráfego: centro, Taquaral, Barão Geraldo, entroncamento | 79, 49, 31, 72 µs | 72, 38, 26, 60 µs |
+| 60 carros e 80 passantes | 22 µs | 12 µs |
+| Cobertura do clima | 7,09 ms por bloco | 5,96 ms |
+| Obras no quadro | média 0,474 ms, p95 1,202 | média 0,471 ms, p95 1,072 |
+| APK de release | 179.745.924 bytes | dono 139.560.241, amigos 47.086.978, campinas 61.733.320 |
 
 ## Auditoria das fases 0 a 3 do Roadmap (M0.5)
 
@@ -196,14 +208,14 @@ As medidas são do notebook, com programas do dono abertos nas duas vezes. Prova
 | M9.4 | desempenho contra a linha de base e roteiro do moto g54 | feito | commit da 1.0.0-rc.1 | tabela "Medidas da 0.33.0": perf abaixo da linha de base e abertura igual em profile; tamanho na tabela da rc.1; roteiro em `docs/medicao-celular.md`; quadro, memória e bateria: falta confirmar no moto g54 (`100-medidas`) |
 | M9.5 | bateria e segundo plano revistos em código | feito | commit da 0.33.0 | revisto em código: tudo para ao pausar, GPS com filtro de 2 m, Patrulha em precisão média; falta confirmar na rua (`100-bateria`) |
 | M9.6 | fuzz de 10 mil células em Campinas e em São Paulo | feito | commit da 0.33.0 | `test/world/fuzz_test.dart`: 10 mil células e janelas em Campinas e em São Paulo |
-| M10.1 | dois sabores de build e inspeção do APK dos amigos | pendente | | |
-| M10.2 | regiões fora do APK, download testado em servidor local, variante com Campinas | pendente | | |
+| M10.1 | dois sabores de build e inspeção do APK dos amigos | feito | `0a8b5e5` | três sabores (`dono`, `amigos`, `campinas`); `scripts/inspecionar_apk.py` com saída 0 nos dois APKs para amigos: 10 marcas do debug presentes no do dono e ausentes neles |
+| M10.2 | regiões fora do APK, download testado em servidor local, variante com Campinas | feito | commit da 0.33.0 | `amigos` com 0 mapas no APK e `campinas` com 9; no emulador, a `amigos` da 0.33.0 baixou tudo de um servidor local e abriu sem internet; falta confirmar com o catálogo publicado (`100-baixar`) |
 | M10.3 | créditos, privacidade, segurança na rua, permissões na hora do uso | feito | commit da 0.33.0 | Créditos com licenças, "Rua e privacidade", aviso no pedido de localização; `credits_screen_test`, `all_screens_test` |
 | M10.4 | `beta.md`, notas da versão, `distribuicao.md` | feito | commit da 0.33.0 | `docs/beta.md`, `docs/notas-da-versao.md`, `docs/distribuicao.md` com a ordem do que falta |
 | M10.5 | `checklist-celular.md` com roteiro de até 25 itens | feito | commit da 0.33.0 | 25 itens por ordem de risco no topo; os 207 antigos continuam abaixo |
 | M10.6 | última tentativa nos bloqueados e sobras | feito | commit da 1.0.0-rc.1 | nenhum item bloqueado e nenhuma sobra; a Raízes do Xamã, a última conta aberta, fechou na quarta tentativa (`docs/decisoes-lancamento.md`) |
 | M10.7 | `CLAUDE.md` sem a seção temporária e lista de mudanças no GDD | feito | commit da 1.0.0-rc.1 | `CLAUDE.md` com as referências da 1.0 e sem "Execução do lançamento"; lista de mudanças no fim do GDD |
-| M10.8 | 1.0.0-rc.1 assinada, com SHA-256 | pendente | | |
+| M10.8 | 1.0.0-rc.1 assinada, com SHA-256 | feito | `0a8b5e5` | três APKs em `~/Documentos/kenoma-apks/1.0.0-rc.1/`, certificado de release `a5ee03b0…f6c72e`; hashes no relatório; falta confirmar no moto g54 |
 
 ## Sobras
 
