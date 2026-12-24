@@ -48,7 +48,7 @@ void main() {
     }
     final humForms = familyForms(data.families.firstWhere((f) => f.id == 'hum'), data, 1).length;
     expect(find.descendant(of: hum, matching: find.text('???')), findsNWidgets(humForms - 2), reason: 'o Espírito, o de ritual, a Entidade e o Arquétipo, nunca vistos');
-    for (final layer in ['FAGULHA', 'ECO', 'ESPÍRITO']) {
+    for (final layer in ['Fagulha', 'Eco', 'Espírito']) {
       expect(find.descendant(of: hum, matching: find.text(layer)), findsOneWidget);
     }
     expect(find.descendant(of: hum, matching: find.byType(KTick)), findsNWidgets(2), reason: 'Fagulha e Eco capturados');
@@ -75,11 +75,13 @@ void main() {
     await open(tester, size: const Size(1080, 12000));
     // As fichas de tipo rolam para o lado: a do Elétrico fica além da borda num celular de 411 dp.
     await tester.dragUntilVisible(find.byKey(const Key('chip-electric')), find.byKey(const Key('bestiary-chips')), const Offset(-120, 0));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('chip-electric')));
     await tester.pump();
     expect(find.byType(FamilyCard), findsOneWidget);
     expect(find.byKey(const Key('family-hum')), findsOneWidget);
     await tester.dragUntilVisible(find.byKey(const Key('chip-all')), find.byKey(const Key('bestiary-chips')), const Offset(120, 0));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('chip-all')));
     await tester.pump();
     expect(find.byType(FamilyCard), findsNWidgets(12));

@@ -88,6 +88,10 @@ class TuningGame extends FlameGame with DragCallbacks {
   /// Uma Corrompida do Círculo puxou o dial.
   VoidCallback? onSabotage;
 
+  /// 1.0: o dial começou a girar ao contrário (Mercúrio retrógrado).
+  VoidCallback? onRetro;
+  bool _retro = false;
+
   @override
   Color backgroundColor() => kOutline;
 
@@ -137,6 +141,10 @@ class TuningGame extends FlameGame with DragCallbacks {
       _sabotaged = true;
       _dial = _dial > 0.5 ? _dial - 0.3 : _dial + 0.3;
       onSabotage?.call();
+    }
+    if (!_retro && setup.dialSignAt(session.clock) < 0) {
+      _retro = true;
+      onRetro?.call();
     }
     for (final cue in session.step(math.min(dt, 0.05), dial: _dial)) {
       vibration.play(cue.pattern);
@@ -210,7 +218,7 @@ class TuningGame extends FlameGame with DragCallbacks {
     if (last == null) return;
     final angle = _layout.angleOf(Offset(event.canvasEndPosition.x, event.canvasEndPosition.y));
     // O Feérico inverte o sentido do dial de tempos em tempos.
-    _dial = dialAfterTurn(_dial, angleDelta(last, angle) * setup.dialScale * session.signal.pattern.dialSignAt(session.t));
+    _dial = dialAfterTurn(_dial, angleDelta(last, angle) * setup.dialScale * setup.dialSignAt(session.clock) * session.signal.pattern.dialSignAt(session.t));
     _lastAngle = angle;
   }
 

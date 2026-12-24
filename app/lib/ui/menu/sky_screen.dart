@@ -8,8 +8,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../capture/eco_type.dart';
+import '../../capture/sky_rules.dart' show moonPressed;
 import '../../core/astro.dart';
 import '../../core/climate_events.dart' show climateOfStack;
+import '../../core/zodiac.dart';
 import '../../data/climate_catalog.dart';
 import '../../world/dew_prism.dart';
 import '../../world/sky_outlook.dart';
@@ -19,9 +22,11 @@ import 'phone_status.dart' show phoneClock;
 import 'screen_frame.dart';
 import '../kit.dart' show UiIcon;
 import '../craft/ui_art.dart' show UiArt;
+import '../tema.dart';
+import '../kit_controls.dart';
 
-const _body = TextStyle(fontSize: 8, color: kText, height: 1.8);
-const _dim = TextStyle(fontSize: 8, color: kDim, height: 1.8);
+const _body = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText);
+const _dim = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim);
 
 class SkyScreen extends StatefulWidget {
   const SkyScreen({required this.nowUtc, required this.lat, required this.catalog, this.shown, this.outlook, this.windows = 6, this.nextEvent, this.calendar, this.prisms, this.usePrism, this.observatory, super.key});
@@ -75,8 +80,8 @@ class _SkyScreenState extends State<SkyScreen> {
   void _usePrism() {
     final r = widget.usePrism?.call();
     setState(() => _prism = r == null
-        ? 'O PRISMA FICA CLARO: NENHUM ARCO-ÍRIS AGORA. ELE NÃO SE GASTOU.'
-        : 'O PÉ DO ARCO-ÍRIS ESTÁ A ${r.distanceM.round()} M, PARA O ${compassPoint(r.bearingDeg).toUpperCase()} (${r.bearingDeg.round()}°). O PRISMA SE DESFEZ.');
+        ? 'O prisma fica claro: nenhum arco-íris agora. Ele não se gastou.'
+        : 'O pé do arco-íris está a ${r.distanceM.round()} m, para o ${compassPoint(r.bearingDeg)} (${r.bearingDeg.round()}°). O prisma se desfez.');
   }
 
   static String _when(int utc) {
@@ -141,15 +146,15 @@ class _SkyScreenState extends State<SkyScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(climateNow.name.toUpperCase(), style: const TextStyle(fontSize: 16, color: kText)),
-                  Text(climateNow.hud.toUpperCase(), style: _body),
+                  Text(climateNow.hud, style: _body),
                   if (list.isNotEmpty && list.first.climateId != climateNow.id)
-                    Text('NO MUNDO: ${widget.catalog.of(list.first.climateId).name.toUpperCase()}. O CLIMA DA REDE É SÓ VISUAL.', style: _dim),
+                    Text('No mundo: ${widget.catalog.of(list.first.climateId).name}. O clima da rede é só visual.', style: _dim),
                 ]),
               ),
             ]),
           ),
           const SectionTitle('Eventos ativos'),
-          if (active.isEmpty && events.isEmpty) const Text('NENHUM EVENTO AGORA.', style: _dim),
+          if (active.isEmpty && events.isEmpty) const Text('Nenhum evento agora.', style: _dim),
           for (final e in events)
             Container(
               key: Key('sky-layer-event-${e.id}'),
@@ -161,7 +166,7 @@ class _SkyScreenState extends State<SkyScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    '${e.name.toUpperCase()} · ATÉ ${phoneClock(e.endUtc)}${e.waited ? ' · ESPEROU A VAGA' : ''}\n${e.effect.toUpperCase()}\n${e.reason.toUpperCase()}',
+                    '${e.name} · até ${phoneClock(e.endUtc)}${e.waited ? ' · esperou a vaga' : ''}\n${e.effect}\n${e.reason}',
                     style: _body,
                   ),
                 ),
@@ -172,7 +177,7 @@ class _SkyScreenState extends State<SkyScreen> {
               key: const Key('sky-event'),
               padding: const EdgeInsets.all(12),
               decoration: panelBox(line: kEssence),
-              child: Text('${w.reason!.toUpperCase()}: ${widget.catalog.of(w.climateId).name.toUpperCase()}. ${widget.catalog.of(w.climateId).hud.toUpperCase()}', style: _body),
+              child: Text('${w.reason!}: ${widget.catalog.of(w.climateId).name}. ${widget.catalog.of(w.climateId).hud}', style: _body),
             ),
           const SectionTitle('Próximas janelas'),
           for (final w in list.skip(1))
@@ -184,7 +189,7 @@ class _SkyScreenState extends State<SkyScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${widget.catalog.of(w.climateId).hud}${w.reason == null ? '' : ' · ${w.reason}'}${w.events.isEmpty ? '' : ' · EVENTO: ${w.events.map((e) => e.name).join(', ')}'}'.toUpperCase(),
+                    '${widget.catalog.of(w.climateId).hud}${w.reason == null ? '' : ' · ${w.reason}'}${w.events.isEmpty ? '' : ' · evento: ${w.events.map((e) => e.name).join(', ')}'}'.toUpperCase(),
                     style: w.reason == null ? _body : _body.copyWith(color: kEssence),
                   ),
                 ),
@@ -193,29 +198,29 @@ class _SkyScreenState extends State<SkyScreen> {
         ],
         if (widget.calendar != null) ...[
           const SectionTitle('Calendário do Véu'),
-          if (_items.isEmpty) const Text('NENHUM EVENTO NO CALENDÁRIO.', key: Key('sky-next-event'), style: _body),
+          if (_items.isEmpty) const Text('Nenhum evento no calendário.', key: Key('sky-next-event'), style: _body),
           for (final (i, it) in _items.indexed)
             Text(
-              '${it.event.toUpperCase()} · ${it.isEvent ? 'EVENTO' : 'CLIMA'}: ${it.what.toUpperCase()}. ${_when(it.startUtc)}.',
+              '${it.event} · ${it.isEvent ? 'evento' : 'clima'}: ${it.what}. ${_when(it.startUtc)}.',
               key: Key(i == 0 ? 'sky-next-event' : 'sky-next-event-$i'),
               style: _body,
             ),
           for (final p in widget.catalog.calendarPending)
             Text(
-              '${p.name.toUpperCase()}: ${[for (final c in p.climates) widget.catalog.of(c).name.toUpperCase()].join(' E ')}. ${p.note.toUpperCase()}',
+              '${p.name}: ${[for (final c in p.climates) widget.catalog.of(c).name].join(' e ')}. ${p.note}',
               key: Key('sky-pending-${p.id}'),
               style: _dim,
             ),
         ] else if (widget.nextEvent != null) ...[
           const SectionTitle('Calendário do Véu'),
           Text(
-            next == null ? 'NENHUM EVENTO NO CALENDÁRIO.' : 'PRÓXIMO: ${next.event.toUpperCase()}, ${next.climate.toUpperCase()}. ${_when(next.startUtc)}.',
+            next == null ? 'Nenhum evento no calendário.' : 'Próximo: ${next.event}, ${next.climate}. ${_when(next.startUtc)}.',
             key: const Key('sky-next-event'),
             style: _body,
           ),
           for (final p in widget.catalog.calendarPending)
             Text(
-              '${p.name.toUpperCase()}: ${[for (final c in p.climates) widget.catalog.of(c).name.toUpperCase()].join(' E ')}. ${p.note.toUpperCase()}',
+              '${p.name}: ${[for (final c in p.climates) widget.catalog.of(c).name].join(' e ')}. ${p.note}',
               key: Key('sky-pending-${p.id}'),
               style: _dim,
             ),
@@ -224,21 +229,17 @@ class _SkyScreenState extends State<SkyScreen> {
           const SectionTitle('Observatório'),
           for (final (i, f) in _obs.indexed)
             Text(
-              '${f.name.toUpperCase()} · ${f.eclipse ? 'ECLIPSE' : 'CHUVA DE METEOROS'}: ${_when(f.startUtc)}${f.maxUtc == null ? '' : ', MÁXIMO ${_when(f.maxUtc!)}'}.',
+              '${f.name} · ${f.eclipse ? 'ECLIPSE' : 'Chuva de meteoros'}: ${_when(f.startUtc)}${f.maxUtc == null ? '' : ', máximo ${_when(f.maxUtc!)}'}.',
               key: Key('sky-observatory-$i'),
               style: _body.copyWith(color: kSignal),
             ),
-          if (_obs.isEmpty) const Text('NADA NO CÉU NOS PRÓXIMOS DIAS.', key: Key('sky-observatory-none'), style: _dim),
+          if (_obs.isEmpty) const Text('Nada no céu nos próximos dias.', key: Key('sky-observatory-none'), style: _dim),
         ],
         if (widget.usePrism != null && (prisms > 0 || _prism != null)) ...[
           const SectionTitle('Arco-íris'),
           if (_prism != null) Text(_prism!, key: const Key('sky-prism-reading'), style: _body.copyWith(color: kSignal)),
           if (prisms > 0)
-            TextButton(
-              key: const Key('sky-use-prism'),
-              onPressed: _usePrism,
-              child: Text('USAR PRISMA DE ORVALHO ($prisms)', style: _body.copyWith(color: kSignal)),
-            ),
+            KitButton(key: const Key('sky-use-prism'), label: 'Usar prisma de orvalho ($prisms)', onTap: _usePrism, tone: kSignal),
         ],
         const SectionTitle('Lua'),
         Row(children: [
@@ -248,12 +249,29 @@ class _SkyScreenState extends State<SkyScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(moonPhaseNames[moonPhase(now)]!.toUpperCase(), style: const TextStyle(fontSize: 16, color: kText)),
-              Text('${(moonIllumination(now) * 100).round()}% ILUMINADA', style: _body),
-              Text('CHEIA EM ${countText(toFull.round(), 'dia').toUpperCase()} · NOVA EM ${countText(toNew.round(), 'dia').toUpperCase()}', style: _dim),
+              Text('${(moonIllumination(now) * 100).round()}% iluminada', style: _body),
+              Text('Cheia em ${countText(toFull.round(), 'dia')} · nova em ${countText(toNew.round(), 'dia')}', style: _dim),
             ]),
           ),
         ]),
+        const SizedBox(height: 8),
+        Text(skyLines(now).join('\n'), key: const Key('sky-tuning'), style: _body),
       ],
     );
   }
+}
+
+/// 1.0: o que o céu de agora faz com a sintonia, uma frase por astro.
+List<String> skyLines(int utc) {
+  final phase = moonPhase(utc), pressed = moonPressed(phase), sign = sunSign(utc);
+  return [
+    if (phase == MoonPhase.newMoon)
+      'Lua nova: todos os tipos resistem mais e rendem mais, e as Brilhantes aparecem mais.'
+    else if (pressed.isNotEmpty)
+      '${moonPhaseNames[phase]}: ${[for (final t in EcoType.values) if (pressed.contains(t)) t.label].join(', ')} resistem mais e rendem mais.'
+    else
+      '${moonPhaseNames[phase]}: a lua não aperta ninguém.',
+    'Sol em ${sign.label}: mais Ecos do tipo ${EcoType.values.byName(sign.type).label}, um pouco mais fortes.',
+    if (mercuryRetrograde(utc)) 'Mercúrio retrógrado: às vezes o dial gira ao contrário por um instante.',
+  ];
 }

@@ -3010,6 +3010,10 @@
         },
         "variant_chance": 0.12,
         "shiny_chance": 0.0025,
+        "sky": {
+          "sign_mult": 1.25,
+          "new_moon_shiny": 1.5
+        },
         "weather": {
           "window_s": 10800,
           "probs": {

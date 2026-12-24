@@ -8,6 +8,8 @@ import '../../save/fresh_start.dart' show kFreshStartWord;
 import '../colors.dart';
 import '../menu/screen_frame.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
+import '../tema.dart';
+import '../kit_controls.dart';
 
 class FreshStartScreen extends StatefulWidget {
   const FreshStartScreen({required this.onExport, required this.onConfirm, super.key});
@@ -60,7 +62,7 @@ class _FreshStartScreenState extends State<FreshStartScreen> {
         padding: const EdgeInsets.all(12),
         decoration: panelBox(line: color),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final l in lines) Text('· ${l.toUpperCase()}', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+          for (final l in lines) Text('· $l', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         ]),
       );
 
@@ -74,19 +76,12 @@ class _FreshStartScreenState extends State<FreshStartScreen> {
           const SectionTitle('Fica'),
           _list(_kept, kSignal),
           const SizedBox(height: 12),
-          const Text('Quer guardar o jogo de agora? Exporte o backup antes.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+          const Text('Quer guardar o jogo de agora? Exporte o backup antes.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
           const SizedBox(height: 8),
           PixelButton(label: 'Exportar backup', color: kSignal, onTap: widget.onExport),
           const SizedBox(height: 16),
-          const Text('Digite $kFreshStartWord para liberar o botão.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
-          TextField(
-            key: const Key('fresh-start-word'),
-            controller: _word,
-            textCapitalization: TextCapitalization.characters,
-            style: const TextStyle(fontSize: 16),
-            decoration: const InputDecoration(hintText: kFreshStartWord),
-            onChanged: (_) => setState(() {}),
-          ),
+          const Text('Digite $kFreshStartWord para liberar o botão.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
+          KitField(key: const Key('fresh-start-word'), controller: _word, caps: TextCapitalization.characters, hint: kFreshStartWord, onChanged: (_) => setState(() {})),
           const SizedBox(height: 12),
           Opacity(
             opacity: _ready && !_busy ? 1 : 0.4,

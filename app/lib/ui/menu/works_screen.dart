@@ -17,9 +17,10 @@ import '../kit.dart' show KitAlertDialog, UiIcon;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
 import '../game_notice.dart';
+import '../tema.dart';
 
-const _small = TextStyle(fontSize: 8, color: kText, height: 1.8);
-const _dimS = TextStyle(fontSize: 8, color: kDim, height: 1.8);
+const _small = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText);
+const _dimS = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim);
 
 /// O lugar onde o jogador está, para plantar: o ponto (já na área aberta) ou o motivo, e o bioma.
 typedef WorkSiteHere = ({SiteMiss miss, double x, double y, String? biome});
@@ -145,7 +146,7 @@ class _WorksScreenState extends State<WorksScreen> {
       title: _t('app'),
       subtitle: open ? _count() : null,
       children: [
-        if (!open) Text(_t('locked').replaceAll('{n}', '${_b.unlockLevel}').toUpperCase(), key: const Key('works-locked'), style: _small),
+        if (!open) Text(_t('locked').replaceAll('{n}', '${_b.unlockLevel}'), key: const Key('works-locked'), style: _small),
         if (open) ...[
           if (kits.isNotEmpty) ...[
             const SectionTitle('Plantar aqui'),
@@ -154,7 +155,7 @@ class _WorksScreenState extends State<WorksScreen> {
             ]),
           ],
           SectionTitle('Suas obras'),
-          if (_s.works.standing.isEmpty) Text(_t('empty').toUpperCase(), key: const Key('works-empty'), style: _small),
+          if (_s.works.standing.isEmpty) Text(_t('empty'), key: const Key('works-empty'), style: _small),
           for (final w in _s.works.standing) _card(w),
         ],
       ],
@@ -186,30 +187,30 @@ class _WorksScreenState extends State<WorksScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(def.name.toUpperCase(), style: const TextStyle(fontSize: 12, color: kText)),
-              Text(state.toUpperCase(), key: Key('works-state-${w.uid}'), style: TextStyle(fontSize: 8, color: color, height: 1.6)),
+              Text(def.name, style: const TextStyle(fontSize: 12, color: kText)),
+              Text(state, key: Key('works-state-${w.uid}'), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: color)),
             ]),
           ),
-          if (dist != null) Text(dist >= 1000 ? '${(dist / 1000).toStringAsFixed(1)} KM' : '${dist.round()} M', key: Key('works-dist-${w.uid}'), style: const TextStyle(fontSize: 8, color: kDim)),
+          if (dist != null) Text(dist >= 1000 ? '${(dist / 1000).toStringAsFixed(1)} KM' : '${dist.round()} M', key: Key('works-dist-${w.uid}'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
         ]),
         const SizedBox(height: 6),
         Text(def.about, style: _dimS),
-        if (lost) Text(_t('lost_hint').toUpperCase(), style: _small.copyWith(color: kEssence)),
+        if (lost) Text(_t('lost_hint'), style: _small.copyWith(color: kEssence)),
         if (!lost) ...[
-          if (v.cap > 0) Text('${_t('deposit').toUpperCase()}: ${v.ready}/${v.cap}', key: Key('works-ready-${w.uid}'), style: _small),
-          if (def.id == 'observatory' && v.firm && !v.paused && v.workers.isNotEmpty) Text(_t('observatory_on').toUpperCase(), style: _small.copyWith(color: kSignal)),
+          if (v.cap > 0) Text('${_t('deposit')}: ${v.ready}/${v.cap}', key: Key('works-ready-${w.uid}'), style: _small),
+          if (def.id == 'observatory' && v.firm && !v.paused && v.workers.isNotEmpty) Text(_t('observatory_on'), style: _small.copyWith(color: kSignal)),
           if (def.product.recipes.isNotEmpty)
-            Text('${_t('recipe').toUpperCase()}: ${(w.station.choice == null ? 'nada escolhido' : _d.itemName(_d.recipes[w.station.choice]?.outId ?? '')).toUpperCase()}', style: _small),
-          Text('${_t('upkeep').toUpperCase()}: ${_items(def.upkeep).toUpperCase()}', style: _small),
+            Text('${_t('recipe')}: ${(w.station.choice == null ? 'nada escolhido' : _d.itemName(_d.recipes[w.station.choice]?.outId ?? ''))}', style: _small),
+          Text('${_t('upkeep')}: ${_items(def.upkeep)}', style: _small),
           Text(
-            (v.paused ? _t('overdue') : _t('paid_until').replaceAll('{quando}', 'MAIS ${dur(v.paidLeftS.clamp(60, 1 << 30))}')).toUpperCase(),
+            (v.paused ? _t('overdue') : _t('paid_until').replaceAll('{quando}', 'Mais ${dur(v.paidLeftS.clamp(60, 1 << 30))}')),
             key: Key('works-paid-${w.uid}'),
             style: _small.copyWith(color: v.paused ? kEssence : kDim),
           ),
-          Text('${_t('workers').toUpperCase()} ${v.workers.length}/$slots · SÓ $family'.toUpperCase(), style: _dimS),
+          Text('${_t('workers')} ${v.workers.length}/$slots · só $family', style: _dimS),
           for (final uid in w.station.workers)
             Row(children: [
-              Expanded(child: Text(_creatureName(uid).toUpperCase(), style: _small)),
+              Expanded(child: Text(_creatureName(uid), style: _small)),
               if (near) PixelButton(key: Key('works-unassign-$uid'), label: 'Tirar', color: kDim, onTap: () => _result(unassignWork(_s, _d, w.uid, uid, hx, hy, _now))),
             ]),
         ],
@@ -228,13 +229,13 @@ class _WorksScreenState extends State<WorksScreen> {
           ],
           if (!lost && widget.onShowOnMap != null) PixelButton(key: Key('works-map-${w.uid}'), label: _t('show_map'), color: kDim, onTap: () => widget.onShowOnMap!(w.at!.$1, w.at!.$2)),
         ]),
-        if (!near && !lost && dist != null) Text(_t('away').replaceAll('{m}', _b.reachM.round().toString()).toUpperCase(), style: _dimS),
+        if (!near && !lost && dist != null) Text(_t('away').replaceAll('{m}', _b.reachM.round().toString()), style: _dimS),
         if (near && _open == 'assign:${w.uid}')
           for (final c in eligible) _pick('works-pick-${c.uid}', _creatureName(c.uid), () => _result(assignWork(_s, _d, w.uid, c.uid, hx, hy, _now))),
         if (near && _open == 'choose:${w.uid}')
           for (final ch in choices) _pick('works-pick-$ch', _d.itemName(_d.recipes[ch]?.outId ?? ch), () => _result(chooseWork(_s, _d, w.uid, ch, hx, hy, _now))),
         if (near && eligible.isEmpty && w.station.workers.isEmpty && def.product.none == false || near && eligible.isEmpty && w.station.workers.isEmpty && def.id == 'observatory')
-          Text(_t('no_worker').replaceAll('{familia}', family).toUpperCase(), style: _dimS),
+          Text(_t('no_worker').replaceAll('{familia}', family), style: _dimS),
       ]),
     );
   }
@@ -254,7 +255,7 @@ class _WorksScreenState extends State<WorksScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: cellBox(),
           margin: const EdgeInsets.only(top: 4),
-          child: Text(label.toUpperCase(), style: const TextStyle(fontSize: 8, color: kText)),
+          child: Text(label, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         ),
       );
 }

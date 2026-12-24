@@ -10,6 +10,7 @@ import '../../player/conjurer_balance.dart';
 import '../../player/school_tests.dart';
 import '../tema.dart';
 import 'test_shell.dart';
+import '../kit.dart';
 
 class TechnoTestScreen extends StatelessWidget {
   const TechnoTestScreen({required this.balance, super.key});
@@ -74,7 +75,7 @@ class _TechnoSceneState extends State<TechnoScene> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      LinearProgressIndicator(value: (_test.t / widget.balance.durationS).clamp(0.0, 1.0), minHeight: 6, color: KCores.sinalCiano, backgroundColor: KCores.superficie1),
+      KitBar(fraction: (_test.t / widget.balance.durationS).clamp(0.0, 1.0), height: 12),
       Expanded(
         child: LayoutBuilder(
           builder: (context, c) => GestureDetector(

@@ -92,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (c) => KitAlertDialog(
         title: Text(_t('set_title')),
-        content: Text(_t('set_body'), style: const TextStyle(fontSize: 8)),
+        content: Text(_t('set_body'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14)),
         actions: [
           PixelButton(key: const Key('home-set-no'), label: _t('set_no'), color: kDim, onTap: () => Navigator.pop(c, false)),
           PixelButton(key: const Key('home-set-yes'), label: _t('set_yes'), color: kSignal, onTap: () => Navigator.pop(c, true)),
@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _km(double m) => m < 1000 ? '${m.round()} m' : '${(m / 1000).toStringAsFixed(1).replaceAll('.', ',')} km';
 
   List<Widget> _noHome() => [
-        Text(_t('no_home'), key: const Key('home-none'), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+        Text(_t('no_home'), key: const Key('home-none'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         const SizedBox(height: 12),
         Align(alignment: Alignment.centerLeft, child: PixelButton(key: const Key('home-set'), label: _t('set_button'), color: kSignal, onTap: _confirmSet)),
       ];
@@ -150,9 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(10),
         decoration: panelBox(line: kVeil),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_t('away_title').toUpperCase(), style: const TextStyle(fontSize: 12, color: kVeil)),
+          Text(_t('away_title'), style: const TextStyle(fontSize: 12, color: kVeil)),
           const SizedBox(height: 6),
-          Text(_t('away_body'), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+          Text(_t('away_body'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         ]),
       );
 
@@ -206,23 +206,23 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(def.name.toUpperCase(), style: const TextStyle(fontSize: 12, color: kText)),
-              Text(_t('family_only').replaceAll('{familia}', family), style: const TextStyle(fontSize: 8, color: kDim, height: 1.6)),
+              Text(def.name, style: const TextStyle(fontSize: 12, color: kText)),
+              Text(_t('family_only').replaceAll('{familia}', family), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
             ]),
           ),
           if (!def.helper) Text('${v.ready}/${v.cap}', key: Key('home-ready-${def.id}'), style: TextStyle(fontSize: 12, color: v.full ? kEssence : kSignal)),
         ]),
         const SizedBox(height: 6),
-        Text(def.about, style: const TextStyle(fontSize: 8, color: kDim, height: 1.6)),
-        Text('FAZ: ${_choiceName(def, st?.choice).toUpperCase()}', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
-        Text('VAGAS ${v.workers.length}/$slots', style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+        Text(def.about, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
+        Text('FAZ: ${_choiceName(def, st?.choice)}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
+        Text('Vagas ${v.workers.length}/$slots', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
         for (final w in st?.workers ?? const <String>[])
           Row(children: [
-            Expanded(child: Text(_creatureName(w).toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 1.8))),
+            Expanded(child: Text(_creatureName(w), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText))),
             if (inside) PixelButton(key: Key('home-unassign-$w'), label: 'Tirar', color: kDim, onTap: () => _result(unassign(_s, _d, _here, def.id, w, _now))),
           ]),
-        if (!v.placed) Text(_t('not_placed'), key: Key('home-unplaced-${def.id}'), style: const TextStyle(fontSize: 8, color: kEssence, height: 1.8)),
-        if (_eta(v).isNotEmpty) Text(_eta(v), key: Key('home-eta-${def.id}'), style: TextStyle(fontSize: 8, color: v.full ? kEssence : kDim, height: 1.8)),
+        if (!v.placed) Text(_t('not_placed'), key: Key('home-unplaced-${def.id}'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
+        if (_eta(v).isNotEmpty) Text(_eta(v), key: Key('home-eta-${def.id}'), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: v.full ? kEssence : kDim)),
         if (inside) ...[
           const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
@@ -251,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: cellBox(),
           margin: const EdgeInsets.only(top: 4),
-          child: Text(label.toUpperCase(), style: const TextStyle(fontSize: 8, color: kText)),
+          child: Text(label, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         ),
       );
 
@@ -265,10 +265,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final bag = [for (final e in _s.inventory.entries) if (e.value > 0) e.key]..sort();
     return [
       SectionTitle('Armazém · ${storageUsed(_s, _d)}/${storageCap(_s, _d)}'),
-      if (keys.isEmpty) const Text('VAZIO.', style: TextStyle(fontSize: 8, color: kDim)),
+      if (keys.isEmpty) const Text('VAZIO.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
       for (final k in keys)
         Row(children: [
-          Expanded(child: Text('${_s.home.storage[k]} × ${_stackName(k)}'.toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 2))),
+          Expanded(child: Text('${_s.home.storage[k]} × ${_stackName(k)}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText))),
           if (inside) PixelButton(key: Key('home-take-$k'), label: 'Para a Bolsa', color: kDim, onTap: () => _result(takeItem(_s, _here, k, _s.home.storage[k] ?? 0))),
         ]),
       if (inside && bag.isNotEmpty) ...[
@@ -284,10 +284,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final candidates = [for (final c in _s.collection) if (!_s.busy(c.uid)) c];
     return [
       SectionTitle('Santuário · ${sanctumUsed(_s)}/${sanctumCap(_s, _d)}'),
-      const Text('QUEM TRABALHA TAMBÉM OCUPA UM ESPAÇO.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+      const Text('Quem trabalha também ocupa um espaço.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
       for (final uid in _s.home.stored)
         Row(children: [
-          Expanded(child: Text(_creatureName(uid).toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 2))),
+          Expanded(child: Text(_creatureName(uid), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText))),
           if (inside) PixelButton(key: Key('home-retrieve-$uid'), label: 'Trazer', color: kDim, onTap: () => _result(retrieveCreature(_s, _d, _here, uid, _now))),
         ]),
       if (inside && candidates.isNotEmpty) ...[
@@ -356,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _furniture() => [
         const SectionTitle('Lote'),
-        const Text('AS ESTAÇÕES, OS MÓVEIS DO ARMAZÉM E A BANCADA SE COLOCAM NO LOTE: ENTRE PELA PORTA DO VÉU NO MAPA, A MENOS DE 40 M.', key: Key('home-lot-hint'), style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+        const Text('As estações, os móveis do Armazém e a Bancada se colocam no lote: entre pela porta do Véu no mapa, a menos de 40 m.', key: Key('home-lot-hint'), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
       ];
 
   List<Widget> _move() {
@@ -364,7 +364,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return [
       const SectionTitle('Lugar'),
       if (left > 0)
-        Text(_t('cooldown').replaceAll('{dias}', countText((left / 86400).ceil(), 'dia')), key: const Key('home-cooldown'), style: const TextStyle(fontSize: 8, color: kDim, height: 1.8))
+        Text(_t('cooldown').replaceAll('{dias}', countText((left / 86400).ceil(), 'dia')), key: const Key('home-cooldown'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim))
       else
         Align(alignment: Alignment.centerLeft, child: PixelButton(key: const Key('home-set'), label: _t('set_button'), color: kDim, onTap: _confirmSet)),
     ];

@@ -142,16 +142,16 @@ void main() {
     final snow = Vessel(uid: 1, kind: 'item.vessel.glass', place: VesselPlace.bag, content: 'item.snow', filledUtc: t0);
     final thermal = Vessel(uid: 2, kind: 'item.vessel.thermal', place: VesselPlace.bag, content: 'item.snow', filledUtc: t0);
     final rain = Vessel(uid: 3, kind: 'item.vessel.glass', place: VesselPlace.bag, content: 'item.rain_water', filledUtc: t0);
-    expect(vesselValidity(snow, book, t0 + 3600)!.text, startsWith('DERRETE EM'));
-    expect(vesselValidity(snow, book, t0 + 60 * 3600), (text: 'DERRETE EM 12 H', soon: true));
-    expect(vesselValidity(thermal, book, t0)!.text, 'NÃO DERRETE');
-    expect(vesselValidity(rain, book, t0), (text: 'NÃO ESTRAGA', soon: false));
+    expect(vesselValidity(snow, book, t0 + 3600)!.text, startsWith('Derrete em'));
+    expect(vesselValidity(snow, book, t0 + 60 * 3600), (text: 'Derrete em 12 h', soon: true));
+    expect(vesselValidity(thermal, book, t0)!.text, 'Não derrete');
+    expect(vesselValidity(rain, book, t0), (text: 'Não estraga', soon: false));
   });
 
   test('concordância e plurais', () {
     expect(Quality.values.map((q) => q.phrase), ['qualidade comum', 'qualidade boa', 'qualidade perfeita']);
-    expect(plantedLabel(PlantedState.full, book.items['item.vessel.glass']), 'CHEIA');
-    expect(plantedLabel(PlantedState.full, book.items['item.vessel.dark']), 'CHEIO');
+    expect(plantedLabel(PlantedState.full, book.items['item.vessel.glass']), 'cheia');
+    expect(plantedLabel(PlantedState.full, book.items['item.vessel.dark']), 'cheio');
     final v = Vessel(uid: 1, kind: 'item.vessel.glass', place: VesselPlace.belt, content: 'item.rain_water', quality: Quality.good);
     expect(vesselFullText(v, book), 'Garrafa de vidro cheia: Água de chuva, qualidade boa');
     expect(effectText('belt_slots', 1), '+1 garrafa no cinto');

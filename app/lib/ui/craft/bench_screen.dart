@@ -103,15 +103,15 @@ class _CraftBenchScreenState extends State<CraftBenchScreen> {
             return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
               TutorialCard(state: s, script: widget.data.mentor),
               Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                _Tab(key: const Key('bench-tab-improv'), label: 'Improviso · aqui', on: !_bench && station == null, onTap: () => _tab(false)),
-                _Tab(
+                KitTab(key: const Key('bench-tab-improv'), label: 'Improviso · aqui', on: !_bench && station == null, onTap: () => _tab(false)),
+                KitTab(
                   key: const Key('bench-tab-home'),
                   label: benchOpen ? 'Bancada · casa' : 'Bancada · nv ${_book.balance.benchLevel}',
                   on: _bench && benchOpen && station == null,
                   onTap: () => benchOpen ? _tab(true) : _say('A bancada de casa abre no nível ${_book.balance.benchLevel}', NoticeKind.alert),
                 ),
                 for (final st in stations)
-                  _Tab(key: Key('bench-tab-${st.id}'), label: h.atStation == st.id ? '${st.name} · aqui' : st.name, on: station == st.id, onTap: () => _tab(false, st.id)),
+                  KitTab(key: Key('bench-tab-${st.id}'), label: h.atStation == st.id ? '${st.name} · aqui' : st.name, on: station == st.id, onTap: () => _tab(false, st.id)),
                 _Button(
                   key: const Key('bench-experiment'),
                   label: 'Experimentar',
@@ -122,34 +122,27 @@ class _CraftBenchScreenState extends State<CraftBenchScreen> {
               const SizedBox(height: 12),
               _HereStrip(here: h, book: _book, climateName: widget.ctx.climateName),
               const SizedBox(height: 16),
-              _title('PODE FAZER AGORA · ${g.now.length}'),
-              if (g.now.isEmpty) _dim('NADA AGORA, AQUI.'),
+              _title('Pode fazer agora · ${g.now.length}'),
+              if (g.now.isEmpty) _dim('Nada agora, aqui.'),
               for (final (r, q) in g.now) _RecipeRow(key: Key('recipe-${r.id}'), data: widget.data, recipe: r, quality: q, mark: marked(r), onTap: () => _open(r)),
               const SizedBox(height: 12),
-              _title('ESPERANDO UMA CONDIÇÃO · ${g.waiting.length}'),
+              _title('Esperando uma condição · ${g.waiting.length}'),
               for (final (r, unmet) in g.waiting)
                 _RecipeRow(key: Key('recipe-${r.id}'), data: widget.data, recipe: r, note: '${unmet.first.what} · ${unmet.first.when}'.toUpperCase(), mark: marked(r), onTap: () => _open(r)),
               const SizedBox(height: 12),
-              GestureDetector(
-                key: const Key('bench-missing'),
-                onTap: () => setState(() => _showMissing = !_showMissing),
-                child: _title('${_showMissing ? '▾' : '▸'} FALTA MATERIAL · ${g.missing.length}'),
-              ),
+              KitButton(key: const Key('bench-missing'), label: '${_showMissing ? 'Esconder' : 'Ver'} as que faltam material · ${g.missing.length}', onTap: () => setState(() => _showMissing = !_showMissing)),
+              const SizedBox(height: 6),
               if (_showMissing)
-                for (final r in g.missing) _RecipeRow(key: Key('recipe-${r.id}'), data: widget.data, recipe: r, note: 'FALTA MATERIAL', dim: true, mark: marked(r), onTap: () => _open(r)),
+                for (final r in g.missing) _RecipeRow(key: Key('recipe-${r.id}'), data: widget.data, recipe: r, note: 'Falta material', dim: true, mark: marked(r), onTap: () => _open(r)),
               const SizedBox(height: 20),
-              GestureDetector(
-                key: const Key('bench-distill'),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DistillScreen(state: s, data: widget.data))),
-                child: _dim('▸ DESTILAR ECOS E FUNDIR: OUTRA TELA'),
-              ),
+              KitRow(key: const Key('bench-distill'), title: 'Destilar e fundir', subtitle: 'Um Eco vira Essência do tipo dele; cinco iguais viram um Espírito', onTap: () => Navigator.of(context).push(phoneRoute<void>(DistillScreen(state: s, data: widget.data)))),
             ]);
           },
         ),
       );
 
-  Widget _title(String t) => Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t, style: const TextStyle(fontSize: 8, color: kSignal)));
-  Widget _dim(String t) => Text(t, style: const TextStyle(fontSize: 8, color: kDim, height: 1.8));
+  Widget _title(String t) => Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)));
+  Widget _dim(String t) => Text(t, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim));
 }
 
 /// A faixa "Agora, aqui": as condições que valem neste momento e neste lugar.
@@ -176,11 +169,11 @@ class _HereStrip extends StatelessWidget {
       name: 'panel',
       padding: const EdgeInsets.all(8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('AGORA, AQUI', style: TextStyle(fontSize: 8, color: kDim)),
+        const Text('Agora, aqui', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
         const SizedBox(height: 6),
         Wrap(spacing: 4, runSpacing: 4, children: [
           for (final c in chips)
-            UiFrame(name: 'chip', padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2), child: Text(c.toUpperCase(), style: const TextStyle(fontSize: 8, color: kSignal))),
+            UiFrame(name: 'chip', padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2), child: Text(c, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal))),
         ]),
       ]),
     );
@@ -211,34 +204,15 @@ class _RecipeRow extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(data.itemName(recipe.outId).toUpperCase(), style: TextStyle(fontSize: 8, color: dim ? kDim : kText)),
-                  if (note != null) Text(note!, style: const TextStyle(fontSize: 8, color: KCores.textoMudo, height: 1.6)),
-                  if (quality != null) Text('SAI ${quality!.phrase}'.toUpperCase(), style: TextStyle(fontSize: 8, color: qualityColor(quality!), height: 1.6)),
+                  Text(data.itemName(recipe.outId), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: dim ? kDim : kText)),
+                  if (note != null) Text(note!, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: KCores.textoMudo)),
+                  if (quality != null) Text('Sai ${quality!.phrase}', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: qualityColor(quality!))),
                 ]),
               ),
               if (quality != null) QualityDots(quality!),
             ]),
           ),
         )),
-      );
-}
-
-class _Tab extends StatelessWidget {
-  const _Tab({required this.label, required this.on, required this.onTap, super.key});
-
-  final String label;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: UiFrame(
-          name: on ? 'tab_on' : 'tab_off',
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          fallbackLine: on ? kSignal : kPanelLine,
-          child: Text(label.toUpperCase(), style: TextStyle(fontSize: 8, color: on ? kSignal : kDim)),
-        ),
       );
 }
 

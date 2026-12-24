@@ -16,6 +16,8 @@ import 'fusion_screen.dart';
 import 'screen_frame.dart';
 import '../kit.dart';
 import '../game_notice.dart';
+import '../tema.dart';
+import '../kit_controls.dart';
 
 class DistillScreen extends StatefulWidget {
   const DistillScreen({required this.state, required this.data, this.openFusion = false, super.key});
@@ -55,11 +57,11 @@ class _DistillScreenState extends State<DistillScreen> {
       builder: (context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kEssence, width: 3)),
-        title: Text('DESTILAR ${sp.name.toUpperCase()}?', style: const TextStyle(color: kEssence)),
-        content: Text('Vira ${tierOfId(c.speciesId) == SpeciesTier.major ? '1 × ${d.itemName(kMajorCore)}' : '$qty × ${d.itemName('item.essence.${sp.type.name}')}'}. A criatura sai da coleção.', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+        title: Text('Destilar ${sp.name}?', style: const TextStyle(color: kEssence)),
+        content: Text('Vira ${tierOfId(c.speciesId) == SpeciesTier.major ? '1 × ${d.itemName(kMajorCore)}' : '$qty × ${d.itemName('item.essence.${sp.type.name}')}'}. A criatura sai da coleção.', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('CANCELAR', style: TextStyle(fontSize: 8, color: kDim))),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('DESTILAR', style: TextStyle(fontSize: 8, color: kEssence))),
+          KitButton(label: 'Cancelar', onTap: () => Navigator.of(context).pop(false), tone: kDim),
+          KitButton(label: 'Destilar', onTap: () => Navigator.of(context).pop(true), tone: kEssence),
         ],
       ),
     );
@@ -95,9 +97,9 @@ class _DistillScreenState extends State<DistillScreen> {
 
   List<Widget> _distillTab() {
     final s = widget.state, d = widget.data;
-    if (s.collection.isEmpty) return [const Text('NENHUMA CRIATURA PARA DESTILAR.', style: TextStyle(fontSize: 8, color: kDim))];
+    if (s.collection.isEmpty) return [const Text('Nenhuma criatura para destilar.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim))];
     return [
-      const Text('UM ECO VIRA ESSÊNCIA DO TIPO DELE: 3 (NV 1–7), 4 (NV 8–14) OU 5 (NV 15–20). ECOS NO CÍRCULO NÃO SAEM.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+      const Text('Um Eco vira Essência do tipo dele: 3 (NV 1–7), 4 (NV 8–14) ou 5 (NV 15–20). Ecos no Círculo não saem.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
       const SizedBox(height: 12),
       for (final c in s.collection.reversed)
         Builder(builder: (context) {
@@ -116,10 +118,10 @@ class _DistillScreenState extends State<DistillScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(sp?.name ?? c.speciesId, style: const TextStyle(fontSize: 16, color: kText)),
-                    Text('NV ${c.level}${sp == null ? '' : ' · ${typeLabel(sp.type).toUpperCase()}'}', style: const TextStyle(fontSize: 8, color: kDim)),
+                    Text('NV ${c.level}${sp == null ? '' : ' · ${typeLabel(sp.type)}'}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                   ]),
                 ),
-                Text(locked ? (s.home.holds(c.uid) ? 'EM CASA' : s.works.holds(c.uid) ? 'NA OBRA' : (s.inCircle(c.uid) ? 'NO CÍRCULO' : 'SÓ ECO')) : '→ ${distillYield(c.level, s.balance)} ESSÊNCIA', style: TextStyle(fontSize: 8, color: locked ? kDim : kEssence)),
+                Text(locked ? (s.home.holds(c.uid) ? 'Em casa' : s.works.holds(c.uid) ? 'Na obra' : (s.inCircle(c.uid) ? 'No Círculo' : 'Só Eco')) : '→ ${distillYield(c.level, s.balance)} Essência', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: locked ? kDim : kEssence)),
               ]),
             ),
           );

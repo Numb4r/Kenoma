@@ -134,14 +134,14 @@ class _RadarScreenState extends State<RadarScreen> with SingleTickerProviderStat
             key: const Key('radar-result'),
             padding: const EdgeInsets.all(12),
             decoration: panelBox(line: last.isEmpty ? kPanelLine : kSignal),
-            child: Text(radarSummary(last).toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+            child: Text(radarSummary(last), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
           ),
         const SizedBox(height: 12),
         Text(
           level >= 2
-              ? 'NÍVEL 2: O ARCO MOSTRA A COR DO TIPO DO ECO. OS OCULTOS A ATÉ ${b.radarRadiusM.round()} M VOLTAM COMO DISTORÇÃO: ANDE ATÉ ELA PARA O ECO APARECER.'
-              : 'NÍVEL 1: ARCOS NA DIREÇÃO PROVÁVEL DOS ECOS RAROS (VARIANTES, BRILHANTES, OCULTOS E MAIS FORTES QUE VOCÊ) A ATÉ ${b.traceRangeM.round()} M, MAIS ESTREITOS QUANTO MAIS PERTO. OS OCULTOS A ATÉ ${b.radarRadiusM.round()} M VOLTAM COMO DISTORÇÃO: ANDE ATÉ ELA. O NÍVEL 2 VEM NO NÍVEL ${b.radarLevel2PlayerLevel}.',
-          style: const TextStyle(fontSize: 8, color: kDim, height: 1.8),
+              ? 'Nível 2: o arco mostra a cor do tipo do Eco. Os ocultos a até ${b.radarRadiusM.round()} m voltam como distorção: ande até ela para o Eco aparecer.'
+              : 'Nível 1: arcos na direção provável dos Ecos raros (variantes, brilhantes, ocultos e mais fortes que você) a até ${b.traceRangeM.round()} m, mais estreitos quanto mais perto. Os ocultos a até ${b.radarRadiusM.round()} m voltam como distorção: ande até ela. O nível 2 vem no nível ${b.radarLevel2PlayerLevel}.',
+          style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim),
         ),
         if (widget.planted != null) ...[const SizedBox(height: 16), widget.planted!],
       ],
@@ -179,7 +179,7 @@ class SonarPainter extends CustomPainter {
     final rot = rotation();
     // O norte do mapa: -90° no mundo, girado como o mapa.
     final north = -math.pi / 2 + rot;
-    final n = TextPainter(text: const TextSpan(text: 'N', style: TextStyle(fontFamily: 'Silkscreen', fontSize: 10, color: kEssence)), textDirection: TextDirection.ltr)..layout();
+    final n = TextPainter(text: const TextSpan(text: 'N', style: TextStyle(fontFamily: 'Silkscreen', fontSize: 12, color: kEssence)), textDirection: TextDirection.ltr)..layout();
     n.paint(canvas, c + Offset(math.cos(north), math.sin(north)) * (r - 10) - Offset(n.width / 2, n.height / 2));
     // O feixe girando (só enfeite).
     final beam = _spin.value * 2 * math.pi;

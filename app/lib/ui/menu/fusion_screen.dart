@@ -64,11 +64,11 @@ class _FusionPanelState extends State<FusionPanel> {
       builder: (context) => KitAlertDialog(
         backgroundColor: KCores.superficie1,
         shape: const RoundedRectangleBorder(side: BorderSide(color: KCores.brasaLaranja, width: kContornoDp)),
-        title: Text('ECO NO CÍRCULO', style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja)),
+        title: Text('Eco no Círculo', style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja)),
         content: Text('$n dos Ecos escolhidos ${n == 1 ? 'está' : 'estão'} no Círculo. A fusão ${n == 1 ? 'o consome' : 'os consome'} e a vaga fica vazia.', style: KTexto.corpo),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text('CANCELAR', style: KTexto.rotulo.copyWith(color: KCores.textoMudo))),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text('FUNDIR', style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja))),
+          KitButton(label: 'CANCELAR', onTap: () => Navigator.of(context).pop(false), tone: KCores.textoMudo),
+          KitButton(label: 'FUNDIR', onTap: () => Navigator.of(context).pop(true), tone: KCores.brasaLaranja),
         ],
       ),
     );
@@ -109,7 +109,7 @@ class _FusionPanelState extends State<FusionPanel> {
         key: const Key('fusion-locked'),
         padding: const EdgeInsets.all(KEspaco.s2),
         decoration: cardBox(),
-        child: Text('??? LIBERADA NO NÍVEL ${s.cb.fusionLevel}', style: KTexto.rotulo.copyWith(color: KCores.textoMudo)),
+        child: Text('??? Liberada no nível ${s.cb.fusionLevel}', style: KTexto.rotulo.copyWith(color: KCores.textoMudo)),
       );
     }
     final mode = Padding(
@@ -127,7 +127,7 @@ class _FusionPanelState extends State<FusionPanel> {
     final cost = s.cb.fusionEssenceCost;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       mode,
-      Text('${countText(s.cb.fusionEcoCount, 'Eco').toUpperCase()} DA MESMA FAMÍLIA + ${_d.itemCount(essence, cost).toUpperCase()} VIRAM UM ESPÍRITO. OS ECOS ESCOLHIDOS SE VÃO.', style: KTexto.corpoPequeno),
+      Text('${countText(s.cb.fusionEcoCount, 'Eco')} da mesma família + ${_d.itemCount(essence, cost)} viram um Espírito. Os Ecos escolhidos se vão.', style: KTexto.corpoPequeno),
       const SizedBox(height: KEspaco.s2),
       Wrap(spacing: KEspaco.s1, runSpacing: KEspaco.s1, children: [
         for (final f in fusionFamilies(_d))
@@ -139,19 +139,19 @@ class _FusionPanelState extends State<FusionPanel> {
       const SizedBox(height: KEspaco.s2),
       Text('${_d.itemName(essence).toUpperCase()}  ${s.count(essence)}/$cost', style: KTexto.rotulo.copyWith(color: s.count(essence) >= cost ? KCores.sinalCiano : KCores.brasaLaranja)),
       const SizedBox(height: KEspaco.s1),
-      Text('ECOS ESCOLHIDOS ${_picked.length}/${s.cb.fusionEcoCount}', style: KTexto.rotulo),
+      Text('Ecos escolhidos ${_picked.length}/${s.cb.fusionEcoCount}', style: KTexto.rotulo),
       const SizedBox(height: KEspaco.s1),
-      if (ecos.isEmpty) Text('NENHUM ECO DESTA FAMÍLIA NA COLEÇÃO.', style: KTexto.corpoPequeno),
+      if (ecos.isEmpty) Text('Nenhum Eco desta família na coleção.', style: KTexto.corpoPequeno),
       for (final c in ecos) _EcoTile(creature: c, sprite: widget.sprites[c.speciesId], picked: _picked.contains(c.uid), inCircle: s.inCircle(c.uid), traits: traitsCounter(c, _d), onTap: () => _toggle(c.uid)),
       if (plan != null && plan.circleUids.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: KEspaco.s1),
-          child: Text('ATENÇÃO: ${plan.circleUids.length} ECO(S) NO CÍRCULO. A VAGA FICA VAZIA.', key: const Key('fusion-circle-warning'), style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja)),
+          child: Text('Atenção: ${plan.circleUids.length} Eco(s) no Círculo. A vaga fica vazia.', key: const Key('fusion-circle-warning'), style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja)),
         ),
       if (plan != null && plan.ecos.isNotEmpty) _Summary(plan: plan, data: _d, sprite: widget.sprites[plan.spiritId]),
       const SizedBox(height: KEspaco.s2),
       _Button(label: 'Fundir', enabled: blocker == null, onTap: _fuse),
-      if (blocker != null) Padding(padding: const EdgeInsets.only(top: KEspaco.s1), child: Text((_blockerText[blocker] ?? '').toUpperCase(), style: KTexto.corpoPequeno)),
+      if (blocker != null) Padding(padding: const EdgeInsets.only(top: KEspaco.s1), child: Text((_blockerText[blocker] ?? ''), style: KTexto.corpoPequeno)),
     ]);
   }
 }
@@ -178,7 +178,7 @@ class _Summary extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text((data.species(plan.spiritId)?.name ?? plan.spiritId).toUpperCase(), style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
-            Text('NÍVEL MÉDIO ${plan.level} · PODER ${a.power}', style: KTexto.rotulo),
+            Text('Nível médio ${plan.level} · poder ${a.power}', style: KTexto.rotulo),
             Text(a.traitsCounter.toUpperCase(), style: KTexto.rotulo),
             for (final t in a.traits) Text('${t.name}: ${t.description}', style: KTexto.corpoPequeno.copyWith(color: Color(t.tint))),
             if (a.ability != null) Text(a.ability!, style: KTexto.corpoPequeno),

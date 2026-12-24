@@ -12,6 +12,8 @@ import 'ui/colors.dart';
 import 'ui/craft/ui_art.dart' show UiArt;
 import 'ui/game/game_map_screen.dart';
 import 'ui/system_bars.dart';
+import 'ui/prefs.dart';
+import 'ui/menu/phone_shell.dart' show PhoneTransitions;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,10 +44,14 @@ class _KenomaAppState extends State<KenomaApp> {
     return MaterialApp(
       title: 'Kenoma',
       debugShowCheckedModeBanner: false,
+      builder: (_, child) => PrefsScope(child: child!),
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: kOutline,
         fontFamily: 'Silkscreen',
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
+        pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: PhoneTransitions()}),
         colorScheme: const ColorScheme.dark(primary: kVeil, secondary: kSignal, surface: kOutline),
       ),
       onGenerateRoute: (_) => _menu(),

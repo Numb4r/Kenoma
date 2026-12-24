@@ -3,10 +3,7 @@
 /// viagem, Radar, clima) mora no app dele no celular.
 library;
 
-import 'dart:async' show unawaited;
 
-import '../flashes.dart';
-import '../../core/features.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:qr_flutter/qr_flutter.dart';
@@ -21,7 +18,6 @@ import '../../save/backup_io.dart';
 import '../../save/ksv1.dart';
 import '../../story/local_notifier.dart';
 import '../../story/notification_plan.dart';
-import '../../world/style_advisor.dart';
 import '../colors.dart';
 import '../menu/screen_frame.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
@@ -30,9 +26,12 @@ import 'credits_screen.dart';
 import 'fresh_start_screen.dart';
 import 'qr_scan_screen.dart';
 import 'regions_section.dart';
-import '../system_bars.dart';
 import '../kit.dart';
 import '../game_notice.dart';
+import '../tema.dart';
+import '../kit_controls.dart';
+import 'comfort_section.dart';
+import '../menu/phone_shell.dart' show phoneRoute;
 
 /// Abre a câmera e devolve o código de grupo lido, ou `null`.
 typedef GroupScanner = Future<String?> Function(BuildContext context);
@@ -102,11 +101,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: RoundedRectangleBorder(side: BorderSide(color: color, width: 3)),
-        title: Text(title.toUpperCase(), style: TextStyle(color: color)),
-        content: Text(body, style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+        title: Text(title, style: TextStyle(color: color)),
+        content: Text(body, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('CANCELAR', style: TextStyle(fontSize: 8, color: kDim))),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(yes.toUpperCase(), style: TextStyle(fontSize: 8, color: color))),
+          KitButton(label: 'Cancelar', onTap: () => Navigator.of(context).pop(false), tone: kDim),
+          KitButton(label: yes, onTap: () => Navigator.of(context).pop(true), tone: color),
         ],
       ),
     );
@@ -123,15 +122,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (context, setLocal) => KitAlertDialog(
           backgroundColor: kPanel,
           shape: const RoundedRectangleBorder(side: BorderSide(color: kSignal, width: 3)),
-          title: const Text('ENTRAR NOUTRO GRUPO', style: TextStyle(color: kSignal)),
+          title: const Text('Entrar noutro grupo', style: TextStyle(color: kSignal)),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(
-              controller: field,
-              autofocus: true,
-              textCapitalization: TextCapitalization.characters,
-              style: const TextStyle(fontSize: 16),
-              decoration: InputDecoration(hintText: 'XXXXX-XXXXX', errorText: error),
-            ),
+            KitField(controller: field, autofocus: true, caps: TextCapitalization.characters, hint: 'XXXXX-XXXXX', error: error),
             const SizedBox(height: 12),
             PixelButton(
               label: 'Escanear QR',
@@ -147,17 +140,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('CANCELAR', style: TextStyle(fontSize: 8, color: kDim))),
-            TextButton(
-              onPressed: () {
+            KitButton(label: 'Cancelar', onTap: () => Navigator.of(context).pop(), tone: kDim),
+            KitButton(label: 'Entrar', onTap: () {
                 if (!isValidGroupCode(field.text)) {
                   setLocal(() => error = 'Use de 6 a 20 letras e números');
                 } else {
                   Navigator.of(context).pop(formatGroupCode(field.text));
                 }
-              },
-              child: const Text('ENTRAR', style: TextStyle(fontSize: 8, color: kSignal)),
-            ),
+              }, tone: kSignal),
           ],
         ),
       ),
@@ -221,7 +211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
     final ok = await _confirm(
       'Substituir o jogo?',
-      'BACKUP DE ${_date(p.savedUtc)}\nNÍVEL ${p.level} · ${countText(p.creatures, 'criatura').toUpperCase()}\nGRUPO ${p.groupCode}${p.appVersion.isEmpty ? '' : ' · VERSÃO ${p.appVersion}'}\n\nO jogo que está no aparelho agora será substituído por este.',
+      'Backup de ${_date(p.savedUtc)}\nNível ${p.level} · ${countText(p.creatures, 'criatura')}\nGrupo ${p.groupCode}${p.appVersion.isEmpty ? '' : ' · versão ${p.appVersion}'}\n\nO jogo que está no aparelho agora será substituído por este.',
       'Importar',
     );
     if (!ok || !mounted) return;
@@ -257,108 +247,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: QrImageView(data: groupQrPayload(s.groupCode), size: 168, backgroundColor: const Color(0xFFFFFFFF)),
                 ),
                 const SizedBox(height: 8),
-                const Text('QUEM ESCANEIA ESTE QR VÊ O MESMO MUNDO QUE VOCÊ.', textAlign: TextAlign.center, style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+                const Text('Quem escaneia este QR vê o mesmo mundo que você.', textAlign: TextAlign.center, style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               ]),
             ),
             const SizedBox(height: 8),
             PixelButton(label: 'Entrar noutro grupo', color: kSignal, onTap: _joinGroup),
-            const SectionTitle('Tela e som'),
-            // 0.22.0 (GDD, Câmera): dois estilos do mapa, com a mesma lógica. Troca na hora, sem reiniciar.
-            const Text('GRÁFICOS DO MAPA', style: TextStyle(fontSize: 8, color: kText)),
-            const SizedBox(height: 4),
-            Row(children: [
-              for (final (simple, label, key) in const [(false, 'Completo', 'map-style-full'), (true, 'Simplificado', 'map-style-simple')])
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: GestureDetector(
-                    key: Key(key),
-                    onTap: () => setState(() => s.setSetting(kSimpleGraphicsSetting, simple)),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                      decoration: BoxDecoration(color: s.setting(kSimpleGraphicsSetting) == simple ? kSignal : null, border: Border.all(color: kSignal)),
-                      child: Text(label.toUpperCase(), style: TextStyle(fontSize: 8, color: s.setting(kSimpleGraphicsSetting) == simple ? const Color(0xFF1A1424) : kText)),
-                    ),
-                  ),
-                ),
-            ]),
-            const SizedBox(height: 4),
-            const Text('O Simplificado é plano e leve, para celulares mais fracos ou para poupar bateria: mostra tudo que importa para o jogo e só tira enfeite.',
-                style: TextStyle(fontSize: 8, color: kDim, height: 1.6)),
-            KitSwitchTile(
-              key: const Key('zoom-wide'),
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Zoom ampliado', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('A pinça abre até 250 m. Acima de 120 m o mapa fica Simplificado e volta ao fechar o zoom. Não muda o jogo: Ecos só dentro da visão, toque e Aura iguais', style: TextStyle(fontSize: 8, color: kDim)),
-              value: s.setting(kWideZoomSetting),
-              activeThumbColor: kSignal,
-              onChanged: (v) => setState(() => s.setSetting(kWideZoomSetting, v)),
-            ),
-            KitSwitchTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Nomes de rua', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('Rótulos discretos nas ruas principais, que giram com o mapa', style: TextStyle(fontSize: 8, color: kDim)),
-              value: s.setting('street_names'),
-              activeThumbColor: kSignal,
-              onChanged: (v) => s.setSetting('street_names', v),
-            ),
-            KitSwitchTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Tráfego do Véu', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('Carros e pedestres fantasmas nas ruas. Só visual', style: TextStyle(fontSize: 8, color: kDim)),
-              value: s.settingOr('veil_traffic', true),
-              activeThumbColor: kSignal,
-              onChanged: (v) => s.setSetting('veil_traffic', v),
-            ),
-            if (streetLifeEnabled) ...[
-            KitSwitchTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Clima no mapa', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('Chuva, neve, neblina e o resto do clima desenhados por cima do mapa. Só visual', style: TextStyle(fontSize: 8, color: kDim)),
-              value: s.settingOr('rain_fx', true),
-              activeThumbColor: kSignal,
-              onChanged: (v) => s.setSetting('rain_fx', v),
-            ),
-            KitSwitchTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Clima pela internet', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('Mostra o clima real (Open-Meteo, posição arredondada a ~1 km). Só visual: os spawns usam o clima da seed', style: TextStyle(fontSize: 8, color: kDim)),
-              value: s.setting('weather_online'),
-              activeThumbColor: kSignal,
-              onChanged: (v) => s.setSetting('weather_online', v),
-            ),
-            ],
-            KitSwitchTile(
-              key: const Key('reduce-flashes'),
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Reduzir clarões', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('Troca o clarão dos raios por um escurecimento leve e acalma os brilhos que piscam', style: TextStyle(fontSize: 8, color: kDim)),
-              value: s.setting(kReduceFlashesSetting),
-              activeThumbColor: kSignal,
-              onChanged: (v) {
-                s.setSetting(kReduceFlashesSetting, v);
-                reduceFlashes.value = v;
-              },
-            ),
-            KitSwitchTile(
-              key: const Key('system-bars'),
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Barras do Android', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('Mostra a barra de status e a de navegação. Desligado, o jogo usa a tela cheia: as barras voltam com um deslize da borda e somem sozinhas', style: TextStyle(fontSize: 8, color: kDim)),
-              value: s.setting(kSystemBarsSetting),
-              activeThumbColor: kSignal,
-              onChanged: (v) {
-                s.setSetting(kSystemBarsSetting, v);
-                unawaited(applySystemBars(show: v));
-                setState(() {});
-              },
-            ),
-            KitSwitchTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Seguir direção', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('O mapa gira com a bússola do celular', style: TextStyle(fontSize: 8, color: kDim)),
-              value: widget.followHeading(),
-              activeThumbColor: kSignal,
-              onChanged: (v) {
+            ComfortSection(
+              state: s,
+              followHeading: widget.followHeading,
+              onFollowHeading: (v) {
                 widget.onFollowHeading(v);
                 setState(() {});
               },
@@ -366,8 +263,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SectionTitle('Permissões'),
             KitSwitchTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Avisos no celular', style: TextStyle(fontSize: 8)),
-              subtitle: const Text('Diárias renovadas e descanso cheio, às 9 h. Desligado por padrão', style: TextStyle(fontSize: 8, color: kDim)),
+              title: const Text('Avisos no celular', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14)),
+              subtitle: const Text('Diárias renovadas e descanso cheio, às 9 h. Desligado por padrão', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               value: s.setting('notifications'),
               activeThumbColor: kSignal,
               onChanged: _setNotifications,
@@ -379,14 +276,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.all(12),
               decoration: panelBox(line: sel.stale ? kEssence : kPanelLine),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(widget.data.schedule.dev ? 'ÉPOCA ${sel.epoch.id} · DESENVOLVIMENTO' : 'ÉPOCA ${sel.epoch.id}', style: const TextStyle(fontSize: 16, color: kText)),
+                Text(widget.data.schedule.dev ? 'Época ${sel.epoch.id} · desenvolvimento' : 'Época ${sel.epoch.id}', style: const TextStyle(fontSize: 16, color: kText)),
                 const SizedBox(height: 4),
-                Text('COMEÇOU EM ${_date(sel.epoch.startsUtc)}', style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
-                Text('VALE ATÉ ${_date(sel.epoch.validUntilUtc)}', style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+                Text('Começou em ${_date(sel.epoch.startsUtc)}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
+                Text('Vale até ${_date(sel.epoch.validUntilUtc)}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                 if (sel.stale)
                   const Padding(
                     padding: EdgeInsets.only(top: 8),
-                    child: Text('MUNDO DESATUALIZADO. ATUALIZE O APP: SEUS AMIGOS PODEM ESTAR EM OUTRA ÉPOCA.', style: TextStyle(fontSize: 8, color: kEssence, height: 1.8)),
+                    child: Text('Mundo desatualizado. Atualize o app: seus amigos podem estar em outra época.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
                   ),
               ]),
             ),
@@ -395,10 +292,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.all(12),
               decoration: panelBox(),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('VERSÃO ${widget.appVersion}', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+                Text('Versão ${widget.appVersion}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                 const SizedBox(height: 4),
-                const Text('PLAYER_ID', style: TextStyle(fontSize: 8, color: kDim)),
-                Text(id, key: const Key('player-id'), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+                const Text('player_id', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
+                Text(id, key: const Key('player-id'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                 const SizedBox(height: 8),
                 PixelButton(
                   label: 'Copiar player_id',
@@ -413,25 +310,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   key: const Key('credits'),
                   label: 'Créditos',
                   color: kSignal,
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CreditsScreen())),
+                  onTap: () => Navigator.of(context).push(phoneRoute<void>(const CreditsScreen())),
                 ),
               ]),
             ),
             const SectionTitle('Backup'),
-            const Text('O backup é o seu jogo inteiro num arquivo. Mande para o Google Drive ou para si mesmo.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+            const Text('O backup é o seu jogo inteiro num arquivo. Mande para o Google Drive ou para si mesmo.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
             const SizedBox(height: 8),
             PixelButton(label: 'Exportar backup', color: kSignal, onTap: _export),
             const SizedBox(height: 8),
             PixelButton(label: 'Importar backup', color: kEssence, onTap: _import),
             if (widget.onFreshStart != null) ...[
               const SectionTitle('Recomeçar'),
-              const Text('Apaga o progresso e volta à primeira noite. A identidade e os Ajustes ficam.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+              const Text('Apaga o progresso e volta à primeira noite. A identidade e os Ajustes ficam.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               const SizedBox(height: 8),
               PixelButton(
                 key: const Key('fresh-start'),
                 label: 'Recomeçar do zero',
                 color: kEssence,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FreshStartScreen(onExport: _export, onConfirm: widget.onFreshStart!))),
+                onTap: () => Navigator.of(context).push(phoneRoute<void>(FreshStartScreen(onExport: _export, onConfirm: widget.onFreshStart!))),
               ),
             ],
           ],

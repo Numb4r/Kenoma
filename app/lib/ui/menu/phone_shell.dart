@@ -11,14 +11,23 @@ import 'phone_status.dart';
 
 const Duration phonePageDuration = Duration(milliseconds: 200);
 
+/// A troca de página do jogo inteiro (o tema do app usa esta também): desliza da direita; com "Reduzir movimento", troca seca.
+class PhoneTransitions extends PageTransitionsBuilder {
+  const PhoneTransitions();
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T>? route, BuildContext context, Animation<double> anim, Animation<double> secondary, Widget child) => MediaQuery.disableAnimationsOf(context)
+      ? child
+      : SlideTransition(position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(CurvedAnimation(parent: anim, curve: Curves.easeOut)), child: child);
+}
+
 /// A rota padrão das telas do celular (e do Perfil aberto pelo retrato).
 Route<T> phoneRoute<T>(Widget screen) => PageRouteBuilder<T>(
       opaque: true,
       transitionDuration: phonePageDuration,
       reverseTransitionDuration: phonePageDuration,
       pageBuilder: (_, _, _) => screen,
-      transitionsBuilder: (_, anim, _, child) =>
-          SlideTransition(position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(CurvedAnimation(parent: anim, curve: Curves.easeOut)), child: child),
+      transitionsBuilder: (context, anim, secondary, child) => const PhoneTransitions().buildTransitions(null, context, anim, secondary, child),
     );
 
 class PhoneScreen extends StatelessWidget {

@@ -62,12 +62,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                Text('GRUPO ${s.groupCode}', style: const TextStyle(fontSize: 8, color: kDim)),
+                Text('Grupo ${s.groupCode}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                 const SizedBox(height: 16),
-                Text('CRIATURAS · ${s.collection.length}', style: const TextStyle(fontSize: 16, color: kSignal)),
+                Text('Criaturas · ${s.collection.length}', style: const TextStyle(fontSize: 16, color: kSignal)),
                 const SizedBox(height: 8),
                 if (s.collection.isEmpty)
-                  const Text('NENHUMA AINDA. TOQUE NUM ECO DENTRO DA AURA.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+                  const Text('Nenhuma ainda. Toque num Eco dentro da Aura.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                 for (final c in s.collection.reversed) _CreatureTile(creature: c, state: s, data: widget.data, sprite: _sprites[c.speciesId], date: _date(c.capturedUtc)),
               ],
             );
@@ -115,18 +115,18 @@ class _CreatureTile extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(creatureTitle(state, data, creature), style: const TextStyle(fontSize: 16, color: kText)),
-            if (creature.debug) Text('DEBUG · NÃO CONTA PARA O PROGRESSO', key: Key('debug-${creature.uid}'), style: const TextStyle(fontSize: 8, color: kEssence, height: 1.8)),
+            if (creature.debug) Text('Debug · não conta para o progresso', key: Key('debug-${creature.uid}'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
             const SizedBox(height: 4),
             Text(
-              'NV ${creature.level}${species == null ? '' : ' · ${typeLabel(species.type).toUpperCase()}'}',
-              style: const TextStyle(fontSize: 8, color: kDim),
+              'NV ${creature.level}${species == null ? '' : ' · ${typeLabel(species.type)}'}',
+              style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim),
             ),
-            Text('PODER ${attrs.power}', key: Key('power-${creature.uid}'), style: const TextStyle(fontSize: 8, color: kEssence, height: 1.8)),
-            if (attrs.ability != null) Text('HABILIDADE ${attrs.ability!.toUpperCase()}', key: Key('ability-${creature.uid}'), style: const TextStyle(fontSize: 8, color: kSignal, height: 1.8)),
-            Text(attrs.traitsCounter.toUpperCase(), key: Key('traits-${creature.uid}'), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+            Text('Poder ${attrs.power}', key: Key('power-${creature.uid}'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
+            if (attrs.ability != null) Text('Habilidade: ${attrs.ability!}', key: Key('ability-${creature.uid}'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
+            Text(attrs.traitsCounter, key: Key('traits-${creature.uid}'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
             for (final (i, t) in attrs.traits.indexed)
-              Text('VARIANTE ${t.name.toUpperCase()} · ${t.description.toUpperCase()}',
-                  key: Key(i == 0 && creature.traits.isEmpty ? 'variant-${creature.uid}' : 'trait-${creature.uid}-${t.key}'), style: TextStyle(fontSize: 8, color: Color(t.tint), height: 1.8)),
+              Text('Variante ${t.name} · ${t.description}',
+                  key: Key(i == 0 && creature.traits.isEmpty ? 'variant-${creature.uid}' : 'trait-${creature.uid}-${t.key}'), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: Color(t.tint))),
             if (creature.stability > 0) Text(data.field.text('stability.${creature.stability}.name'), key: Key('stability-${creature.uid}'), style: KTexto.corpoPequeno.copyWith(color: KCores.sinalCiano)),
             if (stabilityCost(creature, data) case final cost? when !creature.debug)
               Padding(
@@ -141,7 +141,7 @@ class _CreatureTile extends StatelessWidget {
                         },
                 ),
               ),
-            Text('CAPTURADO $date', style: const TextStyle(fontSize: 8, color: kDim)),
+            Text('Capturado $date', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
           ]),
         ),
       ]),

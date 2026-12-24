@@ -158,6 +158,9 @@ class WorldView {
   /// Quando o jogador está vendo o mundo agora (`seenTags`: a hora pelo sol e o clima). Atualizado em [refresh].
   Set<String> sightTags = const {};
 
+  /// A altura do sol onde o jogador está, em graus (a sintonia lê a hora daqui).
+  double sunAltDeg = 45;
+
   /// Alcance do rastreador.
   double get trackerRangeM => trackerM;
 
@@ -377,7 +380,8 @@ class WorldView {
     _mpc = metersPerCell(lat);
     _hasPlayer = true;
     climate = field.climate?.modsAt(px, py, tUtc) ?? PlayerClimate.none;
-    sightTags = seenTags(sunAltDeg: sunAltitudeDeg(lat, lon, tUtc), climate: climate.id);
+    sunAltDeg = sunAltitudeDeg(lat, lon, tUtc);
+    sightTags = seenTags(sunAltDeg: sunAltDeg, climate: climate.id);
     syncRitualUnlock(state);
     traces = [for (final t in traces) if (t.untilUtc > tUtc) t];
     _resolveDistortions(tUtc);

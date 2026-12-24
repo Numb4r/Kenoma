@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../core/notice_kind.dart';
 import 'colors.dart';
 import 'menu/screen_frame.dart' show panelBox;
+import 'tema.dart';
 
 export '../core/notice_kind.dart';
 
@@ -84,7 +85,7 @@ class _NoticeState extends State<_Notice> {
                   key: const Key('game-notice'),
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                   decoration: panelBox(line: widget.kind.line),
-                  child: Text(widget.text.toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 1.6)),
+                  child: Text(widget.text, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                 ),
               ),
             ),

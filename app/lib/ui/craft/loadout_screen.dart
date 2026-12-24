@@ -17,6 +17,7 @@ import '../menu/screen_frame.dart';
 import '../type_label.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import '../kit.dart' show KitSwitch;
+import '../tema.dart';
 
 /// Um efeito em palavras: `bag_slots` 20 → "+20 espaços na bolsa".
 String effectText(String key, double v) {
@@ -99,9 +100,9 @@ class _LoadoutScreenState extends State<LoadoutScreen> {
               const SizedBox(height: 16),
               for (final slot in LoadoutSlot.values) _slot(s, slot),
               const SectionTitle('O equipamento dá'),
-              if (eff.values.every((v) => v == 0)) const Text('NADA AINDA. A BOLSA DE 40 E O CINTO DE 3 SÃO A BASE.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+              if (eff.values.every((v) => v == 0)) const Text('Nada ainda. A Bolsa de 40 e o cinto de 3 são a base.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               for (final e in eff.entries)
-                if (e.value != 0) Text(effectText(e.key, e.value).toUpperCase(), key: Key('loadout-effect-${e.key}'), style: const TextStyle(fontSize: 8, color: kSignal, height: 1.8)),
+                if (e.value != 0) Text(effectText(e.key, e.value), key: Key('loadout-effect-${e.key}'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
             ],
           );
         },
@@ -119,8 +120,8 @@ class _LoadoutScreenState extends State<LoadoutScreen> {
       decoration: equipped == null ? cellBox() : cardBox(line: kSignal),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(slot.label.toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim))),
-          const Text('NO PERSONAGEM', style: TextStyle(fontSize: 8, color: kDim)),
+          Expanded(child: Text(slot.label, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim))),
+          const Text('No personagem', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
           KitSwitch(
             key: Key('loadout-show-${slot.name}'),
             value: !c.hidden.contains(slot),
@@ -131,12 +132,12 @@ class _LoadoutScreenState extends State<LoadoutScreen> {
           ),
         ]),
         Text(
-          _looks ? 'CARA: ${_name(c.looks[slot] ?? equipped).toUpperCase()}' : _name(equipped).toUpperCase(),
+          _looks ? 'Cara: ${_name(c.looks[slot] ?? equipped)}' : _name(equipped).toUpperCase(),
           style: const TextStyle(fontSize: 12, color: kText, height: 1.6),
         ),
         if (!_looks && def != null)
-          for (final e in def.effects.entries) Text(effectText(e.key, e.value).toUpperCase(), style: const TextStyle(fontSize: 8, color: kSignal, height: 1.6)),
-        if (!_looks && def?.season != null) Text('MAIS FORTE ${def!.season!.inLabel.toUpperCase()}', style: const TextStyle(fontSize: 8, color: kVeil, height: 1.6)),
+          for (final e in def.effects.entries) Text(effectText(e.key, e.value), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
+        if (!_looks && def?.season != null) Text('Mais forte ${def!.season!.inLabel}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kVeil)),
         const SizedBox(height: 6),
         Wrap(spacing: 6, runSpacing: 6, children: [
           if (choices.isNotEmpty) PixelButton(label: _choosing == slot ? 'Fechar' : 'Trocar', color: kSignal, onTap: () => setState(() => _choosing = _choosing == slot ? null : slot)),
@@ -158,7 +159,7 @@ class _LoadoutScreenState extends State<LoadoutScreen> {
               },
               child: Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('▸ ${_name(k).toUpperCase()}${parseStack(k).q == Quality.common ? '' : ' · ${parseStack(k).q.phrase.toUpperCase()}'}', style: const TextStyle(fontSize: 8, color: kText, height: 1.6)),
+                child: Text('▸ ${_name(k)}${parseStack(k).q == Quality.common ? '' : ' · ${parseStack(k).q.phrase}'}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
               ),
             ),
       ]),

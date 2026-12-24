@@ -85,7 +85,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                 border: Border.all(color: KCores.contorno, width: kContornoDp),
               ),
               child: Stack(children: [
-                Positioned(left: 8, top: 6, child: Text('Nº ${form.number.toString().padLeft(3, '0')}', style: KTexto.rotulo.copyWith(fontSize: 9, color: KCores.textoMudo))),
+                Positioned(left: 8, top: 6, child: Text('Nº ${form.number.toString().padLeft(3, '0')}', style: KTexto.rotulo.copyWith(color: KCores.textoMudo))),
                 Center(
                   child: SpeciesImage(
                     key: Key('hero-${form.id}-$_variant'),
@@ -101,15 +101,16 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
                 ),
                 if (!form.isSpark)
                   Positioned(
-                    right: 6,
-                    top: 6,
-                    child: Row(children: [
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Wrap(direction: Axis.vertical, children: [
                       for (final d in variantDots(form.id, data, b))
                         GestureDetector(
                           key: Key('dot-${d.key.isEmpty ? 'base' : d.key}'),
                           behavior: HitTestBehavior.opaque,
                           onTap: d.state == FormStatus.unknown ? null : () => setState(() => _variant = d.key),
-                          child: Padding(padding: const EdgeInsets.all(3), child: _dot(d, type)),
+                          child: SizedBox.square(dimension: kToqueMinDp, child: Center(child: _dot(d, type))),
                         ),
                     ]),
                   ),
@@ -212,10 +213,10 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 36, minWidth: 48),
+          constraints: const BoxConstraints(minHeight: kToqueMinDp, minWidth: kToqueMinDp),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           alignment: Alignment.center,
-          child: Text((label ?? '').toUpperCase(), style: KTexto.rotulo.copyWith(fontSize: 9, color: KCores.textoMudo)),
+          child: Text((label ?? '').toUpperCase(), style: KTexto.rotulo.copyWith(color: KCores.textoMudo)),
         ),
       );
 
@@ -245,27 +246,21 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
         ])),
       );
 
-  Widget _where(FamilyDef f, bool open) => GridView.count(
+  Widget _where(FamilyDef f, bool open) => LayoutBuilder(
         key: const Key('where'),
-        crossAxisCount: 4,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        crossAxisSpacing: 6,
-        mainAxisSpacing: 6,
-        childAspectRatio: 1.5,
-        children: [
+        builder: (context, box) => Wrap(spacing: 6, runSpacing: 6, children: [
           for (final (k, label) in const [('biome', 'Bioma'), ('hour', 'Hora'), ('climate', 'Clima'), ('moon', 'Lua'), ('place', 'Lugar')])
             if (f.where[k] != null)
               Container(
-                padding: const EdgeInsets.all(4),
-                alignment: Alignment.center,
+                width: (box.maxWidth - 6) / 2,
+                padding: const EdgeInsets.all(6),
                 decoration: cellBox(),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(label.toUpperCase(), style: KTexto.rotulo.copyWith(fontSize: 7, color: KCores.textoMudo)),
-                  Text(open ? f.where[k]! : '???', style: KTexto.corpoPequeno.copyWith(fontSize: 10, height: 1.2, color: KCores.texto), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label.toUpperCase(), style: KTexto.rotulo.copyWith(color: KCores.textoMudo)),
+                  Text(open ? f.where[k]! : '???', style: KTexto.corpoPequeno.copyWith(color: KCores.texto)),
                 ]),
               ),
-        ],
+        ]),
       );
 
   List<Widget> _research(BestiaryForm form, SpeciesLore? lore, Set<String> unlocks, Map<String, BestiaryEntry> b, bool known) {
@@ -331,7 +326,7 @@ class _SpeciesDetailScreenState extends State<SpeciesDetailScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: KTexto.corpoPequeno.copyWith(fontSize: 13, color: done || next ? KCores.texto : KCores.textoMudo))),
-          Text(reward.toUpperCase(), style: KTexto.rotulo.copyWith(fontSize: 8, color: next ? KCores.veuClaro : KCores.textoMudo)),
+          Text(reward.toUpperCase(), style: KTexto.rotulo.copyWith( color: next ? KCores.veuClaro : KCores.textoMudo)),
         ]),
       );
 

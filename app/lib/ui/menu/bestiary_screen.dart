@@ -17,7 +17,7 @@ import '../type_label.dart';
 import 'bestiary/bestiary_widgets.dart';
 import 'bestiary/species_detail.dart';
 import 'phone_shell.dart';
-import 'screen_frame.dart' show cellBox;
+import '../kit_controls.dart';
 
 /// Os sprites de todas as formas do Bestiário, pela chave do sprite (`hum.eco`, `hum.mote`).
 Future<Map<String, EcoSprite>> loadBestiarySprites(GameData data) async => {for (final f in bestiaryForms(data)) f.spriteKey: await EcoSprite.load(f.spriteKey)};
@@ -84,23 +84,12 @@ class _BestiaryScreenState extends State<BestiaryScreen> {
         return PhoneScreen(
           title: 'Bestiário',
           actions: [
-            Text('PESQUISA\n${bestiaryPercent(data, b)}%', key: const Key('bestiary-percent'), textAlign: TextAlign.right, style: KTexto.rotulo.copyWith(fontSize: 10, height: 1.2, color: KCores.sinalCiano)),
+            Text('Pesquisa\n${bestiaryPercent(data, b)}%', key: const Key('bestiary-percent'), textAlign: TextAlign.right, style: KTexto.rotulo.copyWith( color: KCores.sinalCiano)),
           ],
           child: Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(KEspaco.s2, 0, KEspaco.s2, 8),
-              child: Container(
-                decoration: cellBox(),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: TextField(
-                  key: const Key('bestiary-search'),
-                  controller: _search,
-                  style: KTexto.corpoPequeno.copyWith(color: KCores.texto),
-                  cursorColor: KCores.veuVioleta,
-                  decoration: InputDecoration(border: InputBorder.none, isDense: true, contentPadding: const EdgeInsets.symmetric(vertical: 12), hintText: 'Buscar espécie, tipo, lugar', hintStyle: KTexto.corpoPequeno),
-                  onChanged: (q) => setState(() => _filter = _filter.copyWith(query: q)),
-                ),
-              ),
+              child: KitField(key: const Key('bestiary-search'), controller: _search, hint: 'Buscar espécie, tipo, lugar', onChanged: (q) => setState(() => _filter = _filter.copyWith(query: q))),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(KEspaco.s2, 0, KEspaco.s2, 8),
@@ -113,7 +102,7 @@ class _BestiaryScreenState extends State<BestiaryScreen> {
               )
             else
               SizedBox(
-                height: 44,
+                height: kToqueMinDp + 8,
                 child: ListView(
                   key: const Key('bestiary-chips'),
                   scrollDirection: Axis.horizontal,

@@ -15,6 +15,7 @@ import '../kit.dart' show KitBar;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'screen_frame.dart';
 import '../game_notice.dart';
+import '../tema.dart';
 
 class ForumScreen extends StatelessWidget {
   const ForumScreen({required this.state, required this.data, required this.nowUtc, required this.epochId, this.rumors, super.key});
@@ -42,7 +43,7 @@ class ForumScreen extends StatelessWidget {
             for (final (i, r) in (rumors?.call() ?? const <ForumRumor>[]).indexed) _Rumor(key: Key('forum-rumor-$i'), user: r.user, text: r.text),
             // 1.0: o pedido de peixe se entrega no app Pescaria.
             if (fishPost(state, data, localDay(nowUtc())) case final p? when !p.done) _Rumor(key: const Key('forum-fish'), user: p.user, text: '${p.text}\n(Entregue no app Pescaria.)'),
-            if (daily.quests.isEmpty) const Text('SEM PEDIDOS AINDA. ABRA O MAPA UMA VEZ.', style: TextStyle(fontSize: 8, color: kDim)),
+            if (daily.quests.isEmpty) const Text('Sem pedidos ainda. Abra o mapa uma vez.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
             for (final q in daily.quests) _Post(quest: q, reward: _reward(q), state: state, data: data, nowUtc: nowUtc, epochId: epochId),
           ],
         );
@@ -73,20 +74,20 @@ class _Post extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(q.user, style: const TextStyle(fontSize: 16, color: kVeil)),
         const SizedBox(height: 6),
-        Text(q.text, style: TextStyle(fontSize: 8, color: q.claimed ? kDim : kText, height: 1.8)),
+        Text(q.text, style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: q.claimed ? kDim : kText)),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(
             child: KitBar(fraction: q.progress / q.target),
           ),
           const SizedBox(width: 8),
-          Text('${q.progress}/${q.target}', style: const TextStyle(fontSize: 8, color: kText)),
+          Text('${q.progress}/${q.target}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         ]),
         const SizedBox(height: 6),
-        Text('RECOMPENSA: ${reward.toUpperCase()}', style: const TextStyle(fontSize: 8, color: kEssence, height: 1.8)),
+        Text('Recompensa: $reward', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
         const SizedBox(height: 8),
         if (q.claimed)
-          const Text('ENTREGUE', style: TextStyle(fontSize: 8, color: kDim))
+          const Text('Entregue', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim))
         else
           Row(children: [
             Expanded(
@@ -126,10 +127,10 @@ class _Rumor extends StatelessWidget {
           Row(children: [
             Text(user, style: const TextStyle(fontSize: 16, color: kVeil)),
             const Spacer(),
-            const Text('RUMOR', style: TextStyle(fontSize: 8, color: kSignal)),
+            const Text('Rumor', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
           ]),
           const SizedBox(height: 6),
-          Text(text, style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+          Text(text, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         ]),
       );
 }

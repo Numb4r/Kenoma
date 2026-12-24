@@ -32,12 +32,12 @@ void main() {
     ));
     await tester.tap(find.byKey(const Key('a')));
     await tester.pump();
-    expect(find.text('PRIMEIRO AVISO'), findsOneWidget);
+    expect(find.text('Primeiro aviso'), findsOneWidget);
     expect(find.byKey(const Key('game-notice')), findsOneWidget);
     await tester.tap(find.byKey(const Key('b')));
     await tester.pump();
-    expect(find.text('PRIMEIRO AVISO'), findsNothing, reason: 'o novo troca o anterior');
-    expect(find.text('SEGUNDO AVISO'), findsOneWidget);
+    expect(find.text('Primeiro aviso'), findsNothing, reason: 'o novo troca o anterior');
+    expect(find.text('Segundo aviso'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     expect(find.byKey(const Key('game-notice')), findsNothing, reason: 'some sozinho');
   });

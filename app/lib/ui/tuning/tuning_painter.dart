@@ -4,6 +4,7 @@ library;
 import '../game/creature_anim.dart';
 import '../game/creature_art.dart';
 import '../flashes.dart';
+import '../prefs.dart' show dialColorSafe;
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -77,6 +78,11 @@ class TuningView {
 
 const String _font = 'Silkscreen';
 
+/// O sinal da criatura e a onda do jogador. No modo daltônico, amarelo e azul (longe um do outro também no brilho); a
+/// diferença nunca é só a cor: a do jogador vai tracejada e "alinhado" aparece escrito.
+Color get _signal => dialColorSafe.value ? const Color(0xFFFFE45E) : kSignal;
+Color get _mine => dialColorSafe.value ? const Color(0xFF4A9CFF) : kVeil;
+
 void paintTuning(Canvas canvas, Size size, TuningView v, EcoSprite? sprite, {CreatureArt? art}) {
   final layout = TuningLayout(size);
   canvas.drawRect(Offset.zero & size, Paint()..color = kOutline);
@@ -111,14 +117,14 @@ void _text(Canvas canvas, String s, Offset at, {double size = 16, Color color = 
 
 void _hud(Canvas canvas, TuningLayout l, TuningView v) {
   _text(canvas, v.sealLabel, const Offset(TuningLayout.hudLeft, 10), size: 16);
-  if (v.tonic) _text(canvas, 'tônico: +tempo', Offset(TuningLayout.hudLeft, 46), size: 8, color: kEssence);
+  if (v.tonic) _text(canvas, 'tônico: +tempo', Offset(TuningLayout.hudLeft, 44), size: 12, color: kEssence);
   final low = v.timeRemaining <= v.timeLimit * 0.25;
   _text(canvas, '${v.timeRemaining.toStringAsFixed(1)}s', Offset(l.size.width - 16, 10),
       size: 16, color: low ? kEssence : kText, align: TextAlign.right);
   canvas.drawRect(l.timeBar, _fill(kPanelLine));
   final frac = (v.timeRemaining / v.timeLimit).clamp(0.0, 1.0);
   canvas.drawRect(Rect.fromLTWH(l.timeBar.left, l.timeBar.top, l.timeBar.width * frac, l.timeBar.height),
-      _fill(low ? kEssence : kVeil));
+      _fill(low ? kEssence : _mine));
 }
 
 void _creature(Canvas canvas, TuningLayout l, TuningView v, EcoSprite? sprite) {
@@ -127,10 +133,10 @@ void _creature(Canvas canvas, TuningLayout l, TuningView v, EcoSprite? sprite) {
   final ring = Rect.fromCircle(center: c, radius: l.ringRadius);
   canvas.drawArc(ring, 0, 2 * math.pi, false, _stroke(kPanelLine, 6));
   if (v.progress > 0) {
-    canvas.drawArc(ring, -math.pi / 2, 2 * math.pi * v.progress, false, _stroke(kVeil, 6));
+    canvas.drawArc(ring, -math.pi / 2, 2 * math.pi * v.progress, false, _stroke(_mine, 6));
   }
   if (v.aligned) {
-    canvas.drawArc(Rect.fromCircle(center: c, radius: l.ringRadius + 8), 0, 2 * math.pi, false, _stroke(kSignal, 2));
+    canvas.drawArc(Rect.fromCircle(center: c, radius: l.ringRadius + 8), 0, 2 * math.pi, false, _stroke(_signal, 2));
   }
   if (sprite == null) return;
   final s = l.spriteScale;
@@ -150,7 +156,7 @@ void _creature(Canvas canvas, TuningLayout l, TuningView v, EcoSprite? sprite) {
 void _waves(Canvas canvas, TuningLayout l, TuningView v) {
   final r = l.wavePanel;
   canvas.drawRect(r, _fill(kPanel));
-  canvas.drawRect(r, _stroke(v.aligned ? kSignal : kPanelLine, 2));
+  canvas.drawRect(r, _stroke(v.aligned ? _signal : kPanelLine, 2));
   canvas.drawLine(Offset(r.left, r.center.dy), Offset(r.right, r.center.dy), _stroke(kPanelLine, 1));
 
   const n = 120;
@@ -181,7 +187,7 @@ void _waves(Canvas canvas, TuningLayout l, TuningView v) {
   }
 
   // O sinal da criatura é serrilhado, com picos. O do jogador é liso.
-  final signalColor = v.hidden ? kDim : kSignal;
+  final signalColor = v.hidden ? kDim : _signal;
   final fx = v.fx;
   final split = v.hidden ? null : fx?.fire.split; // a onda partida entregaria o tipo
   final tfx = v.hidden ? TypeFx.none : v.typeFx;
@@ -197,7 +203,7 @@ void _waves(Canvas canvas, TuningLayout l, TuningView v) {
     for (final s in split.segments) {
       final from = s.fromU > 0 ? s.fromU + gap : 0.0;
       final to = s.real ? 1.0 : s.toU - gap;
-      canvas.drawPath(wave(s.thetaAt, triShape, from: from, to: to), _stroke(s.real ? kSignal : kDim, 3));
+      canvas.drawPath(wave(s.thetaAt, triShape, from: from, to: to), _stroke(s.real ? _signal : kDim, 3));
       if (!s.real && s.toU > 0) {
         final x = r.left + r.width * s.toU;
         final latest = (s.toU - real.fromU).abs() < 1e-9;
@@ -207,13 +213,25 @@ void _waves(Canvas canvas, TuningLayout l, TuningView v) {
     }
   }
   if (!v.hidden) paintTypeOver(canvas, r, tfx, v.type, v.clock, aligned: v.aligned);
-  canvas.drawPath(wave((u) => waveTheta(v.dial, u, scroll), math.sin), _stroke(kVeil, 3));
+  final mine = wave((u) => waveTheta(v.dial, u, scroll), math.sin);
+  canvas.drawPath(dialColorSafe.value ? _dashed(mine) : mine, _stroke(_mine, dialColorSafe.value ? 4 : 3));
+  if (dialColorSafe.value && v.aligned) _text(canvas, 'ALINHADO', Offset(r.center.dx, r.top + 8), size: 12, align: TextAlign.center);
   // O tique do ponto de leitura: é aqui que o dial é comparado com a onda real.
   final readX = r.left + r.width * waveReadU;
-  final tick = _stroke(kSignal.withValues(alpha: 0.7), 2);
+  final tick = _stroke(_signal.withValues(alpha: 0.7), 2);
   canvas.drawLine(Offset(readX, r.top), Offset(readX, r.top + 8), tick);
   canvas.drawLine(Offset(readX, r.bottom - 8), Offset(readX, r.bottom), tick);
   if (fx != null) paintWaveFx(canvas, r, v.target, scroll, fx);
+}
+
+Path _dashed(Path p) {
+  final out = Path();
+  for (final m in p.computeMetrics()) {
+    for (var d = 0.0; d < m.length; d += 18) {
+      out.addPath(m.extractPath(d, d + 11), Offset.zero);
+    }
+  }
+  return out;
 }
 
 void _dial(Canvas canvas, TuningLayout l, TuningView v) {
@@ -237,7 +255,7 @@ void _dial(Canvas canvas, TuningLayout l, TuningView v) {
     final lo = dialAngle((v.target - v.tolerance).clamp(0.0, 1.0));
     final hi = dialAngle((v.target + v.tolerance).clamp(0.0, 1.0));
     canvas.drawArc(Rect.fromCircle(center: c, radius: rad + 1), lo, hi - lo, false,
-        _stroke(kSignal.withValues(alpha: 0.8), 6));
+        _stroke(_signal.withValues(alpha: 0.8), 6));
   }
 
   if (!v.hidden) paintTypeDial(canvas, l, v.typeFx, v.target, v.clock);
@@ -250,11 +268,11 @@ void _dial(Canvas canvas, TuningLayout l, TuningView v) {
   // O botão: uma haste violeta do centro até a borda, na frequência do jogador.
   final a = dialAngle(v.dial);
   final dir = Offset(math.cos(a), math.sin(a));
-  canvas.drawLine(c, c + dir * (rad - 10), _stroke(kVeil, 6));
-  canvas.drawCircle(c + dir * (rad - 16), 9, _fill(kVeil));
+  canvas.drawLine(c, c + dir * (rad - 10), _stroke(_mine, 6));
+  canvas.drawCircle(c + dir * (rad - 16), 9, _fill(_mine));
   canvas.drawCircle(c + dir * (rad - 16), 4, _fill(kOutline));
   canvas.drawCircle(c, 12, _fill(kOutline));
-  canvas.drawCircle(c, 12, _stroke(kVeil, 3));
+  canvas.drawCircle(c, 12, _stroke(_mine, 3));
 }
 
 /// Cinco glifos curtos em forma de traço de osciloscópio, um por marca grande.
@@ -272,7 +290,7 @@ void _glyph(Canvas canvas, Offset at, int index, double angle) {
     final o = Offset(at.dx + (pts[i] - 0.4) * 22, at.dy + pts[i + 1] * 6);
     i == 0 ? p.moveTo(o.dx, o.dy) : p.lineTo(o.dx, o.dy);
   }
-  canvas.drawPath(p, _stroke(kSignal.withValues(alpha: 0.7), 2));
+  canvas.drawPath(p, _stroke(_signal.withValues(alpha: 0.7), 2));
 }
 
 
@@ -282,8 +300,8 @@ void _animatedCreature(Canvas canvas, TuningLayout l, TuningView v, CreatureArt 
   final c = l.creatureCenter;
   final ring = Rect.fromCircle(center: c, radius: l.ringRadius);
   canvas.drawArc(ring, 0, 2 * math.pi, false, _stroke(kPanelLine, 6));
-  if (v.progress > 0) canvas.drawArc(ring, -math.pi / 2, 2 * math.pi * v.progress, false, _stroke(kVeil, 6));
-  if (v.aligned) canvas.drawArc(Rect.fromCircle(center: c, radius: l.ringRadius + 8), 0, 2 * math.pi, false, _stroke(kSignal, 2));
+  if (v.progress > 0) canvas.drawArc(ring, -math.pi / 2, 2 * math.pi * v.progress, false, _stroke(_mine, 6));
+  if (v.aligned) canvas.drawArc(Rect.fromCircle(center: c, radius: l.ringRadius + 8), 0, 2 * math.pi, false, _stroke(_signal, 2));
   final p = art.portrait!, f = p.body.height.toDouble();
   final frame = loopFrame(v.clock, p.frames, p.fps);
   final s = l.spriteScale, side = 48.0 * s;

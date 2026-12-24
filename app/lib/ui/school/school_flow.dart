@@ -16,6 +16,7 @@ import 'shaman_test.dart';
 import 'techno_test.dart';
 import 'test_shell.dart';
 import '../kit.dart';
+import '../kit_controls.dart';
 
 /// Abre o fluxo ligado ao [state]: as notas e a escolha vão para o save, e o Familiar comenta o melhor teste.
 Future<void> openSchoolFlow(BuildContext context, GameState state, GameData data) => Navigator.of(context).push(phoneRoute(SchoolFlow(
@@ -118,8 +119,8 @@ class _SchoolFlowState extends State<SchoolFlow> {
         title: Text('SER ${s.label.toUpperCase()}?', style: KTexto.rotulo.copyWith(color: schoolColor(s))),
         content: const Text('A escolha é definitiva até o nível 30.', style: KTexto.corpo),
         actions: [
-          TextButton(key: const Key('school-cancel'), onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCELAR', style: KTexto.rotulo)),
-          TextButton(key: const Key('school-confirm'), onPressed: () => Navigator.pop(ctx, true), child: Text('CONFIRMAR', style: KTexto.rotulo.copyWith(color: schoolColor(s)))),
+          KitButton(key: const Key('school-cancel'), label: 'CANCELAR', onTap: () => Navigator.pop(ctx, false)),
+          KitButton(key: const Key('school-confirm'), label: 'CONFIRMAR', onTap: () => Navigator.pop(ctx, true), tone: schoolColor(s)),
         ],
       ),
     );

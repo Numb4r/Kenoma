@@ -17,7 +17,7 @@ import '../../craft/ui_art.dart' show UiFrame;
 import '../../kit.dart' show TypeTag;
 import '../../kit_controls.dart' show KitButton;
 
-const TextStyle _tiny = TextStyle(fontFamily: KFonte.pixel, fontSize: 9, height: 12 / 9, letterSpacing: 1, color: KCores.texto);
+const TextStyle _tiny = TextStyle(fontFamily: KFonte.pixel, fontSize: 12, height: 15 / 12, letterSpacing: 0, color: KCores.texto);
 
 /// Etiqueta pequena: um quadrado na cor do tipo (ou sem ele) e o texto.
 class KTag extends StatelessWidget {
@@ -208,36 +208,41 @@ class FamilyCard extends StatelessWidget {
           child: FractionallySizedBox(widthFactor: percent / 100, child: Container(color: KCores.sinalCiano)),
         ),
         const SizedBox(height: 8),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (var i = 0; i < forms.length; i++) ...[
-            if (i > 0) const Padding(padding: EdgeInsets.only(top: 28), child: Text('›', style: TextStyle(fontFamily: KFonte.pixel, fontSize: 12, color: KCores.textoMudo))),
-            Expanded(
-              child: Pressable(
-                onTap: () => onTap(forms[i]),
-                child: Column(key: Key('form-${forms[i].id}'), children: [
-                  FormArt(
-                      sprite: sprites[forms[i].spriteKey],
-                      state: states[i],
-                      pinned: pinned.contains(forms[i].id),
-                      speciesId: forms[i].spriteKey,
-                      sparkType: forms[i].isSpark ? forms[i].family.type : null),
-                  const SizedBox(height: 4),
-                  Text(
-                    states[i] == FormStatus.unknown ? '???' : forms[i].name,
-                    style: KTexto.corpoPequeno.copyWith(fontSize: 12, height: 14 / 12, color: states[i] == FormStatus.unknown ? KCores.textoMudo : KCores.texto),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(formLayerNames[forms[i].layer]!.toUpperCase(), style: _tiny.copyWith(fontSize: 8, color: KCores.textoMudo)),
-                ]),
+        // Seis formas lado a lado só cabem com 48 dp de toque em tela larga: na estreita, três por linha.
+        LayoutBuilder(builder: (context, c) {
+          final per = c.maxWidth / forms.length >= 60 ? forms.length : (forms.length / 2).ceil();
+          return Column(children: [
+            for (var from = 0; from < forms.length; from += per)
+              Padding(
+                padding: EdgeInsets.only(top: from == 0 ? 0 : 8),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (var i = from; i < from + per; i++) Expanded(child: i < forms.length ? _form(i) : const SizedBox())]),
               ),
-            ),
-          ],
-        ]),
+          ]);
+        }),
       ]),
     );
   }
+
+  Widget _form(int i) => Pressable(
+        onTap: () => onTap(forms[i]),
+        child: Column(key: Key('form-${forms[i].id}'), children: [
+          FormArt(
+              sprite: sprites[forms[i].spriteKey],
+              state: states[i],
+              pinned: pinned.contains(forms[i].id),
+              speciesId: forms[i].spriteKey,
+              sparkType: forms[i].isSpark ? forms[i].family.type : null),
+          const SizedBox(height: 4),
+          Text(
+            states[i] == FormStatus.unknown ? '???' : forms[i].name,
+            style: KTexto.corpoPequeno.copyWith(color: states[i] == FormStatus.unknown ? KCores.textoMudo : KCores.texto),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Text(formLayerNames[forms[i].layer]!, style: KTexto.corpoPequeno.copyWith(fontSize: 12, height: 15 / 12), textAlign: TextAlign.center),
+        ]),
+      );
 }
 
 /// A célula de uma forma na grade: número, arte, nome e a cor do tipo no canto.
@@ -259,12 +264,12 @@ class SpeciesCell extends StatelessWidget {
           decoration: cardBox(line: pinned ? KCores.brasaLaranja : null),
           child: Stack(children: [
             Column(mainAxisSize: MainAxisSize.min, children: [
-              Align(alignment: Alignment.centerLeft, child: Text(form.number.toString().padLeft(3, '0'), style: _tiny.copyWith(fontSize: 7, color: KCores.textoMudo))),
+              Align(alignment: Alignment.centerLeft, child: Text(form.number.toString().padLeft(3, '0'), style: _tiny.copyWith(color: KCores.textoMudo))),
               SpeciesImage(sprite: sprite, silhouette: state == FormStatus.unknown, size: 42, speciesId: form.spriteKey, sparkType: form.isSpark ? form.family.type : null, backlit: true),
               const SizedBox(height: 2),
               Text(
                 state == FormStatus.unknown ? '???' : form.name,
-                style: KTexto.corpoPequeno.copyWith(fontSize: 10, height: 12 / 10, color: state == FormStatus.unknown ? KCores.textoMudo : KCores.texto),
+                style: KTexto.corpoPequeno.copyWith(fontSize: 12, height: 14 / 12, color: state == FormStatus.unknown ? KCores.textoMudo : KCores.texto),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -346,7 +351,7 @@ class KSegment extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
                     fallbackFill: i == index ? KCores.veuVioleta : KCores.superficie1,
                     fallbackLine: KCores.contorno,
-                    child: Center(heightFactor: 1, child: Text(labels[i].toUpperCase(), style: _tiny.copyWith(fontSize: 10, color: i == index ? KCores.texto : KCores.textoMudo))),
+                    child: Center(heightFactor: 1, child: Text(labels[i].toUpperCase(), style: _tiny.copyWith( color: i == index ? KCores.texto : KCores.textoMudo))),
                   ),
                 ),
               ),

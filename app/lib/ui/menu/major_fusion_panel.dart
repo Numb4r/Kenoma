@@ -63,8 +63,8 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
           title: Text('NO CÍRCULO', style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja)),
           content: Text('$n das peças ${n == 1 ? 'está' : 'estão'} no Círculo. A fusão ${n == 1 ? 'a consome' : 'as consome'} e a vaga fica vazia.', style: KTexto.corpo),
           actions: [
-            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text('CANCELAR', style: KTexto.rotulo.copyWith(color: KCores.textoMudo))),
-            TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text('FUNDIR', style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja))),
+            KitButton(label: 'CANCELAR', onTap: () => Navigator.of(context).pop(false), tone: KCores.textoMudo),
+            KitButton(label: 'FUNDIR', onTap: () => Navigator.of(context).pop(true), tone: KCores.brasaLaranja),
           ],
         ),
       ) ==
@@ -108,7 +108,7 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
         key: const Key('major-locked'),
         padding: const EdgeInsets.all(KEspaco.s2),
         decoration: cardBox(),
-        child: Text('??? LIBERADA NO NÍVEL ${s.cb.majorFusionLevel}', style: KTexto.rotulo.copyWith(color: KCores.textoMudo)),
+        child: Text('??? Liberada no nível ${s.cb.majorFusionLevel}', style: KTexto.rotulo.copyWith(color: KCores.textoMudo)),
       );
     }
     final spirits = majorSpirits(s, _family).reversed.toList(), offerings = majorOfferings(s, _family).reversed.toList();
@@ -120,7 +120,7 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
     String nameOf(MajorSlot slot) => slot.known ? (_d.species(slot.speciesId)?.name ?? slot.speciesId) : '???';
     final recipe = majorRecipe(s, _family);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('TRÊS ESPÍRITOS DA FAMÍLIA, A CRIATURA DE RITUAL DELA COMO OFERENDA E ${_d.itemCount(essence, cost).toUpperCase()} VIRAM A ENTIDADE MAIOR. AS QUATRO SE VÃO.', style: KTexto.corpoPequeno),
+      Text('Três Espíritos da família, a criatura de ritual dela como oferenda e ${_d.itemCount(essence, cost)} viram a Entidade maior. As quatro se vão.', style: KTexto.corpoPequeno),
       const SizedBox(height: KEspaco.s2),
       Wrap(spacing: KEspaco.s1, runSpacing: KEspaco.s1, children: [
         for (final f in majorFamilies(_d))
@@ -152,15 +152,15 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
         ]),
       ),
       const SizedBox(height: KEspaco.s2),
-      Text('ESPÍRITOS ESCOLHIDOS ${_spirits.length}/${s.cb.majorSpiritCount}', style: KTexto.rotulo),
+      Text('Espíritos escolhidos ${_spirits.length}/${s.cb.majorSpiritCount}', style: KTexto.rotulo),
       const SizedBox(height: KEspaco.s1),
-      if (spirits.isEmpty) Text('NENHUM ESPÍRITO DESTA FAMÍLIA NA COLEÇÃO.', style: KTexto.corpoPequeno),
+      if (spirits.isEmpty) Text('Nenhum Espírito desta família na coleção.', style: KTexto.corpoPequeno),
       for (final c in spirits)
         _Tile(key: Key('major-spirit-${c.uid}'), creature: c, sprite: widget.sprites[c.speciesId], picked: _spirits.contains(c.uid), inCircle: s.inCircle(c.uid), traits: traitsCounter(c, _d), onTap: () => _toggleSpirit(c.uid)),
       const SizedBox(height: KEspaco.s1),
-      Text('OFERENDA ${_offering == null ? 0 : 1}/1', style: KTexto.rotulo),
+      Text('Oferenda ${_offering == null ? 0 : 1}/1', style: KTexto.rotulo),
       const SizedBox(height: KEspaco.s1),
-      if (offerings.isEmpty) Text('NENHUMA CRIATURA DE RITUAL DESTA FAMÍLIA NA COLEÇÃO.', style: KTexto.corpoPequeno),
+      if (offerings.isEmpty) Text('Nenhuma criatura de ritual desta família na coleção.', style: KTexto.corpoPequeno),
       for (final c in offerings)
         _Tile(
           key: Key('major-offering-${c.uid}'),
@@ -174,13 +174,13 @@ class _MajorFusionPanelState extends State<MajorFusionPanel> {
       if (plan != null && plan.circleUids.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: KEspaco.s1),
-          child: Text('ATENÇÃO: ${plan.circleUids.length} PEÇA(S) NO CÍRCULO. A VAGA FICA VAZIA.', style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja)),
+          child: Text('Atenção: ${plan.circleUids.length} peça(s) no Círculo. A vaga fica vazia.', style: KTexto.rotulo.copyWith(color: KCores.brasaLaranja)),
         ),
       if (plan != null && plan.spirits.isNotEmpty) _Summary(plan: plan, data: _d, sprite: widget.sprites[plan.majorId]),
       const SizedBox(height: KEspaco.s2),
       _Button(label: 'Fundir', enabled: blocker == null, onTap: _fuse),
       if (blocker != null && _blockerText[blocker] != null)
-        Padding(padding: const EdgeInsets.only(top: KEspaco.s1), child: Text(_blockerText[blocker]!.toUpperCase(), style: KTexto.corpoPequeno)),
+        Padding(padding: const EdgeInsets.only(top: KEspaco.s1), child: Text(_blockerText[blocker]!, style: KTexto.corpoPequeno)),
     ]);
   }
 }
@@ -206,7 +206,7 @@ class _Summary extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text((data.species(plan.majorId)?.name ?? plan.majorId).toUpperCase(), style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
-            Text('NÍVEL MÉDIO ${plan.level} · PODER ${a.power}', style: KTexto.rotulo),
+            Text('Nível médio ${plan.level} · poder ${a.power}', style: KTexto.rotulo),
             Text(a.traitsCounter.toUpperCase(), style: KTexto.rotulo),
             for (final t in a.traits) Text('${t.name}: ${t.description}', style: KTexto.corpoPequeno.copyWith(color: Color(t.tint))),
           ]),

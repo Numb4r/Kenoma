@@ -17,7 +17,6 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart' show LocationAccuracy;
 import 'package:path_provider/path_provider.dart';
-import 'package:vibration/vibration.dart';
 
 import '../data/geolocator_source.dart';
 import '../dev/gps_simulator.dart';
@@ -28,6 +27,7 @@ import '../world/steps.dart' show StepReading;
 import 'patrol_engine.dart';
 import 'patrol_journal.dart';
 import 'patrol_world.dart';
+import '../ui/prefs.dart' show buzz;
 
 /// Em `FlutterForegroundTask.saveData`: a configuração que o app deixa antes de ligar o serviço.
 const kPatrolConfigKey = 'patrol_config';
@@ -167,7 +167,7 @@ class PatrolTaskHandler extends TaskHandler {
   void _handle(PatrolOutput out) {
     _write(out.lines);
     for (final p in out.vibrations) {
-      unawaited(Vibration.vibrate(pattern: p).catchError((_) {}));
+      buzz(pattern: p);
     }
     for (final r in out.rare) {
       unawaited(_notes

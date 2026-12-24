@@ -16,7 +16,7 @@ import 'moon_hud.dart' show MoonPainter, WeatherGlyphPainter;
 import '../craft/ui_art.dart' show UiFrame;
 import '../kit.dart';
 
-const _label = TextStyle(fontSize: 8, color: kText);
+const _label = TextStyle(fontSize: 12, letterSpacing: 0, color: kText);
 
 /// O que a folha do selo explica quando o jogador está num bloco da Overpass.
 const String kVeilBadgeHelp = 'Aqui o mapa veio da rede: amigos em versões diferentes do app podem ver coisas diferentes.';
@@ -83,17 +83,18 @@ class _HudBarState extends State<HudBar> {
     final t = widget.nowUtc();
     final w = widget.weather?.call();
     // 0.26.0: a moldura `hud_bar` do kit; a lua e o clima são ícones do Aseprite (o desenho de antes fica de reserva).
-    return UiFrame(
+    // A barra inteira responde ao toque (48 dp, com a moldura); o selo do modo, por cima, tem o dele.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onSky,
+      child: UiFrame(
       key: const Key('hud-bar'),
       name: 'hud_bar',
       padding: EdgeInsets.zero,
       fallbackFill: kOutline.withValues(alpha: 0.85),
-      child: Row(children: [
-        _left(GestureDetector(
-            key: const Key('weather-hud'),
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onSky,
-            child: Padding(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _left(Padding(
+              key: const Key('weather-hud'),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               // 0.29.0: com o furo da câmera perto do meio (360 dp), o que tem largura fixa passava 1,2 px do espaço. Mede os
               // textos e, se não cabe tudo, tira primeiro a porcentagem da bateria (o desenho dela fica). 0.29.1: depois o nome
@@ -104,13 +105,13 @@ class _HudBarState extends State<HudBar> {
                 double width(String text) => (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, textScaler: scale)..layout()).width;
                 final b = _battery;
                 // Da peça que sai primeiro para a última: porcentagem, nome do clima, desenho da bateria, lua, ícone do clima.
-                // A hora fica. 6: o espaço antes do nome do clima.
+                // A hora fica. 4: o espaço entre as peças.
                 final parts = [
                   b == null ? 0.0 : 3 + width('$b%'),
-                  w == null ? 0.0 : 6 + width(w.name.toUpperCase()),
-                  b == null ? 0.0 : 6 + 14,
-                  8 + 20.0,
-                  w == null ? 0.0 : 8 + 20,
+                  w == null ? 0.0 : 4 + width(w.name.toUpperCase()),
+                  b == null ? 0.0 : 4 + 14,
+                  4 + 20.0,
+                  w == null ? 0.0 : 4 + 20,
                 ];
                 var used = width(phoneClock(t)) + parts.fold(0.0, (a, x) => a + x);
                 final keep = [true, true, true, true, true];
@@ -122,7 +123,7 @@ class _HudBarState extends State<HudBar> {
                 return Row(children: [
                   Text(phoneClock(t), key: const Key('hud-clock'), style: _label),
                   if (b != null && showBattery) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 4),
                     CustomPaint(key: const Key('hud-battery'), size: const Size(14, 8), painter: BatteryGlyphPainter(b)),
                     if (showPercent) ...[
                       const SizedBox(width: 3),
@@ -130,27 +131,27 @@ class _HudBarState extends State<HudBar> {
                     ],
                   ],
                   if (showMoon) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     UiIcon('moon/moon_${moonPhaseIndex(moonCycle(t))}',
                         key: const Key('moon-hud'), size: 20, flip: widget.lat() >= 0, fallback: CustomPaint(painter: MoonPainter(moonCycle(t), widget.lat() < 0))),
                   ],
                   if (w != null) ...[
                     if (showGlyph) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 4),
                       UiIcon('climate/${w.id}', key: const Key('weather-glyph'), size: 20, fallback: CustomPaint(painter: WeatherGlyphPainter(w))),
                     ],
                     if (showName) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 4),
                       Text(w.name.toUpperCase(), key: const Key('weather-label'), maxLines: 1, softWrap: false, style: _label),
                     ],
                   ],
                 ]);
               }),
-            ),
           ),
         ),
-        widget.seal,
+        Center(child: widget.seal),
       ]),
+      ),
     );
   }
 }
@@ -180,7 +181,7 @@ class ModeSeal extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(tools.useSimulator ? 'SIMULADOR' : 'GPS REAL', style: const TextStyle(fontSize: 8, color: kSignal)),
+                  Text(tools.useSimulator ? 'SIMULADOR' : 'GPS REAL', style: const TextStyle(fontSize: 12, color: kSignal)),
                   if (debug || veil)
                     Padding(
                       padding: const EdgeInsets.only(top: 3),
@@ -219,7 +220,7 @@ class ShortcutChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 9),
               fallbackLine: color,
               fallbackFill: kOutline.withValues(alpha: 0.88),
-              child: Center(widthFactor: 1, child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 8, color: color))),
+              child: Center(widthFactor: 1, child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: color))),
             ),
           ),
         ),

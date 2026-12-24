@@ -28,7 +28,7 @@ class TutorialCard extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(color: KCores.superficie2, border: Border.all(color: KCores.veuVioleta, width: 2)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(script.craftTutorialTitle.toUpperCase(), style: KTexto.rotulo.copyWith(fontSize: 8, color: KCores.veuClaro)),
+        Text(script.craftTutorialTitle.toUpperCase(), style: KTexto.rotulo.copyWith( color: KCores.veuClaro)),
         const SizedBox(height: 8),
         for (final st in TutStep.values)
           Padding(
@@ -67,7 +67,7 @@ class TutorialHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text('◆ ${text.toUpperCase()}', style: const TextStyle(fontSize: 8, color: KCores.veuClaro, height: 1.8)),
+        child: Text('◆ $text', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: KCores.veuClaro)),
       );
 }
 

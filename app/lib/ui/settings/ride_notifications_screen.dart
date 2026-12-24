@@ -9,6 +9,7 @@ import '../colors.dart';
 import '../menu/screen_frame.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import '../kit.dart';
+import '../tema.dart';
 
 /// Chave do interruptor em `GameState.settings`.
 const kRideNotifySetting = 'ride_notifications';
@@ -57,7 +58,7 @@ class _RideNotificationsScreenState extends State<RideNotificationsScreen> with 
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 8, color: kText, height: 1.8);
+    const style = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText);
     return ScreenFrame(title: 'Corrida no mapa', children: [
       const Text(
         'Com isto ligado, o carro da sua corrida de Uber ou 99 aparece no mapa sozinho: chega junto com a estimativa do app e '
@@ -71,22 +72,22 @@ class _RideNotificationsScreenState extends State<RideNotificationsScreen> with 
         style: style,
       ),
       const SizedBox(height: 8),
-      const Text('Sem isto o fluxo é o mesmo, com botões: você informa o tempo de chegada, toca em Entrei e em Cheguei.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+      const Text('Sem isto o fluxo é o mesmo, com botões: você informa o tempo de chegada, toca em Entrei e em Cheguei.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
       KitSwitchTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Ler notificações de corrida', style: TextStyle(fontSize: 8)),
+        title: const Text('Ler notificações de corrida', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14)),
         value: widget.state.setting(kRideNotifySetting),
         activeThumbColor: kSignal,
         onChanged: _set,
       ),
-      Text(_access ? 'O Android já deu o acesso às notificações.' : 'O Android ainda não deu o acesso às notificações.', style: TextStyle(fontSize: 8, color: _access ? kSignal : kEssence, height: 1.8)),
+      Text(_access ? 'O Android já deu o acesso às notificações.' : 'O Android ainda não deu o acesso às notificações.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: _access ? kSignal : kEssence)),
       const SizedBox(height: 8),
       PixelButton(label: 'Abrir ajustes do Android', color: kVeil, onTap: () => widget.bridge.openNotificationSettings()),
       const SizedBox(height: 8),
       const Text(
         'Em APK instalado por fora, no Android 13 ou mais novo, o Android pode bloquear a opção. Nesse caso abra a tela de '
         'informações do app, toque no menu de três pontos e escolha "Permitir configurações restritas".',
-        style: TextStyle(fontSize: 8, color: kDim, height: 1.8),
+        style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim),
       ),
     ]);
   }

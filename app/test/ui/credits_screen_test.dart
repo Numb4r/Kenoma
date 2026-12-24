@@ -19,10 +19,10 @@ void main() {
   testWidgets('a tela mostra cada fonte com a licença', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: CreditsScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('OPENSTREETMAP'), findsOneWidget);
-    expect(find.text('OVERTURE MAPS FOUNDATION'), findsOneWidget);
+    expect(find.text('OpenStreetMap'), findsOneWidget);
+    expect(find.text('Overture Maps Foundation'), findsOneWidget);
     expect(find.text('prédios ODbL 1.0, places CDLA Permissive 2.0'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('GOOGLE OPEN BUILDINGS'), 200);
+    await tester.scrollUntilVisible(find.text('Google Open Buildings'), 200);
     expect(find.text('CC BY 4.0'), findsWidgets);
   });
 }

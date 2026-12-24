@@ -19,6 +19,8 @@ import '../settings/connectivity_section.dart' show kPocketSetting;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import '../kit.dart';
 import '../game_notice.dart' show NoticeKind;
+import '../tema.dart';
+import '../kit_controls.dart';
 
 /// As patrulhas que acabaram, da mais nova para a mais velha: os resumos que o diário entregou no Chat
 /// (`patrol_summary`, com minutos, Fagulhas, materiais e marcas).
@@ -76,13 +78,13 @@ class PatrolScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const body = TextStyle(fontSize: 8, color: kText, height: 1.8);
+    const body = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText);
     final c = PatrolController.instance;
     return ListenableBuilder(
       listenable: Listenable.merge([c, state]),
       builder: (context, _) => ScreenFrame(title: 'Patrulha', children: [
         if (c.running) ...[
-          Text('LIGADA · ${c.status['min'] ?? 0} MIN · ${c.status['sparks'] ?? 0} FAGULHAS · ${c.status['marks'] ?? 0} MARCAS', key: const Key('patrol-now'), style: const TextStyle(fontSize: 8, color: kSignal)),
+          Text('Ligada · ${c.status['min'] ?? 0} min · ${c.status['sparks'] ?? 0} Fagulhas · ${c.status['marks'] ?? 0} marcas', key: const Key('patrol-now'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
           const SizedBox(height: 8),
           PixelButton(label: 'Encerrar a Patrulha', color: kEssence, onTap: () => c.stop()),
         ] else
@@ -98,19 +100,19 @@ class PatrolScreen extends StatelessWidget {
         KitSwitchTile(
           key: const Key('pocket-switch'),
           contentPadding: EdgeInsets.zero,
-          title: const Text('Modo bolso', style: TextStyle(fontSize: 8)),
+          title: const Text('Modo bolso', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14)),
           subtitle: const Text(
             'Com o celular no bolso (sensor de proximidade coberto) o mapa escurece e o celular vibra quando um Eco chega ao alcance de toque. A coleta continua. Com a Patrulha ligada, vale sempre',
-            style: TextStyle(fontSize: 8, color: kDim),
+            style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim),
           ),
           value: state.setting(kPocketSetting),
           activeThumbColor: kSignal,
           onChanged: (v) => state.setSetting(kPocketSetting, v),
         ),
         const SectionTitle('Anteriores'),
-        if (patrolHistory(state).isEmpty) const Text('NENHUMA PATRULHA AINDA.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+        if (patrolHistory(state).isEmpty) const Text('Nenhuma Patrulha ainda.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
         for (final p in patrolHistory(state).take(20))
-          Text('${_when(p.endUtc)} · ${p.min} MIN · ${[countText(p.sparks, 'Fagulha'), countText(p.materials, 'material'), countText(p.marks, 'marca')].join(' · ').toUpperCase()}', style: body),
+          Text('${_when(p.endUtc)} · ${p.min} min · ${[countText(p.sparks, 'Fagulha'), countText(p.materials, 'material'), countText(p.marks, 'marca')].join(' · ')}', style: body),
         const SectionTitle('Como funciona'),
         const Text(
           'Com a Patrulha ligada o jogo continua com o app fechado ou a tela bloqueada, como um app de corrida. '
@@ -135,11 +137,7 @@ class PatrolScreen extends StatelessWidget {
         const SectionTitle('Desliga depois de'),
         Wrap(spacing: 8, children: [
           for (var h = balance.maxHoursDefault; h <= balance.maxHoursLimit; h++)
-            ChoiceChip(
-              label: Text('$h h', style: const TextStyle(fontSize: 8)),
-              selected: patrolMaxHours(state, balance) == h,
-              onSelected: (_) => state.setSetting(kPatrolMaxHoursKey, h),
-            ),
+            KitTab(label: '$h h', on: patrolMaxHours(state, balance) == h, onTap: () => state.setSetting(kPatrolMaxHoursKey, h)),
         ]),
       ]),
     );

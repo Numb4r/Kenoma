@@ -42,8 +42,8 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: PatrolScreen(state: s, balance: data.patrol)));
       await tester.pump();
       expect(find.text('LIGAR A PATRULHA'), findsOneWidget);
-      expect(find.textContaining('60 MIN · 20 FAGULHAS'), findsOneWidget);
-      expect(find.textContaining('34 MIN · 12 FAGULHAS'), findsOneWidget);
+      expect(find.textContaining('60 min · 20 Fagulhas'), findsOneWidget);
+      expect(find.textContaining('34 min · 12 Fagulhas'), findsOneWidget);
       expect(s.setting(kPocketSetting), isFalse);
       await tester.tap(find.byKey(const Key('pocket-switch')));
       await tester.pump();
@@ -95,7 +95,7 @@ void main() {
       expect(find.byKey(const Key('sky-now')), findsOneWidget);
       expect(find.text('TEMPESTADE'), findsOneWidget);
       expect(find.byKey(const Key('sky-event')), findsOneWidget, reason: 'o clima forçado aparece como evento ativo, com o motivo');
-      expect(find.textContaining('% ILUMINADA'), findsOneWidget);
+      expect(find.textContaining('% iluminada'), findsOneWidget);
     });
 
     testWidgets('o Céu mostra o próximo evento do calendário do Véu e usa o Prisma de orvalho', (tester) async {
@@ -122,14 +122,14 @@ void main() {
       ));
       await tester.pump();
       expect(t, greaterThan(e8.startsUtc));
-      expect(find.textContaining('MARÉ DA CIDADE, MARÉ DO VÉU'), findsOneWidget);
+      expect(find.textContaining('Maré da Cidade, Maré do Véu'), findsOneWidget);
       await tester.tap(find.byKey(const Key('sky-use-prism')));
       await tester.pump();
-      expect(find.textContaining('NENHUM ARCO-ÍRIS AGORA'), findsOneWidget);
+      expect(find.textContaining('nenhum arco-íris agora'), findsOneWidget);
       expect(find.text('USAR PRISMA DE ORVALHO (2)'), findsOneWidget, reason: 'sem arco, não gasta');
       await tester.tap(find.byKey(const Key('sky-use-prism')));
       await tester.pump();
-      expect(find.textContaining('320 M, PARA O NORDESTE (45°)'), findsOneWidget);
+      expect(find.textContaining('320 m, para o nordeste (45°)'), findsOneWidget);
       expect(find.text('USAR PRISMA DE ORVALHO (1)'), findsOneWidget);
     });
 

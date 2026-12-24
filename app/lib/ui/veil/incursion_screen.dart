@@ -111,7 +111,7 @@ class _IncursionScreenState extends State<IncursionScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => KitAlertDialog(
-        title: const Text('SAIR DA INCURSÃO'),
+        title: const Text('Sair da incursão'),
         content: const Text('Você leva o que já ganhou e a rota se fecha. Para só parar um pouco, volte ao mapa: ela espera.'),
         actions: [
           KitButton(label: 'Ficar', onTap: () => Navigator.of(context).pop(false)),

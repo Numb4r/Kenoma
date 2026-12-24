@@ -21,6 +21,7 @@ import '../tema.dart';
 import '../type_label.dart';
 import 'screen_frame.dart';
 import '../game_notice.dart';
+import 'phone_shell.dart' show phoneRoute;
 
 /// Texto curto da habilidade de uma espécie no nível dado ("Aura +5 m").
 String abilityShort(EcoSpecies sp, int level, List<(int, int)> bands, [PersonalBalance p = const PersonalBalance()]) {
@@ -92,7 +93,8 @@ class _CircleScreenState extends State<CircleScreen> {
           title: 'Círculo',
           subtitle: 'Até 3 criaturas ativas · ${s.circle.length}/$circleSlots',
           children: [
-            Row(children: [
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (var i = 0; i < circleSlots; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
@@ -103,7 +105,8 @@ class _CircleScreenState extends State<CircleScreen> {
                   ),
                 ),
               ],
-            ]),
+              ]),
+            ),
             const SizedBox(height: 6),
             Text(companionOf(s) == null ? 'Quem estiver na frente anda ao seu lado no mapa.' : '${_name(s, companionOf(s)!)} vai na frente e anda ao seu lado: +${widget.data.field.companionPickupM.round()} m na coleta. Toque em outra para trocar.',
                 key: const Key('circle-lead'), style: KTexto.corpoPequeno),
@@ -112,9 +115,9 @@ class _CircleScreenState extends State<CircleScreen> {
               padding: const EdgeInsets.all(12),
               decoration: panelBox(),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('EFEITO NO MAPA', style: TextStyle(fontSize: 8, color: kText, height: 1.8)),
+                const Text('Efeito no mapa', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                 if (!s.circle.any((uid) => s.creature(uid) != null && widget.data.species(s.creature(uid)!.speciesId)?.ability != null))
-                  const Text('Nenhuma habilidade ativa.', style: TextStyle(fontSize: 10, color: kDim, height: 1.6)),
+                  const Text('Nenhuma habilidade ativa.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                 for (final uid in s.circle)
                   if (s.creature(uid) case final c? when widget.data.species(c.speciesId)?.ability != null)
                     Padding(
@@ -122,19 +125,16 @@ class _CircleScreenState extends State<CircleScreen> {
                       child: Text(
                         '${widget.data.species(c.speciesId)!.name} nv ${c.level}: ${attr.abilityText(widget.data.species(c.speciesId)!.ability!, c.level, bands, widget.data.personal)}',
                         key: Key('circle-effect-${c.uid}'),
-                        style: const TextStyle(fontSize: 10, color: kText, height: 1.6),
+                        style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText),
                       ),
                     ),
               ]),
             ),
             ..._constellations(s),
             const SectionTitle('Coleção'),
-            GestureDetector(
-              key: const Key('circle-open-collection'),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CollectionScreen(state: s, data: widget.data))),
-              child: const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('▸ VER A COLEÇÃO COM PODER, HABILIDADE E TRAÇOS', style: TextStyle(fontSize: 8, color: kSignal, height: 1.8))),
-            ),
-            if (s.collection.isEmpty) const Text('NENHUMA CRIATURA AINDA.', style: TextStyle(fontSize: 8, color: kDim)),
+            KitRow(key: const Key('circle-open-collection'), title: 'Ver a coleção', subtitle: 'Com poder, habilidade e traços', onTap: () => Navigator.of(context).push(phoneRoute<void>(CollectionScreen(state: s, data: widget.data)))),
+            const SizedBox(height: 8),
+            if (s.collection.isEmpty) const Text('Nenhuma criatura ainda.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
             for (final c in s.collection.reversed) _Tile(creature: c, state: s, data: widget.data, sprites: _sprites, bands: bands),
           ],
         );
@@ -156,15 +156,15 @@ class _Slot extends StatelessWidget {
     final c = creature;
     final sp = c == null ? null : data.species(c.speciesId);
     return Container(
-      height: 116,
+      constraints: const BoxConstraints(minHeight: 116),
       padding: const EdgeInsets.all(6),
       decoration: c == null ? cellBox() : cardBox(line: kSignal),
       child: c == null || sp == null
-          ? const Center(child: Text('VAZIO', style: TextStyle(fontSize: 8, color: kDim)))
+          ? const Center(child: Text('Vazio', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)))
           : Column(children: [
               SpeciesImage(sprite: sprites[c.speciesId], size: 56),
-              Text('NV ${c.level}', style: const TextStyle(fontSize: 8, color: kText)),
-              Text(abilityShort(sp, c.level, bands, data.personal).toUpperCase(), style: const TextStyle(fontSize: 8, color: kSignal), textAlign: TextAlign.center),
+              Text('NV ${c.level}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
+              Text(abilityShort(sp, c.level, bands, data.personal), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal), textAlign: TextAlign.center),
             ]),
     );
   }
@@ -204,14 +204,14 @@ class _Tile extends StatelessWidget {
               Text(creatureTitle(state, data, creature), style: const TextStyle(fontSize: 16, color: kText)),
               const SizedBox(height: 4),
               Text(
-                'NV ${creature.level}${sp == null ? '' : ' · ${typeLabel(sp.type).toUpperCase()}'}'
+                'NV ${creature.level}${sp == null ? '' : ' · ${typeLabel(sp.type)}'}'
                 '${creature.level >= state.balance.levelCapFor(creature.speciesId) ? '' : ' · XP ${creature.xp}/$next'}',
-                style: const TextStyle(fontSize: 8, color: kDim),
+                style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim),
               ),
-              if (sp != null) Text(abilityShort(sp, creature.level, bands, data.personal).toUpperCase(), style: const TextStyle(fontSize: 8, color: kSignal)),
+              if (sp != null) Text(abilityShort(sp, creature.level, bands, data.personal), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
             ]),
           ),
-          Text(active ? 'ATIVO' : 'TOCAR', style: TextStyle(fontSize: 8, color: active ? kSignal : kDim)),
+          Text(active ? 'Ativo' : 'Tocar', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: active ? kSignal : kDim)),
         ]),
       ),
     );

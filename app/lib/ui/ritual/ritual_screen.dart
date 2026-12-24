@@ -315,7 +315,7 @@ class _Slot extends StatelessWidget {
             boxShadow: KSombra.pixel,
           ),
           child: Text(text, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis,
-              style: (unknown ? KTexto.rotulo : KTexto.corpoPequeno).copyWith(fontSize: unknown ? 14 : 11, height: 1.1, color: filled ? KCores.texto : KCores.textoMudo)),
+              style: (unknown ? KTexto.rotulo : KTexto.corpoPequeno).copyWith(fontSize: unknown ? 14 : 12, height: 1.1, color: filled ? KCores.texto : KCores.textoMudo)),
         ),
       );
 }

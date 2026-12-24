@@ -19,7 +19,7 @@ void main() {
   final targets = <String, Widget>{
     'botão do celular': PhoneButton(onTap: () {}),
     'bússola': CompassButton(angle: 0.3, follow: false, onNorth: () {}, onToggleFollow: () {}),
-    'atalho temporário (na faixa)': SizedBox(height: HudSize.strip, width: 120, child: ShortcutChip(label: 'PATRULHA', color: Colors.white, onTap: () {})),
+    'atalho temporário (na faixa)': SizedBox(height: HudSize.strip, width: 120, child: ShortcutChip(label: 'Patrulha', color: Colors.white, onTap: () {})),
     'interruptor': KitSwitch(value: true, onChanged: (_) {}),
     'linha com interruptor': SizedBox(width: 300, child: KitSwitchTile(title: const Text('X'), value: false, onChanged: (_) {})),
     'botão': PixelButton(label: 'OK', onTap: () {}),

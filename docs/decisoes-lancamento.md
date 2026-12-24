@@ -114,3 +114,30 @@ A spec é `docs/fase3-spec.md` e os números ficam em `app/assets/data/fase3.jso
   que deixam é de cada um. Troca: `fase3.json`, `visitors`.
 - **Celular em duas páginas de doze** (os 24 apps), com os do dia a dia na primeira. Os ícones de 12×12 desenhados em código saíram.
   Troca: ordem em `balance.json`, `phone.apps`.
+
+## M3
+
+- **Texto de leitura em 14 px e frase normal; caixa alta só em botão, aba e título de seção.** Antes quase tudo era 8 px em maiúsculas.
+  Troca: `KTexto` em `lib/ui/tema.dart`.
+- **Toque mínimo de 48 dp** (era 44 na barra do lote). Troca: `kToqueMinDp`.
+- **Testes de interface que mudaram com a regra:** os que procuravam texto em caixa alta passaram a procurar a frase normal, a barra do
+  lote confere 48 dp em vez de 44 e o teste dos Ajustes usa uma superfície mais alta, porque a lista cresceu. Nenhum saiu nem perdeu
+  verificação.
+- **Preparo do selo:** a ficha e os selos rolam, e Sintonizar e Cancelar ficam fixos embaixo. Com muitos selos, o botão saía da tela.
+- **Nome da ferramenta do lote** aparece no aviso do jogo ao segurar o dedo; o `Tooltip` do Android saiu.
+- **Modo simplificado e Completo** só escolhem o que o mapa mostra; nenhuma regra muda com eles.
+
+## M4
+
+- **O céu na sintonia** existia no GDD (fase 1) e não no código. Agora: a fase da lua aperta um grupo de três tipos (na nova, todos), o
+  signo do sol aperta o tipo do elemento dele, o clima e a hora fortalecem ou enfraquecem, e Mercúrio retrógrado às vezes inverte o dial por
+  menos de um segundo. Quem o céu aperta rende mais XP, e pela lua também mais Ectoplasma. Teto de 0,2 na resistência. Abaixo do nível 8
+  nada disso vale. Troca: `balance.json`, `sky`.
+- **No mundo (época 12),** o signo do sol aumenta em 25% o peso do tipo dele e a lua nova multiplica a chance de Brilhante por 1,5. Troca:
+  `epochs.json`, `eco_v2.sky`.
+- **Mercúrio é calculado, não tabelado:** os períodos de 2025 e 2026 batem com os reais com folga de dois dias nas pontas.
+- **"Criatura no próprio bioma +10%"** ficou de fora: o bioma já pesa no sorteio dos Ecos, e a soma tornaria a rua do jogador sempre pior.
+- **Bairros do rumor** saem agora do OSM (418 em Campinas, 1.492 em São Paulo), sem condomínio nem loteamento. Os pacotes de região não
+  mudaram. Troca: `pipeline/build_places.py`.
+- **Tráfego "teleportando"** do backlog já não acontece: um teste acompanha 90 s em três bairros, com engasgos de quadro.
+- **Fora por ser "Futuro" no GDD:** Diário do Conjurador, títulos por meta, troca de cosméticos e reputação do fórum com dedução.

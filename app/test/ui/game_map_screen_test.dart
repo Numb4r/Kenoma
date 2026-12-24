@@ -176,7 +176,7 @@ void main() {
       expect(find.text('SIMULADOR'), findsOneWidget, reason: 'o selo de modo na barra');
       expect(find.textContaining('SEGUINDO'), findsNothing, reason: 'seguindo bem, o HUD não fala do GPS');
       await env.openSeal();
-      expect(find.textContaining('SEGUINDO'), findsOneWidget);
+      expect(find.textContaining('Seguindo'), findsOneWidget);
       expect(find.textContaining('-22.8174'), findsOneWidget);
     });
 
@@ -322,14 +322,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(gameOf(tester).avatar.hasPosition, isFalse);
-      expect(find.textContaining('PRECISÃO RUIM ±80'), findsOneWidget);
+      expect(find.textContaining('Precisão ruim ±80'), findsOneWidget);
       tools.simulator.accuracyM = 6;
       tools.simulator.advance(const Duration(seconds: 2));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(gameOf(tester).avatar.hasPosition, isTrue, reason: 'a precisão melhorou: o marcador aparece');
-      expect(find.textContaining('PRECISÃO RUIM'), findsNothing, reason: 'seguindo: o aviso sai do HUD');
+      expect(find.textContaining('Precisão ruim'), findsNothing, reason: 'seguindo: o aviso sai do HUD');
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
@@ -547,7 +547,7 @@ void main() {
     testWidgets('sem permissão: explica antes, e só depois do "Continuar" pede ao sistema; concedida, liga o GPS', (tester) async {
       final gw = FakeGateway();
       final env = await pumpGame(tester, simulator: false, gateway: gw);
-      expect(find.text('LOCALIZAÇÃO'), findsOneWidget);
+      expect(find.text('Localização'), findsOneWidget);
       expect(find.textContaining('só com o app aberto'), findsOneWidget);
       expect(gw.requests, 0, reason: 'o diálogo do sistema só vem depois da explicação');
       expect(env.gps.started, isFalse);
@@ -563,7 +563,7 @@ void main() {
 
     testWidgets('já concedida: não explica nem pede, e liga o GPS direto', (tester) async {
       final env = await pumpGame(tester, simulator: false);
-      expect(find.text('LOCALIZAÇÃO'), findsNothing);
+      expect(find.text('Localização'), findsNothing);
       expect(env.gateway.requests, 0);
       expect(env.gps.started, isTrue);
     });
@@ -573,23 +573,23 @@ void main() {
       final env = await pumpGame(tester, simulator: false, gateway: gw);
       await tester.tap(find.text('AGORA NÃO'));
       await env.settle(6);
-      expect(find.text('SEM LOCALIZAÇÃO'), findsOneWidget);
+      expect(find.text('Sem localização'), findsOneWidget);
       expect(env.gps.started, isFalse);
       expect(gw.requests, 0);
       await tester.tap(find.text('TENTAR DE NOVO'));
       await env.settle(6);
-      expect(find.text('LOCALIZAÇÃO'), findsOneWidget, reason: 'explica de novo');
+      expect(find.text('Localização'), findsOneWidget, reason: 'explica de novo');
       await tester.tap(find.text('CONTINUAR'));
       await env.settle(6);
       expect(env.gps.started, isTrue);
-      expect(find.text('SEM LOCALIZAÇÃO'), findsNothing);
+      expect(find.text('Sem localização'), findsNothing);
     });
 
     testWidgets('negada para sempre: leva aos ajustes do aparelho', (tester) async {
       final gw = FakeGateway(state: LocationPermissionState.deniedForever);
       final env = await pumpGame(tester, simulator: false, gateway: gw);
-      expect(find.text('LOCALIZAÇÃO'), findsNothing, reason: 'não adianta explicar: o sistema nem abriria o diálogo');
-      expect(find.text('SEM LOCALIZAÇÃO'), findsOneWidget);
+      expect(find.text('Localização'), findsNothing, reason: 'não adianta explicar: o sistema nem abriria o diálogo');
+      expect(find.text('Sem localização'), findsOneWidget);
       expect(find.textContaining('ajustes'), findsWidgets);
       await tester.tap(find.text('ABRIR AJUSTES'));
       await env.settle(2);
@@ -600,7 +600,7 @@ void main() {
     testWidgets('GPS do aparelho desligado: leva às configurações de localização', (tester) async {
       final gw = FakeGateway(service: false);
       final env = await pumpGame(tester, simulator: false, gateway: gw);
-      expect(find.text('SEM LOCALIZAÇÃO'), findsOneWidget);
+      expect(find.text('Sem localização'), findsOneWidget);
       await tester.tap(find.text('LIGAR GPS'));
       await env.settle(2);
       expect(gw.locationSettings, 1);
@@ -612,7 +612,7 @@ void main() {
       await tester.tap(find.text('USAR SIMULADOR'));
       await env.settle(10);
       expect(env.tools.useSimulator, isTrue);
-      expect(find.text('SEM LOCALIZAÇÃO'), findsNothing);
+      expect(find.text('Sem localização'), findsNothing);
       expect(env.game.avatar.hasPosition, isTrue);
       expect(find.text('SIMULADOR'), findsOneWidget);
     });
@@ -660,16 +660,16 @@ void main() {
     testWidgets('com o relógio sobreposto o painel avisa, e o mapa carrega a época desse instante', (tester) async {
       final inEpoch = DateTime.utc(2026, 10, 15).millisecondsSinceEpoch ~/ 1000;
       final env = await pumpGame(tester, clockUtc: inEpoch);
-      expect(find.textContaining('RELÓGIO UTC 2026-10-15'), findsOneWidget);
-      expect(find.textContaining('(OVERRIDE)'), findsOneWidget);
-      expect(find.text('MUNDO DESATUALIZADO'), findsNothing);
+      expect(find.textContaining('Relógio UTC 2026-10-15'), findsOneWidget);
+      expect(find.textContaining('(override)'), findsOneWidget);
+      expect(find.text('Mundo desatualizado'), findsNothing);
       expect(env.tools.clock.overridden, isTrue);
     });
 
     testWidgets('0.25.2: em modo de desenvolvimento o relógio anos à frente não marca o mundo como desatualizado', (tester) async {
       final after = DateTime.utc(2035, 1, 1).millisecondsSinceEpoch ~/ 1000;
       await pumpGame(tester, clockUtc: after);
-      expect(find.textContaining('MUNDO DESATUALIZADO'), findsNothing);
+      expect(find.textContaining('Mundo desatualizado'), findsNothing);
       expect(find.byType(Joystick), findsOneWidget, reason: 'o mapa funciona mesmo assim');
     });
 
@@ -728,7 +728,7 @@ void main() {
 
     testWidgets('sem override o painel não fala do relógio', (tester) async {
       await pumpGame(tester, realClock: true);
-      expect(find.textContaining('RELÓGIO UTC'), findsNothing);
+      expect(find.textContaining('Relógio UTC'), findsNothing);
     });
   });
 
@@ -750,7 +750,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50)); // 0.26.4: o esmaecer da tela de carregamento anda
       }
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('MAPA INDISPONÍVEL'), findsOneWidget);
+      expect(find.text('Mapa indisponível'), findsOneWidget);
       expect(find.textContaining('SHA-256 esperado'), findsOneWidget);
       expect(find.text('VOLTAR'), findsOneWidget);
     });
@@ -972,7 +972,7 @@ void main() {
       await tester.longPressAt(screenOf(tester, env, target));
       await env.settle(4);
       expect(w.state.markOf(target.uid), isNull);
-      expect(find.textContaining('LONGE DEMAIS PARA PRENDER O SINAL'), findsOneWidget, reason: 'o aviso diz a distância');
+      expect(find.textContaining('Longe demais para prender o sinal'), findsOneWidget, reason: 'o aviso diz a distância');
     });
   });
 
@@ -1085,6 +1085,7 @@ void main() {
       expect(find.byKey(const Key('sky-now')), findsOneWidget);
       expect(find.textContaining('ELÉTRICOS MAIS COMUNS'), findsWidgets);
       expect(find.textContaining('FORÇADO NO MENU DE DEBUG'), findsWidgets, reason: 'o Céu diz por que o clima é esse');
+      await tester.scrollUntilVisible(find.byKey(const Key('sky-moon')), 200);
       expect(find.byKey(const Key('sky-moon')), findsOneWidget);
     });
 

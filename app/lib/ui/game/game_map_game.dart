@@ -794,7 +794,7 @@ class GameMapGame extends FlameGame {
       if (!taken.add(((at.dx / 56).floor(), (at.dy / 20).floor()))) continue;
       final turn = objectTurn[kind] ?? Turn.upright;
       final color = switch (turn) { Turn.ground => const Color(0xFF8BE08B), Turn.upright => const Color(0xFFFFFFFF), Turn.heading => const Color(0xFFFFB060) };
-      final tp = TextPainter(text: TextSpan(text: turnLabel(kind), style: TextStyle(fontSize: 8, color: color)), textDirection: TextDirection.ltr)..layout();
+      final tp = TextPainter(text: TextSpan(text: turnLabel(kind), style: TextStyle(fontSize: 12, color: color)), textDirection: TextDirection.ltr)..layout();
       final box = Rect.fromLTWH(at.dx - tp.width / 2 - 2, at.dy - tp.height - 4, tp.width + 4, tp.height + 2);
       canvas.drawRect(box, Paint()..color = const Color(0xCC1A1424));
       tp.paint(canvas, box.topLeft + const Offset(2, 1));

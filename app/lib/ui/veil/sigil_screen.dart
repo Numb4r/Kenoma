@@ -137,7 +137,7 @@ class _SigilScreenState extends State<SigilScreen> with SingleTickerProviderStat
                       painter: SigilPainter(c.sigil, fake: c.fake),
                       child: Align(
                         alignment: Alignment.topCenter,
-                        child: Text(c.fake && (c.marked || _allMarked) ? '${c.sigil.name} · FALSO' : c.sigil.name,
+                        child: Text(c.fake && (c.marked || _allMarked) ? '${c.sigil.name} · falso' : c.sigil.name,
                             key: const Key('sigil-name'), style: KTexto.rotulo.copyWith(color: c.fake && (c.marked || _allMarked) ? KCores.falha : KCores.veuClaro)),
                       ),
                     ),

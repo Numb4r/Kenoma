@@ -15,6 +15,8 @@ import '../../player/game_state.dart';
 import '../colors.dart';
 import 'craft_context.dart';
 import 'ui_art.dart';
+import '../tema.dart';
+import '../kit_controls.dart';
 
 Future<void> showExperimentSheet(BuildContext context, {required GameState state, required GameData data, required CraftContext ctx}) =>
     showModalBottomSheet<void>(
@@ -66,8 +68,8 @@ class _ExperimentState extends State<_Experiment> {
       },
       child: SingleChildScrollView(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        const Text('EXPERIMENTAR', style: TextStyle(fontSize: 16, color: kVeil)),
-        const Text('ERRAR NUNCA GASTA MATERIAL.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+        const Text('Experimentar', style: TextStyle(fontSize: 16, color: kVeil)),
+        const Text('Errar nunca gasta material.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
         const SizedBox(height: 12),
         Row(children: [
           for (var i = 0; i < _slots.length; i++)
@@ -91,17 +93,19 @@ class _ExperimentState extends State<_Experiment> {
                 ),
               ),
             ),
-          const Spacer(),
-          GestureDetector(
+        ]),
+        const SizedBox(height: 8),
+        KitButton(
             key: const Key('experiment-try'),
+            label: 'Tentar',
+            primary: true,
+            expand: true,
             onTap: () {
               final h = widget.ctx.here();
               final res = experiment(s, [for (final x in _slots) ?x], d.recipes.values, _book, h);
               setState(() => _result = res.learned == null ? res.text : '${res.text}: ${d.itemName(res.learned!.outId)}');
             },
-            child: UiFrame(name: 'button', padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), fallbackLine: kVeil, child: const Text('TENTAR', style: TextStyle(fontSize: 16, color: kVeil))),
-          ),
-        ]),
+        ),
         if (_picking != null) ...[
           const SizedBox(height: 8),
           Wrap(spacing: 4, runSpacing: 4, children: [
@@ -116,9 +120,9 @@ class _ExperimentState extends State<_Experiment> {
               ),
           ]),
         ],
-        if (_result != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_result!.toUpperCase(), key: const Key('experiment-result'), style: const TextStyle(fontSize: 8, color: kSignal, height: 1.8))),
+        if (_result != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_result!, key: const Key('experiment-result'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal))),
         const SizedBox(height: 16),
-        Text('DESCONHECIDAS COM O QUE VOCÊ TEM · ${shadows.length}', style: const TextStyle(fontSize: 8, color: kSignal)),
+        Text('Desconhecidas com o que você tem · ${shadows.length}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
         const SizedBox(height: 6),
         for (final r in shadows)
           Padding(
@@ -128,8 +132,8 @@ class _ExperimentState extends State<_Experiment> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${_book.items[r.outId]?.tier.label ?? '?'} · ${r.hint} · ${r.inputs.keys.where((id) => s.count(id) > 0 || carriedWith(s, id).isNotEmpty).map(d.itemName).join(', ')}'.toUpperCase(),
-                  style: const TextStyle(fontSize: 8, color: kDim, height: 1.6),
+                  '${_book.items[r.outId]?.tier.label ?? '?'} · ${r.hint} · ${r.inputs.keys.where((id) => s.count(id) > 0 || carriedWith(s, id).isNotEmpty).map(d.itemName).join(', ')}',
+                  style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim),
                 ),
               ),
             ]),

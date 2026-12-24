@@ -22,6 +22,7 @@ import '../craft/ui_art.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
 import 'map_touch_flow.dart' show MapTouchDeps;
 import '../game_notice.dart' show NoticeKind;
+import '../tema.dart';
 
 /// Os fatos do mundo em volta de [v] para o rumor: Ecos da camada base a até 300 m, o Espectral no ponto mais perto (até
 /// 400 m) e o próximo evento do calendário (até 14 dias).
@@ -85,9 +86,9 @@ Future<void> handleNpcTouch(BuildContext context, Veilbreaker v, MapTouchDeps d,
         name: 'sheet',
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         child: Column(key: const Key('npc-sheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(npcName(v, npc).toUpperCase(), style: const TextStyle(fontSize: 16, color: kVeil)),
-          Text(npcSchoolTitle(v, npc).toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
-          if (known) Text('CONHECIDO · RELAÇÃO $rel', key: const Key('npc-rel'), style: const TextStyle(fontSize: 8, color: kSignal, height: 1.8)),
+          Text(npcName(v, npc), style: const TextStyle(fontSize: 16, color: kVeil)),
+          Text(npcSchoolTitle(v, npc), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
+          if (known) Text('Conhecido · relação $rel', key: const Key('npc-rel'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
           const SizedBox(height: 10),
           Text(greet, style: const TextStyle(fontSize: 12, color: kText, height: 1.5)),
           const SizedBox(height: 10),
@@ -99,7 +100,7 @@ Future<void> handleNpcTouch(BuildContext context, Veilbreaker v, MapTouchDeps d,
               key: const Key('npc-offer'),
               style: const TextStyle(fontSize: 12, color: kText, height: 1.5),
             ),
-            Text('VOCÊ DÁ ${qty(offer.give, offer.giveQty).toUpperCase()} · RECEBE ${qty(offer.get, offer.getQty).toUpperCase()}', style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+            Text('Você dá ${qty(offer.give, offer.giveQty)} · recebe ${qty(offer.get, offer.getQty)}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
             if (!traded) ...[
               const SizedBox(height: 8),
               PixelButton(
@@ -122,7 +123,7 @@ Future<void> handleNpcTouch(BuildContext context, Veilbreaker v, MapTouchDeps d,
           ],
           if (rumor != null) ...[
             const SizedBox(height: 12),
-            const Text('RUMOR', style: TextStyle(fontSize: 8, color: kVeil, height: 1.8)),
+            const Text('Rumor', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kVeil)),
             Text(rumor.text, key: const Key('npc-rumor'), style: const TextStyle(fontSize: 12, color: kText, height: 1.5)),
           ],
         ]),

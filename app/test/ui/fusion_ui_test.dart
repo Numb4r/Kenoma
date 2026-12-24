@@ -35,7 +35,7 @@ void main() {
       await tester.tap(find.text('???'));
       await tester.pump();
       expect(find.byKey(const Key('fusion-locked')), findsOneWidget);
-      expect(find.textContaining('NÍVEL 6'), findsOneWidget);
+      expect(find.textContaining('nível 6'), findsOneWidget);
     });
 
     testWidgets('no nível 6 a aba mostra a fusão e o botão só liga com 5 Ecos escolhidos', (tester) async {
@@ -46,19 +46,19 @@ void main() {
       await tester.tap(find.text('FUSÃO'));
       await tester.pump();
       expect(find.byKey(const Key('fusion-locked')), findsNothing);
-      expect(find.text('ECOS ESCOLHIDOS 0/5'), findsOneWidget);
+      expect(find.text('Ecos escolhidos 0/5'), findsOneWidget);
       expect(find.byKey(const Key('fusion-summary')), findsNothing);
       for (var i = 0; i < 4; i++) {
         await tester.tap(find.byKey(Key('fusion-eco-e$i')));
         await tester.pump();
       }
-      expect(find.text('ECOS ESCOLHIDOS 4/5'), findsOneWidget);
+      expect(find.text('Ecos escolhidos 4/5'), findsOneWidget);
       expect(find.byKey(const Key('fusion-summary')), findsOneWidget);
-      expect(find.text('ESCOLHA OS CINCO ECOS'), findsOneWidget);
+      expect(find.text('Escolha os cinco Ecos'), findsOneWidget);
       await tester.tap(find.byKey(const Key('fusion-eco-e4')));
       await tester.pump();
-      expect(find.text('ECOS ESCOLHIDOS 5/5'), findsOneWidget);
-      expect(find.textContaining('NÍVEL MÉDIO 7'), findsOneWidget);
+      expect(find.text('Ecos escolhidos 5/5'), findsOneWidget);
+      expect(find.textContaining('Nível médio 7'), findsOneWidget);
       expect(find.textContaining('TRAÇOS 1/2'), findsOneWidget);
       expect(find.textContaining('A Aura pega Fagulhas e materiais 5 m mais longe. Faixa 1 de 3'), findsOneWidget);
       expect(find.byKey(const Key('fusion-circle-warning')), findsNothing);
@@ -87,7 +87,7 @@ void main() {
       expect(find.byKey(const Key('fusion-circle-warning')), findsOneWidget);
       await tester.tap(find.byKey(const Key('fusion-button')));
       await tester.pumpAndSettle();
-      expect(find.text('ECO NO CÍRCULO'), findsOneWidget);
+      expect(find.text('Eco no Círculo'), findsOneWidget);
       await tester.tap(find.text('CANCELAR'));
       await tester.pumpAndSettle();
       expect(s.collection, hasLength(5), reason: 'cancelar não gasta nada');
@@ -139,12 +139,12 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: CollectionScreen(state: s, data: data)));
       await tester.pump();
       expect(find.byKey(const Key('power-a')), findsOneWidget);
-      expect(find.text('PODER 30'), findsOneWidget);
-      expect(find.text('PODER 76'), findsOneWidget);
-      expect(find.textContaining('HABILIDADE A AURA PEGA FAGULHAS E MATERIAIS 5 M MAIS LONGE. FAIXA 2 DE 3 (NÍVEIS 10 A 19)'), findsOneWidget);
-      expect(find.textContaining('HABILIDADE A AURA PEGA FAGULHAS E MATERIAIS 8 M MAIS LONGE. FAIXA 2 DE 3 (NÍVEIS 10 A 19)'), findsOneWidget);
-      expect(find.text('TRAÇOS 1/1'), findsOneWidget);
-      expect(find.text('TRAÇOS 2/2'), findsOneWidget);
+      expect(find.text('Poder 30'), findsOneWidget);
+      expect(find.text('Poder 76'), findsOneWidget);
+      expect(find.textContaining('Habilidade: A Aura pega Fagulhas e materiais 5 m mais longe. Faixa 2 de 3 (níveis 10 a 19)'), findsOneWidget);
+      expect(find.textContaining('Habilidade: A Aura pega Fagulhas e materiais 8 m mais longe. Faixa 2 de 3 (níveis 10 a 19)'), findsOneWidget);
+      expect(find.text('Traços 1/1'), findsOneWidget);
+      expect(find.text('Traços 2/2'), findsOneWidget);
       expect(find.byKey(const Key('variant-a')), findsOneWidget);
       expect(find.byKey(const Key('trait-b-shiny')), findsOneWidget);
       expect(find.byKey(const Key('trait-b-green')), findsOneWidget);
@@ -154,6 +154,6 @@ void main() {
   testWidgets('FusionPanel sozinho: família sem Ecos mostra o aviso', (tester) async {
     await tall(tester);
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: FusionPanel(state: make(6, ecos: 0), data: data, sprites: const {})))));
-    expect(find.text('NENHUM ECO DESTA FAMÍLIA NA COLEÇÃO.'), findsOneWidget);
+    expect(find.text('Nenhum Eco desta família na coleção.'), findsOneWidget);
   });
 }

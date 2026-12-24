@@ -87,6 +87,6 @@ class PatrolShortcut extends StatelessWidget {
         listenable: hooks.controller,
         builder: (context, _) => !hooks.controller.running
             ? const SizedBox.shrink()
-            : ShortcutChip(key: const Key('patrol-hud'), label: 'PATRULHA · ${hooks.controller.status['min'] ?? 0} MIN', color: kSignal, onTap: onOpen),
+            : ShortcutChip(key: const Key('patrol-hud'), label: 'Patrulha · ${hooks.controller.status['min'] ?? 0} min', color: kSignal, onTap: onOpen),
       );
 }

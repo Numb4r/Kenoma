@@ -219,7 +219,7 @@ class Fx {
       final base = avatar.translate(slot * 0.0, -playerSize * 0.7 - u * 22 - slot * 12);
       slot++;
       final tp = TextPainter(
-        text: TextSpan(text: '+${p.n}', style: TextStyle(fontFamily: 'Silkscreen', fontSize: 10, color: kText.withValues(alpha: alpha))),
+        text: TextSpan(text: '+${p.n}', style: TextStyle(fontFamily: 'Silkscreen', fontSize: 12, color: kText.withValues(alpha: alpha))),
         textDirection: TextDirection.ltr,
       )..layout();
       final left = base.dx - (tp.width + 12) / 2;

@@ -12,6 +12,7 @@ import '../colors.dart';
 import '../craft/ui_art.dart' show KitDecoration;
 import '../sprites/sprite_image.dart';
 import 'phone_shell.dart';
+import '../tema.dart';
 
 class ScreenFrame extends StatelessWidget {
   const ScreenFrame({required this.title, required this.children, this.subtitle, super.key});
@@ -27,7 +28,7 @@ class ScreenFrame extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          if (subtitle != null) Text(subtitle!.toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim)),
+          if (subtitle != null) Text(subtitle!, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
           if (subtitle != null) const SizedBox(height: 16),
           ...children,
         ],

@@ -30,7 +30,7 @@ void main() {
     final s = state({'item.chalk': 12, 'item.chalk@perfect': 1, 'item.seal.simple': 2, 'item.vessel.glass': 1});
     await pump(tester, BagScreen(state: s, data: data, ctx: ctx));
     expect(find.text('4/40'), findsOneWidget);
-    expect(find.text('MATERIAIS 13'), findsOneWidget);
+    expect(find.text('Materiais 13'), findsOneWidget);
     expect(find.byKey(const Key('bag-cell-item.chalk@perfect')), findsOneWidget);
     expect(find.text('12'), findsOneWidget, reason: 'até 99, uma célula');
     await tester.tap(find.byKey(const Key('bag-tab-use')));
@@ -40,12 +40,12 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('bag-cell-item.chalk')));
     await tester.pumpAndSettle();
-    expect(find.text('COMUM  ×12'), findsOneWidget);
+    expect(find.text('comum  ×12'), findsOneWidget);
     for (var i = 0; i < 4; i++) {
       await tester.tap(find.text('+'));
       await tester.pump();
     }
-    expect(find.text('RENDE 1 PÓ (1 A CADA 5)'), findsOneWidget);
+    expect(find.text('Rende 1 Pó (1 a cada 5)'), findsOneWidget);
     final hold = await tester.startGesture(tester.getCenter(find.byKey(const Key('discard-hold'))));
     await tester.pump(const Duration(milliseconds: 500));
     expect(s.count('item.chalk'), 13, reason: 'soltar antes não descarta');
@@ -86,7 +86,7 @@ void main() {
     await pump(tester, CraftBenchScreen(state: s, data: data, ctx: ctx));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('recipe-recipe.seal.simple')), findsOneWidget);
-    expect(find.text('AGORA, AQUI'), findsOneWidget);
+    expect(find.text('Agora, aqui'), findsOneWidget);
     await tester.tap(find.byKey(const Key('bench-experiment')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('experiment-slot-0')));
@@ -114,9 +114,9 @@ void main() {
     expect(find.descendant(of: row, matching: find.byKey(const Key('tutorial-mark'))), findsOneWidget);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('CAMINHO 2'), findsOneWidget);
+    expect(find.text('Caminho 2'), findsOneWidget);
     expect(find.text('1/1'), findsWidgets, reason: 'a Água de chuva do cinto conta');
-    expect(find.text('ÁGUA DE CHUVA'), findsOneWidget, reason: 'abriu no caminho da chuva');
+    expect(find.text('Água de chuva'), findsOneWidget, reason: 'abriu no caminho da chuva');
   });
 
   testWidgets('o Loadout equipa a bolsa, soma o efeito e esconde do personagem', (tester) async {

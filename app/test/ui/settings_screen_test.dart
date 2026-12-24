@@ -56,7 +56,7 @@ void main() {
   var follow = false;
 
   Future<void> pump(WidgetTester tester, GameSession s, {_FakeIo? io, String? scanned, int? now, _FakeNotifier? notifier}) async {
-    tester.view.physicalSize = const Size(1080, 7200); // a lista dos Ajustes cresce: tudo à vista, sem rolar
+    tester.view.physicalSize = const Size(1080, 10800); // a lista dos Ajustes cresce: tudo à vista, sem rolar
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     restarts = 0;
@@ -84,10 +84,10 @@ void main() {
     await pump(tester, s);
     expect(find.byKey(const Key('group-code')), findsOneWidget);
     expect(find.text('AAAAA-BBBBB'), findsOneWidget);
-    expect(find.text('ÉPOCA 12 · DESENVOLVIMENTO'), findsOneWidget);
-    expect(find.text('VERSÃO 0.12.0+18'), findsOneWidget);
+    expect(find.text('Época 12 · desenvolvimento'), findsOneWidget);
+    expect(find.text('Versão 0.12.0+18'), findsOneWidget);
     expect(find.text(s.state.founder!.playerId), findsOneWidget);
-    expect(find.textContaining('DESATUALIZADO'), findsNothing);
+    expect(find.textContaining('desatualizado'), findsNothing);
   });
 
   testWidgets('0.25.2: sem seção Desenvolvedor nem época em teste, mesmo com os campos antigos no save; a época mostra o modo de desenvolvimento', (tester) async {
@@ -96,7 +96,7 @@ void main() {
     s.state.settings['dev_options'] = true;
     s.state.settings['dev_test_epoch'] = 12;
     await pump(tester, s);
-    expect(find.text('ÉPOCA 12 · DESENVOLVIMENTO'), findsOneWidget);
+    expect(find.text('Época 12 · desenvolvimento'), findsOneWidget);
     expect(find.text('DESENVOLVEDOR'), findsNothing);
     expect(find.byKey(const Key('test-epoch')), findsNothing);
     expect(find.textContaining('EM TESTE'), findsNothing);
@@ -118,8 +118,8 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('credits')), 300);
     await tester.tap(find.byKey(const Key('credits')));
     await tester.pumpAndSettle();
-    expect(find.text('OPENSTREETMAP'), findsOneWidget);
-    expect(find.text('OVERTURE MAPS FOUNDATION'), findsOneWidget);
+    expect(find.text('OpenStreetMap'), findsOneWidget);
+    expect(find.text('Overture Maps Foundation'), findsOneWidget);
   });
 
   testWidgets('só preferências: a Patrulha e o modo bolso moram no app Patrulha; sem interruptor de som até a sonoplastia', (tester) async {
@@ -127,7 +127,7 @@ void main() {
     await pump(tester, s);
     expect(find.text('Modo bolso'), findsNothing);
     expect(find.text('Patrulha do Véu'), findsNothing);
-    for (final t in ['TELA E SOM', 'PERMISSÕES', 'DADOS']) {
+    for (final t in ['SOM E VIBRAÇÃO', 'CONFORTO', 'MAPA', 'PERMISSÕES', 'DADOS']) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.byKey(const Key('sound-switch')), findsNothing);
@@ -138,7 +138,7 @@ void main() {
   testWidgets('0.25.2: em modo de desenvolvimento, nem depois do fim da validade avisa mundo desatualizado', (tester) async {
     final s = await session(MemorySaveStore());
     await pump(tester, s, now: data.schedule.epochs.last.validUntilUtc + 10);
-    expect(find.textContaining('MUNDO DESATUALIZADO'), findsNothing);
+    expect(find.textContaining('Mundo desatualizado'), findsNothing);
   });
 
   testWidgets('entrar noutro grupo pede confirmação; confirmando troca a seed, limpa o registro e recomeça o mapa', (tester) async {
@@ -152,7 +152,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'ccccc-ddddd');
     await tester.tap(find.text('ENTRAR'));
     await tester.pumpAndSettle();
-    expect(find.text('TROCAR DE GRUPO?'), findsOneWidget);
+    expect(find.text('Trocar de grupo?'), findsOneWidget);
     expect(s.state.groupCode, 'AAAAA-BBBBB', reason: 'ainda não trocou');
     await tester.tap(find.text('TROCAR'));
     await tester.pumpAndSettle();
@@ -220,8 +220,8 @@ void main() {
     await pump(tester, s, io: io);
     await tester.tap(find.text('IMPORTAR BACKUP'));
     await tester.pumpAndSettle();
-    expect(find.text('SUBSTITUIR O JOGO?'), findsOneWidget);
-    expect(find.textContaining('NÍVEL ${theirs.state.progress.level} · 3 CRIATURAS'), findsOneWidget);
+    expect(find.text('Substituir o jogo?'), findsOneWidget);
+    expect(find.textContaining('Nível ${theirs.state.progress.level} · 3 criaturas'), findsOneWidget);
     expect(find.textContaining('XXXXX-YYYYY'), findsWidgets);
     final local = DateTime.fromMillisecondsSinceEpoch(t * 1000, isUtc: true).toLocal(); // a data é mostrada no horário local
     expect(find.textContaining('${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}'), findsWidgets);
@@ -250,7 +250,7 @@ void main() {
     io.toPick = Uint8List.fromList([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]);
     await tester.tap(find.text('IMPORTAR BACKUP'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('ESSE ARQUIVO NÃO SERVE'), findsOneWidget);
+    expect(find.textContaining('Esse arquivo não serve'), findsOneWidget);
     expect(mine.json!['group_code'], 'AAAAA-BBBBB');
     expect(restarts, 0);
   });

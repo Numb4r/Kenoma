@@ -73,7 +73,7 @@ class _CompassPainter extends CustomPainter {
     );
     canvas.restore();
     final n = TextPainter(
-      text: TextSpan(text: 'N', style: TextStyle(fontFamily: 'Silkscreen', fontSize: 8, color: follow ? kSignal : kText)),
+      text: TextSpan(text: 'N', style: TextStyle(fontFamily: 'Silkscreen', fontSize: 12, color: follow ? kSignal : kText)),
       textDirection: TextDirection.ltr,
     )..layout();
     // O "N" fica na borda do círculo, do lado do norte.

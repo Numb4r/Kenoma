@@ -1,6 +1,6 @@
 # Lançamento: memória da execução
 
-**Próximo passo:** M3 em andamento (kit em todas as telas, Ajustes, `test/ui/all_screens_test.dart`). Em seguida, conferir M5 e M6 no emulador, fechar o M2 (mapa, casa, tráfego, clima, folhas, régua, perf) e o M4, e lançar a 0.33.0.
+**Próximo passo:** M7 e M8 em andamento na árvore (história, Atlas, máscara, som). Em seguida, uma sessão de emulador confere M3.7, M5 e M6, fecha o mapa do M2 (2.5 a 2.8, 2.10, 2.11), roda a perf e lança a 0.33.0.
 
 O pedido inteiro está em `docs/prompt-lancamento.md`. As decisões tomadas no lugar do dono estão em
 `docs/decisoes-lancamento.md`. Depois de queda ou compactação: leia este arquivo, `git status`, `git log -15` e siga do
@@ -111,19 +111,19 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M2.9 | ícones de item, de app e de tipo | feito | commit do M5 | ícones de item, app e tipo em 24 px, `docs/art/icones-24.md`, `ui_icons_test` |
 | M2.10 | pontos fracos conhecidos: Rust, Glare, Sprig, Frond, costuras, Clod, densidade do avatar | em andamento | commit do M5 | criaturas e avatar feitos; faltam as costuras do mapa |
 | M2.11 | folhas antes e depois, régua, testes de arte e quadro até 5% da linha de base | pendente | | |
-| M3.1 | celular em páginas ou pastas, com lugar para os apps novos | pendente | | |
-| M3.2 | HUD, sintonia, ritual e encontro | pendente | | |
-| M3.3 | apps existentes, casa, construção, obras, chat, fórum | pendente | | |
-| M3.4 | Ajustes: volumes, vibração, reduzir movimento, texto grande, modo daltônico, Completo e Simplificado | pendente | | |
-| M3.5 | diálogos, abertura e carregamento, sem Material visível | pendente | | |
-| M3.6 | teste de todas as telas sem overflow nas três larguras e a 130%; toque de 48 dp; contraste 4,5:1 | pendente | | |
+| M3.1 | celular em páginas ou pastas, com lugar para os apps novos | feito | commit do M3 | celular em duas páginas de doze; `phone_menu_test` |
+| M3.2 | HUD, sintonia, ritual e encontro | feito | commit do M3 | texto em corpo 14, preparo com botões fixos; `flow_screens_test`, `game_map_screen_test` |
+| M3.3 | apps existentes, casa, construção, obras, chat, fórum | feito | commit do M3 | kit em todas; `all_screens_test` (24 apps) |
+| M3.4 | Ajustes: volumes, vibração, reduzir movimento, texto grande, modo daltônico, Completo e Simplificado | feito | commit do M3 | `ui/prefs.dart`, `settings/comfort_section.dart`; `prefs_test` |
+| M3.5 | diálogos, abertura e carregamento, sem Material visível | feito | commit do M3 | diálogos e folhas no kit; `all_screens_test` recusa widget Material visível |
+| M3.6 | teste de todas as telas sem overflow nas três larguras e a 130%; toque de 48 dp; contraste 4,5:1 | feito | commit do M3 | `all_screens_test` e `flow_screens_test` em 3 larguras e a 130%, toque de 48 dp |
 | M3.7 | capturas nas três larguras, mapa claro e escuro | pendente | | |
 | M4.1 | sintonia: onda igual ao dial, janela da Planta, 12 tipos em todos os níveis com jogador mediano e bom | feito | commit do M5 | `all_types_levels_test`, `overlevel_test`, `tuning_test`; falta confirmar na mão no celular |
-| M4.2 | sistemas existentes contra o GDD | pendente | | |
+| M4.2 | sistemas existentes contra o GDD | feito | commit do M3 | faltava o céu na sintonia: `capture/sky_rules.dart`, `core/zodiac.dart`; `sky_rules_test` |
 | M4.3 | seiva e madeira como itens da Horta | feito | commit do M5 | Horta com ervas, seiva e madeira; `home_test` |
 | M4.4 | limite da Coleção contra o santuário | feito | commit do M5 | decisão registrada: o santuário limita só quem fica em casa |
-| M4.5 | bairros do OSM, se der sem regerar o mundo | pendente | | |
-| M4.6 | tráfego que parece teleportar | pendente | | |
+| M4.5 | bairros do OSM, se der sem regerar o mundo | feito | commit do M3 | `pipeline/build_places.py`, 1.910 bairros; `high_tiers_test` |
+| M4.6 | tráfego que parece teleportar | feito | commit do M3 | `traffic_continuity_test`: 90 s em três bairros sem salto |
 | M5.1 | app Instrumento: controle em cruz, Calma, Despertar e Chuva aprendidas, efeitos, esperas, Grimório | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
 | M5.2 | Sol, Vento, Caminho e Ninar, no laboratório e no teste de originalidade | em andamento | commit do M5 | quatro canções no laboratório, `sound_lab_test`; falta conferir no emulador e, no fim, o ouvido do dono |
 | M5.3 | estações no mundo pela seed e estações da casa que faltam | em andamento | commit do M5 | código e testes prontos (`field_driver_test`, `field_test`, `field_screens_test`, `songs_test`, `dig_test`, `works_test`); falta conferir no emulador |
@@ -142,7 +142,7 @@ confirmam, e o item está em `docs/checklist-celular.md`.
 | M6.3 | Incursões de dungeon e de Fenda, 5 salas de cada tipo | em andamento | commit do M6 | código e testes prontos: `veil/incursion.dart`, `ui/veil/incursion_screen.dart`; `veil_rules_test`, `veil_screens_test`; falta conferir no emulador |
 | M6.4 | fase de pressão do ritual com sigilos falsos | em andamento | commit do M6 | código e testes prontos: `ritual_test` (pressão e sigilos falsos); falta conferir no emulador |
 | M6.5 | sete Soberanos, com arte, regra e fases | em andamento | commit do M6 | código e testes prontos: `tools/art/creatures/soberano_*`, folha `m6-soberanos`; `veil_rules_test`; falta conferir no emulador |
-| M6.6 | captura de Arquétipo por vínculo ou Incursão | em andamento | commit do M6 | código e testes prontos: `veil/rites.dart` e Incursão; `veil_driver_test`; falta conferir no emulador |
+| M6.6 | captura de Arquétipo por vínculo ou Incursão | em andamento | commit do M6 | código e testes prontos: `veil/rift_actions.dart` e Incursão; `veil_driver_test`; falta conferir no emulador |
 | M6.7 | Conjurador até 40 e bônus diário | em andamento | commit do M6 | código e testes prontos: `progression_test` (teto 40), `debug_commands_test`; falta conferir no emulador |
 | M6.8 | magias: 1 de estabilização, 6 utilitárias, 3 elite; build travada na rua | em andamento | commit do M6 | código e testes prontos: `veil/build.dart`, `ui/veil/build_screen.dart`; `veil_rules_test`; falta conferir no emulador |
 | M6.9 | linhas de especialização, transcrição, avançadas, troca de escola no 30 | em andamento | commit do M6 | código e testes prontos: `veil/build.dart`, Ateliê; `veil_screens_test`; falta conferir no emulador |

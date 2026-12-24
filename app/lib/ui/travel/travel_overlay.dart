@@ -23,9 +23,11 @@ import '../settings/ride_notifications_screen.dart' show kRideNotifySetting;
 import '../tuning/tuning_screen.dart' show PixelButton;
 import '../kit.dart';
 import '../game_notice.dart' show NoticeKind;
+import '../tema.dart';
+import '../kit_controls.dart';
 
-const _body = TextStyle(fontSize: 8, color: kText, height: 1.8);
-const _dim = TextStyle(fontSize: 8, color: kDim, height: 1.8);
+const _body = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText);
+const _dim = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim);
 
 class TravelOverlay extends StatefulWidget {
   const TravelOverlay({
@@ -155,13 +157,13 @@ class _TravelOverlayState extends State<TravelOverlay> {
   }
 
   Widget _idle() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('ESCOLHA O DESTINO E O VEÍCULO. A PÉ E DE BICICLETA O MUNDO CONTINUA; DE CARRO, MOTO OU ÔNIBUS ELE FICA CALADO E O BAÚ DA CHEGADA PAGA O CAMINHO.', style: _body),
+        const Text('Escolha o destino e o veículo. A pé e de bicicleta o mundo continua; de carro, moto ou ônibus ele fica calado e o baú da chegada paga o caminho.', style: _body),
         const SizedBox(height: 8),
         PixelButton(key: const Key('travel-hud'), label: 'Nova viagem', color: kSignal, onTap: travel.open),
       ]);
 
   Widget _pickDestination() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('TOQUE NO MAPA PARA ESCOLHER O DESTINO, OU BUSQUE UM LUGAR.', style: _body),
+        const Text('Toque no mapa para escolher o destino, ou busque um lugar.', style: _body),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           PixelButton(label: 'Buscar', color: kSignal, onTap: _openSearch),
@@ -171,7 +173,7 @@ class _TravelOverlayState extends State<TravelOverlay> {
       ]);
 
   Widget _pickVehicle() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('DESTINO: ${travel.destName}'.toUpperCase(), style: _body, maxLines: 2, overflow: TextOverflow.ellipsis),
+        Text('Destino: ${travel.destName}', style: _body, maxLines: 2, overflow: TextOverflow.ellipsis),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final v in Vehicle.values) PixelButton(label: v.label, color: kSignal, onTap: () => travel.chooseVehicle(v)),
@@ -182,7 +184,7 @@ class _TravelOverlayState extends State<TravelOverlay> {
   Widget _askPassenger() {
     final isCar = travel.vehicle == Vehicle.car;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('VOCÊ VAI DE PASSAGEIRO? QUEM DIRIGE SÓ TEM A VIAGEM GRAVADA: O JOGO NUNCA RECOMPENSA DIRIGIR.', style: _body),
+      const Text('Você vai de passageiro? Quem dirige só tem a viagem gravada: o jogo nunca recompensa dirigir.', style: _body),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
         PixelButton(label: 'Sou passageiro', color: kSignal, onTap: () => travel.answerPassenger(true)),
@@ -209,11 +211,11 @@ class _TravelOverlayState extends State<TravelOverlay> {
     final line = travel.radioLine(travel.nowUtc());
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (travel.driver)
-        Text('VIAGEM GRAVADA · $km KM', style: _body)
+        Text('Viagem gravada · $km km', style: _body)
       else if (ride != null && ride.state != RideState.inTrip)
         ..._rideStatus(ride)
       else
-        Text('${(travel.destName.isEmpty ? 'Corrida do ${ride?.appName ?? ''}' : travel.destName).toUpperCase()} · ${travel.routeStatus}', style: _dim, maxLines: 3, overflow: TextOverflow.ellipsis),
+        Text('${(travel.destName.isEmpty ? 'Corrida do ${ride?.appName ?? ''}' : travel.destName)} · ${travel.routeStatus}', style: _dim, maxLines: 3, overflow: TextOverflow.ellipsis),
       if (line != null) ...[
         const SizedBox(height: 4),
         Text('RÁDIO DO VÉU', style: _dim.copyWith(color: kVeil)),
@@ -236,12 +238,12 @@ class _TravelOverlayState extends State<TravelOverlay> {
   List<Widget> _rideStatus(Ride ride) {
     final left = ride.etaDueUtc == null ? null : ((ride.etaDueUtc! - travel.nowUtc()) / 60).ceil();
     final text = switch (ride.state) {
-      RideState.searching => 'PROCURANDO MOTORISTA NO ${ride.appName}. QUANDO O APP MOSTRAR O TEMPO DE CHEGADA, INFORME AQUI.',
-      RideState.driverComing => left == null ? 'MOTORISTA A CAMINHO.' : 'MOTORISTA A CAMINHO: CHEGA EM ${left < 1 ? 1 : left} MIN.',
-      RideState.arrived => 'O CARRO CHEGOU. TOQUE EM ENTREI QUANDO EMBARCAR.',
+      RideState.searching => 'Procurando motorista no ${ride.appName}. Quando o app mostrar o tempo de chegada, informe aqui.',
+      RideState.driverComing => left == null ? 'Motorista a caminho.' : 'Motorista a caminho: chega em ${left < 1 ? 1 : left} min.',
+      RideState.arrived => 'O carro chegou. Toque em Entrei quando embarcar.',
       _ => 'VOCÊ CHEGOU.',
     };
-    return [Text(text.toUpperCase(), style: _body)];
+    return [Text(text, style: _body)];
   }
 
   Widget _etaStepper() => Row(mainAxisSize: MainAxisSize.min, children: [
@@ -249,7 +251,7 @@ class _TravelOverlayState extends State<TravelOverlay> {
           onTap: () => setState(() => _etaMin = (_etaMin - 1).clamp(1, b.etaMaxMin)),
           child: const SizedBox(width: 48, height: 48, child: Center(child: Text('-', style: TextStyle(fontSize: 16, color: kSignal)))),
         ),
-        Text('$_etaMin MIN', style: const TextStyle(fontSize: 8, color: kText)),
+        Text('$_etaMin MIN', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         Pressable(
           onTap: () => setState(() => _etaMin = (_etaMin + 1).clamp(1, b.etaMaxMin)),
           child: const SizedBox(width: 48, height: 48, child: Center(child: Text('+', style: TextStyle(fontSize: 16, color: kSignal)))),
@@ -261,17 +263,17 @@ class _TravelOverlayState extends State<TravelOverlay> {
     final o = travel.outcome!;
     final km = (o.distanceM / 1000).toStringAsFixed(1);
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(o.chest ? 'BAÚ DA VIAGEM' : 'FIM DA VIAGEM', style: const TextStyle(fontSize: 16, color: kEssence)),
+      Text(o.chest ? 'Baú da viagem' : 'Fim da viagem', style: const TextStyle(fontSize: 16, color: kEssence)),
       const SizedBox(height: 8),
       Text('$km KM', style: _body),
-      if (o.driver) const Text('VIAGEM GRAVADA. DIRIGIR NÃO RENDE NADA NO VÉU.', style: _dim),
-      if (o.sparks > 0) Text('+${o.sparks} ${widget.data.itemName(o.itemId!)}'.toUpperCase(), style: _body),
-      if (o.chest && o.sparks == 0 && !o.capped) const Text('O CAMINHO FOI CURTO DEMAIS PARA RENDER FAGULHAS.', style: _dim),
-      if (o.capped) const Text('O BAÚ JÁ DEU TUDO O QUE PODIA HOJE.', style: _dim),
+      if (o.driver) const Text('Viagem gravada. Dirigir não rende nada no Véu.', style: _dim),
+      if (o.sparks > 0) Text('+${o.sparks} ${widget.data.itemName(o.itemId!)}', style: _body),
+      if (o.chest && o.sparks == 0 && !o.capped) const Text('O caminho foi curto demais para render Fagulhas.', style: _dim),
+      if (o.capped) const Text('O baú já deu tudo o que podia hoje.', style: _dim),
       if (o.marks.isNotEmpty) ...[
         const SizedBox(height: 4),
-        const Text('ECOS MARCADOS NA VIAGEM:', style: _dim),
-        for (final m in o.marks) Text('${widget.data.species(m.speciesId)?.name ?? m.speciesId} · NV ${m.level}'.toUpperCase(), style: _body),
+        const Text('Ecos marcados na viagem:', style: _dim),
+        for (final m in o.marks) Text('${widget.data.species(m.speciesId)?.name ?? m.speciesId} · NV ${m.level}', style: _body),
       ],
       const SizedBox(height: 8),
       PixelButton(label: 'Fechar', color: kSignal, onTap: travel.closeOutcome),
@@ -340,24 +342,20 @@ class _SearchDialogState extends State<_SearchDialog> {
         content: SizedBox(
           width: double.maxFinite,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            TextField(controller: _field, autofocus: true, style: const TextStyle(fontSize: 16), textInputAction: TextInputAction.search, onSubmitted: (_) => _run()),
+            KitField(controller: _field, autofocus: true, action: TextInputAction.search, onSubmitted: (_) => _run()),
             const SizedBox(height: 8),
             PixelButton(label: _busy ? 'Buscando' : 'Buscar', color: kSignal, onTap: _run),
-            if (_note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_note!.toUpperCase(), style: _dim)),
+            if (_note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_note!, style: _dim)),
             Flexible(
               child: ListView(shrinkWrap: true, children: [
                 for (final p in _results)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(p.name, style: _body, maxLines: 3, overflow: TextOverflow.ellipsis),
-                    onTap: () => Navigator.of(context).pop(p),
-                  ),
+                  KitRow(title: p.name, onTap: () => Navigator.of(context).pop(p)),
               ]),
             ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('FECHAR', style: TextStyle(fontSize: 8, color: kDim))),
+          KitButton(label: 'Fechar', onTap: () => Navigator.of(context).pop(), tone: kDim),
         ],
       );
 }

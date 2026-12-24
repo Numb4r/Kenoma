@@ -46,13 +46,13 @@ void main() {
           rotation: () => 0,
         ),
       ));
-      expect(find.text('SCANNER NÍVEL 1'), findsOneWidget);
+      expect(find.text('Scanner nível 1'), findsOneWidget);
       expect(find.byKey(const Key('radar-sonar')), findsOneWidget);
       await tester.tap(find.text('PULSO'));
       await tester.pump();
       expect(sweeps, 1);
       expect(find.byKey(const Key('radar-result')), findsOneWidget);
-      expect(find.text('RADAR: NADA RARO POR PERTO'), findsOneWidget);
+      expect(find.text('Radar: nada raro por perto'), findsOneWidget);
       expect(find.text('RECARREGANDO 2:00'), findsOneWidget);
       await tester.tap(find.text('RECARREGANDO 2:00'));
       await tester.pump();
@@ -67,8 +67,8 @@ void main() {
       final s = state()..levelOverride = 8;
       await tester.pumpWidget(MaterialApp(
           home: RadarScreen(state: s, street: street, nowUtc: () => t, onSweep: () => const RadarOutcome(traces: [], distortions: []), echoes: () => const [], rotation: () => 0)));
-      expect(find.text('SCANNER NÍVEL 2'), findsOneWidget);
-      expect(find.textContaining('COR DO TIPO'), findsOneWidget);
+      expect(find.text('Scanner nível 2'), findsOneWidget);
+      expect(find.textContaining('cor do tipo'), findsOneWidget);
     });
 
     testWidgets('o atalho do HUD dispara o pulso só com o Radar pronto e mostra a recarga', (tester) async {
@@ -112,10 +112,10 @@ void main() {
         ),
       ));
       expect(find.byKey(const Key('prep-behavior')), findsOneWidget);
-      expect(find.textContaining('OCULTO'), findsOneWidget);
-      expect(find.textContaining('RADAR'), findsOneWidget);
+      expect(find.textContaining('Oculto'), findsOneWidget);
+      expect(find.textContaining('Radar'), findsOneWidget);
       expect(find.byKey(const Key('prep-variant')), findsOneWidget);
-      expect(find.textContaining('VARIANTE VERDE'), findsOneWidget);
+      expect(find.textContaining('Variante Verde'), findsOneWidget);
     });
 
     testWidgets('um Eco comum não ganha linha de comportamento nem de variante', (tester) async {
@@ -141,9 +141,9 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: CollectionScreen(state: s, data: data)));
       await tester.pump();
       expect(find.byKey(const Key('variant-1')), findsOneWidget);
-      expect(find.textContaining('VARIANTE AQUÁTICA'), findsOneWidget);
+      expect(find.textContaining('Variante Aquática'), findsOneWidget);
       expect(find.byKey(const Key('variant-2')), findsOneWidget);
-      expect(find.textContaining('VARIANTE BRILHANTE'), findsOneWidget);
+      expect(find.textContaining('Variante Brilhante'), findsOneWidget);
       expect(find.byKey(const Key('variant-3')), findsNothing, reason: 'a comum não tem linha de variante');
     });
 
@@ -231,7 +231,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: ChatScreen(state: s, data: data)));
       await tester.pump();
       expect(find.byKey(const Key('chat-f01')), findsOneWidget);
-      expect(find.text('FAMILIAR'), findsOneWidget);
+      expect(find.text('Familiar'), findsOneWidget);
     });
   });
 }

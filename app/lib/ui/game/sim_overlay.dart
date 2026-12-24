@@ -30,7 +30,7 @@ class _SimChipsState extends State<SimChips> {
             color: selected ? color.withValues(alpha: 0.25) : kOutline.withValues(alpha: 0.85),
             border: Border.all(color: color, width: 2),
           ),
-          child: Text(label.toUpperCase(), style: TextStyle(fontSize: 8, color: selected ? kText : color)),
+          child: Text(label.toUpperCase(), style: TextStyle(fontSize: 12, color: selected ? kText : color)),
         ),
       );
 

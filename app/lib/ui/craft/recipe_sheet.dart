@@ -17,6 +17,7 @@ import '../game_notice.dart' show NoticeKind;
 import '../tema.dart';
 import 'craft_context.dart';
 import 'ui_art.dart';
+import '../kit_controls.dart';
 
 Future<void> showRecipeSheet(BuildContext context, {required GameState state, required GameData data, required CraftContext ctx, required Recipe recipe, required void Function(String, NoticeKind) say}) =>
     showModalBottomSheet<void>(
@@ -79,13 +80,13 @@ class _RecipeSheetState extends State<_RecipeSheet> {
           final maxT = _maxTimes();
           return SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(d.itemName(r.outId).toUpperCase(), style: const TextStyle(fontSize: 16, color: kText)),
-              Text((r.worldStation != null ? d.field.stationTypes[r.worldStation]!.name : r.bench ? 'Bancada de casa' : 'Improviso, em qualquer lugar').toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+              Text(d.itemName(r.outId), style: const TextStyle(fontSize: 16, color: kText)),
+              Text((r.worldStation != null ? d.field.stationTypes[r.worldStation]!.name : r.bench ? 'Bancada de casa' : 'Improviso, em qualquer lugar'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               if (paths.length > 1) ...[
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, children: [
                   for (final (i, p) in paths.indexed)
-                    _Choice(
+                    KitSmallButton(
                       label: 'Caminho ${i + 1}',
                       on: p.id == r.id,
                       onTap: () => setState(() {
@@ -111,46 +112,49 @@ class _RecipeSheetState extends State<_RecipeSheet> {
                 _Ingredient(data: d, id: r.outId, need: r.outQty * _times, result: true),
               ]),
               const SizedBox(height: 12),
-              if (r.needs.isNone) const Text('SEM CONDIÇÃO: VALE A QUALQUER HORA.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
-              if (!r.needs.isNone && unmet.isEmpty) const Text('CONDIÇÃO CUMPRIDA AGORA, AQUI.', key: Key('recipe-condition-ok'), style: TextStyle(fontSize: 8, color: kSignal, height: 1.8)),
-              for (final u in unmet) Text('PEDE ${u.what} · ${u.when}'.toUpperCase(), style: const TextStyle(fontSize: 8, color: KCores.textoMudo, height: 1.8)),
+              if (r.needs.isNone) const Text('Sem condição: vale a qualquer hora.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
+              if (!r.needs.isNone && unmet.isEmpty) const Text('Condição cumprida agora, aqui.', key: Key('recipe-condition-ok'), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
+              for (final u in unmet) Text('Pede ${u.what} · ${u.when}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: KCores.textoMudo)),
               const SizedBox(height: 12),
               for (final id in r.inputs.keys)
                 if (_have(id).length > 1)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      SizedBox(width: 96, child: Text(d.itemName(id).toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim))),
-                      _Choice(label: 'auto', on: _pick[id] == null, onTap: () => setState(() => _pick.remove(id))),
-                      for (final (q, n) in _have(id)) _Choice(dots: q, label: '×$n', on: _pick[id] == q, onTap: () => setState(() => _pick[id] = q)),
+                      SizedBox(width: 96, child: Text(d.itemName(id), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim))),
+                      KitSmallButton(label: 'auto', on: _pick[id] == null, onTap: () => setState(() => _pick.remove(id))),
+                      for (final (q, n) in _have(id)) KitSmallButton(leading: QualityDots(q), label: '×$n', on: _pick[id] == q, onTap: () => setState(() => _pick[id] = q)),
                     ]),
                   ),
               UiFrame(
                 name: 'panel',
                 child: Row(children: [
-                  const Text('VAI SAIR ', style: TextStyle(fontSize: 8, color: kDim)),
+                  const Text('Vai sair ', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                   if (plan != null) ...[QualityDots(plan.quality), const SizedBox(width: 6)],
                   Expanded(
                     child: Text(
                       plan == null
-                          ? 'FALTA MATERIAL'
+                          ? 'Falta material'
                           : plan.quality == Quality.perfect
-                              ? 'QUALIDADE PERFEITA'
-                              : '${plan.quality.phrase} · para subir, use ${_join(plan.limiting.map((id) => id.startsWith('any:') ? 'a Essência' : d.itemName(id)).toList())} de ${plan.quality.up().phrase}'.toUpperCase(),
+                              ? 'Qualidade perfeita'
+                              : '${plan.quality.phrase} · para subir, use ${_join(plan.limiting.map((id) => id.startsWith('any:') ? 'a Essência' : d.itemName(id)).toList())} de ${plan.quality.up().phrase}',
                       key: const Key('recipe-outcome'),
-                      style: TextStyle(fontSize: 8, color: plan == null ? KCores.textoMudo : qualityColor(plan.quality), height: 1.6),
+                      style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: plan == null ? KCores.textoMudo : qualityColor(plan.quality)),
                     ),
                   ),
                 ]),
               ),
               const SizedBox(height: 12),
               Row(children: [
-                _Choice(label: '−', on: false, onTap: () => setState(() => _times = (_times - 1).clamp(1, maxT.clamp(1, 99)))),
+                KitSmallButton(label: '−', on: false, onTap: () => setState(() => _times = (_times - 1).clamp(1, maxT.clamp(1, 99)))),
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('$_times', style: const TextStyle(fontSize: 16, color: kText))),
-                _Choice(label: '+', on: false, onTap: () => setState(() => _times = (_times + 1).clamp(1, maxT.clamp(1, 99)))),
+                KitSmallButton(label: '+', on: false, onTap: () => setState(() => _times = (_times + 1).clamp(1, maxT.clamp(1, 99)))),
                 const Spacer(),
-                GestureDetector(
+                KitButton(
                   key: const Key('recipe-make'),
+                  label: 'Fazer',
+                  primary: blocker == null,
+                  tone: blocker == null ? KCores.texto : KCores.textoMudo,
                   onTap: () {
                     if (blocker != null) return widget.say(blocker, NoticeKind.alert);
                     final q = craftAt(s, r, _book, h, pick: _pick, times: _times);
@@ -160,15 +164,9 @@ class _RecipeSheetState extends State<_RecipeSheet> {
                     }
                     setState(() => _times = 1);
                   },
-                  child: UiFrame(
-                    name: blocker == null ? 'button' : 'button_disabled',
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                    fallbackLine: blocker == null ? kSignal : kPanelLine,
-                    child: Text('FAZER', style: TextStyle(fontSize: 16, color: blocker == null ? kSignal : kDim)),
-                  ),
                 ),
               ]),
-              if (blocker != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(blocker.toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim, height: 1.6))),
+              if (blocker != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(blocker, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim))),
             ]),
           );
         },
@@ -191,31 +189,9 @@ class _Ingredient extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
         ItemIcon(itemId: id, name: label ?? data.itemName(id), tint: itemTint(data.craft, id)),
-        Text(result ? '×$need' : '${have ?? 0}/$need', style: TextStyle(fontSize: 8, color: result ? kText : ((have ?? 0) >= need ? kSignal : KCores.textoMudo))),
+        Text(result ? '×$need' : '${have ?? 0}/$need', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: result ? kText : ((have ?? 0) >= need ? kSignal : KCores.textoMudo))),
         // 0.24.1: o nome quebra em até três linhas ("Pó de Essência / de Sombra"), sem cortar.
-        SizedBox(width: 96, child: Text((label ?? data.itemName(id)).toUpperCase(), maxLines: 3, softWrap: true, textAlign: TextAlign.center, style: const TextStyle(fontSize: 8, color: kDim, height: 1.4))),
+        SizedBox(width: 96, child: Text((label ?? data.itemName(id)), maxLines: 3, softWrap: true, textAlign: TextAlign.center, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim))),
       ]);
 }
 
-class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.on, required this.onTap, this.dots});
-
-  final String label;
-  final bool on;
-  final Quality? dots;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: UiFrame(
-          name: on ? 'button_pressed' : 'button',
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          fallbackLine: on ? kVeil : kPanelLine,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (dots != null) ...[QualityDots(dots!), const SizedBox(width: 4)],
-            Text(label.toUpperCase(), style: TextStyle(fontSize: 8, color: on ? kVeil : kText)),
-          ]),
-        ),
-      );
-}

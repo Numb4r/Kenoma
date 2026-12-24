@@ -19,6 +19,8 @@ import '../colors.dart';
 import '../game_notice.dart' show NoticeKind;
 import 'craft_context.dart';
 import 'ui_art.dart';
+import '../tema.dart';
+import '../kit_controls.dart';
 
 Future<void> showBagDetail(
   BuildContext context, {
@@ -139,35 +141,28 @@ class _BagDetailState extends State<_BagDetail> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(d.itemName(id).toUpperCase(), style: const TextStyle(fontSize: 16, color: kText)),
-                    Text('${def?.tier.label ?? ''} · ×$total'.toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+                    Text(d.itemName(id), style: const TextStyle(fontSize: 16, color: kText)),
+                    Text('${def?.tier.label ?? ''} · ×$total', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                   ]),
                 ),
               ]),
               if ((def?.desc ?? '').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(def!.desc, style: const TextStyle(fontSize: 12, color: kText, height: 1.4))),
               const SizedBox(height: 8),
-              Text(itemOrigin(d, def, id), style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+              Text(itemOrigin(d, def, id), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               const SizedBox(height: 8),
               for (final q in Quality.values)
                 Row(children: [
                   SizedBox(width: 40, child: QualityDots(q)),
-                  Text('${q.label.toUpperCase()}  ×${s.countQ(id, q)}', style: TextStyle(fontSize: 8, color: s.countQ(id, q) > 0 ? qualityColor(q) : kDim, height: 2)),
+                  Text('${q.label}  ×${s.countQ(id, q)}', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: s.countQ(id, q) > 0 ? qualityColor(q) : kDim)),
                 ]),
               const SizedBox(height: 12),
-              const Text('USADO EM', key: Key('detail-used-in'), style: TextStyle(fontSize: 8, color: kSignal)),
+              const Text('Usado em', key: Key('detail-used-in'), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
               const SizedBox(height: 4),
-              if (known.isEmpty && shadows.isEmpty) const Text('NENHUMA AINDA.', style: TextStyle(fontSize: 8, color: kDim)),
+              if (known.isEmpty && shadows.isEmpty) const Text('Nenhuma ainda.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               for (final r in known)
-                GestureDetector(
-                  onTap: widget.onOpenRecipe == null ? null : () => widget.onOpenRecipe!(r),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(children: [
-                      ItemIcon(itemId: r.outId, name: d.itemName(r.outId), size: 24),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(d.itemName(r.outId).toUpperCase(), style: const TextStyle(fontSize: 8, color: kText))),
-                    ]),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: KitRow(title: d.itemName(r.outId), leading: ItemIcon(itemId: r.outId, name: d.itemName(r.outId), size: 24), onTap: widget.onOpenRecipe == null ? null : () => widget.onOpenRecipe!(r)),
                 ),
               for (final r in shadows)
                 Padding(
@@ -175,31 +170,31 @@ class _BagDetailState extends State<_BagDetail> {
                   child: Row(children: [
                     ItemIcon(itemId: r.outId, name: '?', size: 24, silhouette: true),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('${_book.items[r.outId]?.tier.label ?? '?'} · ${r.hint}'.toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim, height: 1.6))),
+                    Expanded(child: Text('${_book.items[r.outId]?.tier.label ?? '?'} · ${r.hint}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim))),
                   ]),
                 ),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                if (producer != null && widget.onOpenRecipe != null) _Btn(label: 'Ver receita', onTap: () => widget.onOpenRecipe!(producer)),
-                _Btn(key: const Key('bag-pin'), label: s.crafting.pins.contains(id) ? 'Soltar do topo' : 'Fixar no topo', onTap: () => togglePin(s, id)),
-                if (def?.equipable ?? false) _Btn(label: 'Equipar', onTap: () => _equip(def!)),
+                if (producer != null && widget.onOpenRecipe != null) KitSmallButton(label: 'Ver receita', onTap: () => widget.onOpenRecipe!(producer)),
+                KitSmallButton(key: const Key('bag-pin'), label: s.crafting.pins.contains(id) ? 'Soltar do topo' : 'Fixar no topo', onTap: () => togglePin(s, id)),
+                if (def?.equipable ?? false) KitSmallButton(label: 'Equipar', onTap: () => _equip(def!)),
               ]),
               const SizedBox(height: 16),
               UiFrame(
                 name: 'panel',
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('DESCARTAR', style: TextStyle(fontSize: 8, color: kText)),
+                  const Text('Descartar', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                   const SizedBox(height: 8),
-                  Row(children: [
-                    _Btn(label: '−', onTap: () => setState(() => _qty = (_qty - 1).clamp(1, maxQ.clamp(1, 999)))),
+                  Wrap(crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 6, children: [
+                    KitSmallButton(label: '−', onTap: () => setState(() => _qty = (_qty - 1).clamp(1, maxQ.clamp(1, 999)))),
                     Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(_onlyCommon ? '${s.countQ(id, Quality.common)}' : '$_qty', key: const Key('discard-qty'), style: const TextStyle(fontSize: 16, color: kText))),
-                    _Btn(label: '+', onTap: () => setState(() => _qty = (_qty + 1).clamp(1, maxQ.clamp(1, 999)))),
+                    KitSmallButton(label: '+', onTap: () => setState(() => _qty = (_qty + 1).clamp(1, maxQ.clamp(1, 999)))),
                     const SizedBox(width: 12),
-                    _Btn(label: _onlyCommon ? '✓ só comuns' : 'só comuns', onTap: () => setState(() => _onlyCommon = !_onlyCommon)),
+                    KitSmallButton(label: _onlyCommon ? '✓ só comuns' : 'só comuns', onTap: () => setState(() => _onlyCommon = !_onlyCommon)),
                   ]),
                   const SizedBox(height: 6),
-                  Text('RENDE ${(_onlyCommon ? s.countQ(id, Quality.common) : _qty) ~/ _book.balance.discardPerDust} PÓ (1 A CADA ${_book.balance.discardPerDust})',
-                      style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+                  Text('Rende ${(_onlyCommon ? s.countQ(id, Quality.common) : _qty) ~/ _book.balance.discardPerDust} Pó (1 a cada ${_book.balance.discardPerDust})',
+                      style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                   const SizedBox(height: 6),
                   GestureDetector(
                     key: const Key('discard-hold'),
@@ -207,7 +202,7 @@ class _BagDetailState extends State<_BagDetail> {
                     onTapUp: (_) => _endHold(),
                     onTapCancel: _endHold,
                     child: Stack(children: [
-                      UiFrame(name: 'button', padding: const EdgeInsets.all(12), fallbackLine: kText, child: const Center(child: Text('SEGURE PARA DESCARTAR', style: TextStyle(fontSize: 8, color: kText)))),
+                      UiFrame(name: 'button', padding: const EdgeInsets.all(12), fallbackLine: kText, child: const Center(child: Text('Segure para descartar', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)))),
                       Positioned.fill(
                         child: Align(
                           alignment: Alignment.centerLeft,
@@ -232,23 +227,5 @@ class _BagDetailState extends State<_BagDetail> {
     final ok = equip(s, _book, slot, key);
     widget.say(ok ? 'Equipado: ${slot.label}' : 'Não deu para equipar', ok ? NoticeKind.success : NoticeKind.alert);
   }
-}
-
-class _Btn extends StatelessWidget {
-  const _Btn({required this.label, required this.onTap, super.key});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: UiFrame(
-          name: 'button',
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          fallbackLine: kSignal,
-          child: Text(label.toUpperCase(), style: const TextStyle(fontSize: 8, color: kSignal)),
-        ),
-      );
 }
 

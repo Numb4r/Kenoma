@@ -536,7 +536,7 @@ void _touchRingOf(ui.Canvas canvas, ui.Offset c, WorldSpawn s, double size, ui.R
     );
   }
   final label = TextPainter(
-    text: TextSpan(text: 'NV ${s.level}', style: const TextStyle(fontFamily: 'Silkscreen', fontSize: 8, color: kText)),
+    text: TextSpan(text: 'NV ${s.level}', style: const TextStyle(fontFamily: 'Silkscreen', fontSize: 12, color: kText)),
     textDirection: TextDirection.ltr,
   )..layout();
   final x = c.dx - label.width / 2;

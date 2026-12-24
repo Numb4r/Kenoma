@@ -35,6 +35,7 @@ import 'balance_version.dart';
 import 'climate_catalog.dart';
 import 'field_data.dart';
 import 'tuning_data.dart';
+import '../capture/sky_rules.dart' show SkyBalance;
 
 class Recipe {
   const Recipe({
@@ -97,6 +98,7 @@ class VariantInfo {
 class GameData {
   GameData({
     required this.tuning,
+    required this.sky,
     required this.schedule,
     required this.itemNames,
     this.itemPlurals = const {},
@@ -211,6 +213,7 @@ class GameData {
         families: [for (final f in (creatures['families'] as List<dynamic>?) ?? const []) FamilyDef.fromJson(f as Map<String, dynamic>)],
         lore: {for (final e in ((creatures['bestiary'] as Map<String, dynamic>?) ?? const {}).entries) e.key: SpeciesLore.fromJson(e.value as Map<String, dynamic>)},
         researchTolerance: (((balance['research'] as Map<String, dynamic>?) ?? const {})['tolerance_mult'] as num?)?.toDouble() ?? 1,
+        sky: SkyBalance(balance['sky'] as Map<String, dynamic>),
         tuning: TuningData.fromJson(balance: balance, balanceVersion: balanceVersion, creatures: creatures, items: items),
         progress: ProgressBalance(balance),
         schedule: EpochSchedule.fromJson(epochs),
@@ -250,6 +253,9 @@ class GameData {
       );
 
   final TuningData tuning;
+
+  /// 1.0: a lua, o signo, o tempo e Mercúrio na sintonia (`balance.json`, `sky`).
+  final SkyBalance sky;
   final EpochSchedule schedule;
   final Map<String, String> itemNames;
 

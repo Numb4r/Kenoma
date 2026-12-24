@@ -12,7 +12,7 @@ import '../capture/eco_type.dart';
 import 'colors.dart';
 import 'craft/ui_art.dart';
 import 'pressable.dart';
-import 'tema.dart' show KTexto;
+import 'tema.dart' show KFonte, KTexto;
 import 'type_label.dart';
 
 /// O fundo escuro neutro das etiquetas (o `fundo` do guia).
@@ -101,7 +101,7 @@ class TypeTag extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           TypeIcon(type, size: 12, small: true),
           const SizedBox(width: 3),
-          Text(typeLabel(type).toUpperCase(), style: TextStyle(fontSize: 8, color: typeColorLight(type))),
+          Text(typeLabel(type), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: typeColorLight(type))),
         ]),
       );
 }

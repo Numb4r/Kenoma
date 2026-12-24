@@ -10,6 +10,7 @@ import '../../capture/seal.dart';
 import '../../core/behavior.dart';
 import '../../crafting/item_use.dart';
 import '../../crafting/quality.dart';
+import '../../capture/sky_rules.dart';
 import '../../capture/tuning_setup.dart';
 import '../../data/game_data.dart';
 import '../../data/tuning_data.dart';
@@ -35,6 +36,7 @@ import '../tuning/tuning_screen.dart';
 import '../tuning/vibration_driver.dart';
 import '../type_label.dart';
 import '../kit.dart';
+import '../kit_controls.dart';
 import '../game_notice.dart' show NoticeKind;
 
 
@@ -63,6 +65,9 @@ Future<void> runEncounter(
   while (context.mounted) {
     final seals = [for (final s in data.tuning.seals) if (state.count(s.id) > 0) s];
     final best = bestTonic(state, data.craft, data.tuning.tonics, nowUtc());
+    final sky = skyEffect(data.sky, species.type,
+        uid: eco.uid, utc: nowUtc(), sunAltDeg: world.sunAltDeg, playerLevel: state.playerLevel,
+        climateSpawn: world.field.schedule.select(nowUtc()).epoch.climate?.def(world.climate.id)?.spawn ?? const {}, eclipse: world.climate.id.contains('eclipse'));
     if (!context.mounted) return;
     final prep = await showModalBottomSheet<Prep>(
       // ignore: use_build_context_synchronously
@@ -83,6 +88,7 @@ Future<void> runEncounter(
         variant: data.variantInfo(biome: eco.variant, shiny: eco.shiny),
         technique: technique,
         canCopy: state.count(kTranscriptionSeal) > 0,
+        sky: sky.notes,
       ),
     );
     if (prep == null || !context.mounted) return; // cancelar não custa nada
@@ -104,6 +110,7 @@ Future<void> runEncounter(
         spellMissing: (sp) => !sp.elite ? 0 : (eliteNeeds(sp, fx) - state.veil.eliteCharge).clamp(0, 99),
         onCast: (sp) => veil != null && castSpell(state, veil.d, sp, fx, nowUtc()),
         sabotageNote: veil == null ? null : () => veil.d.text('corruption', 'on_sabotage').replaceAll('{nome}', data.species(state.creature(saboteur(state, veil.d, eco.uid, started) ?? '')?.speciesId ?? '')?.name ?? 'Uma Corrompida'),
+        retroNote: 'Mercúrio puxou o dial ao contrário',
         buildSetup: (_) => _veiled(veil, eco.uid, started = nowUtc(), TuningSetup(
           type: species.type,
           ecoLevel: level,
@@ -125,7 +132,7 @@ Future<void> runEncounter(
               } *
               stars.wanderMult *
               world.climate.wanderFor(state.conjurer.school?.id), // Estática: ruído, menos para o Tecnomante
-        )),
+        ).plus(intensity: stars.noResistance ? 0 : sky.intensity, retroAt: sky.retroAtS, retroS: data.sky.retroS)),
         balance: data.tuning.balance,
         balanceVersion: data.tuning.balanceVersion,
         appBuild: '',
@@ -172,10 +179,10 @@ Future<void> runEncounter(
         hidden: eco.behavior == EcoBehavior.hidden,
       );
       veil?.noteCapture(eco);
-      state.add('item.ectoplasm', o.ectoplasm);
+      state.add('item.ectoplasm', o.ectoplasm + sky.ecto);
       state.recordEvent('capture', species.type.name, 1);
       final b = state.balance;
-      final up = state.gainXp(tuningXp(level, b) + (first ? b.firstCapture : 0), nowUtc());
+      final up = state.gainXp((tuningXp(level, b) * sky.xpMult).round() + (first ? b.firstCapture : 0), nowUtc());
       final notes = [
         if (first) 'Primeira ${species.name}! +${b.firstCapture} XP',
         if (up > 0) 'Nível ${state.progress.level}!',
@@ -221,12 +228,16 @@ class PrepSheet extends StatefulWidget {
     this.variant,
     this.technique,
     this.canCopy = false,
+    this.sky = const [],
     super.key,
   });
 
   /// 1.0: a técnica que ela carrega, e se há um Selo de Transcrição na Bolsa.
   final Spell? technique;
   final bool canCopy;
+
+  /// 1.0: o que a lua, o signo, o tempo e Mercúrio fazem com esta sintonia, uma frase cada.
+  final List<String> sky;
 
   final EcoSpecies species;
   final int level;
@@ -255,42 +266,41 @@ class _PrepSheetState extends State<PrepSheet> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        // A ficha e os selos rolam; Sintonizar e Cancelar ficam sempre à vista, ao alcance do polegar.
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('${widget.species.name} · NV ${widget.level}', style: const TextStyle(fontSize: 16, color: kText)),
             const SizedBox(height: 4),
-            Text(typeLabel(widget.species.type), style: TextStyle(fontSize: 8, color: typeColorOf(widget.species))),
+            Text(typeLabel(widget.species.type), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: typeColorOf(widget.species))),
             if (widget.variant != null)
-              Text('VARIANTE ${widget.variant!.name.toUpperCase()} · ${widget.variant!.trait.toUpperCase()}', key: const Key('prep-variant'), style: TextStyle(fontSize: 8, color: Color(widget.variant!.tint), height: 1.8)),
+              Text('Variante ${widget.variant!.name} · ${widget.variant!.trait}', key: const Key('prep-variant'), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: Color(widget.variant!.tint))),
             if (widget.behavior != EcoBehavior.passive)
-              Text('${widget.behavior.label}: ${behaviorHint(widget.behavior)}'.toUpperCase(), key: const Key('prep-behavior'), style: const TextStyle(fontSize: 8, color: kEssence, height: 1.8)),
+              Text('${widget.behavior.label}: ${behaviorHint(widget.behavior)}', key: const Key('prep-behavior'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
+            for (final n in widget.sky) Text(n, style: KTexto.corpoPequeno.copyWith(color: KCores.textoMudo)),
             const SizedBox(height: 16),
             if (widget.seals.isEmpty)
-              const Text('VOCÊ NÃO TEM SELOS. FABRIQUE UM NA BOLSA (GIZ + ECTOPLASMA).', style: TextStyle(fontSize: 8, color: kEssence, height: 1.8))
+              const Text('Você não tem selos. Fabrique um na Bolsa (giz + Ectoplasma).', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence))
             else ...[
-              const Text('ESCOLHA O SELO', style: TextStyle(fontSize: 8, color: kDim)),
+              const Text('Escolha o selo', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               const SizedBox(height: 8),
               for (final s in widget.seals)
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _seal = s),
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    decoration: BoxDecoration(border: Border.all(color: _seal == s ? kSignal : kPanelLine, width: 3)),
-                    child: Row(children: [
-                      Expanded(child: Text(s.name.toUpperCase(), style: TextStyle(fontSize: 8, color: _seal == s ? kSignal : kText))),
-                      Text('×${widget.count(s.id)}  TOL ${s.tolerance}', style: const TextStyle(fontSize: 8, color: kDim)),
-                    ]),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: KitRow(
+                    title: s.name,
+                    subtitle: '×${widget.count(s.id)} · tolerância ${s.tolerance}',
+                    selected: _seal == s,
+                    trailing: _seal == s ? const UiIcon('key_ok', size: 24) : null,
+                    onTap: () => setState(() => _seal = s),
                   ),
                 ),
               if (widget.tonics > 0)
                 KitSwitchTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('${widget.tonicLabel ?? 'Tônico'} (×${widget.tonics})', style: const TextStyle(fontSize: 8)),
-                  subtitle: Text('+${widget.tonicSeconds.toStringAsFixed(widget.tonicSeconds % 1 == 0 ? 0 : 1)} s na sintonia', style: const TextStyle(fontSize: 8, color: kDim)),
+                  title: Text('${widget.tonicLabel ?? 'Tônico'} (×${widget.tonics})', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14)),
+                  subtitle: Text('+${widget.tonicSeconds.toStringAsFixed(widget.tonicSeconds % 1 == 0 ? 0 : 1)} s na sintonia', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                   value: _tonic,
                   activeThumbColor: kSignal,
                   onChanged: (v) => setState(() => _tonic = v),
@@ -306,12 +316,14 @@ class _PrepSheetState extends State<PrepSheet> {
                 activeThumbColor: kSignal,
                 onChanged: widget.canCopy ? (v) => setState(() => _copy = v) : null,
               ),
+              ]),
+            ),
+          ),
             const SizedBox(height: 12),
             if (_seal != null) PixelButton(label: 'Sintonizar', color: kSignal, onTap: () => Navigator.of(context).pop((seal: _seal!, tonic: _tonic, copy: _copy))),
             if (_seal != null) const SizedBox(height: 8),
             PixelButton(label: 'Cancelar', color: kDim, onTap: () => Navigator.of(context).pop()),
-          ],
-        ),
+        ]),
       ),
     );
   }

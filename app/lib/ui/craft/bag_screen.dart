@@ -23,6 +23,8 @@ import 'craft_context.dart';
 import 'tutorial_card.dart';
 import 'ui_art.dart';
 import '../game_notice.dart';
+import '../tema.dart';
+import '../kit_controls.dart';
 
 class BagScreen extends StatefulWidget {
   const BagScreen({required this.state, required this.data, required this.ctx, this.onOpenRecipe, super.key});
@@ -96,10 +98,10 @@ class _BagScreenState extends State<BagScreen> {
                   Row(children: [
                     Expanded(child: KitBar(fraction: cap <= 0 ? 1.0 : used / cap)),
                     const SizedBox(width: 8),
-                    Text(used >= cap ? '$used/$cap · CHEIA' : '$used/$cap', key: const Key('bag-capacity'), style: TextStyle(fontSize: 8, color: used >= cap ? kText : kSignal)),
+                    Text(used >= cap ? '$used/$cap · cheia' : '$used/$cap', key: const Key('bag-capacity'), style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: used >= cap ? kText : kSignal)),
                   ]),
                   const SizedBox(height: 6),
-                  Text(_nextBag(s), style: const TextStyle(fontSize: 8, color: kDim, height: 1.6)),
+                  Text(_nextBag(s), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                 ]),
               ),
               const SizedBox(height: 12),
@@ -107,14 +109,14 @@ class _BagScreenState extends State<BagScreen> {
                 for (final t in BagTab.values)
                   TutorialMark(
                     on: t == BagTab.conditions && _tab != t && const {TutStep.belt, TutStep.fill}.contains(currentStep(s)),
-                    child: _Tab(key: Key('bag-tab-${t.name}'), label: '${t.label} ${counts[t]}', on: _tab == t, onTap: () => _open(t)),
+                    child: KitTab(key: Key('bag-tab-${t.name}'), label: '${t.label} ${counts[t]}', on: _tab == t, onTap: () => _open(t)),
                   ),
               ]),
               const SizedBox(height: 10),
               if (_tab == BagTab.materials)
-                Wrap(spacing: 6, children: [
+                Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final t in [null, Tier.raw, Tier.refined, Tier.component])
-                    _Chip(label: t?.label ?? 'Todos', on: _tier == t, onTap: () => setState(() => _tier = t)),
+                    KitTab(label: t?.label ?? 'Todos', on: _tier == t, onTap: () => setState(() => _tier = t)),
                 ]),
               const SizedBox(height: 10),
               if (_tab == BagTab.conditions) ..._conditions(s, now) else _grid(s),
@@ -125,7 +127,7 @@ class _BagScreenState extends State<BagScreen> {
 
   Widget _grid(GameState s) {
     final stacks = tabStacks(s, _book, _tab, tier: _tab == BagTab.materials ? _tier : null);
-    if (stacks.isEmpty) return const Text('NADA AQUI.', style: TextStyle(fontSize: 8, color: kDim));
+    if (stacks.isEmpty) return const Text('Nada aqui.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim));
     return GridView.count(
       crossAxisCount: 4,
       shrinkWrap: true,
@@ -166,22 +168,22 @@ class _BagScreenState extends State<BagScreen> {
       groups.putIfAbsent('${v.kind}|${v.content}|${v.quality.name}|${vesselValidity(v, _book, now)?.text}', () => []).add(v);
     }
     return [
-      _title('CINTO · ${belt.length}/${beltCapacity(s, _book, now)}'),
+      _title('Cinto · ${belt.length}/${beltCapacity(s, _book, now)}'),
       if (step == TutStep.fill)
         TutorialHint(key: const Key('tut-fill'), text: ruleFor('item.vessel.glass', here, _book.balance) != null ? 'Está chovendo: a garrafa do cinto enche em alguns minutos.' : 'Sem chuva agora: espere a próxima, ou plante a garrafa e volte depois.'),
-      if (belt.isEmpty) _dim('NENHUMA GARRAFA NO CINTO. PONHA UMA VAZIA PARA ENCHER COM O TEMPO EM VOLTA.'),
+      if (belt.isEmpty) _dim('Nenhuma garrafa no cinto. Ponha uma vazia para encher com o tempo em volta.'),
       for (final v in belt)
         _VesselRow(key: Key('belt-${v.uid}'), v: v, data: widget.data, now: now, action: ('Tirar', () => fromBelt(s, v, _book, now) ? null : _say('Bolsa cheia', NoticeKind.alert))),
       const SizedBox(height: 12),
-      _title('RECIPIENTES VAZIOS'),
-      if (empties.isEmpty) _dim('NENHUM. FAÇA UMA GARRAFA NA BANCADA.'),
+      _title('Recipientes vazios'),
+      if (empties.isEmpty) _dim('Nenhum. Faça uma garrafa na Bancada.'),
       for (final e in empties)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(children: [
             ItemIcon(itemId: e.key, name: widget.data.itemName(e.key), size: 48),
             const SizedBox(width: 8),
-            Expanded(child: Text('${widget.data.itemName(e.key).toUpperCase()} ×${e.value}', style: const TextStyle(fontSize: 8, color: kText))),
+            Expanded(child: Text('${widget.data.itemName(e.key)} ×${e.value}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText))),
             _Small(key: Key('belt-${e.key}'), label: 'Cinto', mark: step == TutStep.belt, onTap: () => toBelt(s, e.key, _book, now) ? null : _say('Cinto cheio', NoticeKind.alert)),
             const SizedBox(width: 6),
             _Small(
@@ -199,12 +201,12 @@ class _BagScreenState extends State<BagScreen> {
         ),
       if (groups.isNotEmpty) ...[
         const SizedBox(height: 12),
-        _title('GUARDADOS NA BOLSA'),
+        _title('Guardados na Bolsa'),
         for (final g in groups.values) _VesselRow(key: Key('stored-${g.first.uid}'), v: g.first, count: g.length, data: widget.data, now: now),
       ],
       const SizedBox(height: 12),
-      _title('PLANTADOS · ${planted.length}/${plantedCapacity(s, _book, now)}'),
-      if (planted.isEmpty) _dim('NENHUM. PLANTE A PÉ, A 100 M OU MAIS UM DO OUTRO.'),
+      _title('Plantados · ${planted.length}/${plantedCapacity(s, _book, now)}'),
+      if (planted.isEmpty) _dim('Nenhum. Plante a pé, a 100 m ou mais um do outro.'),
       for (final v in planted)
         Builder(builder: (context) {
           final st = updatePlanted(v, now, (t) => ctx.hereAt(v.lat, v.lon, t), _book);
@@ -214,22 +216,22 @@ class _BagScreenState extends State<BagScreen> {
             v: v,
             data: widget.data,
             now: now,
-            extra: '${d.round()} M · ${plantedLabel(st, _book.items[v.kind])}',
+            extra: '${d.round()} m · ${plantedLabel(st, _book.items[v.kind])}',
             action: d <= ctx.touchM ? ('Colher', () => harvest(s, v, d, ctx.touchM, _book, now) ? null : _say('Cinto e bolsa cheios', NoticeKind.alert)) : null,
           );
         }),
     ];
   }
 
-  Widget _title(String t) => Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t, style: const TextStyle(fontSize: 8, color: kSignal)));
-  Widget _dim(String t) => Text(t, style: const TextStyle(fontSize: 8, color: kDim, height: 1.8));
+  Widget _title(String t) => Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)));
+  Widget _dim(String t) => Text(t, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim));
 }
 
 /// O estado de um plantado, concordando com o recipiente ("garrafa cheia", "frasco cheio").
 String plantedLabel(PlantedState s, ItemDef? kind) => switch (s) {
-      PlantedState.full => kind?.agree('CHEIO', 'CHEIA') ?? 'CHEIO',
-      PlantedState.filling => 'ENCHENDO',
-      PlantedState.waiting => 'ESPERANDO',
+      PlantedState.full => kind?.agree('cheio', 'cheia') ?? 'cheio',
+      PlantedState.filling => 'enchendo',
+      PlantedState.waiting => 'esperando',
     };
 
 /// A validade de um conteúdo, com o verbo dele ("derrete em", "apaga em", "estraga em"): laranja só quando falta pouco
@@ -237,12 +239,13 @@ String plantedLabel(PlantedState s, ItemDef? kind) => switch (s) {
 ({String text, bool soon})? vesselValidity(Vessel v, CraftingBook book, int now) {
   if (v.empty) return null;
   final def = book.items[v.content];
-  final verb = (def?.perishVerb ?? (def?.meltsTo != null ? 'derrete' : 'estraga')).toUpperCase();
+  final verb = def?.perishVerb ?? (def?.meltsTo != null ? 'derrete' : 'estraga');
+  final cap = '${verb[0].toUpperCase()}${verb.substring(1)}';
   final h = def?.perishH;
-  if (h == null) return (text: 'NÃO ${verb == 'APAGA' ? 'SE APAGA' : verb}', soon: false);
-  if (def!.meltsTo != null && (book.items[v.kind]?.keepsCold ?? false)) return (text: 'NÃO $verb', soon: false);
+  if (h == null) return (text: 'Não ${verb == 'apaga' ? 'se apaga' : verb}', soon: false);
+  if (def!.meltsTo != null && (book.items[v.kind]?.keepsCold ?? false)) return (text: 'Não $verb', soon: false);
   final left = (v.filledUtc + (h * 3600).round() - now).clamp(0, 1 << 40); // a conta de 10 s em 10 s alcança
-  return left < 86400 ? (text: '$verb EM ${(left / 3600).ceil()} H', soon: true) : (text: '$verb EM ${(left / 86400).ceil()} DIAS', soon: false);
+  return left < 86400 ? (text: '$cap em ${(left / 3600).ceil()} h', soon: true) : (text: '$cap em ${(left / 86400).ceil()} dias', soon: false);
 }
 
 class _VesselRow extends StatelessWidget {
@@ -274,14 +277,14 @@ class _VesselRow extends StatelessWidget {
               Row(children: [
                 Flexible(
                   child: Text(
-                    (v.empty ? '${data.itemName(v.kind)} · ${data.craft.items[v.kind]?.agree('vazio', 'vazia') ?? 'vazio'}$progress' : '${data.itemName(v.content!)}${count > 1 ? ' ×$count' : ''}').toUpperCase(),
-                    style: const TextStyle(fontSize: 8, color: kText),
+                    (v.empty ? '${data.itemName(v.kind)} · ${data.craft.items[v.kind]?.agree('vazio', 'vazia') ?? 'vazio'}$progress' : '${data.itemName(v.content!)}${count > 1 ? ' ×$count' : ''}'),
+                    style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText),
                   ),
                 ),
                 if (!v.empty) QualityDots(v.quality),
               ]),
-              if (extra != null) Text(extra!, style: const TextStyle(fontSize: 8, color: kDim, height: 1.6)),
-              if (valid != null) Text(valid.text, style: TextStyle(fontSize: 8, color: valid.soon ? kEssence : kDim, height: 1.6)),
+              if (extra != null) Text(extra!, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
+              if (valid != null) Text(valid.text, style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: valid.soon ? kEssence : kDim)),
             ]),
           ),
           if (action != null) _Small(label: action!.$1, onTap: action!.$2),
@@ -289,44 +292,6 @@ class _VesselRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Tab extends StatelessWidget {
-  const _Tab({required this.label, required this.on, required this.onTap, super.key});
-
-  final String label;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: UiFrame(
-          name: on ? 'tab_on' : 'tab_off',
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          fallbackLine: on ? kSignal : kPanelLine,
-          child: Text(label.toUpperCase(), style: TextStyle(fontSize: 8, color: on ? kSignal : kDim)),
-        ),
-      );
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.on, required this.onTap});
-
-  final String label;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: UiFrame(
-          name: 'chip',
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          fallbackLine: on ? kVeil : kPanelLine,
-          child: Text(label.toUpperCase(), style: TextStyle(fontSize: 8, color: on ? kVeil : kDim)),
-        ),
-      );
 }
 
 class _Small extends StatelessWidget {
@@ -341,15 +306,7 @@ class _Small extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TutorialMark(
         on: mark,
-        child: GestureDetector(
-          onTap: onTap,
-          child: UiFrame(
-            name: 'button',
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            fallbackLine: kSignal,
-            child: Text(label.toUpperCase(), style: const TextStyle(fontSize: 8, color: kSignal)),
-          ),
-        ),
+        child: KitSmallButton(label: label, onTap: onTap),
       );
 }
 
@@ -373,7 +330,7 @@ class _Cell extends StatelessWidget {
           child: Stack(children: [
             Center(child: ItemIcon(itemId: stackKey, name: name, tint: tint)),
             Positioned(top: 0, right: 0, child: QualityDots(parseStack(stackKey).q)),
-            Positioned(right: 0, bottom: 0, child: Text('$qty', style: const TextStyle(fontSize: 8, color: kText, shadows: [Shadow(color: kOutline, offset: Offset(1, 1))]))),
+            Positioned(right: 0, bottom: 0, child: Text('$qty', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText, shadows: [Shadow(color: kOutline, offset: Offset(1, 1))]))),
           ]),
         ),
       );

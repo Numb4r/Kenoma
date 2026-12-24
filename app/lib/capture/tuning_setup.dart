@@ -29,11 +29,13 @@ class TuningSetup {
     this.blindRule = false,
     this.dialScale = 1,
     this.sabotageAtS,
+    this.retroAtS,
+    this.retroS = 0,
   });
 
   /// Esta sintonia com o que a build, a escola, a Exposição e a regra de um encontro acrescentam. Os fatores multiplicam, os
   /// segundos somam.
-  TuningSetup plus({double tolerance = 1, double progress = 1, double wander = 1, double timeAdd = 0, double time = 1, double calmStart = 0, bool tide = false, bool blind = false, double dial = 1, double? sabotageAt}) =>
+  TuningSetup plus({double tolerance = 1, double progress = 1, double wander = 1, double timeAdd = 0, double time = 1, double calmStart = 0, bool tide = false, bool blind = false, double dial = 1, double? sabotageAt, double intensity = 0, double? retroAt, double retroS = 0}) =>
       TuningSetup(
         type: type,
         ecoLevel: ecoLevel,
@@ -41,7 +43,7 @@ class TuningSetup {
         seal: seal,
         tonic: tonic,
         circleStrong: circleStrong,
-        intensityAdd: intensityAdd,
+        intensityAdd: intensityAdd + intensity,
         wanderScale: wanderScale * wander,
         toleranceMult: toleranceMult * tolerance,
         progressUpMult: progressUpMult * progress,
@@ -52,6 +54,8 @@ class TuningSetup {
         blindRule: blindRule || blind,
         dialScale: dialScale * dial,
         sabotageAtS: sabotageAt ?? sabotageAtS,
+        retroAtS: retroAt ?? retroAtS,
+        retroS: retroAt == null ? this.retroS : retroS,
       );
 
   final EcoType type;
@@ -82,6 +86,13 @@ class TuningSetup {
 
   /// Quando uma Corrompida do Círculo puxa o dial, em segundos, ou `null`.
   final double? sabotageAtS;
+
+  /// Mercúrio retrógrado: quando o dial engasga ao contrário, e por quantos segundos.
+  final double? retroAtS;
+  final double retroS;
+
+  /// O sentido do dial em [clock]: -1 no engasgo.
+  int dialSignAt(double clock) => retroAtS != null && clock >= retroAtS! && clock < retroAtS! + retroS ? -1 : 1;
 
   /// Diferença de nível: Eco menos Conjurador.
   int get gap => levelGap(playerLevel: playerLevel, ecoLevel: ecoLevel);

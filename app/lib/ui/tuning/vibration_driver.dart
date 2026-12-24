@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:vibration/vibration.dart';
 
 import '../../capture/vibe.dart';
+import '../prefs.dart' show vibrationOn;
 
 /// Quem toca os padrões de vibração. A tela conversa só com esta interface.
 abstract class VibrationPlayer {
@@ -17,6 +18,7 @@ class DeviceVibration implements VibrationPlayer {
 
   @override
   Future<void> play(VibePattern pattern) async {
+    if (!vibrationOn.value) return;
     try {
       _hasVibrator ??= await Vibration.hasVibrator();
       if (!_hasVibrator!) return;

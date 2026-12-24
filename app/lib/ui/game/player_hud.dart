@@ -2,7 +2,6 @@
 /// e as fichas das marcações ativas com a contagem regressiva.
 library;
 
-import '../pressable.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -12,6 +11,8 @@ import '../../player/game_state.dart';
 import '../../player/mark.dart';
 import '../colors.dart';
 import '../kit.dart';
+import '../pressable.dart';
+import '../tema.dart';
 import 'hud_layout.dart' show HudSize;
 
 class PortraitHud extends StatelessWidget {
@@ -51,7 +52,7 @@ class PortraitHud extends StatelessWidget {
                 top: o.dy + 29 * px,
                 width: 24 * px,
                 height: 6 * px,
-                child: Center(child: FittedBox(child: Text('NV ${state.playerLevel}${overridden ? '*' : ''}', style: const TextStyle(fontSize: 8, color: kText)))),
+                child: Center(child: FittedBox(child: Text('NV ${state.playerLevel}${overridden ? '*' : ''}', style: const TextStyle(fontSize: 12, color: kText)))),
               ),
               Positioned(
                 key: const Key('xp-bar'),
@@ -80,7 +81,7 @@ class PortraitHud extends StatelessWidget {
               width: size,
               color: kOutline.withValues(alpha: 0.9),
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Text('NV ${state.playerLevel}${overridden ? '*' : ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 8, color: kText)),
+              child: Text('NV ${state.playerLevel}${overridden ? '*' : ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kText)),
             ),
             Container(
               key: const Key('xp-bar'),
@@ -155,7 +156,7 @@ class _MarkChipsState extends State<MarkChips> {
                   decoration: BoxDecoration(color: kOutline.withValues(alpha: 0.9), border: Border.all(color: kVeil, width: 2)),
                   child: Column(children: [
                     SizedBox(height: 30, child: widget.sprites[m.speciesId] == null ? null : RawImage(image: widget.sprites[m.speciesId], filterQuality: FilterQuality.none)),
-                    Text(_clock(m.secondsLeft(now)), style: const TextStyle(fontSize: 8, color: kSignal)),
+                    Text(_clock(m.secondsLeft(now)), maxLines: 1, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 1, letterSpacing: 0, color: kSignal)),
                   ]),
                 ),
               ),

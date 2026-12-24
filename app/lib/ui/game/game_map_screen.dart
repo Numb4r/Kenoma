@@ -15,7 +15,6 @@ import 'package:flutter/services.dart' show HapticFeedback, rootBundle;
 import '../lab/lab_art.dart' show loadAsepriteArt;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart' show getApplicationSupportDirectory;
-import 'package:vibration/vibration.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/plural.dart';
@@ -58,6 +57,7 @@ import '../../world/layered_world.dart';
 import '../../world/map_layers.dart';
 import '../../data/climate_catalog.dart';
 import '../flashes.dart';
+import '../prefs.dart';
 import 'climate_driver.dart';
 import '../chime.dart';
 import '../sprites/player_art.dart';
@@ -164,6 +164,8 @@ import '../patrol/patrol_hooks.dart';
 import '../system_bars.dart';
 import '../kit.dart';
 import '../game_notice.dart' show NoticeKind, NoticeLine;
+import '../tema.dart';
+import '../kit_controls.dart';
 
 /// O mapa do jogo (M5): o Conjurador anda com o GPS e a câmera o segue, com a Aura no chão. A câmera
 /// nunca sai do Conjurador: arrastar com um dedo gira o mapa e a pinça dá zoom numa faixa de jogo.
@@ -340,7 +342,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   void _updateWeather() {
     final r = _ready, c = _climate;
     if (r == null || c == null) return;
-    reduceFlashes.value = r.session.state.setting(kReduceFlashesSetting);
+    applyPrefs(r.session.state);
     soundOn.value = r.session.state.settingOr(kSoundSetting, true);
     final u = c.update(r.game.playerLat, r.game.playerLon, tools.clock.nowUtc);
     if (u.changed) setState(() {});
@@ -576,11 +578,11 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       builder: (context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kSignal, width: 3)),
-        title: Text('BAIXAR ${region.name.toUpperCase()}?', style: const TextStyle(color: kSignal)),
-        content: Text('O mapa da região ocupa ${regionSizeLabel(bytes)}. Vale usar Wi-Fi.', style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+        title: Text('Baixar ${region.name}?', style: const TextStyle(color: kSignal)),
+        content: Text('O mapa da região ocupa ${regionSizeLabel(bytes)}. Vale usar Wi-Fi.', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('AGORA NÃO', style: TextStyle(fontSize: 8, color: kDim))),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('BAIXAR', style: TextStyle(fontSize: 8, color: kSignal))),
+          KitButton(label: 'Agora não', onTap: () => Navigator.of(context).pop(false), tone: kDim),
+          KitButton(label: 'Baixar', onTap: () => Navigator.of(context).pop(true), tone: kSignal),
         ],
       ),
     );
@@ -638,7 +640,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final on = _ready?.session.state.setting(kPocketSetting) ?? false;
     if (!shouldBuzz(enabled: on, covered: _pocket.covered)) return;
     try {
-      unawaited(Vibration.vibrate(duration: 120).catchError((_) {}));
+      buzz(ms: 120);
     } catch (_) {}
   }
 
@@ -758,7 +760,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     } else if (!r.world.inTouchRange(eco)) {
       _toast('Longe demais para prender o sinal (a ${r.world.distanceM(eco).round()} m)', NoticeKind.alert);
     } else if (state.addMark(Mark.of(eco, nowUtc: now, durationS: state.balance.markDurationS), now)) {
-      HapticFeedback.mediumImpact();
+      if (vibrationOn.value) HapticFeedback.mediumImpact();
       _toast('Sinal preso por ${state.balance.markDurationS ~/ 60} min', NoticeKind.success);
     } else {
       _toast('Limite de ${countText(state.balance.markMax, 'marcação')}. Solte uma com toque longo', NoticeKind.alert);
@@ -857,7 +859,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final every = hit == null || _busy || _inBackground || r.travel.quiet ? null : detectorPulseS(hit.m, r.data.field.dig);
     if (every == null) return;
     try {
-      unawaited(Vibration.vibrate(duration: 60).catchError((_) {}));
+      buzz(ms: 60);
     } catch (_) {}
     if (!r.session.state.setting('dig_hint') && hit!.m <= r.data.field.dig.revealM) {
       r.session.state.setSetting('dig_hint', true);
@@ -1673,11 +1675,11 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
       builder: (context) => KitAlertDialog(
         backgroundColor: kPanel,
         shape: const RoundedRectangleBorder(side: BorderSide(color: kVeil, width: 3)),
-        title: const Text('LOCALIZAÇÃO', style: TextStyle(color: kVeil)),
-        content: const Text(kLocationRationale, style: TextStyle(fontSize: 8, color: kText, height: 1.8)),
+        title: const Text('Localização', style: TextStyle(color: kVeil)),
+        content: const Text(kLocationRationale, style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('AGORA NÃO', style: TextStyle(fontSize: 8, color: kDim))),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('CONTINUAR', style: TextStyle(fontSize: 8, color: kSignal))),
+          KitButton(label: 'Agora não', onTap: () => Navigator.of(context).pop(false), tone: kDim),
+          KitButton(label: 'Continuar', onTap: () => Navigator.of(context).pop(true), tone: kSignal),
         ],
       ),
     );
@@ -1913,25 +1915,25 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
   /// O atalho do Radar no HUD: o pulso sai sem abrir o app.
   void _pulse(_Ready r) {
     final out = r.world.radar(tools.clock.nowUtc);
-    HapticFeedback.lightImpact();
+    if (vibrationOn.value) HapticFeedback.lightImpact();
     _toast(radarSummary(out), NoticeKind.info, seconds: 3);
   }
 
   /// O atalho da viagem na faixa acima do celular: o que está acontecendo, em poucas letras. `null`: nenhuma viagem.
   String? _travelChip(TravelSession t) => switch (t.stage) {
         TravelStage.idle => null,
-        TravelStage.pickDestination => 'TOQUE NO MAPA: DESTINO',
-        TravelStage.pickVehicle || TravelStage.askPassenger => 'VIAGEM: ESCOLHA',
-        TravelStage.traveling => t.ride != null && t.ride!.state != RideState.inTrip ? 'CORRIDA · ${t.ride!.appName.toUpperCase()}' : 'VIAGEM · ${(t.recordedM / 1000).toStringAsFixed(1)} KM',
-        TravelStage.done => 'BAÚ DA VIAGEM',
+        TravelStage.pickDestination => 'Toque no mapa: destino',
+        TravelStage.pickVehicle || TravelStage.askPassenger => 'Viagem: escolha',
+        TravelStage.traveling => t.ride != null && t.ride!.state != RideState.inTrip ? 'Corrida · ${t.ride!.appName}' : 'Viagem · ${(t.recordedM / 1000).toStringAsFixed(1)} km',
+        TravelStage.done => 'Baú da viagem',
       };
 
   /// O estado do GPS, do relógio e do mundo quando há algo a avisar (seguindo bem, nada).
   List<String> _warnings(_Ready r) {
     final s = r.tracker.state;
     return [
-      if (r.assets.stale) 'MUNDO DESATUALIZADO',
-      if (tools.clock.overridden) 'RELÓGIO UTC ${_StatusLines.utc(tools.clock.now)} (OVERRIDE)',
+      if (r.assets.stale) 'Mundo desatualizado',
+      if (tools.clock.overridden) 'Relógio UTC ${_StatusLines.utc(tools.clock.now)} (override)',
       if (s.status != TrackingStatus.tracking) _StatusLines.line(s, tools),
       ?_simLine(r),
       ?_stackLine(r),
@@ -1957,7 +1959,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
     final amount = st.fading
         ? formAmount(sinceStartS: p.prevFormedS + p.prevSinceEndS, sinceEndS: p.prevSinceEndS, growS: info.formS, fadeS: info.fadeS)
         : formAmount(sinceStartS: p.ageS, growS: info.formS, fadeS: info.fadeS);
-    return 'SIMULAÇÃO ${st.index + 1}/${sim.ids.length} · ${info.name.toUpperCase()} · ${formPhaseLabel(amount, ending: st.fading).toUpperCase()} · ${tools.force.speed.toInt()}X';
+    return 'Simulação ${st.index + 1}/${sim.ids.length} · ${info.name} · ${formPhaseLabel(amount, ending: st.fading)} · ${tools.force.speed.toInt()}x';
   }
 
   /// A folha do selo de modo: o estado do GPS, a troca de fonte, os controles do simulador e o menu de debug (que nunca
@@ -1975,7 +1977,7 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
                 _StatusLines(state: r.tracker.state, tools: tools, stale: r.assets.stale),
                 if (r.layers.source.value == MapSourceKind.overpass) ...[
                   const SizedBox(height: 8),
-                  const Text(kVeilBadgeHelp, style: TextStyle(fontSize: 8, color: kVeil, height: 1.8)),
+                  const Text(kVeilBadgeHelp, style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kVeil)),
                 ],
                 const SizedBox(height: 12),
                 PixelButton(
@@ -2102,14 +2104,14 @@ class _GameMapScreenState extends State<GameMapScreen> with WidgetsBindingObserv
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         // 0.26.0: estilo de aviso (aro laranja da Essência): o relógio forçado e o debug nunca parecem o jogo normal.
                         decoration: BoxDecoration(color: kOutline.withValues(alpha: 0.9), border: Border.all(color: kEssence, width: 3)),
-                        child: Text(warnings.join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 8, color: kEssence, height: 1.4)),
+                        child: Text(warnings.join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
                       ),
                     if (_toastText != null)
                       Container(
                         key: const Key('hud-toast'),
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(color: kOutline.withValues(alpha: 0.9), border: Border.all(color: _toastKind.line, width: 2)),
-                        child: Text(_toastText!.toUpperCase(), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 8, color: kText, height: 1.4)),
+                        child: Text(_toastText!, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                       ),
                   ]),
                 ),
@@ -2205,9 +2207,9 @@ class _ErrorPanel extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('MAPA INDISPONÍVEL', style: TextStyle(fontSize: 24, color: kEssence)),
+              const Text('Mapa indisponível', style: TextStyle(fontSize: 24, color: kEssence)),
               const SizedBox(height: 16),
-              Text(message, style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+              Text(message, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
               const SizedBox(height: 24),
               PixelButton(label: 'Voltar', color: kVeil, onTap: () => Navigator.of(context).pop()),
             ],
@@ -2237,9 +2239,9 @@ class _AccessPanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('SEM LOCALIZAÇÃO', style: TextStyle(fontSize: 16, color: kEssence)),
+            const Text('Sem localização', style: TextStyle(fontSize: 16, color: kEssence)),
             const SizedBox(height: 12),
-            Text(locationAccessMessage(access), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+            Text(locationAccessMessage(access), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
             const SizedBox(height: 16),
             switch (access) {
               LocationAccess.deniedForever => PixelButton(label: 'Abrir ajustes', color: kSignal, onTap: gateway.openAppSettings),
@@ -2267,25 +2269,25 @@ class _StatusLines extends StatelessWidget {
     final p = state.position;
     switch (state.status) {
       case TrackingStatus.searching:
-        return 'PROCURANDO ${tools.useSimulator ? 'SIMULADOR' : 'GPS'}...';
+        return 'Procurando ${tools.useSimulator ? 'SIMULADOR' : 'GPS'}...';
       case TrackingStatus.poorAccuracy:
         final raw = state.lastRaw?.accuracyM.toStringAsFixed(0) ?? '?';
-        return 'PRECISÃO RUIM ±$raw M · PRECISA DE 50 M OU MENOS';
+        return 'Precisão ruim ±$raw m · precisa de 50 m ou menos';
       case TrackingStatus.tracking:
-        return 'SEGUINDO · ±${p!.accuracyM.toStringAsFixed(0)} M${p.moving ? ' · ANDANDO' : ''}';
+        return 'Seguindo · ±${p!.accuracyM.toStringAsFixed(0)} m${p.moving ? ' · ANDANDO' : ''}';
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 8, color: kText, height: 1.6);
+    const style = TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText);
     final p = state.position;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (stale) const Text('MUNDO DESATUALIZADO', style: TextStyle(fontSize: 8, color: kEssence, height: 1.6)),
-        if (tools.clock.overridden) Text('RELÓGIO UTC ${utc(tools.clock.now)} (OVERRIDE)', style: const TextStyle(fontSize: 8, color: kEssence, height: 1.6)),
+        if (stale) const Text('Mundo desatualizado', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
+        if (tools.clock.overridden) Text('Relógio UTC ${utc(tools.clock.now)} (override)', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kEssence)),
         Text(line(state, tools), style: style.copyWith(color: state.status == TrackingStatus.tracking ? kSignal : kDim)),
         if (p != null) Text('${p.lat.toStringAsFixed(5)}, ${p.lon.toStringAsFixed(5)}', style: style),
       ],

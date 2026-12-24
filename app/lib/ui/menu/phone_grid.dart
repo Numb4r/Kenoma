@@ -193,7 +193,7 @@ class _AppTile extends StatelessWidget {
             locked ? '???' : app.label.toUpperCase(),
             textAlign: TextAlign.center,
             maxLines: 2,
-            style: KTexto.rotulo.copyWith(fontSize: 9, color: locked ? KCores.textoMudo : KCores.texto),
+            style: KTexto.rotulo.copyWith(letterSpacing: 0, color: locked ? KCores.textoMudo : KCores.texto),
           ),
         ),
       ])), // em telas estreitas o nome em duas linhas não cabe: o ícone encolhe um pouco
@@ -278,7 +278,7 @@ class _Balloon extends StatelessWidget {
             boxShadow: KSombra.pixel,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(more > 0 ? 'FAMILIAR · +$more' : 'FAMILIAR', style: KTexto.rotulo.copyWith(color: KCores.veuClaro, fontSize: 10)),
+            Text(more > 0 ? 'Familiar · +$more' : 'FAMILIAR', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
             const SizedBox(height: KEspaco.s1),
             Text(text, style: KTexto.corpo.copyWith(fontSize: 14)),
           ]),

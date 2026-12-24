@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show TextInputFormatter;
 
 import 'craft/ui_art.dart';
 import 'flashes.dart';
@@ -71,6 +72,42 @@ class _KitButtonState extends State<KitButton> {
   }
 }
 
+/// O botão miúdo de dentro de uma linha (tirar, mais, menos, qualidade), com alvo de 48 dp. [on]: afundado, a escolha de agora.
+class KitSmallButton extends StatelessWidget {
+  const KitSmallButton({required this.label, required this.onTap, this.tone = KCores.sinalCiano, this.on = false, this.leading, super.key});
+
+  final String label;
+  final VoidCallback? onTap;
+  final Color tone;
+  final bool on;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: on,
+        child: Pressable(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kToqueMinDp, minWidth: kToqueMinDp),
+            child: UiFrame(
+              name: on ? 'button_pressed' : 'button',
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              fallbackLine: on ? KCores.veuVioleta : KCores.linha,
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (leading != null) ...[leading!, const SizedBox(width: 4)],
+                  Flexible(child: Text(label, style: KTexto.corpoPequeno.copyWith(color: onTap == null ? KCores.textoMudo : on ? KCores.texto : onButtonFace(tone)))),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 /// O botão quadrado de ícone (fechar, voltar, ajuda), com alvo de 48 dp. [label] é lido pelo leitor de tela.
 class KitIconButton extends StatelessWidget {
   const KitIconButton({required this.icon, required this.label, required this.onTap, super.key});
@@ -87,6 +124,33 @@ class KitIconButton extends StatelessWidget {
           child: SizedBox.square(
             dimension: kToqueMinDp,
             child: UiPiece('button_icon', box: const Size.square(kToqueMinDp), overlay: (px, o) => [Positioned.fill(child: Center(child: UiIcon(icon, size: 24)))]),
+          ),
+        ),
+      );
+}
+
+/// Uma aba ou ficha de filtro: a ligada sobe com a moldura acesa e o texto claro, nunca só a cor.
+class KitTab extends StatelessWidget {
+  const KitTab({required this.label, required this.on, required this.onTap, super.key});
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: on,
+        child: Pressable(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kToqueMinDp, minWidth: kToqueMinDp),
+            child: UiFrame(
+              name: on ? 'tab_on' : 'tab_off',
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              fallbackLine: on ? KCores.sinalCiano : KCores.linha,
+              child: Center(widthFactor: 1, heightFactor: 1, child: Text(label, style: KTexto.corpoPequeno.copyWith(color: on ? KCores.sinalCiano : KCores.textoMudo))),
+            ),
           ),
         ),
       );
@@ -129,7 +193,7 @@ class KitRow extends StatelessWidget {
 
 /// Campo de texto. [error] troca o aro e escreve o motivo embaixo.
 class KitField extends StatefulWidget {
-  const KitField({required this.controller, this.hint, this.error, this.onChanged, this.onSubmitted, this.autofocus = false, this.maxLength, this.obscure = false, this.lines = 1, this.keyboard, super.key});
+  const KitField({required this.controller, this.hint, this.error, this.onChanged, this.onSubmitted, this.autofocus = false, this.maxLength, this.obscure = false, this.lines = 1, this.keyboard, this.action, this.caps = TextCapitalization.none, this.formatters, super.key});
 
   final TextEditingController controller;
   final String? hint, error;
@@ -138,6 +202,9 @@ class KitField extends StatefulWidget {
   final int? maxLength;
   final int lines;
   final TextInputType? keyboard;
+  final TextInputAction? action;
+  final TextCapitalization caps;
+  final List<TextInputFormatter>? formatters;
 
   @override
   State<KitField> createState() => _KitFieldState();
@@ -175,6 +242,9 @@ class _KitFieldState extends State<KitField> {
               maxLength: widget.maxLength,
               maxLines: widget.lines,
               keyboardType: widget.keyboard,
+              textInputAction: widget.action,
+              textCapitalization: widget.caps,
+              inputFormatters: widget.formatters,
               onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,
               style: KTexto.corpo,

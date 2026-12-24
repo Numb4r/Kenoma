@@ -8,6 +8,7 @@ import '../../net/region_manager.dart';
 import '../colors.dart';
 import '../menu/screen_frame.dart';
 import '../tuning/tuning_screen.dart' show PixelButton;
+import '../tema.dart';
 
 /// Tamanho em MB, como o aviso de confirmação mostra.
 String regionSizeLabel(int bytes) => '${(bytes / (1 << 20)).toStringAsFixed(1)} MB';
@@ -33,7 +34,7 @@ class _RegionsSectionState extends State<RegionsSection> {
         RegionStatus.downloading => 'BAIXANDO...',
         RegionStatus.ready => 'PRONTA',
         RegionStatus.failed => 'FALHOU',
-        RegionStatus.blocked => 'FORA DESTA ÉPOCA',
+        RegionStatus.blocked => 'Fora desta época',
       };
 
   Widget _row(RegionEntry r) {
@@ -44,8 +45,8 @@ class _RegionsSectionState extends State<RegionsSection> {
       padding: const EdgeInsets.all(12),
       decoration: panelBox(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(r.name.toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
-        Text('${_label(status)} · ${regionSizeLabel(r.totalBytes)}', style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+        Text(r.name, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
+        Text('${_label(status)} · ${regionSizeLabel(r.totalBytes)}', style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
         if (status == RegionStatus.available || status == RegionStatus.failed) ...[
           const SizedBox(height: 8),
           PixelButton(label: 'Baixar região', color: kSignal, onTap: () => widget.manager.download(r)),
@@ -61,7 +62,7 @@ class _RegionsSectionState extends State<RegionsSection> {
           final regions = widget.manager.catalog?.regions ?? const <RegionEntry>[];
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const SectionTitle('Baixar região'),
-            if (regions.isEmpty) const Text('SEM LISTA DE REGIÕES. PRECISA DE INTERNET.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+            if (regions.isEmpty) const Text('Sem lista de regiões. Precisa de internet.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
             for (final r in regions) _row(r),
           ]);
         },

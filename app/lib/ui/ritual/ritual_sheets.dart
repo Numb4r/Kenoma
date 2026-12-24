@@ -41,7 +41,7 @@ class RitualMaterialSheetState extends State<RitualMaterialSheet> {
       child: Padding(
         padding: const EdgeInsets.all(KEspaco.s2),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('MATERIAL DO ESPAÇO', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
+          Text('Material do espaço', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
           const SizedBox(height: KEspaco.s1),
           if (have.isEmpty) Text('A Bolsa está vazia.', style: KTexto.corpoPequeno),
           Wrap(spacing: KEspaco.s1, runSpacing: KEspaco.s1, children: [
@@ -120,7 +120,7 @@ class RitualCircleSheet extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(KEspaco.s2),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('CRIATURA DO CÍRCULO', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
+          Text('Criatura do Círculo', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
           const SizedBox(height: KEspaco.s1),
           if (members.isEmpty) Text('O Círculo está vazio. Ponha criaturas nele pela coleção.', style: KTexto.corpoPequeno),
           for (final c in members)

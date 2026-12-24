@@ -37,6 +37,7 @@ import '../tuning/tuning_screen.dart' show PixelButton;
 import 'lot_camera.dart';
 import 'lot_painter.dart';
 import '../game_notice.dart';
+import '../tema.dart';
 
 class LotScreen extends StatefulWidget {
   const LotScreen({required this.state, required this.data, required this.ctx, this.startBuild = false, this.startZoom, this.animate = true, super.key});
@@ -494,7 +495,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
         ]),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Text((_d.home.tabs.where((t) => t.$1 == _tab).firstOrNull?.$2 ?? '').toUpperCase(), style: const TextStyle(fontSize: 8, color: kVeil)),
+          child: Text((_d.home.tabs.where((t) => t.$1 == _tab).firstOrNull?.$2 ?? ''), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kVeil)),
         ),
         SizedBox(
           height: 64,
@@ -513,7 +514,7 @@ class _LotScreenState extends State<LotScreen> with SingleTickerProviderStateMix
                   decoration: BoxDecoration(color: kPanel, border: Border.all(color: _piece == p.item ? kSignal : kPanelLine, width: 2)),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     _icon(p.item, 32),
-                    Text('${piecesLeft(_s, p.item)}', key: Key('lot-count-${p.item}'), style: const TextStyle(fontSize: 8, color: kText)),
+                    Text('${piecesLeft(_s, p.item)}', key: Key('lot-count-${p.item}'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                   ]),
                 ),
               ),
@@ -615,17 +616,17 @@ class _Tool extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-        message: label,
-        triggerMode: TooltipTriggerMode.longPress,
-        child: Semantics(
-          button: true,
-          label: label,
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        // Segurar mostra o nome, no aviso do jogo.
+        child: GestureDetector(
+          onLongPress: () => showGameNotice(context, label, kind: NoticeKind.info, seconds: 2),
           child: Pressable(
             onTap: onTap,
             child: Container(
-              width: 44,
-              height: 44,
+              width: kToqueMinDp,
+              height: kToqueMinDp,
               alignment: Alignment.center,
               color: color == kSignal ? kSignal.withValues(alpha: 0.25) : Colors.transparent,
               child: UiIcon('lot/$icon', size: 32, fallback: Container(margin: const EdgeInsets.all(8), color: color)),

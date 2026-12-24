@@ -18,6 +18,7 @@ import '../core/tiles.dart';
 import '../core/walkable.dart';
 import '../core/weather.dart';
 import '../core/windows.dart';
+import '../core/zodiac.dart';
 import '../data/relief_pack.dart';
 import 'climate_world.dart';
 import 'region_map.dart';
@@ -208,6 +209,11 @@ class SpawnField {
     // Até a época 5: o clima de quatro estados. Da 6 em diante: os multiplicadores e o Brilhante do clima completo.
     final model = epoch.climate;
     final def = model?.def(weather);
+    // 1.0: o signo do sol e a lua nova, do começo da janela (iguais para o grupo).
+    final v2 = epoch.ecoV2;
+    final signed = v2 != null && v2.signMult != 1 ? sunSign(windowStart).type : null;
+    final dark = v2 != null && v2.newMoonShiny != 1 && moonPhase(windowStart) == MoonPhase.newMoon;
+    final types = def == null || def.spawn.isEmpty ? null : def.spawn;
     return _cells[key] = generateCell(
       seed: seed,
       epoch: epoch,
@@ -216,8 +222,8 @@ class SpawnField {
       window: window,
       biomeKey: biome,
       weather: model == null ? Weather.parse(weather) : Weather.clear,
-      climateMult: def == null || def.spawn.isEmpty ? null : def.spawn,
-      shinyMult: def?.modifier?.shinyMult ?? 1,
+      climateMult: signed == null ? types : {...?types, signed: (types?[signed] ?? 1) * v2!.signMult},
+      shinyMult: (def?.modifier?.shinyMult ?? 1) * (dark ? v2.newMoonShiny : 1),
       variantMult: def?.modifier?.variantMult ?? 1,
       shinyTypeMult: def?.modifier?.shinyTypeMult ?? const {},
       typeOf: typeOf,

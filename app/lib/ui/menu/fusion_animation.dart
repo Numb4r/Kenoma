@@ -59,7 +59,7 @@ class _FusionAnimationState extends State<FusionAnimation> with SingleTickerProv
                 builder: (_, _) => CustomPaint(painter: FusionPainter(t: _c.value, eco: widget.eco, spirit: widget.spirit, count: widget.count)),
               ),
             ),
-            const Positioned(left: 0, right: 0, bottom: KEspaco.s4, child: Center(child: Text('TOQUE PARA PULAR', style: KTexto.rotulo))),
+            const Positioned(left: 0, right: 0, bottom: KEspaco.s4, child: Center(child: Text('Toque para pular', style: KTexto.rotulo))),
           ]),
         ),
       );

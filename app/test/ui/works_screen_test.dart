@@ -36,8 +36,8 @@ void main() {
     await pump(tester, s, here: () => here, miss: SiteMiss.noRoom);
     await tester.tap(find.byKey(const Key('works-plant-garden')));
     await tester.pump();
-    expect(find.textContaining('SEM ÁREA ABERTA A ATÉ 30 M'), findsOneWidget, reason: 'o motivo de não servir');
-    expect(find.textContaining('12 × 9 M'), findsOneWidget, reason: 'o tamanho que a Horta precisa');
+    expect(find.textContaining('Sem área aberta a até 30 m'), findsOneWidget, reason: 'o motivo de não servir');
+    expect(find.textContaining('12 × 9 m'), findsOneWidget, reason: 'o tamanho que a Horta precisa');
     expect(s.works.list, isEmpty);
 
     await pump(tester, s, here: () => here);
@@ -46,10 +46,10 @@ void main() {
     expect(s.works.list, hasLength(1));
     final uid = s.works.list.single.uid;
     expect(find.byKey(Key('works-card-$uid')), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(Key('works-state-$uid'))).data, startsWith('EM OBRA: 24 H'));
+    expect(tester.widget<Text>(find.byKey(Key('works-state-$uid'))).data, startsWith('Em obra: 24 h'));
     expect(find.byKey(Key('works-pay-$uid')), findsOneWidget, reason: 'no lugar, as ações');
     expect(find.byKey(const Key('works-plant-garden')), findsNothing, reason: 'o kit saiu da Bolsa');
-    expect(find.text('1 DE 1'), findsOneWidget, reason: 'o contador');
+    expect(find.text('1 de 1'), findsOneWidget, reason: 'o contador');
 
     here = (px + 100 / mpc, py);
     await pump(tester, s, here: () => here);
@@ -81,9 +81,9 @@ void main() {
       plantWork(s, data, data.home.works.byId(k)!.kit, (miss: SiteMiss.ok, x: px + i * 300 / mpc, y: py), 'urban', t0, ignoreRules: true);
     }
     await pump(tester, s, here: () => (px, py));
-    expect(find.text('4 OBRAS · LIMITE 2 (DEBUG)'), findsOneWidget);
+    expect(find.text('4 obras · limite 2 (debug)'), findsOneWidget);
     s.works.list.removeRange(2, 4);
     await pump(tester, s, here: () => (px, py));
-    expect(find.text('2 DE 2'), findsOneWidget);
+    expect(find.text('2 de 2'), findsOneWidget);
   });
 }

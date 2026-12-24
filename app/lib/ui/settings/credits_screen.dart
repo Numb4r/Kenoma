@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../colors.dart';
 import '../menu/screen_frame.dart';
+import '../tema.dart';
 
 typedef Credit = ({String name, String license, String note});
 
@@ -63,12 +64,12 @@ class CreditsScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(c.name.toUpperCase(), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
-            Text(c.license, style: const TextStyle(fontSize: 8, color: kSignal, height: 1.8)),
-            Text(c.note, style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+            Text(c.name, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
+            Text(c.license, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
+            Text(c.note, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
           ]),
         ),
-      const Text('Os prédios derivados do OpenStreetMap e do Overture continuam sob a ODbL.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+      const Text('Os prédios derivados do OpenStreetMap e do Overture continuam sob a ODbL.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
     ]);
   }
 }

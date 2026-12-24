@@ -42,7 +42,7 @@ class _RitualResearchPanelState extends State<RitualResearchPanel> {
       key: Key('ritual-research-${widget.species.id}'),
       padding: const EdgeInsets.only(top: KEspaco.s1),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('RITUAL · $revealed/${r.slotCount}', style: KTexto.rotulo.copyWith(color: KCores.veuClaro, fontSize: 10)),
+        Text('Ritual · $revealed/${r.slotCount}', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
         for (var i = 0; i < r.slotCount; i++)
           Text(
             '${labels[i == 0 ? 0 : (i == r.circleIndex ? 2 : 1)]}: ${ritualSlotText(r, i, revealed, widget.species.type, widget.data.itemName, climateName: (id) => widget.data.climates.of(id).name)}',

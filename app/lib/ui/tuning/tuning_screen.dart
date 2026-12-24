@@ -38,6 +38,7 @@ class TuningScreen extends StatefulWidget {
     this.onCast,
     this.spellMissing,
     this.sabotageNote,
+    this.retroNote,
     this.hint,
     this.capture = true,
     super.key,
@@ -49,6 +50,9 @@ class TuningScreen extends StatefulWidget {
   final bool Function(Spell spell)? onCast;
   final int Function(Spell spell)? spellMissing;
   final String Function()? sabotageNote;
+
+  /// 1.0: o que a tela diz quando o dial engasga ao contrário.
+  final String? retroNote;
   final String? hint;
 
   /// `false`: uma sala ou um Soberano. Nada se prende: o resultado não fala de selo, Ectoplasma nem fuga.
@@ -112,6 +116,9 @@ class _TuningScreenState extends State<TuningScreen> {
       onFinished: _finished,
     )..onSabotage = () {
         if (mounted && widget.sabotageNote != null) setState(() => _said = widget.sabotageNote!());
+      }
+      ..onRetro = () {
+        if (mounted && widget.retroNote != null) setState(() => _said = widget.retroNote);
       };
   }
 
@@ -273,13 +280,13 @@ class TuningResultPanel extends StatelessWidget {
               Text(o.fled ? 'A criatura fugiu' : 'Ela ainda está aqui', style: line),
             if (note != null) ...[
               const SizedBox(height: 8),
-              Text(note!, style: const TextStyle(fontSize: 8, color: kSignal, height: 1.6), textAlign: TextAlign.center),
+              Text(note!, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal), textAlign: TextAlign.center),
             ],
             if (guess != null) ...[
               const SizedBox(height: 16),
               Text('Era ${typeLabel(run.setup.type)}', style: const TextStyle(fontSize: 24, color: kVeil)),
               const SizedBox(height: 4),
-              Text(run.species.name, style: const TextStyle(fontSize: 8, color: kDim)),
+              Text(run.species.name, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
               const SizedBox(height: 12),
               Text(
                 guess == run.setup.type ? 'Você acertou' : 'Você disse ${typeLabel(guess!)}',

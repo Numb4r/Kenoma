@@ -18,6 +18,7 @@ import '../tema.dart';
 import 'phone_shell.dart';
 import 'profile_widgets.dart';
 import '../kit.dart';
+import '../kit_controls.dart';
 
 /// A chave em `settings` com os pontos de talento que o jogador já viu no Perfil (a bolinha do app lê daqui).
 const String kProfileSeenTalentKey = 'profile_seen_talent';
@@ -61,18 +62,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (ctx) => KitAlertDialog(
         backgroundColor: KCores.superficie1,
         shape: const RoundedRectangleBorder(side: BorderSide(color: KCores.contorno, width: kContornoDp)),
-        title: Text('NOME DO CONJURADOR', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
-        content: TextField(
+        title: Text('Nome do Conjurador', style: KTexto.rotulo.copyWith(color: KCores.veuClaro)),
+        content: KitField(
           key: const Key('profile-name-field'),
           controller: ctl,
           autofocus: true,
           maxLength: kPlayerNameMax,
-          style: KTexto.corpo,
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\p{L}\p{N} ]', unicode: true))],
+          formatters: [FilteringTextInputFormatter.allow(RegExp(r'[\p{L}\p{N} ]', unicode: true))],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-          TextButton(key: const Key('profile-name-ok'), onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Salvar')),
+          KitButton(label: 'Cancelar', onTap: () => Navigator.of(ctx).pop(false)),
+          KitButton(key: const Key('profile-name-ok'), label: 'Salvar', onTap: () => Navigator.of(ctx).pop(true)),
         ],
       ),
     );
@@ -196,7 +196,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onTap: widget.onOpenSettings,
             child: SizedBox(
               height: kToqueMinDp,
-              child: Align(alignment: Alignment.centerLeft, child: Text('COMPARTILHAR SEED >', style: KTexto.rotulo.copyWith(color: KCores.sinalCiano))),
+              child: Align(alignment: Alignment.centerLeft, child: Text('Compartilhar seed >', style: KTexto.rotulo.copyWith(color: KCores.sinalCiano))),
             ),
           ),
       ]),

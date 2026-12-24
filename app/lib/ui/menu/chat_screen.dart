@@ -10,6 +10,7 @@ import '../colors.dart';
 import '../school/school_flow.dart';
 import '../school/test_shell.dart' show SchoolButton;
 import 'screen_frame.dart';
+import '../tema.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({required this.state, required this.data, super.key});
@@ -42,7 +43,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!s.canChooseSchool) {
       return Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: Text(s.conjurer.school == null ? 'AINDA NÃO DÁ PARA ESCOLHER' : 'ESCOLA: ${s.conjurer.school!.label.toUpperCase()}', key: const Key('chat-action-done'), style: const TextStyle(fontSize: 8, color: kDim)),
+        child: Text(s.conjurer.school == null ? 'Ainda não dá para escolher' : 'Escola: ${s.conjurer.school!.label}', key: const Key('chat-action-done'), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
       );
     }
     return Padding(
@@ -78,15 +79,15 @@ class _ChatScreenState extends State<ChatScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(script.contactName.toUpperCase(), style: const TextStyle(fontSize: 16, color: kText)),
-                    if (script.contactNote.isNotEmpty) Text(script.contactNote.toUpperCase(), style: const TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+                    Text(script.contactName, style: const TextStyle(fontSize: 16, color: kText)),
+                    if (script.contactNote.isNotEmpty) Text(script.contactNote, style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                   ]),
                 ),
               ]),
             ),
             const SizedBox(height: 16),
             if (chat.delivered.isEmpty)
-              const Text('NENHUMA MENSAGEM AINDA. ABRA O MAPA E ANDE UM POUCO: ALGUÉM ESTÁ OUVINDO.', style: TextStyle(fontSize: 8, color: kDim, height: 1.8)),
+              const Text('Nenhuma mensagem ainda. Abra o mapa e ande um pouco: alguém está ouvindo.', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
             for (final e in chat.delivered)
               if (script.byId(e.id) case final m?)
                 Align(
@@ -98,11 +99,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: cardBox(line: m.from == 'familiar' ? kSignal : null),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      if (m.from == 'familiar') const Text('FAMILIAR', style: TextStyle(fontSize: 8, color: kSignal)),
-                      Text(e.fill(m.text), style: const TextStyle(fontSize: 8, color: kText, height: 1.8)),
+                      if (m.from == 'familiar') const Text('Familiar', style: TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kSignal)),
+                      Text(e.fill(m.text), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kText)),
                       if (m.action != null) _action(m.action!),
                       const SizedBox(height: 6),
-                      Text(_time(e.utc), style: const TextStyle(fontSize: 8, color: kDim)),
+                      Text(_time(e.utc), style: const TextStyle(fontFamily: KFonte.corpo, fontSize: 14, height: 19 / 14, color: kDim)),
                     ]),
                   ),
                 ),

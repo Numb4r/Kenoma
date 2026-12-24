@@ -89,7 +89,7 @@ void main() {
     travel.answerPassenger(false);
     await tester.pump();
     expect(find.text('RÁDIO DO VÉU'), findsNothing);
-    expect(find.textContaining('VIAGEM GRAVADA'), findsOneWidget);
+    expect(find.textContaining('Viagem gravada'), findsOneWidget);
   });
 
   testWidgets('a corrida pelos botões mostra o tempo, Entrei e Cheguei', (tester) async {
@@ -106,7 +106,7 @@ void main() {
     expect(find.text('OK'), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pump();
-    expect(find.textContaining('CHEGA EM'), findsOneWidget);
+    expect(find.textContaining('chega em'), findsOneWidget);
     await tester.tap(find.text('ENTREI'));
     await tester.pump();
     expect(find.text('CHEGUEI'), findsOneWidget);

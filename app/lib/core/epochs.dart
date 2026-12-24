@@ -88,7 +88,7 @@ class SpawnItemDef {
 /// clima nos spawns. Entra num fluxo de sorteios separado (`v2`) e só vale em épocas que o trazem: nas outras os
 /// itens saem exatamente como antes.
 class EcoV2 {
-  const EcoV2({required this.behaviorWeights, required this.variantChance, required this.shinyChance, required this.weather, this.conditions});
+  const EcoV2({required this.behaviorWeights, required this.variantChance, required this.shinyChance, required this.weather, this.conditions, this.signMult = 1, this.newMoonShiny = 1});
 
   factory EcoV2.fromJson(Map<String, dynamic> j) => EcoV2(
         behaviorWeights: {for (final e in (j['behavior_weights'] as Map<String, dynamic>).entries) e.key: e.value as int},
@@ -96,6 +96,8 @@ class EcoV2 {
         shinyChance: (j['shiny_chance'] as num).toDouble(),
         weather: WeatherModel.fromJson(j['weather'] as Map<String, dynamic>),
         conditions: j['conditions'] == null ? null : SpawnConditions.fromJson(j['conditions'] as Map<String, dynamic>),
+        signMult: ((j['sky'] as Map<String, dynamic>?)?['sign_mult'] as num?)?.toDouble() ?? 1,
+        newMoonShiny: ((j['sky'] as Map<String, dynamic>?)?['new_moon_shiny'] as num?)?.toDouble() ?? 1,
       );
 
   /// Peso de cada comportamento, na ordem de `EcoBehavior.drawOrder`. Da época 11 em diante só `passive` e `hidden`.
@@ -106,6 +108,9 @@ class EcoV2 {
 
   /// As condições das famílias (hora, lua, relevo, clima, nível), da época 11 em diante. `null`: só a tabela do bioma.
   final SpawnConditions? conditions;
+
+  /// 1.0: quanto o signo do sol puxa o tipo do elemento dele nos pesos, e quanto a lua nova aumenta a chance de Brilhante.
+  final double signMult, newMoonShiny;
 }
 
 /// Épocas com posições sobre o que dá para andar: Fagulhas e materiais são projetados no caminho mais próximo da célula

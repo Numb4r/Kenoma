@@ -28,7 +28,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: ChatScreen(state: s, data: data)));
     await tester.pump();
     await tester.pump();
-    expect(find.text('NÚMERO DESCONHECIDO'), findsNWidgets(2), reason: 'o subtítulo e o contato');
+    expect(find.text('Número desconhecido'), findsNWidgets(2), reason: 'o subtítulo e o contato');
     expect(find.byKey(Key('chat-${data.mentor.tutorial[0].id}')), findsOneWidget);
     expect(find.byKey(Key('chat-${data.mentor.tutorial[1].id}')), findsOneWidget);
     expect(find.byKey(Key('chat-${data.mentor.tutorial[2].id}')), findsNothing, reason: 'ainda não chegou');
@@ -39,7 +39,7 @@ void main() {
     await tall(tester);
     await tester.pumpWidget(MaterialApp(home: ChatScreen(state: state(), data: data)));
     await tester.pump();
-    expect(find.textContaining('NENHUMA MENSAGEM'), findsOneWidget);
+    expect(find.textContaining('Nenhuma mensagem'), findsOneWidget);
   });
 
   testWidgets('o fórum mostra os três pedidos como posts, entrega o que está pronto e troca um por dia', (tester) async {
@@ -59,7 +59,7 @@ void main() {
     final xpBefore = s.progress.xp + s.progress.level;
     await tester.tap(find.descendant(of: find.byKey(const Key('quest-2')), matching: find.text('ENTREGAR')));
     await tester.pump();
-    expect(find.descendant(of: find.byKey(const Key('quest-2')), matching: find.text('ENTREGUE')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('quest-2')), matching: find.text('Entregue')), findsOneWidget);
     expect(s.progress.xp + s.progress.level, greaterThan(xpBefore));
 
     final before = s.story.daily.atSlot(0)!.text;

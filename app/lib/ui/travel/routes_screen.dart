@@ -7,12 +7,12 @@ import 'package:flutter/material.dart';
 import '../../data/game_data.dart';
 import '../../player/game_state.dart';
 import '../../travel/travel_session.dart';
-import '../colors.dart';
 import '../menu/phone_shell.dart' show phoneRoute;
 import '../menu/screen_frame.dart';
 import '../settings/ride_notifications_screen.dart';
 import 'travel_overlay.dart';
 import '../game_notice.dart' show NoticeKind;
+import '../kit_controls.dart';
 
 class RoutesScreen extends StatelessWidget {
   const RoutesScreen({
@@ -59,14 +59,10 @@ class RoutesScreen extends StatelessWidget {
         const SizedBox(height: 8),
         ListenableBuilder(
           listenable: state,
-          builder: (context, _) => ListTile(
+          builder: (context, _) => KitRow(
             key: const Key('routes-ride-notify'),
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Corrida no mapa', style: TextStyle(fontSize: 8)),
-            subtitle: Text(
-              '${state.setting(kRideNotifySetting) ? 'Ligada' : 'Desligada'}. Lê só as notificações do Uber e da 99, para o seu carro aparecer no mapa',
-              style: const TextStyle(fontSize: 8, color: kDim),
-            ),
+            title: 'Corrida no mapa',
+            subtitle: '${state.setting(kRideNotifySetting) ? 'Ligada' : 'Desligada'}. Lê só as notificações do Uber e da 99, para o seu carro aparecer no mapa',
             onTap: () => Navigator.of(context).push(phoneRoute<void>(RideNotificationsScreen(state: state))),
           ),
         ),
